@@ -1,5 +1,7 @@
 # Athar Al 'Ilm — Claude / agent file map (Athar Al 'Ilm base)
 
+@AGENTS.md
+
 Project rules: **`AGENTS.md`**. Workspace parent: `~/AIO Devs/CLAUDE.md`.
 
 ## Own this product
