@@ -94,6 +94,43 @@
                   <p v-if="filterTopic" class="text-xs text-gray-500">{{ t('hadith.topicCountNote') }}</p>
                   <HadithCoverCredits :books="books" />
                 </template>
+
+                <!-- Book text search -->
+                <div v-if="!filterTopic" class="mb-3">
+                  <HadithSearchInput
+                    v-model="bookSearchQuery"
+                    class="min-w-0 flex-1"
+                    :label="activeBook ? t('hadith.searchInBook') : t('hadith.searchAllBooks')"
+                  />
+                </div>
+
+                <div v-if="bookSearchQuery.trim().length >= 3" class="mt-2">
+                  <div v-if="bookSearchState === 'loading'" class="flex flex-col gap-2">
+                    <div v-for="n in 3" :key="n" class="athar-card h-48 animate-pulse bg-gray-50" />
+                  </div>
+                  <p v-else-if="bookSearchState === 'error'" class="text-sm text-red-600">
+                    {{ t('hadith.loadError') }}
+                  </p>
+                  <ul
+                    v-else-if="bookSearchResults.length"
+                    role="list"
+                    class="flex flex-col gap-2 mt-2"
+                  >
+                    <li v-for="row in bookSearchResults" :key="row.id" class="mb-2">
+                      <HadithCard v-bind="bookSearchCardProps(row)" />
+                      <button
+                        type="button"
+                        class="text-xs text-brand hover:underline mt-1"
+                        @click="go({ mode: 'books', book: row.collection, n: row.hadithnumber }, { replace: true })"
+                      >
+                        {{ t('hadith.open') }}
+                      </button>
+                    </li>
+                  </ul>
+                  <p v-else class="text-sm text-gray-500 mt-2">
+                    {{ t('hadith.noBookSearchResults') }}
+                  </p>
+                </div>
               </template>
 
               <button
@@ -416,11 +453,17 @@ const header = computed(() => {
 
 const topicQuery = ref('')
 const bookQuery = ref('')
+const bookSearchQuery = ref('')
+const bookSearchResults = ref([])
+const bookSearchState = ref('ready')
+let bookSearchSeq = 0
+let bookSearchTimer = null
 const results = ref([])
 const searchState = ref('ready')
 let searchSeq = 0
 
 const searching = computed(() => topicQuery.value.trim().length >= 3)
+const bookSearching = computed(() => bookSearchQuery.value.trim().length >= 3)
 
 const topicMatches = computed(() =>
   topCategories.value.filter(c => matches(normalizeForSearch(c.title), topicQuery.value)),
@@ -446,6 +489,50 @@ async function search(text, lang, topics, mine) {
   searchState.value = !rows.size && found.status === 'rejected' ? 'error' : 'ready'
 }
 
+async function searchBooks(text, lang, collectionKey, mine) {
+  const searchLang = isArabic(text) ? 'ar' : lang
+  try {
+    const data = await ummahHadithApi.search({
+      collection: collectionKey || undefined,
+      q: text.trim(),
+      limit: 50,
+    })
+    if (mine !== bookSearchSeq) return
+    bookSearchResults.value = (data?.data?.hadiths || []).map((row) => ({
+      id: String(row.id),
+      collection: row.collection,
+      collection_name: row.collection_name,
+      hadithnumber: row.hadithnumber,
+      arabic: row.arabic || '',
+      translation: row.english || '',
+      grade: row.grade || '',
+    }))
+    bookSearchState.value = 'ready'
+  } catch {
+    if (mine === bookSearchSeq) bookSearchState.value = 'error'
+  }
+}
+
+function bookSearchCardProps(row) {
+  const book = books.value.find((b) => b.key === row.collection) || row
+  return {
+    reference: t(
+      'hadith.bookNumber',
+      { book: bookName(book, language.value), n: row.hadithnumber },
+      { locale: language.value },
+    ),
+    narrationId: String(row.id),
+    saveTitle: row.collection_name || book.name,
+    shareUrl: `${window.location.origin}/hadith?mode=books&book=${row.collection}&n=${row.hadithnumber}`,
+    arabic: row.arabic || '',
+    translation: language.value === 'ar' ? '' : (row.english || ''),
+    facts: [
+      { label: t('hadith.sourceLabel'), value: bookName(book, language.value) },
+    ],
+    grade: row.grade || '',
+  }
+}
+
 watch([topicQuery, language, topCategories], ([text, lang, topics]) => {
   const mine = ++searchSeq
   clearTimeout(searchTimer)
@@ -453,6 +540,17 @@ watch([topicQuery, language, topCategories], ([text, lang, topics]) => {
   if (text.trim().length < 3 || !topics.length) return
   searchState.value = 'loading'
   searchTimer = setTimeout(() => search(text.trim(), lang, topics, mine), 300)
+})
+
+watch(bookSearchQuery, (value) => {
+  const mine = ++bookSearchSeq
+  clearTimeout(bookSearchTimer)
+  bookSearchResults.value = []
+  if (value.trim().length < 3) return
+  bookSearchState.value = 'loading'
+  bookSearchTimer = setTimeout(() =>
+    searchBooks(value.trim(), language.value, activeBook.value?.key, mine),
+  300)
 })
 
 const matchBooks = text =>
@@ -527,6 +625,7 @@ watch(language, loadCategories)
 
 onBeforeUnmount(() => {
   clearTimeout(searchTimer)
+  clearTimeout(bookSearchTimer)
   media?.removeEventListener('change', onMedia)
 })
 </script>

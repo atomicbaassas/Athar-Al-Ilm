@@ -90,7 +90,12 @@
     "goToNumber": "Na.",
     "openReference": "Fungua {book}, hadithi {n}",
     "noSuchNarration": "Chanzo hakina maandishi ya hadithi namba {n} ya kitabu hiki.",
-    "noExplanation": "Bado hakuna maelezo ya {language} kwa hadithi hii."
+    "noExplanation": "Bado hakuna maelezo ya {language} kwa hadithi hii.",
+    "searchInBook": "Tafuta katika kitabu hiki",
+    "searchAllBooks": "Tafuta katika vitabu vyote",
+    "bookSearchPlaceholder": "Tafuta hadithi…",
+    "noBookSearchResults": "Hakuna hadithi zilizopatikana.",
+    "open": "Fungua"
   },
   "quran": {
     "eyebrow": "Qurani",

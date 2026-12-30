@@ -90,7 +90,12 @@
     "goToNumber": "رقم",
     "openReference": "افتح {book}، الحديث {n}",
     "noSuchNarration": "لا يوفّر المصدر نصًّا للحديث رقم {n} في هذا الكتاب.",
-    "noExplanation": "لا يوجد شرح بـ{language} لهذا الحديث بعد."
+    "noExplanation": "لا يوجد شرح بـ{language} لهذا الحديث بعد.",
+    "searchInBook": "البحث في هذا الكتاب",
+    "searchAllBooks": "البحث في جميع الكتب",
+    "bookSearchPlaceholder": "ابحث في الأحاديث…",
+    "noBookSearchResults": "لم يتم العثور على أحاديث.",
+    "open": "افتح"
   },
   "quran": {
     "eyebrow": "القرآن",

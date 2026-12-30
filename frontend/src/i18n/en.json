@@ -90,7 +90,12 @@
     "goToNumber": "No.",
     "openReference": "Open {book}, narration {n}",
     "noSuchNarration": "The source has no text for narration {n} of this book.",
-    "noExplanation": "No {language} explanation for this narration yet."
+    "noExplanation": "No {language} explanation for this narration yet.",
+    "searchInBook": "Search in this book",
+    "searchAllBooks": "Search all books",
+    "bookSearchPlaceholder": "Search narrations…",
+    "noBookSearchResults": "No narrations found.",
+    "open": "Open"
   },
   "quran": {
     "eyebrow": "Quran",

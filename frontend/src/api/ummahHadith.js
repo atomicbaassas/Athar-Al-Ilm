@@ -37,4 +37,11 @@ export const ummahHadithApi = {
     ),
   one: (collection, number) =>
     gatewayGet(`/${encodeURIComponent(collection)}/${encodeURIComponent(number)}`),
+  // Full-text search across hadith text. When collection is omitted, searches all collections.
+  search: ({ collection, q, limit = 20 } = {}) =>
+    gatewayGet(
+      `/search?q=${encodeURIComponent(q)}&limit=${Number(limit)}${
+        collection ? `&collection=${encodeURIComponent(collection)}` : ''
+      }`,
+    ),
 }
