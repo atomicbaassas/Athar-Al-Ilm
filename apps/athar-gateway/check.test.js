@@ -324,7 +324,45 @@ test("ummah page and limit are validated before upstream", async (t) => {
   assert.equal(stub.calls.at(-1).url, "/ummah/api/hadith/bukhari?page=2&limit=20");
 
   const blocked = await request(gw, { path: "/v1/ummah/hadith/search?q=x" });
-  assert.equal(blocked.status, 403);
+  assert.equal(blocked.status, 400);
+  const bBody = JSON.parse(blocked.text);
+  assert.equal(bBody.error, "bad_param");
+  assert.equal(bBody.param, "q");
+});
+
+test("ummah hadith search proxies q, collection and limit, validates params", async (t) => {
+  const { stub, gw } = await setup(t);
+  stub.route("/ummah", sendJson({ success: true, data: [] }));
+
+  const noQ = await getJson(gw, "/v1/ummah/hadith/search?collection=bukhari");
+  assert.equal(noQ.status, 400);
+  assert.equal(noQ.body.error, "bad_param");
+  assert.equal(noQ.body.param, "q");
+
+  const short = await getJson(gw, "/v1/ummah/hadith/search?q=ab");
+  assert.equal(short.status, 400);
+  const long = await getJson(gw, "/v1/ummah/hadith/search?q=" + "a".repeat(101));
+  assert.equal(long.status, 400);
+
+  const badColl = await getJson(gw, "/v1/ummah/hadith/search?q=salat&collection=forty-nawawi");
+  assert.equal(badColl.status, 400);
+  assert.equal(badColl.body.param, "collection");
+
+  const badLimit = await getJson(gw, "/v1/ummah/hadith/search?q=salat&limit=0");
+  assert.equal(badLimit.status, 400);
+  assert.equal(badLimit.body.param, "limit");
+  assert.equal(stub.calls.length, 0);
+
+  const ok = await getJson(
+    gw,
+    "/v1/ummah/hadith/search?q=salat&collection=bukhari&limit=20",
+  );
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.source, "ummah_hadith");
+  assert.equal(
+    stub.calls.at(-1).url,
+    "/ummah/api/hadith/search?q=salat&collection=bukhari&limit=20",
+  );
 });
 
 test("integration keys: only IslamHouse routes resolve them, refresh is shared", async (t) => {
