@@ -293,6 +293,27 @@ function buildUpstream(kind, path, searchParams, keys) {
     if (p === "/collections") {
       return { urls: [`${UPSTREAM.ummah}/hadith/collections`] };
     }
+    if (p === "/search") {
+      const q = searchParams.get("q");
+      if (!q || q.length < 3 || q.length > 100) {
+        return { error: "bad_param", param: "q" };
+      }
+      const collection = searchParams.get("collection");
+      if (collection && !UMMAH_HADITH_COLLECTIONS.has(collection)) {
+        return { error: "bad_param", param: "collection" };
+      }
+      const u = new URL(`${UPSTREAM.ummah}/hadith/search`);
+      u.searchParams.set("q", q);
+      if (collection) u.searchParams.set("collection", collection);
+      const rawLimit = searchParams.get("limit");
+      if (rawLimit) {
+        if (!/^\d+$/.test(rawLimit) || !inRange(rawLimit, 1, 100)) {
+          return { error: "bad_param", param: "limit" };
+        }
+        u.searchParams.set("limit", String(Number(rawLimit)));
+      }
+      return { urls: [u.toString()] };
+    }
     const m = p.match(/^\/([a-z]+)(?:\/([0-9]+(?:\.[0-9]+)?))?$/);
     if (!m || !UMMAH_HADITH_COLLECTIONS.has(m[1])) return null;
     const u = new URL(
