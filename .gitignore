@@ -118,3 +118,7 @@ docs/*
 
 # Local audit plans
 plans/
+
+# Audio transcription manifests contain presigned URLs (bearer credentials)
+tools/benchmark-manifest.json
+tools/*manifest*.json
