@@ -7,8 +7,6 @@
     "emptyTitle": "No campaigns yet",
     "emptyText": "Create a campaign to email learners.",
     "create": "Create campaign",
-    "segment": "Segment",
-    "sent": "Sent",
     "status": {
       "draft": "draft",
       "scheduled": "scheduled",
@@ -66,8 +64,6 @@
     "emptyTitle": "لا توجد حملات بعد",
     "emptyText": "أنشئ حملة لمراسلة المتعلمين.",
     "create": "إنشاء حملة",
-    "segment": "الشريحة",
-    "sent": "المُرسَل",
     "status": {
       "draft": "مسودة",
       "scheduled": "مجدولة",
@@ -125,8 +121,6 @@
     "emptyTitle": "Bado hakuna kampeni",
     "emptyText": "Unda kampeni ili kuwatumia wanafunzi barua pepe.",
     "create": "Unda kampeni",
-    "segment": "Kundi",
-    "sent": "Zilizotumwa",
     "status": {
       "draft": "rasimu",
       "scheduled": "imepangwa",

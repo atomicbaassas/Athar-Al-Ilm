@@ -10,20 +10,16 @@
           @click="exportCsv"
           class="athar-btn-secondary"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <i class="pi pi-download" aria-hidden="true" />
           {{ t('admin.registrations.exportCsv') }}
         </button>
       </template>
     </AdminPageHeader>
 
-    <div v-if="actionError" class="bg-danger-bg border border-danger/40 text-danger px-5 py-3 rounded-xl text-sm mb-6 flex items-start justify-between gap-3">
-      <span>{{ actionError }}</span>
-      <button @click="actionError = ''" class="text-danger shrink-0">✕</button>
-    </div>
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <p v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</p>
 
     <!-- Event settings (powers the public /launch page) -->
-    <details class="bg-white border border-divider rounded-2xl shadow-sm mb-8" open>
+    <details class="rounded-[14px] border border-divider bg-card" open>
       <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
         <div>
           <h2 class="font-semibold text-heading">{{ t('admin.registrations.eventSettings') }}</h2>
@@ -37,28 +33,28 @@
         <div>
           <label class="block text-xs font-medium text-quiet mb-1">{{ t('admin.registrations.dateTime') }}</label>
           <input :aria-label="t('admin.registrations.dateTimeAria')" v-model="settingsForm.datetime" type="datetime-local"
-            class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            class="athar-control" />
         </div>
         <div>
           <label class="block text-xs font-medium text-quiet mb-1">{{ t('admin.registrations.timezone') }}</label>
           <select :aria-label="t('admin.registrations.timezoneAria')" v-model="settingsForm.offset"
-            class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
+            class="athar-control">
             <option v-for="o in offsetOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-quiet mb-1">{{ t('admin.registrations.headline') }}</label>
           <input :aria-label="t('admin.registrations.headline')" v-model="settingsForm.headline" type="text" maxlength="120"
-            class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            class="athar-control" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-quiet mb-1">{{ t('admin.registrations.intro') }}</label>
           <textarea :aria-label="t('admin.registrations.intro')" v-model="settingsForm.intro" rows="3"
-            class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"></textarea>
+            class="athar-control py-3 resize-none"></textarea>
         </div>
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button @click="saveSettings" :disabled="savingSettings"
-            class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors min-h-11">
+            class="athar-btn-primary">
             {{ savingSettings ? t('admin.common.saving') : t('admin.registrations.saveEvent') }}
           </button>
           <i18n-t keypath="admin.registrations.preview" tag="span" class="text-xs text-quiet" scope="global">
@@ -70,14 +66,8 @@
     </details>
 
     <!-- Toolbar -->
-    <div v-if="!loading && registrations.length > 0" class="mb-6 flex flex-col sm:flex-row gap-3">
-      <div class="relative flex-1">
-        <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
-        </svg>
-        <input :aria-label="t('admin.registrations.searchAria')" v-model="searchQuery" type="search" :placeholder="t('admin.registrations.searchPlaceholder')"
-          class="w-full border border-divider rounded-xl ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-      </div>
+    <div v-if="!loading && registrations.length > 0" class="flex flex-wrap gap-3">
+      <SearchBox v-model="searchQuery" :label="t('admin.registrations.searchAria')" :placeholder="t('admin.registrations.searchPlaceholder')" />
       <span class="text-sm text-quiet self-center whitespace-nowrap">
         {{ t('admin.registrations.count', filtered.length) }}
       </span>
@@ -95,7 +85,7 @@
       :description="t('admin.registrations.emptyDescription')"
     >
       <template #action>
-        <RouterLink to="/launch" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold">
+        <RouterLink to="/launch" class="athar-btn-primary">
           {{ t('admin.registrations.openLaunch') }}
         </RouterLink>
       </template>
@@ -109,7 +99,8 @@
     />
 
     <!-- Table -->
-    <div v-else class="bg-white border border-divider rounded-2xl overflow-x-auto shadow-sm">
+    <!-- A table, not AdminRow: a registration has nothing to open, and the email is its own link. -->
+    <div v-else class="overflow-x-auto rounded-[14px] border border-divider bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
@@ -139,34 +130,24 @@
     </div>
 
     <!-- Pagination -->
-    <div v-if="!loading && totalPages > 1" class="flex items-center justify-center gap-1.5 mt-6">
-      <button @click="goToPage(currentPage - 1)" :disabled="currentPage === 1"
-        class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">{{ t('admin.registrations.prev') }}</button>
-      <span class="text-sm text-quiet px-2">{{ t('admin.registrations.page', { page: currentPage, total: totalPages }) }}</span>
-      <button @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages"
-        class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">{{ t('admin.common.next') }}</button>
+    <div v-if="!loading && totalPages > 1" class="flex items-center justify-center gap-3">
+      <button type="button" class="athar-btn-secondary" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">{{ t('admin.registrations.prev') }}</button>
+      <span class="text-sm text-quiet">{{ t('admin.registrations.page', { page: currentPage, total: totalPages }) }}</span>
+      <button type="button" class="athar-btn-secondary" :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">{{ t('admin.common.next') }}</button>
     </div>
 
-    <!-- Delete modal -->
-    <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.registrations.deleteTitle') }}</h3>
-        <i18n-t keypath="admin.registrations.deleteBody" tag="p" class="text-sm text-quiet mb-5" scope="global">
-          <template #email><strong>{{ deleteTarget.email }}</strong></template>
-        </i18n-t>
-        <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDelete v-if="deleteTarget" :title="t('admin.registrations.deleteTitle')" :busy="deleting" @close="deleteTarget = null" @confirm="doDelete">
+      <i18n-t keypath="admin.registrations.deleteBody" tag="p" scope="global">
+        <template #email><strong>{{ deleteTarget.email }}</strong></template>
+      </i18n-t>
+    </ConfirmDelete>
 
   </PageShell>
 </template>
 
 <script setup>
+import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { useI18n } from 'vue-i18n'
@@ -180,7 +161,6 @@ const { t } = useI18n()
 const registrations = ref([])
 const loading = ref(true)
 const error = ref('')
-const actionError = ref('')
 const deleteTarget = ref(null)
 const deleting = ref(false)
 
@@ -285,12 +265,13 @@ function exportCsv() {
 
 async function doDelete() {
   deleting.value = true
+  error.value = ''
   try {
     await adminApi.deleteRegistration(deleteTarget.value.id)
     registrations.value = registrations.value.filter(r => r.id !== deleteTarget.value.id)
     deleteTarget.value = null
   } catch {
-    actionError.value = t('admin.registrations.deleteError')
+    error.value = t('admin.registrations.deleteError')
     deleteTarget.value = null
   } finally {
     deleting.value = false

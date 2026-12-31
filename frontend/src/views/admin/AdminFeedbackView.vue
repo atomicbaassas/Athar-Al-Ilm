@@ -3,32 +3,21 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader :title="t('admin.feedback.title')" :description="t('admin.feedback.description')" />
 
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
-
-    <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 3" :key="n" class="bg-panel rounded-2xl h-40" />
-    </div>
-
-    <EmptyState
-      v-else-if="rows.length === 0"
-      :title="t('admin.feedback.emptyTitle')"
-      :description="t('admin.feedback.emptyDescription')"
+    <AdminList
+      :count="rows.length"
+      :loading="loading"
+      :error="error"
+      :empty-title="t('admin.feedback.emptyTitle')"
+      :empty-text="t('admin.feedback.emptyDescription')"
     >
-      <template #action>
-        <RouterLink
-          :to="{ name: 'admin-curriculum' }"
-          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold"
-        >
-          {{ t('admin.feedback.openCurriculum') }}
-        </RouterLink>
+      <template #empty>
+        <RouterLink :to="{ name: 'admin-curriculum' }" class="athar-btn-primary">{{ t('admin.feedback.openCurriculum') }}</RouterLink>
       </template>
-    </EmptyState>
 
-    <div v-else class="space-y-5">
-      <div v-for="row in rows" :key="row.track_slug" class="athar-card">
+      <li v-for="row in rows" :key="row.track_slug" class="px-4 py-5 sm:px-5">
         <div class="flex items-start justify-between gap-4 mb-4">
           <div class="min-w-0">
-            <h2 class="text-sm font-semibold text-heading truncate">{{ row.track_slug }}</h2>
+            <h2 class="text-base font-medium text-heading break-words">{{ row.track_slug }}</h2>
             <p class="text-xs text-quiet mt-0.5">{{ t('admin.feedback.responses', row.count) }}</p>
           </div>
           <div class="text-end shrink-0">
@@ -68,11 +57,11 @@
             <div class="flex items-center gap-1 mb-0.5">
               <svg v-for="s in c.rating" :key="s" class="w-3 h-3 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
             </div>
-            <p class="text-body">{{ c.comment }}</p>
+            <p class="text-body break-words">{{ c.comment }}</p>
           </div>
         </div>
-      </div>
-    </div>
+      </li>
+    </AdminList>
   </PageShell>
 </template>
 
@@ -84,7 +73,7 @@ import { ref, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { formatDate } from '@/utils/datetime'
 import { percentOf, fillWidth } from '@/utils/chartData'
-import EmptyState from '@/components/common/EmptyState.vue'
+import AdminList from '@/components/admin/AdminList.vue'
 
 const { t } = useI18n()
 
@@ -108,6 +97,7 @@ function initials(u) {
 
 async function load() {
   loading.value = true
+  error.value = ''
   try {
     rows.value = await adminApi.listFeedback()
   } catch {
