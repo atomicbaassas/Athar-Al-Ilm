@@ -2,180 +2,151 @@
   <!-- Pattern: List / Index -->
   <PageShell class="space-y-8" width="reading">
 
-    <!-- ── LIST MODE ─────────────────────────────────────────────── -->
-    <template v-if="!editing">
-      <AdminPageHeader :title="t('admin.categories.title')" :description="t('admin.categories.description')">
-        <template #actions>
-          <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            {{ t('admin.categories.newCategory') }}
-          </button>
+    <AdminPageHeader :title="t('admin.categories.title')" :description="t('admin.categories.description')">
+      <template #actions>
+        <button type="button" class="athar-btn-primary" @click="startNew">
+          <i class="pi pi-plus" aria-hidden="true" />{{ t('admin.categories.newCategory') }}
+        </button>
+      </template>
+    </AdminPageHeader>
+
+    <AdminList
+      :count="items.length"
+      :loading="loading"
+      :error="error"
+      :empty-title="t('admin.categories.emptyTitle')"
+      :empty-text="t('admin.categories.emptyBody')"
+    >
+      <template #empty>
+        <button type="button" class="athar-btn-primary" @click="startNew">{{ t('admin.categories.createCategory') }}</button>
+      </template>
+      <AdminRow v-for="c in items" :key="c.id" :title="c.title" :subtitle="c.levels.length ? c.levels.map(l => l.name).join(', ') : t('admin.categories.noLevels')" @open="startEdit(c)">
+        <template #menu>
+          <AdminMenuItem icon="pi-pencil" @click="startEdit(c)">{{ t('admin.common.edit') }}</AdminMenuItem>
+          <AdminMenuItem icon="pi-trash" danger @click="deleteTarget = c">{{ t('admin.common.delete') }}</AdminMenuItem>
         </template>
-      </AdminPageHeader>
+      </AdminRow>
+    </AdminList>
 
-      <!-- Learn page banner (powers the public /learn page hero) -->
-      <details v-if="features.isEnabled('learn_page_media')" class="bg-white border border-divider rounded-2xl shadow-sm mb-8" open>
-        <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
-          <div>
-            <h2 class="font-semibold text-heading">{{ t('admin.categories.bannerHeading') }}</h2>
-            <p class="text-xs text-quiet mt-0.5"><template v-for="(part, i) in t('admin.categories.bannerHint', { path: '{path}' }).split('{path}')" :key="i"><span v-if="i" class="font-mono" dir="ltr">/learn</span>{{ part }}</template></p>
-          </div>
-          <span v-if="bannerSaved" class="text-xs text-heading font-semibold shrink-0">{{ t('admin.common.saved') }} ✓</span>
-        </summary>
-        <div class="px-5 pb-5 border-t border-divider pt-5">
+    <!-- Learn page banner (powers the public /learn page hero) -->
+    <details v-if="features.isEnabled('learn_page_media')" class="bg-card border border-divider rounded-[14px]" open>
+      <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
+        <div>
+          <h2 class="font-semibold text-heading">{{ t('admin.categories.bannerHeading') }}</h2>
+          <p class="text-xs text-quiet mt-0.5"><template v-for="(part, i) in t('admin.categories.bannerHint', { path: '{path}' }).split('{path}')" :key="i"><span v-if="i" class="font-mono" dir="ltr">/learn</span>{{ part }}</template></p>
+        </div>
+        <span v-if="bannerSaved" role="status" class="text-xs text-heading font-semibold shrink-0">{{ t('admin.common.saved') }} ✓</span>
+      </summary>
+      <div class="px-5 pb-5 border-t border-divider pt-5">
 
-          <!-- Live preview — mirrors the actual /learn hero styling -->
-          <div
-            class="rounded-xl overflow-hidden relative px-6 py-10 mb-4 bg-panel bg-cover bg-center"
-            :style="bannerForm.banner_image ? { backgroundImage: `url(${bannerForm.banner_image})` } : {}"
-          >
-            <p v-if="!bannerForm.banner_image" class="text-xs text-quiet">{{ t('admin.categories.noBannerPreview') }}</p>
-            <template v-else>
-              <h3
-                class="font-semibold mb-1"
-                :style="{
-                  color: bannerForm.banner_text_color,
-                  fontSize: bannerForm.banner_font_size + 'px',
-                  textShadow: bannerForm.banner_text_shadow ? '0 1px 6px rgba(0,0,0,.55)' : 'none',
-                }"
-              >{{ bannerForm.banner_title || t('admin.categories.defaultTitle') }}</h3>
-              <p
-                :style="{
-                  color: bannerForm.banner_text_color,
-                  opacity: 0.9,
-                  fontSize: Math.max(14, Math.round(bannerForm.banner_font_size * 0.45)) + 'px',
-                  textShadow: bannerForm.banner_text_shadow ? '0 1px 6px rgba(0,0,0,.55)' : 'none',
-                }"
-              >{{ bannerForm.banner_subtitle || t('admin.categories.defaultSubtitle') }}</p>
-            </template>
-          </div>
+        <!-- Live preview — mirrors the actual /learn hero styling -->
+        <div
+          class="rounded-xl overflow-hidden relative px-6 py-10 mb-4 bg-panel bg-cover bg-center"
+          :style="bannerForm.banner_image ? { backgroundImage: `url(${bannerForm.banner_image})` } : {}"
+        >
+          <p v-if="!bannerForm.banner_image" class="text-xs text-quiet">{{ t('admin.categories.noBannerPreview') }}</p>
+          <template v-else>
+            <h3
+              class="font-semibold mb-1"
+              :style="{
+                color: bannerForm.banner_text_color,
+                fontSize: bannerForm.banner_font_size + 'px',
+                textShadow: bannerForm.banner_text_shadow ? '0 1px 6px rgba(0,0,0,.55)' : 'none',
+              }"
+            >{{ bannerForm.banner_title || t('admin.categories.defaultTitle') }}</h3>
+            <p
+              :style="{
+                color: bannerForm.banner_text_color,
+                opacity: 0.9,
+                fontSize: Math.max(14, Math.round(bannerForm.banner_font_size * 0.45)) + 'px',
+                textShadow: bannerForm.banner_text_shadow ? '0 1px 6px rgba(0,0,0,.55)' : 'none',
+              }"
+            >{{ bannerForm.banner_subtitle || t('admin.categories.defaultSubtitle') }}</p>
+          </template>
+        </div>
 
-          <div class="flex items-center gap-4">
-            <div class="w-32 h-20 rounded-xl overflow-hidden bg-panel border border-divider flex items-center justify-center shrink-0">
-              <img v-if="bannerForm.banner_image" :src="bannerForm.banner_image" class="w-full h-full object-cover" />
-              <span v-else class="text-xs text-quiet">{{ t('admin.categories.noBanner') }}</span>
-            </div>
-            <div class="flex flex-col gap-2">
-              <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
-                {{ t(bannerUploading ? 'admin.categories.uploading' : 'admin.categories.uploadImage') }}
-                <input type="file" accept="image/*" class="hidden" @change="onBannerUpload" :disabled="bannerUploading" />
-              </label>
-              <button v-if="bannerForm.banner_image" type="button" @click="bannerForm.banner_image = ''"
-                class="text-xs text-quiet hover:text-danger text-start transition-colors">{{ t('admin.categories.removeBanner') }}</button>
-            </div>
+        <div class="flex items-center gap-4">
+          <div class="w-32 h-20 rounded-xl overflow-hidden bg-panel border border-divider flex items-center justify-center shrink-0">
+            <img v-if="bannerForm.banner_image" :src="bannerForm.banner_image" alt="" class="w-full h-full object-cover" />
+            <span v-else class="text-xs text-quiet">{{ t('admin.categories.noBanner') }}</span>
           </div>
-          <div class="mt-4 grid sm:grid-cols-2 gap-4">
-            <div>
-              <label for="categories-banner-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.common.title') }}</label>
-              <input id="categories-banner-title" v-model="bannerForm.banner_title" type="text" maxlength="200"
-                :placeholder="t('admin.categories.titlePlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            </div>
-            <div>
-              <label for="categories-banner-subtitle" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.categories.subtitle') }}</label>
-              <input id="categories-banner-subtitle" v-model="bannerForm.banner_subtitle" type="text" maxlength="300"
-                :placeholder="t('admin.categories.subtitlePlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            </div>
-          </div>
-
-          <!-- Text styling -->
-          <div class="mt-4 grid sm:grid-cols-3 gap-4 items-end">
-            <div>
-              <label for="categories-banner-text-color" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.categories.textColor') }}</label>
-              <div class="flex items-center gap-2">
-                <input id="categories-banner-text-color" v-model="bannerForm.banner_text_color" type="color"
-                  class="w-10 h-10 rounded-lg border border-divider cursor-pointer p-0.5 shrink-0" />
-                <input dir="ltr" :aria-label="t('admin.categories.textColorCode')" v-model="bannerForm.banner_text_color" type="text" maxlength="20"
-                  class="w-full border border-divider rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              </div>
-            </div>
-            <div>
-              <label for="categories-banner-font-size" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.categories.fontSize', { n: bannerForm.banner_font_size }) }}</label>
-              <input id="categories-banner-font-size" v-model.number="bannerForm.banner_font_size" type="range" min="16" max="56" step="1"
-                class="w-full cursor-pointer" />
-            </div>
-            <div>
-              <label class="inline-flex items-center gap-2 text-sm text-body cursor-pointer select-none py-2">
-                <input v-model="bannerForm.banner_text_shadow" type="checkbox"
-                  class="w-4 h-4 rounded border-field text-navy focus:ring-navy/40" />
-                {{ t('admin.categories.textShadow') }}
-              </label>
-            </div>
-          </div>
-
-          <div class="mt-4 flex flex-wrap items-center gap-3">
-            <button @click="saveBannerSettings" :disabled="bannerSaving"
-              class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors min-h-11">
-              {{ t(bannerSaving ? 'admin.common.saving' : 'admin.categories.saveBanner') }}
-            </button>
-            <span v-if="bannerError" class="text-xs text-danger">{{ bannerError }}</span>
+          <div class="flex flex-col items-start gap-2">
+            <label class="athar-btn-secondary cursor-pointer">
+              {{ t(bannerUploading ? 'admin.categories.uploading' : 'admin.categories.uploadImage') }}
+              <input type="file" accept="image/*" class="hidden" @change="onBannerUpload" :disabled="bannerUploading" />
+            </label>
+            <button v-if="bannerForm.banner_image" type="button" @click="bannerForm.banner_image = ''"
+              class="min-h-11 text-xs text-quiet hover:text-danger text-start transition-colors">{{ t('admin.categories.removeBanner') }}</button>
           </div>
         </div>
-      </details>
-
-      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
-
-      <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 3" :key="n" class="bg-panel rounded-xl h-16" />
-      </div>
-
-      <EmptyState
-        v-else-if="items.length === 0"
-        :title="t('admin.categories.emptyTitle')"
-        :description="t('admin.categories.emptyBody')"
-      >
-        <template #action>
-          <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
-            {{ t('admin.categories.createCategory') }}
-          </button>
-        </template>
-      </EmptyState>
-
-      <div v-else class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm divide-y divide-divider">
-        <button v-for="c in items" :key="c.id" @click="startEdit(c)"
-          class="w-full text-start px-5 py-4 hover:bg-page transition-colors flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <p class="font-medium text-heading truncate">{{ c.title }}</p>
-            <p class="text-xs text-quiet truncate mt-0.5">
-              {{ c.levels.length ? c.levels.map(l => l.name).join(', ') : t('admin.categories.noLevels') }}
-            </p>
+        <div class="mt-4 grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="categories-banner-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }}</label>
+            <input id="categories-banner-title" v-model="bannerForm.banner_title" type="text" maxlength="200"
+              :placeholder="t('admin.categories.titlePlaceholder')" class="athar-control" />
           </div>
-          <svg class="icon-dir w-4 h-4 text-quiet shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-    </template>
+          <div>
+            <label for="categories-banner-subtitle" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.subtitle') }}</label>
+            <input id="categories-banner-subtitle" v-model="bannerForm.banner_subtitle" type="text" maxlength="300"
+              :placeholder="t('admin.categories.subtitlePlaceholder')" class="athar-control" />
+          </div>
+        </div>
 
-    <!-- ── EDIT MODE ─────────────────────────────────────────────── -->
-    <template v-else>
-      <AdminPageHeader :title="t(form.id ? 'admin.categories.editCategory' : 'admin.categories.newCategory')">
-        <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-heading">{{ t('admin.common.saved') }} ✓</span>
-          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
-          <button v-if="form.id" type="button" @click="deleteTarget = { id: form.id, title: form.title }"
-            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">{{ t('admin.common.delete') }}</button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="saving" @click="save" class="athar-btn-primary">
-            {{ t(saving ? 'admin.common.saving' : (form.id ? 'admin.common.save' : 'admin.common.create')) }}
+        <!-- Text styling -->
+        <div class="mt-4 grid sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label for="categories-banner-text-color" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.textColor') }}</label>
+            <div class="flex items-center gap-2">
+              <input id="categories-banner-text-color" v-model="bannerForm.banner_text_color" type="color"
+                class="w-11 h-11 rounded-lg border border-divider cursor-pointer p-0.5 shrink-0" />
+              <input dir="ltr" :aria-label="t('admin.categories.textColorCode')" v-model="bannerForm.banner_text_color" type="text" maxlength="20"
+                class="athar-control min-w-0 font-mono" />
+            </div>
+          </div>
+          <div>
+            <label for="categories-banner-font-size" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.fontSize', { n: bannerForm.banner_font_size }) }}</label>
+            <input id="categories-banner-font-size" v-model.number="bannerForm.banner_font_size" type="range" min="16" max="56" step="1"
+              class="w-full min-h-11 cursor-pointer" />
+          </div>
+          <div>
+            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-body cursor-pointer select-none">
+              <input v-model="bannerForm.banner_text_shadow" type="checkbox" class="w-4 h-4 accent-navy" />
+              {{ t('admin.categories.textShadow') }}
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" @click="saveBannerSettings" :disabled="bannerSaving" class="athar-btn-secondary">
+            {{ t(bannerSaving ? 'admin.common.saving' : 'admin.categories.saveBanner') }}
           </button>
-        </template>
-      </AdminPageHeader>
+          <span v-if="bannerError" role="alert" class="text-sm text-danger">{{ bannerError }}</span>
+        </div>
+      </div>
+    </details>
 
-      <div class="athar-card space-y-3">
+    <AppDialog
+      v-if="editing"
+      size="lg"
+      :title="t(form.id ? 'admin.categories.editCategory' : 'admin.categories.newCategory')"
+      :close-label="t('admin.common.close')"
+      :guard="form"
+      @close="editing = false"
+    >
+      <div class="space-y-5">
         <div>
           <label for="categories-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
-          <input id="categories-title" v-model="form.title" type="text" :placeholder="t('admin.categories.titlePlaceholderForm')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+          <input id="categories-title" v-model="form.title" type="text" :placeholder="t('admin.categories.titlePlaceholderForm')" class="athar-control" />
         </div>
 
         <div v-if="features.isEnabled('learn_page_media')">
           <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.icon') }}</label>
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-xl bg-panel flex items-center justify-center overflow-hidden shrink-0">
-              <img v-if="form.icon_url" :src="form.icon_url" class="w-full h-full object-cover" />
-              <svg v-else class="w-5 h-5 text-quiet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h16M4 4h16v16H4V4z"/></svg>
+              <img v-if="form.icon_url" :src="form.icon_url" alt="" class="w-full h-full object-cover" />
+              <i v-else class="pi pi-image text-quiet" aria-hidden="true" />
             </div>
-            <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
+            <label class="athar-btn-secondary cursor-pointer">
               {{ t(iconUploading ? 'admin.categories.uploading' : 'admin.categories.uploadImage') }}
               <input type="file" accept="image/*" class="hidden" @change="onIconUpload" :disabled="iconUploading" />
             </label>
@@ -184,14 +155,13 @@
 
         <div>
           <label for="categories-order" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.displayOrder') }}</label>
-          <input id="categories-order" v-model.number="form.order" type="number" min="0"
-            class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+          <input id="categories-order" v-model.number="form.order" type="number" min="0" class="athar-control w-32" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-sm font-medium text-body">{{ t('admin.categories.levels') }}</label>
-            <button type="button" @click="addLevel" class="text-xs font-semibold text-navy hover:text-link-hover">{{ t('admin.categories.addLevel') }}</button>
+            <button type="button" @click="addLevel" class="min-h-11 text-sm font-semibold text-navy hover:text-link-hover">{{ t('admin.categories.addLevel') }}</button>
           </div>
           <p class="text-xs text-quiet mb-2">{{ t('admin.categories.levelsHint') }}</p>
 
@@ -199,30 +169,26 @@
             {{ t('admin.categories.noLevelsAdd') }}
           </div>
           <div v-for="(lvl, i) in form.levels" :key="i" class="flex items-center gap-2 mb-2">
-            <input :aria-label="t('admin.categories.levelName')" v-model="lvl.name" type="text" :placeholder="t('admin.categories.levelName')"
-              class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            <input :aria-label="t('admin.categories.levelName')" v-model="lvl.name" type="text" :placeholder="t('admin.categories.levelName')" class="athar-control min-w-0 flex-1" />
             <button type="button" :aria-label="t('admin.categories.removeLevel')" @click="form.levels.splice(i, 1)"
-              class="w-9 h-9 shrink-0 rounded-lg text-quiet hover:text-danger hover:bg-danger-bg flex items-center justify-center transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              class="w-11 h-11 shrink-0 rounded-lg text-quiet hover:text-danger hover:bg-danger-bg flex items-center justify-center transition-colors">
+              <i class="pi pi-times" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
-    </template>
+      <template #actions="{ close }">
+        <p v-if="formError" role="alert" class="me-auto text-sm text-danger">{{ formError }}</p>
+        <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+        <button type="button" class="athar-btn-primary" :disabled="saving" @click="save">
+          {{ t(saving ? 'admin.common.saving' : (form.id ? 'admin.common.save' : 'admin.common.create')) }}
+        </button>
+      </template>
+    </AppDialog>
 
-    <!-- Delete modal -->
-    <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.categories.deleteHeading') }}</h3>
-        <p class="text-sm text-quiet mb-5"><template v-for="(part, i) in t('admin.categories.deleteBody', { name: '{name}' }).split('{name}')" :key="i"><strong v-if="i">{{ deleteTarget.title }}</strong>{{ part }}</template></p>
-        <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ t(deleting ? 'admin.common.deleting' : 'admin.common.delete') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDelete v-if="deleteTarget" :title="t('admin.categories.deleteHeading')" :busy="deleting" @close="deleteTarget = null" @confirm="doDelete">
+      <p><template v-for="(part, i) in t('admin.categories.deleteBody', { name: '{name}' }).split('{name}')" :key="i"><strong v-if="i">{{ deleteTarget.title }}</strong>{{ part }}</template></p>
+    </ConfirmDelete>
 
   </PageShell>
 </template>
@@ -230,11 +196,15 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
+import AdminList from '@/components/admin/AdminList.vue'
+import AdminRow from '@/components/admin/AdminRow.vue'
+import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
+import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { useFeaturesStore } from '@/stores/features'
-import EmptyState from '@/components/common/EmptyState.vue'
 
 const { t } = useI18n()
 
@@ -244,10 +214,9 @@ const items = ref([])
 const loading = ref(true)
 const error = ref('')
 
-const editing = ref(null)
+const editing = ref(false)
 const form = reactive({ id: null, title: '', order: 0, levels: [], icon_url: '' })
 const saving = ref(false)
-const saved = ref(false)
 const formError = ref('')
 const iconUploading = ref(false)
 
@@ -267,6 +236,7 @@ let originalSlug = ''
 
 async function load() {
   loading.value = true
+  error.value = ''
   try {
     items.value = await adminApi.listCategories()
   } catch {
@@ -279,7 +249,7 @@ async function load() {
 function startNew() {
   Object.assign(form, { id: null, title: '', order: 0, levels: [], icon_url: '' })
   originalSlug = ''
-  formError.value = ''; saved.value = false; editing.value = true
+  formError.value = ''; editing.value = true
 }
 
 function addLevel() {
@@ -354,7 +324,7 @@ async function saveBannerSettings() {
 }
 
 async function startEdit(row) {
-  formError.value = ''; saved.value = false
+  formError.value = ''; error.value = ''
   try {
     const c = await adminApi.getCategory(row.slug)
     Object.assign(form, {
@@ -377,15 +347,9 @@ async function save() {
   saving.value = true
   try {
     const payload = { title: form.title.trim(), order: form.order || 0, levels, icon_url: form.icon_url }
-    const c = form.id
-      ? await adminApi.updateCategory(originalSlug, payload)
-      : await adminApi.createCategory(payload)
-    form.id = c.id
-    form.levels = c.levels.map(l => ({ name: l.name, slug: l.slug }))
-    form.icon_url = c.icon_url || ''
-    originalSlug = c.slug
-    saved.value = true
-    setTimeout(() => { saved.value = false }, 2500)
+    if (form.id) await adminApi.updateCategory(originalSlug, payload)
+    else await adminApi.createCategory(payload)
+    editing.value = false
     await load()
   } catch (e) {
     const data = e?.response?.data
@@ -398,8 +362,7 @@ async function save() {
 async function doDelete() {
   deleting.value = true
   try {
-    await adminApi.deleteCategory(originalSlug)
-    if (form.id === deleteTarget.value.id) editing.value = null
+    await adminApi.deleteCategory(deleteTarget.value.slug)
     deleteTarget.value = null
     await load()
   } catch (e) {
