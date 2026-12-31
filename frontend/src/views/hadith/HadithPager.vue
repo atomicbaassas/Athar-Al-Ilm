@@ -1,18 +1,8 @@
-<!-- Previous / position / next, kept in reach at the bottom of the screen. Arrow keys work too. -->
+<!-- Previous / next, at the end of the narration's action row. Arrow keys work too. -->
 <template>
-  <nav
-    class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-divider bg-card p-2 shadow-sm"
-    :aria-label="t('hadith.pages')"
-  >
-    <button type="button" class="athar-btn-secondary gap-2" :disabled="!hasPrev" @click="emit('prev')">
-      <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
-      {{ t('hadith.prev') }}
-    </button>
-    <p class="text-xs tabular-nums text-body" aria-live="polite">{{ position }}</p>
-    <button type="button" class="athar-btn-secondary gap-2" :disabled="!hasNext" @click="emit('next')">
-      {{ t('hadith.next') }}
-      <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
-    </button>
+  <nav class="flex flex-wrap gap-2.5" :aria-label="t('hadith.pages')">
+    <button v-if="hasPrev" type="button" class="athar-btn-secondary" @click="emit('prev')">{{ t('hadith.prev') }}</button>
+    <button type="button" class="athar-btn-primary" :disabled="!hasNext" @click="emit('next')">{{ t('hadith.next') }}</button>
   </nav>
 </template>
 
@@ -21,7 +11,6 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
-  position: { type: String, default: '' },
   hasPrev: { type: Boolean, default: false },
   hasNext: { type: Boolean, default: false },
 })

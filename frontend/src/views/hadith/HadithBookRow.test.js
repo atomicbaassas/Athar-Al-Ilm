@@ -5,42 +5,33 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
 import HadithBookRow from './HadithBookRow.vue'
 
-const BOOK = { key: 'bukhari', name: 'Sahih al-Bukhari', arabic_name: 'صحيح البخاري' }
+const BOOK = { key: 'bukhari', name: 'Sahih al-Bukhari', arabic_name: 'صحيح البخاري', total_hadiths: 7580 }
 
-function mountTile(props = {}) {
+function mountRow(props = {}) {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   return mount(HadithBookRow, {
-    props: { book: BOOK, step: 2, ...props },
+    props: { book: BOOK, ...props },
     global: { plugins: [i18n] },
   })
 }
 
 describe('HadithBookRow', () => {
-  it('shows the book cover lazily beside its name', () => {
-    const wrapper = mountTile()
-    const img = wrapper.get('img')
-    expect(img.attributes('src')).toBe('/covers/hadith/bukhari.jpg')
-    expect(img.attributes('loading')).toBe('lazy')
-    expect(wrapper.get('button').text()).toContain('Sahih al-Bukhari')
+  it('shows the name and count beside the book colour', () => {
+    const wrapper = mountRow()
+    expect(wrapper.text()).toContain('Sahih al-Bukhari')
+    expect(wrapper.text()).toContain('7,580 narrations')
+    expect(wrapper.get('[aria-hidden="true"]').attributes('style')).toContain('background')
     expect(wrapper.get('button').attributes('type')).toBe('button')
   })
 
   it('marks the selected book for assistive tech and visually', () => {
-    const wrapper = mountTile({ selected: true })
+    const wrapper = mountRow({ selected: true })
     expect(wrapper.get('button').attributes('aria-current')).toBe('true')
-    expect(wrapper.get('button').classes()).toContain('border-heading')
+    expect(wrapper.get('button').classes()).toContain('bg-panel')
   })
 
-  it('falls back to a branded cover with the name when the image fails', async () => {
-    const wrapper = mountTile()
-    await wrapper.get('img').trigger('error')
-    expect(wrapper.find('img').exists()).toBe(false)
-    expect(wrapper.find('[aria-hidden="true"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Sahih al-Bukhari')
-  })
-
-  it('emits the key when the tile is chosen', async () => {
-    const wrapper = mountTile()
+  it('emits the key when the row is chosen', async () => {
+    const wrapper = mountRow()
     await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('select')).toEqual([['bukhari']])
   })
