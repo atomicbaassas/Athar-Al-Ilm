@@ -73,6 +73,12 @@ export const routes = [
     component: () => import('@/views/quran/QuranView.vue'),
   },
   {
+    path: '/quran/memorise',
+    name: 'quran-memorise',
+    component: () => import('@/views/quran/MemoriseView.vue'),
+    meta: { noindex: true },
+  },
+  {
     path: '/quran/dua',
     name: 'quran-dua',
     component: () => import('@/views/quran/DuaView.vue'),

@@ -45,6 +45,13 @@
       <button type="button" class="ayah-link" @click="copyShare(ayah.verse)">{{ t('quran.share') }}</button>
     </div>
 
+    <MemoriseOffer
+      v-if="experience === 'practice' && auth.isLoggedIn && practicePassed[`${selectedChapter}:${ayah.verse}`]"
+      :key="selectedChapter"
+      :surah="selectedChapter"
+      :ayah="ayah.verse"
+    />
+
     <div v-if="modes.tafsir && tafsirOpen" class="mt-3 rounded-lg bg-panel p-4">
       <p class="mb-2 font-medium text-heading">{{ t('quran.tafsir.label') }} · {{ tafsirName }}</p>
       <AtharLoader v-if="tafsirIsLoading(ayah.verse)" class="!py-4" :label="t('quran.tafsir.loading')" />
@@ -58,6 +65,8 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
+import { useAuthStore } from '@/stores/auth'
+import MemoriseOffer from './MemoriseOffer.vue'
 
 const {
   t,
@@ -76,7 +85,9 @@ const {
   copyShare,
   toggleAyah,
   loadTafsir,
+  practicePassed,
 } = inject('quranReader')
+const auth = useAuthStore()
 
 const props = defineProps({ ayah: { type: Object, required: true } })
 

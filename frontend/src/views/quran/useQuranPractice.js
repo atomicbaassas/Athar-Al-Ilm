@@ -31,6 +31,9 @@ export function useQuranPractice(q) {
 
   const practiceCleared = reactive({})
 
+  // "surah:ayah" that passed the check, for the offer to mark it memorised.
+  const practicePassed = reactive({})
+
   const practiceServerAdvisory = ref('')
 
   const spanPauseAtMs = ref(null)
@@ -411,6 +414,7 @@ export function useQuranPractice(q) {
       practiceSpokenWord.value = null
       practiceWrongWords.value = []
       practiceCleared[verse] = true
+      practicePassed[`${chapter}:${verse}`] = true
       practicePhase.value = 'clear'
       practiceError.value = ''
       if (practiceAdvanceTimer) clearTimeout(practiceAdvanceTimer)
@@ -468,6 +472,7 @@ export function useQuranPractice(q) {
   }
 
   return {
+    practicePassed,
     practicePhase,
     practiceError,
     practiceWrongWords,

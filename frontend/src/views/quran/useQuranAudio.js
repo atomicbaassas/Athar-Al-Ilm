@@ -394,7 +394,9 @@ export function useQuranAudio(q) {
       queueMode.value = false
       return
     }
-    const start = playingVerse.value || ayahs.value[0]?.verse
+    // A practice link names the ayah to start at.
+    const linked = experience.value === 'practice' && Number(q.route.query.ayah)
+    const start = playingVerse.value || linked || ayahs.value[0]?.verse
     if (start == null) return
     // Practice: play current ayah only; no continuous queue past uncleared ayahs.
     playVerse(start, { queue: experience.value !== 'practice' })

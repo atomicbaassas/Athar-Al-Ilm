@@ -652,5 +652,60 @@
     "continueListening": "Continue listening",
     "stoppedAt": "Stopped at {time}",
     "openLesson": "Open lesson"
+  },
+  "memorise": {
+    "title": "Memorising",
+    "subtitle": "Listen, read back, and keep a record of what you have memorised.",
+    "signedOut": "Log in or create an account to keep a record of what you have memorised.",
+    "loading": "Loading your record",
+    "loadError": "Could not load your record.",
+    "retry": "Try again",
+    "yourSurahs": "Your surahs",
+    "ofTotal": "{done} of {total}",
+    "notStarted": "Not started",
+    "addSurah": "Add a surah",
+    "emptyTitle": "No surahs yet",
+    "emptyText": "Add a surah to start your record.",
+    "progress": "{done} of {total} ayat memorised, {review} to review",
+    "practise": "Practise ayah {ayah}",
+    "reviewSurah": "Review this surah",
+    "ayatOf": "Ayat of {name}",
+    "ayah": "Ayah {ayah}",
+    "ayahState": "Ayah {ayah}, {state}",
+    "state": {
+      "new": "not yet memorised",
+      "memorised": "memorised",
+      "review": "review today"
+    },
+    "legend": {
+      "new": "Not yet",
+      "memorised": "Memorised",
+      "review": "Review today"
+    },
+    "dueTitle": "Due today. Still know it?",
+    "stillKnowAyah": "Still know ayah {ayah}",
+    "goal": "Daily goal",
+    "goalGroup": "New ayat a day",
+    "finish": "{ayat} a day finishes {name} in {days}",
+    "complete": "{name} is complete. Keep reviewing it.",
+    "newAyat": "{n} new ayah | {n} new ayat",
+    "days": "{n} day | {n} days",
+    "notice": "This is your own record. Recite to a qualified teacher to confirm what you have memorised.",
+    "remove": "Remove {name} from your list",
+    "removeText": "Your marks are kept. Add the surah again to get them back.",
+    "removeConfirm": "Remove",
+    "cancel": "Cancel",
+    "close": "Close",
+    "search": "Search surahs",
+    "added": "Added",
+    "saveError": "Ayah {ayah} was not saved. Check your connection and try again.",
+    "goalError": "Your daily goal was not saved. Try again.",
+    "listError": "That did not work. Try again.",
+    "offer": {
+      "button": "Mark as memorised",
+      "saved": "Marked as memorised.",
+      "view": "See your record",
+      "failed": "Not saved. Try again."
+    }
   }
 }

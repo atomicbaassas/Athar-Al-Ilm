@@ -652,5 +652,60 @@
     "continueListening": "Endelea kusikiliza",
     "stoppedAt": "Ulisimama saa {time}",
     "openLesson": "Fungua somo"
+  },
+  "memorise": {
+    "title": "Kuhifadhi",
+    "subtitle": "Sikiliza, soma tena, na uweke kumbukumbu ya ulichohifadhi.",
+    "signedOut": "Ingia au fungua akaunti ili uweke kumbukumbu ya ulichohifadhi.",
+    "loading": "Inapakia kumbukumbu yako",
+    "loadError": "Imeshindikana kupakia kumbukumbu yako.",
+    "retry": "Jaribu tena",
+    "yourSurahs": "Sura zako",
+    "ofTotal": "{done} kati ya {total}",
+    "notStarted": "Haijaanza",
+    "addSurah": "Ongeza sura",
+    "emptyTitle": "Bado hakuna sura",
+    "emptyText": "Ongeza sura ili uanze kumbukumbu yako.",
+    "progress": "Aya {done} kati ya {total} zimehifadhiwa, {review} za kurudia",
+    "practise": "Fanya mazoezi ya aya {ayah}",
+    "reviewSurah": "Rudia sura hii",
+    "ayatOf": "Aya za {name}",
+    "ayah": "Aya {ayah}",
+    "ayahState": "Aya {ayah}, {state}",
+    "state": {
+      "new": "bado haijahifadhiwa",
+      "memorised": "imehifadhiwa",
+      "review": "irudie leo"
+    },
+    "legend": {
+      "new": "Bado",
+      "memorised": "Imehifadhiwa",
+      "review": "Irudie leo"
+    },
+    "dueTitle": "Za kurudia leo. Bado unaikumbuka?",
+    "stillKnowAyah": "Bado naikumbuka aya {ayah}",
+    "goal": "Lengo la kila siku",
+    "goalGroup": "Aya mpya kwa siku",
+    "finish": "{ayat} kwa siku zinamaliza {name} baada ya {days}",
+    "complete": "Umekamilisha {name}. Endelea kuirudia.",
+    "newAyat": "Aya mpya {n}",
+    "days": "siku {n}",
+    "notice": "Hii ni kumbukumbu yako mwenyewe. Msomee mwalimu mwenye sifa ili kuthibitisha ulichohifadhi.",
+    "remove": "Ondoa {name} kwenye orodha yako",
+    "removeText": "Alama zako zinabaki. Ongeza sura tena ili uzipate.",
+    "removeConfirm": "Ondoa",
+    "cancel": "Ghairi",
+    "close": "Funga",
+    "search": "Tafuta sura",
+    "added": "Imeongezwa",
+    "saveError": "Aya {ayah} haikuhifadhiwa. Angalia mtandao wako ujaribu tena.",
+    "goalError": "Lengo lako la kila siku halikuhifadhiwa. Jaribu tena.",
+    "listError": "Imeshindikana. Jaribu tena.",
+    "offer": {
+      "button": "Weka alama imehifadhiwa",
+      "saved": "Imewekwa alama.",
+      "view": "Tazama kumbukumbu yako",
+      "failed": "Haikuhifadhiwa. Jaribu tena."
+    }
   }
 }
