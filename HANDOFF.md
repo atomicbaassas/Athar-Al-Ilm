@@ -14,7 +14,7 @@ Product base is **Athar Al 'Ilm / Tadabbur** (Vue 3 + Django 5 + Mongo) + Salafi
 - Host nginx `atharulilm` proxies `/` → `:8080` (upstream `atharulilm_app`)
 - Gateway `/athar/` → `:9091`; secrets in `/root/.athar-secrets/`
 - Public site: Cloudflare `atharulilm.or.tz`
-- App deploy: `./deploy/contabo/deploy-tadabbur.sh` (ff-only pull of `main`)
+- App deploy: `./deploy/contabo/deploy-tadabbur.sh` (ff-only pull of `main`); pushing `main` also deploys the app through GitHub Actions. The gateway is always `deploy-gateway.sh`
 
 ## 2026-11-19 — UX hard-gate audit (ship on `main`)
 
@@ -73,7 +73,7 @@ Product base is **Athar Al 'Ilm / Tadabbur** (Vue 3 + Django 5 + Mongo) + Salafi
 
 ## 2026-12-30 — UI consistency, Hadith reader and Mushaf mode
 
-- `feat/navy-redesign` (not deployed): navy and marigold design from the developer pack, dark mode, new homepage, dashboard and Memorising page. Deploy the **backend with the frontend** (new `/memorise/`, `/progress/saved-hadith/`, `/progress/quran-position/` endpoints and `X-Timezone` in CORS), and the **gateway** too: live still answers 403 to `/v1/ummah/hadith/search`, so hadith text search fails until it is updated.
+- `feat/navy-redesign` (merged to `main` 2026-12-31): navy and marigold design from the developer pack, dark mode, new homepage, dashboard and Memorising page. Deploy the **backend with the frontend** (new `/memorise/`, `/progress/saved-hadith/`, `/progress/quran-position/` endpoints and `X-Timezone` in CORS), and the **gateway** too: live still answers 403 to `/v1/ummah/hadith/search`, so hadith text search fails until it is updated.
 - Merged `feat/ui-elevation`: PageShell/PageHeader everywhere, no back buttons/breadcrumbs, spacing scale (`docs/UI_RULES.md`), BrandCover covers on courses/subjects/lessons/library (the hadith book cover photos were later replaced by drawn covers).
 - Hadith page rebuilt around URL-driven navigation (books first), live HadeethEnc text search (incl. name spellings), topic→book attribution filter, one-narration reader with paging/copy/share/bookmarks/text size. Gateway normalises HadeethEnc search `204` to `200 []` (deploy via `deploy-gateway.sh`).
 - Quran Reading gained Hadith-style ayah cards and Mushaf book-page mode; AppHeader mobile menu closes on outside click/Escape.

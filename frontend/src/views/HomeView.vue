@@ -9,11 +9,7 @@
     <SourcesSection :tracks="tracks" />
     <RoadmapSection />
     <JoinSection />
-    <AppFooter>
-      © {{ new Date().getFullYear() }} Athar Al 'Ilm. {{ t('home.footer.madeBy') }}
-      {{ t('home.footer.developedBy') }}
-      <a href="https://aionexus.co.tz" target="_blank" rel="noopener noreferrer" class="text-white underline">AIO Nexus Solutions</a>.
-    </AppFooter>
+    <AppFooter />
   </div>
 </template>
 

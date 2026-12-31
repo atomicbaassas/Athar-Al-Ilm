@@ -56,7 +56,7 @@ cd apps/athar-cli && node bin/athar.js practice correct --file ./a.wav --surah 1
 node frontend/scripts/hadithBookIndex.mjs
 
 # Contabo gateway (only when gateway code or host nginx /athar changes)
-# Note: pushing main does NOT auto-deploy the app (Actions deploy runs are manual); run deploy-tadabbur.sh.
+# Note: pushing main also deploys the app (GitHub Actions, after its tests). deploy-tadabbur.sh deploys by hand.
 ./deploy/contabo/deploy-gateway.sh
 ```
 

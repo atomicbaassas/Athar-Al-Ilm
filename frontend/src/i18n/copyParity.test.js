@@ -26,6 +26,7 @@ const REQUIRED = [
   'home.learn.start',
   'home.hadith.titleCount',
   'home.footer.madeBy',
+  'home.footer.names',
   'home.seoDescription',
 ]
 

@@ -310,8 +310,9 @@
       "cityNairobi": "Nairobi, Kenya"
     },
     "footer": {
-      "madeBy": "Imetengenezwa kwa upendo na Swaleh Baassas na Abuu Sahlah.",
-      "developedBy": "Imetengenezwa na"
+      "madeBy": "Imetengenezwa kwa upendo na",
+      "names": "Baassas, Abuu Sahalah na Abu Emaar",
+      "developedBy": "Imeundwa na"
     }
   },
   "curriculum": {

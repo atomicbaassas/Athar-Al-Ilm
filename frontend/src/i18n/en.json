@@ -310,7 +310,8 @@
       "cityNairobi": "Nairobi, Kenya"
     },
     "footer": {
-      "madeBy": "Made with love by Swaleh Baassas and Abuu Sahlah.",
+      "madeBy": "Made with love by",
+      "names": "Baassas, Abuu Sahalah and Abu Emaar",
       "developedBy": "Developed by"
     }
   },
