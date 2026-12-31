@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { config, mount, flushPromises } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+import '@/i18n/admin'
 import AdminEmailTemplatesView from './AdminEmailTemplatesView.vue'
+
+// The i18n module reads localStorage as it loads, so it needs one before the imports run.
+vi.hoisted(() => { globalThis.localStorage = { getItem: () => null, setItem: () => {} } })
+config.global.plugins = [i18n]
 
 const { mockAdmin } = vi.hoisted(() => ({ mockAdmin: {} }))
 
