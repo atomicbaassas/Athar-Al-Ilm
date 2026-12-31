@@ -67,7 +67,7 @@
 
       <template v-else-if="lesson">
 
-        <div class="mb-8 h-24 overflow-hidden rounded-[14px]">
+        <div class="lesson-strip mb-8 h-24 overflow-hidden rounded-[14px]">
           <BrandCover
             :seed="lesson.subject_slug"
             :step="lessonCoverStep(lesson)"
@@ -574,3 +574,8 @@ onUnmounted(() => {
   window.removeEventListener('resize', updateReadingProgress)
 })
 </script>
+
+<style scoped>
+/* A wide, low strip: keep the pattern at its cover size. */
+.lesson-strip :deep(.cover-pattern) { width: min(76%, 288px); }
+</style>

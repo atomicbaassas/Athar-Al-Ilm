@@ -509,6 +509,7 @@
     "opening": "Opening subject"
   },
   "lesson": {
+    "continueReading": "Continue reading",
     "minRead": "min read",
     "minListen": "min listen",
     "completed": "Completed",
