@@ -4,6 +4,7 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
+import { dock } from '@/utils/dock'
 import PrayerTimesCard from '@/components/home/PrayerTimesCard.vue'
 import {
   CITY_OPTIONS,
@@ -79,6 +80,7 @@ describe('server render of the card', () => {
   it('holds no times, countdown or next prayer name', async () => {
     const app = createSSRApp(PrayerTimesCard)
     app.use(createI18n({ legacy: false, locale: 'en', messages: { en } }))
+    app.directive('dock', dock)
     const html = await renderToString(app)
     expect(html).not.toMatch(/\d{1,2}:\d{2}|1970|datetime=/)
     expect(html).not.toMatch(/<h2[^>]*>\s*(Fajr|Dhuhr|Asr|Maghrib|Isha)/)

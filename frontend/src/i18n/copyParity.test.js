@@ -15,19 +15,18 @@ function placeholders(text) {
 
 const REQUIRED = [
   'quran.dua.verseMissing',
-  'home.heroLine1',
-  'home.heroLine2',
-  'home.heroLine3',
-  'home.subjectsCount',
-  'home.tracksAvailable',
-  'home.bentoTrack',
-  'home.statMuslims',
-  'home.problemStat',
-  'home.footerPlatform',
-  'home.linkTerms',
+  'home.hero.title1',
+  'home.hero.title2',
+  'home.hero.lead',
+  'home.times.inHours',
+  'home.times.inMinutes',
+  'home.times.place',
+  'home.times.rakahs',
+  'home.learn.lead',
+  'home.learn.start',
+  'home.hadith.titleCount',
+  'home.footer.madeBy',
   'home.seoDescription',
-  'home.readerPrev',
-  'home.readerNext',
 ]
 
 describe('locale copy parity', () => {

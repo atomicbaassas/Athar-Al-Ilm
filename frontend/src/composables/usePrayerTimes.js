@@ -143,6 +143,15 @@ export function formatClock(date, timeZone) {
   }).format(date)
 }
 
+/** formatClock without the AM/PM mark, which is returned apart for screen readers. */
+export function formatClockParts(date, timeZone) {
+  const parts = new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).formatToParts(date)
+  return {
+    time: parts.filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim(),
+    period: parts.find((p) => p.type === 'dayPeriod')?.value || '',
+  }
+}
+
 /**
  * Resolve next prayer time, rolling to tomorrow's fajr after isha.
  */
