@@ -1,0 +1,274 @@
+import { computed, nextTick, ref } from 'vue'
+import {
+  chapterForJuz,
+  chapterForPage,
+  firstPageOfChapter,
+  loadSavedPosition,
+  quranApi,
+  QURAN_EDITIONS,
+  savePosition,
+  splitAyahWords,
+} from '@/api/quran'
+
+export function useQuranNavigation(q) {
+  const { t, route, modes, experience, translationLang, showTranslation, chapterTiming, tafsirMap } = q
+  // Defined by a later composable; resolved on q at call time.
+  const syncShareQuery = (...args) => q.syncShareQuery(...args)
+  const stopAudio = (...args) => q.stopAudio(...args)
+  const scrollToVerse = (...args) => q.scrollToVerse(...args)
+  const ensureChapterTiming = (...args) => q.ensureChapterTiming(...args)
+  const loadTafsir = (...args) => q.loadTafsir(...args)
+
+  const READ_VIEWS = ['cards', 'mushaf']
+
+  const readView = ref(((typeof window !== 'undefined') && localStorage.getItem('athar-quran-readview')) === 'mushaf' ? 'mushaf' : 'cards')
+
+  const quranArSize = ref((typeof window !== 'undefined') ? Math.min(2, Math.max(0, Number(localStorage.getItem('athar-quran-ar-size')) || 1)) : 1)
+
+  const quranSizeClass = computed(() => ['text-[1.5rem] sm:text-[1.75rem]', 'text-[1.75rem] sm:text-3xl', 'text-3xl sm:text-4xl'][quranArSize.value])
+
+  const mushafPage = ref(1)
+
+  function setReadView(view) {
+    readView.value = view
+    try { localStorage.setItem('athar-quran-readview', view) } catch { /* ignore */ }
+    if (view === 'mushaf') mushafPage.value = firstPageOfChapter(pageRefs.value, selectedChapter.value)
+  }
+
+  function stepQuranSize(delta) {
+    quranArSize.value = Math.min(2, Math.max(0, quranArSize.value + delta))
+    try { localStorage.setItem('athar-quran-ar-size', String(quranArSize.value)) } catch { /* ignore */ }
+  }
+
+  function setMushafPage(n) {
+    const clamped = Math.min(604, Math.max(1, Number(n) || 1))
+    mushafPage.value = clamped
+    const chapter = chapterForPage(pageRefs.value, clamped)
+    if (chapter && chapter !== selectedChapter.value) selectedChapter.value = chapter
+  }
+
+  // Swipe between surahs on cards (mirrored in RTL).
+  let cardTouchX = 0
+
+  let cardTouchY = 0
+
+  function onSurahTouchStart(event) {
+    const p = event.changedTouches?.[0]
+    if (p) { cardTouchX = p.clientX; cardTouchY = p.clientY }
+  }
+
+  function onSurahTouchEnd(event) {
+    const p = event.changedTouches?.[0]
+    if (!p) return
+    const dx = p.clientX - cardTouchX
+    const dy = p.clientY - cardTouchY
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    const fingerLeft = dx < 0
+    const nextSurah = document.documentElement.dir === 'rtl' ? !fingerLeft : fingerLeft
+    goSurah(nextSurah ? 1 : -1)
+  }
+
+  const jumpJuz = ref(null)
+
+  const jumpPage = ref(null)
+
+  const juzRefs = ref([])
+
+  const pageRefs = ref([])
+
+  const surahs = ref([])
+
+  const infoLoading = ref(true)
+
+  const infoError = ref('')
+
+  const selectedChapter = ref(null)
+
+  const arabicMap = ref({})
+
+  const translationMap = ref({})
+
+  const ayahLoading = ref(false)
+
+  const ayahError = ref('')
+
+  const surahDrawerOpen = ref(false)
+
+  const pendingScrollVerse = ref(null)
+
+  const activeSurah = computed(() => surahs.value.find(s => s.chapter === selectedChapter.value) || null)
+
+  const ayahs = computed(() => {
+    const verses = Object.keys(arabicMap.value)
+      .map(Number)
+      .sort((a, b) => a - b)
+    return verses.map(verse => {
+      const arabic = arabicMap.value[verse] || ''
+      return {
+        verse,
+        arabic,
+        words: splitAyahWords(arabic),
+        translation: translationMap.value[verse] || '',
+      }
+    })
+  })
+
+  const filteredSurahs = computed(() => surahs.value)
+
+  function verseCount(s) {
+    if (Array.isArray(s.verses)) return s.verses.length
+    return s.verses || ''
+  }
+
+  function chapterToMap(payload) {
+    const list = payload?.chapter || []
+    const map = {}
+    for (const row of list) {
+      map[row.verse] = row.text
+    }
+    return map
+  }
+
+  function goSurah(delta) {
+    const next = Number(selectedChapter.value) + delta
+    if (next < 1 || next > 114) return
+    selectChapter(next)
+  }
+
+  function goJuz() {
+    const n = Number(jumpJuz.value)
+    if (!n || n < 1 || n > 30) return
+    const chapter = chapterForJuz(juzRefs.value, n)
+    if (chapter) selectChapter(chapter)
+  }
+
+  function goPage() {
+    const n = Number(jumpPage.value)
+    if (!n || n < 1 || n > 604) return
+    const chapter = chapterForPage(pageRefs.value, n)
+    if (chapter) selectChapter(chapter)
+  }
+
+  async function loadInfo() {
+    infoLoading.value = true
+    infoError.value = ''
+    try {
+      const data = await quranApi.getInfo()
+      surahs.value = data.chapters || []
+      juzRefs.value = data.juzs?.references || []
+      pageRefs.value = data.pages?.references || []
+
+      const qSurah = Number(route.query.surah)
+      const qAyah = Number(route.query.ayah)
+      const saved = loadSavedPosition()
+
+      if (qSurah >= 1 && qSurah <= 114) {
+        selectedChapter.value = qSurah
+        if (qAyah >= 1) pendingScrollVerse.value = qAyah
+      } else if (saved) {
+        selectedChapter.value = saved.chapter
+        pendingScrollVerse.value = saved.verse
+      } else if (surahs.value.length) {
+        selectedChapter.value = surahs.value[0].chapter
+      }
+    } catch {
+      infoError.value = t('quran.loadError')
+    } finally {
+      infoLoading.value = false
+    }
+  }
+
+  let ayahRequest = 0
+
+  async function loadAyahs() {
+    const chapter = selectedChapter.value
+    if (!chapter) return
+    const request = ++ayahRequest
+    const isCurrent = () => request === ayahRequest && selectedChapter.value === chapter
+    stopAudio()
+    chapterTiming.value = null
+    tafsirMap.value = {}
+    ayahLoading.value = true
+    ayahError.value = ''
+    try {
+      const requests = [
+        quranApi.getChapter(QURAN_EDITIONS.ar.id, chapter),
+      ]
+      if (showTranslation.value) {
+        const edition = QURAN_EDITIONS[translationLang.value] || QURAN_EDITIONS.en
+        requests.push(quranApi.getChapter(edition.id, chapter))
+      }
+      const [ar, tr] = await Promise.all(requests)
+      if (!isCurrent()) return
+      arabicMap.value = chapterToMap(ar)
+      translationMap.value = tr ? chapterToMap(tr) : {}
+
+      if (modes.wordSync && modes.player) {
+        ensureChapterTiming()
+      }
+
+      const scrollTo = pendingScrollVerse.value
+      pendingScrollVerse.value = null
+      if (scrollTo) {
+        await nextTick()
+        if (!isCurrent()) return
+        scrollToVerse(scrollTo)
+        savePosition(chapter, scrollTo)
+        if (modes.tafsir) loadTafsir(scrollTo)
+      } else {
+        savePosition(chapter, 1)
+        if (modes.tafsir) loadTafsir(1)
+      }
+    } catch {
+      if (!isCurrent()) return
+      ayahError.value = t('quran.loadError')
+      arabicMap.value = {}
+      translationMap.value = {}
+    } finally {
+      if (request === ayahRequest) ayahLoading.value = false
+    }
+  }
+
+  function selectChapter(n) {
+    selectedChapter.value = n
+    if (experience.value === 'read' && readView.value === 'mushaf') mushafPage.value = firstPageOfChapter(pageRefs.value, n)
+    surahDrawerOpen.value = false
+    jumpJuz.value = null
+    jumpPage.value = null
+    syncShareQuery(1)
+  }
+
+  return {
+    READ_VIEWS,
+    readView,
+    quranArSize,
+    quranSizeClass,
+    mushafPage,
+    setReadView,
+    stepQuranSize,
+    setMushafPage,
+    onSurahTouchStart,
+    onSurahTouchEnd,
+    jumpJuz,
+    jumpPage,
+    juzRefs,
+    pageRefs,
+    surahs,
+    infoLoading,
+    infoError,
+    selectedChapter,
+    ayahLoading,
+    ayahError,
+    surahDrawerOpen,
+    verseCount,
+    activeSurah,
+    ayahs,
+    filteredSurahs,
+    goSurah,
+    goJuz,
+    goPage,
+    loadInfo,
+    loadAyahs,
+    selectChapter,
+  }
+}
