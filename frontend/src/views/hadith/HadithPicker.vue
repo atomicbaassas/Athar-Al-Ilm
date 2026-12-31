@@ -1,9 +1,9 @@
 <!-- Topic filter. On screens without the side panel it also switches between books and topics. -->
 <template>
-  <label class="shrink-0">
+  <label class="min-w-0">
     <span class="sr-only">{{ t('hadith.categories') }}</span>
     <select
-      class="athar-control !w-32 sm:!w-56 lg:!w-full truncate text-sm font-semibold"
+      class="athar-control truncate"
       data-testid="hadith-picker"
       :value="modelValue"
       @change="emit('pick', $event.target.value)"

@@ -1,47 +1,32 @@
-<!-- One book in the books list: cover, name, Arabic name and narration count. -->
+<!-- One book in the books list: its shelf colour, name and narration count. -->
 <template>
   <button
     type="button"
-    class="flex w-full items-center gap-3 rounded-xl border p-3 text-start text-sm touch-manipulation transition-colors"
-    :class="selected
-      ? 'border-heading bg-highlight text-on-highlight font-semibold'
-      : 'border-divider bg-card text-heading hover:border-field lg:border-transparent'"
+    class="flex min-h-[60px] w-full items-center gap-4 pe-3.5 text-start touch-manipulation"
+    :class="selected ? 'bg-panel' : ''"
     :aria-current="selected ? 'true' : undefined"
     @click="emit('select', book.key)"
   >
-    <img
-      v-if="!failed"
-      :src="bookCoverSrc(book.key)"
-      alt=""
-      width="44"
-      height="66"
-      loading="lazy"
-      decoding="async"
-      class="h-[66px] w-11 shrink-0 rounded-md border border-divider object-cover"
-      @error="failed = true"
-    />
-    <BrandCover v-else variant="thumb" icon="pi-book" :seed="book.key" :step="step" />
-    <span class="flex min-w-0 flex-1 flex-col gap-1">
-      <span class="block truncate leading-6" :lang="language === 'ar' ? 'ar' : undefined"><bdi>{{ bookName(book, language) }}</bdi></span>
-      <span v-if="count ?? book.total_hadiths" class="block text-xs font-normal leading-5 tabular-nums text-body">
-        {{ count ?? book.total_hadiths }} {{ t('hadith.narrations', {}, { locale: language }) }}
-      </span>
+    <span class="dock-grow w-3.5 shrink-0 self-stretch" aria-hidden="true" :style="{ background: bar }" />
+    <span class="dock-follow min-w-0 flex-1 font-medium text-heading" :lang="language === 'ar' ? 'ar' : undefined"><bdi>{{ bookName(book, language) }}</bdi></span>
+    <span v-if="total != null" class="tabular-nums">
+      {{ Number(total).toLocaleString('en-US') }} <span class="sr-only">{{ t('hadith.narrations', {}, { locale: language }) }}</span>
     </span>
   </button>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import BrandCover from '@/components/common/BrandCover.vue'
-import { bookCoverSrc } from './bookCovers.js'
+import { useTheme } from '@/composables/useTheme'
+import { BOOK_COLOURS } from './bookColours.js'
 import { bookName } from './citations.js'
 
 const { t } = useI18n({ useScope: 'global' })
+const { theme } = useTheme()
 
-defineProps({
+const props = defineProps({
   book: { type: Object, required: true },
-  step: { type: Number, default: 0 },
   // Set when a topic filter narrows the book.
   count: { type: Number, default: null },
   selected: { type: Boolean, default: false },
@@ -50,5 +35,9 @@ defineProps({
 
 const emit = defineEmits(['select'])
 
-const failed = ref(false)
+const total = computed(() => props.count ?? props.book.total_hadiths)
+const bar = computed(() => {
+  const colour = BOOK_COLOURS[props.book.key]
+  return (theme.value === 'dark' && colour?.darkBg) || colour?.bg
+})
 </script>

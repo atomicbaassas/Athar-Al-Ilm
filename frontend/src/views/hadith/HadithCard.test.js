@@ -34,7 +34,7 @@ describe('HadithCard', () => {
     expect(wrapper.get('[lang="ar"]').attributes('dir')).toBe('rtl')
     expect(wrapper.get('details').element.open).toBe(false)
     expect(wrapper.get('details').text()).toContain(EXPLANATION)
-    expect(wrapper.get('h3').text()).toBe('HadeethEnc no. 5907')
+    expect(wrapper.get('h2').text()).toBe('HadeethEnc no. 5907')
     expect(wrapper.get('header span').text()).toBe('Authentic')
     expect(wrapper.get('dd').text()).toBe('Agreed upon')
   })
