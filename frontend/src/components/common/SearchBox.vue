@@ -7,7 +7,7 @@
       type="search"
       :aria-label="label"
       :placeholder="placeholder || label"
-      class="min-w-0 flex-1 border-0 bg-transparent text-heading outline-none"
+      class="min-w-0 flex-1 border-0 bg-transparent px-0.5 text-heading outline-none"
     >
     <slot />
   </label>

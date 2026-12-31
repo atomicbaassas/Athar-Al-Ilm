@@ -70,7 +70,8 @@
   }
   .title-band--tabs { padding-bottom: 0; }
   @media (min-width: 1161px) {
-    .title-band { min-height: 240px; padding-top: 60px; padding-bottom: 0; display: flex; flex-direction: column; }
+    .title-band { min-height: 240px; padding-top: 60px; padding-bottom: 44px; display: flex; flex-direction: column; }
+    .title-band--tabs { padding-bottom: 0; }
   }
 
   /* Covers: navy, marigold, coral, in turn. */
@@ -130,7 +131,7 @@ select:disabled {
   #athar-app a:not([class]):hover { @apply text-link-hover; }
 
   :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
-  ::placeholder { color: rgb(var(--body) / 0.8); opacity: 1; }
+  input::placeholder, textarea::placeholder { color: rgb(var(--body) / 0.8); opacity: 1; }
 
   /* Arabic Quran/hadith content — Al Majeed Quranic, always RTL */
   .arabic-text {
