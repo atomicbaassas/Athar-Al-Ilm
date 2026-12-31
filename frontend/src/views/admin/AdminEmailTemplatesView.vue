@@ -2,122 +2,111 @@
   <!-- Pattern: List / Index -->
   <PageShell class="space-y-8" width="list">
 
-    <!-- ── LIST MODE ─────────────────────────────────────────────── -->
-    <template v-if="!editing">
-      <AdminPageHeader :title="t('admin.emailTemplates.title')" :description="t('admin.emailTemplates.description')">
-        <template #actions>
-          <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            {{ t('admin.emailTemplates.new') }}
-          </button>
-        </template>
-      </AdminPageHeader>
-
-      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
-
-      <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 3" :key="n" class="bg-panel rounded-xl h-16" />
-      </div>
-
-      <EmptyState
-        v-else-if="items.length === 0"
-        :title="t('admin.emailTemplates.emptyTitle')"
-        :description="t('admin.emailTemplates.emptyText')"
-      >
-        <template #action>
-          <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
-            {{ t('admin.emailTemplates.create') }}
-          </button>
-        </template>
-      </EmptyState>
-
-      <div v-else class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm divide-y divide-divider">
-        <button v-for="tpl in items" :key="tpl.id" @click="startEdit(tpl)"
-          class="w-full text-start px-5 py-4 hover:bg-page transition-colors flex items-center justify-between gap-4">
-          <div class="min-w-0 flex items-center gap-2.5">
-            <div class="min-w-0">
-              <p class="font-medium text-heading truncate">{{ tpl.name }}</p>
-              <p class="text-xs text-quiet truncate">{{ tpl.subject || t('admin.emailTemplates.noSubject') }}</p>
-            </div>
-            <span v-if="tpl.slug" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-panel text-heading">{{ t('admin.emailTemplates.system') }}</span>
-            <span v-if="tpl.slug && !tpl.is_active" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-panel text-quiet">{{ t('admin.emailTemplates.inactiveFallback') }}</span>
-          </div>
-          <svg class="icon-dir w-4 h-4 text-quiet shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    <AdminPageHeader :title="t('admin.emailTemplates.title')" :description="t('admin.emailTemplates.description')">
+      <template #actions>
+        <button type="button" class="athar-btn-primary" @click="startNew">
+          <i class="pi pi-plus" aria-hidden="true" />{{ t('admin.emailTemplates.new') }}
         </button>
-      </div>
-    </template>
+      </template>
+    </AdminPageHeader>
 
-    <!-- ── EDIT MODE ─────────────────────────────────────────────── -->
-    <template v-else>
-      <AdminPageHeader :title="form.id ? t('admin.emailTemplates.edit') : t('admin.emailTemplates.new')">
-        <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-heading">{{ t('admin.common.saved') }} ✓</span>
-          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
-          <button v-if="form.id" type="button" @click="deleteTarget = { id: form.id, name: form.name }"
-            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">{{ t('admin.common.delete') }}</button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="saving" @click="save" class="athar-btn-primary">
-            {{ saving ? t('admin.common.saving') : (form.id ? t('admin.common.save') : t('admin.common.create')) }}
-          </button>
+    <AdminList
+      :count="items.length"
+      :loading="loading"
+      :error="error"
+      :empty-title="t('admin.emailTemplates.emptyTitle')"
+      :empty-text="t('admin.emailTemplates.emptyText')"
+    >
+      <template #empty>
+        <button type="button" class="athar-btn-primary" @click="startNew">{{ t('admin.emailTemplates.create') }}</button>
+      </template>
+      <AdminRow v-for="tpl in items" :key="tpl.id" :title="tpl.name" :subtitle="tpl.subject || t('admin.emailTemplates.noSubject')" @open="startEdit(tpl)">
+        <template #badges>
+          <AdminPill v-if="tpl.slug">{{ t('admin.emailTemplates.system') }}</AdminPill>
+          <AdminPill v-if="tpl.slug && !tpl.is_active" tone="note">{{ t('admin.emailTemplates.inactiveFallback') }}</AdminPill>
         </template>
-      </AdminPageHeader>
+        <template #menu>
+          <AdminMenuItem icon="pi-pencil" @click="startEdit(tpl)">{{ t('admin.common.edit') }}</AdminMenuItem>
+          <AdminMenuItem icon="pi-trash" danger @click="deleteTarget = tpl">{{ t('admin.common.delete') }}</AdminMenuItem>
+        </template>
+      </AdminRow>
+    </AdminList>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="space-y-4">
-          <div class="athar-card space-y-3">
-            <div v-if="form.slug" class="flex items-center gap-2 bg-panel border border-divider text-heading text-xs px-3 py-2 rounded-xl">
-              <span class="font-semibold uppercase tracking-wide">{{ t('admin.emailTemplates.systemTemplate') }}</span>
-              <code class="font-mono" dir="ltr">{{ form.slug }}</code>
-              <span class="text-heading">{{ t('admin.emailTemplates.systemHint') }}</span>
-            </div>
-            <div>
-              <label for="emailtemplates-name" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.name') }} <span class="text-danger">*</span></label>
-              <input id="emailtemplates-name" v-model="form.name" type="text" :placeholder="t('admin.emailTemplates.namePlaceholder')"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            </div>
-            <div>
-              <label for="emailtemplates-subject" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.subject') }}</label>
-              <input id="emailtemplates-subject" v-model="form.subject" type="text" :placeholder="t('admin.emailTemplates.subjectPlaceholder')"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            </div>
-            <div v-if="form.slug" class="flex items-center gap-2">
-              <input id="is_active" v-model="form.is_active" type="checkbox" class="accent-navy" />
-              <label for="is_active" class="text-sm text-body">{{ t('admin.emailTemplates.activeHint') }}</label>
-            </div>
+    <AppDialog
+      v-if="editing"
+      ref="dialog"
+      size="xl"
+      :title="form.id ? t('admin.emailTemplates.edit') : t('admin.emailTemplates.new')"
+      :close-label="t('admin.common.close')"
+      :guard="guard"
+      @close="editing = false"
+    >
+      <template #status>
+        <span v-if="saved" role="status" class="text-sm font-medium text-heading">{{ t('admin.common.saved') }}</span>
+      </template>
 
-            <!-- Merge-tag palette — copy to clipboard, scoped to this template's slug -->
-            <div>
-              <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailTemplates.tags') }}</label>
-              <div class="flex flex-wrap gap-1.5">
-                <button v-for="tag in availableTags" :key="tag" type="button" @click="copyTag(tag)" dir="ltr"
-                  class="px-2 py-1 rounded-full bg-panel hover:bg-navy/10 hover:text-navy font-mono text-xs transition-colors">
-                  {{ tagLabel(tag) }}
-                </button>
-              </div>
-              <p v-if="copiedTag" class="text-xs text-heading mt-1">{{ t('admin.emailTemplates.copied', { tag: tagLabel(copiedTag) }) }}</p>
-              <p v-else class="text-xs text-quiet mt-1">{{ t('admin.emailTemplates.tagHint') }}</p>
-            </div>
+      <div class="grid grid-cols-1 gap-7 lg:grid-cols-2">
+        <div class="min-w-0 space-y-5">
+          <div v-if="form.slug" class="flex flex-wrap items-center gap-2 bg-panel text-heading text-xs px-3 py-2 rounded-lg">
+            <span class="font-semibold uppercase tracking-wide">{{ t('admin.emailTemplates.systemTemplate') }}</span>
+            <code class="font-mono" dir="ltr">{{ form.slug }}</code>
+            <span class="text-heading">{{ t('admin.emailTemplates.systemHint') }}</span>
+          </div>
+          <div>
+            <label for="emailtemplates-name" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.name') }} <span class="text-danger">*</span></label>
+            <input id="emailtemplates-name" v-model="form.name" type="text" :placeholder="t('admin.emailTemplates.namePlaceholder')" class="athar-control" />
+          </div>
+          <div>
+            <label for="emailtemplates-subject" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.subject') }}</label>
+            <input id="emailtemplates-subject" v-model="form.subject" type="text" :placeholder="t('admin.emailTemplates.subjectPlaceholder')" class="athar-control" />
+          </div>
+          <div v-if="form.slug" class="flex min-h-11 items-center gap-2">
+            <input id="is_active" v-model="form.is_active" type="checkbox" class="accent-navy" />
+            <label for="is_active" class="text-sm text-body">{{ t('admin.emailTemplates.activeHint') }}</label>
+          </div>
 
-            <div>
-              <label for="emailtemplates-html-body" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailTemplates.content') }}</label>
-              <EmailBlockEditor v-if="features.isEnabled('email_template_editor')" v-model="form.content_blocks" @error="formError = $event" />
-              <template v-else>
-                <textarea id="emailtemplates-html-body" v-model="form.html_body" rows="16" spellcheck="false" dir="ltr"
-                  :placeholder="`<h1>${t('admin.emailTemplates.htmlHeading')}</h1><p>${t('admin.emailTemplates.htmlText')}</p>`"
-                  class="w-full border border-divider rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y" />
-                <p class="text-xs text-quiet mt-1">{{ t('admin.emailTemplates.rawHint') }}</p>
-              </template>
+          <!-- Merge-tag palette — copy to clipboard, scoped to this template's slug -->
+          <div>
+            <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailTemplates.tags') }}</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button v-for="tag in availableTags" :key="tag" type="button" @click="copyTag(tag)" dir="ltr"
+                class="min-h-11 px-3 rounded-full bg-panel hover:bg-navy/10 hover:text-navy font-mono text-xs transition-colors">
+                {{ tagLabel(tag) }}
+              </button>
+            </div>
+            <p v-if="copiedTag" class="text-xs text-heading mt-1">{{ t('admin.emailTemplates.copied', { tag: tagLabel(copiedTag) }) }}</p>
+            <p v-else class="text-xs text-quiet mt-1">{{ t('admin.emailTemplates.tagHint') }}</p>
+          </div>
+
+          <div>
+            <label for="emailtemplates-html-body" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailTemplates.content') }}</label>
+            <EmailBlockEditor v-if="features.isEnabled('email_template_editor')" v-model="form.content_blocks" @error="formError = $event" />
+            <template v-else>
+              <textarea id="emailtemplates-html-body" v-model="form.html_body" rows="16" spellcheck="false" dir="ltr"
+                :placeholder="`<h1>${t('admin.emailTemplates.htmlHeading')}</h1><p>${t('admin.emailTemplates.htmlText')}</p>`"
+                class="athar-control py-3 font-mono text-xs resize-y" />
+              <p class="text-xs text-quiet mt-1">{{ t('admin.emailTemplates.rawHint') }}</p>
+            </template>
+          </div>
+        </div>
+
+        <div class="min-w-0 space-y-5 lg:border-s lg:border-divider lg:ps-7">
+          <!-- Preview — rendered in a sandboxed iframe (scripts disabled, isolated
+               origin) so authored HTML can never run JS in the admin's session. -->
+          <div class="space-y-1.5">
+            <p class="text-sm font-medium text-body">{{ t('admin.common.preview') }} <span class="text-quiet font-normal">{{ t('admin.emailTemplates.sampleData') }}</span></p>
+            <div class="border border-divider rounded-lg overflow-hidden">
+              <iframe :srcdoc="previewDoc" sandbox="" :title="t('admin.emailTemplates.previewTitle')"
+                class="w-full h-[28rem] border-0 bg-white" />
             </div>
           </div>
 
           <!-- Send a single test email of the current content -->
-          <div class="bg-white border border-divider rounded-2xl p-4 shadow-sm">
-            <p class="text-sm font-medium text-body mb-2">{{ t('admin.emailTemplates.sendATest') }}</p>
+          <div class="border-t border-divider pt-5">
+            <p class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailTemplates.sendATest') }}</p>
             <div class="flex gap-2">
-              <input :aria-label="t('admin.emailTemplates.sendTestTo')" v-model="testEmail" type="email" dir="ltr" :placeholder="t('admin.emailTemplates.emailPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              <button :disabled="testing || !testEmail" @click="doTest"
-                class="bg-panel hover:bg-divider disabled:opacity-50 text-body text-sm font-medium px-3 py-2 rounded-xl transition-colors whitespace-nowrap min-h-11">
+              <input :aria-label="t('admin.emailTemplates.sendTestTo')" v-model="testEmail" type="email" dir="ltr" :placeholder="t('admin.emailTemplates.emailPlaceholder')" class="athar-control min-w-0 flex-1" />
+              <button type="button" :disabled="testing || !testEmail" @click="doTest" class="athar-btn-secondary">
                 {{ testing ? t('admin.emailTemplates.sending') : t('admin.emailTemplates.sendTest') }}
               </button>
             </div>
@@ -125,48 +114,41 @@
             <p class="text-xs text-quiet mt-1">{{ t('admin.emailTemplates.testHint') }}</p>
           </div>
         </div>
-
-        <!-- Preview — rendered in a sandboxed iframe (scripts disabled, isolated
-             origin) so authored HTML can never run JS in the admin's session. -->
-        <div class="space-y-2">
-          <p class="text-sm font-medium text-body">{{ t('admin.common.preview') }} <span class="text-quiet font-normal">{{ t('admin.emailTemplates.sampleData') }}</span></p>
-          <div class="bg-white border border-divider rounded-2xl shadow-sm overflow-hidden">
-            <iframe :srcdoc="previewDoc" sandbox="" :title="t('admin.emailTemplates.previewTitle')"
-              class="w-full h-[28rem] border-0 bg-white" />
-          </div>
-        </div>
       </div>
-    </template>
 
-    <!-- Delete modal -->
-    <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.emailTemplates.deleteTitle') }}</h3>
-        <i18n-t keypath="admin.emailTemplates.deleteBody" tag="p" class="text-sm text-quiet mb-5">
-          <template #name><strong>{{ deleteTarget.name }}</strong></template>
-        </i18n-t>
-        <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
-          </button>
-        </div>
-      </div>
-    </div>
+      <template #actions="{ close }">
+        <p v-if="formError" role="alert" class="me-auto text-sm text-danger">{{ formError }}</p>
+        <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+        <button type="button" :disabled="saving" @click="save" class="athar-btn-primary">
+          {{ saving ? t('admin.common.saving') : (form.id ? t('admin.common.save') : t('admin.common.create')) }}
+        </button>
+      </template>
+    </AppDialog>
+
+    <ConfirmDelete v-if="deleteTarget" :title="t('admin.emailTemplates.deleteTitle')" :busy="deleting" @close="deleteTarget = null" @confirm="doDelete">
+      <i18n-t keypath="admin.emailTemplates.deleteBody" tag="p" scope="global">
+        <template #name><strong>{{ deleteTarget.name }}</strong></template>
+      </i18n-t>
+    </ConfirmDelete>
 
   </PageShell>
 </template>
 
 <script setup>
+import AdminList from '@/components/admin/AdminList.vue'
+import AdminRow from '@/components/admin/AdminRow.vue'
+import AdminPill from '@/components/admin/AdminPill.vue'
+import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
+import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminApi } from '@/api/admin'
 import { useFeaturesStore } from '@/stores/features'
 import EmailBlockEditor from '@/components/blocks/EmailBlockEditor.vue'
 import { MERGE_TAG_CATALOGUE } from '@/components/blocks/emailBlockKit'
-import EmptyState from '@/components/common/EmptyState.vue'
 
 const features = useFeaturesStore()
 const { t } = useI18n()
@@ -175,7 +157,8 @@ const items = ref([])
 const loading = ref(true)
 const error = ref('')
 
-const editing = ref(null)
+const editing = ref(false)
+const dialog = ref(null)
 const form = reactive({ id: null, name: '', slug: '', subject: '', html_body: '', content_blocks: [], is_active: true })
 const saving = ref(false)
 const saved = ref(false)
@@ -190,6 +173,12 @@ const testMsg = ref('')
 const testOk = ref(false)
 
 const copiedTag = ref('')
+
+// Mapped like the payload: the block editor adds its own list keys, which are not edits.
+const guard = computed(() => ({
+  name: form.name, subject: form.subject, is_active: form.is_active, html_body: form.html_body,
+  content_blocks: form.content_blocks.map(b => ({ type: b.type, body: b.body })),
+}))
 
 const availableTags = computed(() => {
   const scope = form.slug && MERGE_TAG_CATALOGUE[form.slug] ? form.slug : 'automation'
@@ -253,6 +242,7 @@ watch(() => [form.content_blocks, form.html_body], () => {
 
 async function load() {
   loading.value = true
+  error.value = ''
   try {
     items.value = await adminApi.listEmailTemplates()
   } catch {
@@ -269,7 +259,7 @@ function startNew() {
 }
 
 async function startEdit(row) {
-  formError.value = ''; saved.value = false
+  formError.value = ''; saved.value = false; error.value = ''
   try {
     const tpl = await adminApi.getEmailTemplate(row.id)
     Object.assign(form, {
@@ -300,6 +290,8 @@ async function save() {
     form.html_body = tpl.html_body
     saved.value = true
     setTimeout(() => { saved.value = false }, 2500)
+    await nextTick()
+    dialog.value?.markClean()
     await load()
   } catch (e) {
     formError.value = e?.response?.data?.name || e?.response?.data?.content_blocks || t('admin.emailTemplates.saveError')
@@ -335,7 +327,6 @@ async function doDelete() {
   deleting.value = true
   try {
     await adminApi.deleteEmailTemplate(deleteTarget.value.id)
-    if (form.id === deleteTarget.value.id) editing.value = null
     deleteTarget.value = null
     await load()
   } catch {
