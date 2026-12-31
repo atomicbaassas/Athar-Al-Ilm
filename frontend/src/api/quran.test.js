@@ -17,6 +17,7 @@ import {
   matchSpokenWords,
   practiceAdvanceAllowed,
   quranSharePath,
+  reciterHasTiming,
   resolveInitialModes,
   spanBoundsFromWordIndices,
   splitAyahWords,
@@ -40,8 +41,11 @@ describe('quran audio helpers', () => {
     expect(wordSyncReciters().length).toBeGreaterThanOrEqual(8)
     expect(wordSyncIdForReciter('Husary_128kbps')).toBe(6)
     expect(VERIFIED_WORD_SYNC_IDS).toEqual([2, 3, 4, 5, 6, 7, 9, 10, 97])
+    expect(getReciterById('Abdullah_Humeid').customTiming).toBe(true)
+    expect(reciterHasTiming(getReciterById('Abdullah_Humeid'))).toBe(true)
+    expect(wordSyncIdForReciter('Abdullah_Humeid')).toBe('Abdullah_Humeid')
     for (const r of wordSyncReciters()) {
-      expect(VERIFIED_WORD_SYNC_IDS).toContain(r.wordSyncId)
+      expect(r.customTiming || VERIFIED_WORD_SYNC_IDS.includes(r.wordSyncId)).toBe(true)
     }
   })
 

@@ -34,6 +34,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/athar/, '') || '/',
       },
+      '/media/lessons': {
+        target: process.env.VITE_MEDIA_TARGET || 'https://atharulilm.or.tz',
+        changeOrigin: true,
+      },
     },
   },
   // vite-ssg: prerender each public route to static HTML. Route list comes from

@@ -265,7 +265,7 @@ export function useQuranAudio(q) {
     savePosition(selectedChapter.value, target)
     syncShareQuery(target)
 
-    if (modes.wordSync) {
+    if (modes.wordSync || activeReciter.value.customTiming) {
       const timing = await ensureChapterTiming()
       if (stale()) return
       if (timing?.audioUrl) {
@@ -298,6 +298,11 @@ export function useQuranAudio(q) {
           isPlaying.value = false
           audioError.value = t('quran.audioError')
         }
+        return
+      }
+      if (activeReciter.value.customTiming) {
+        isPlaying.value = false
+        audioError.value = t('quran.audioError')
         return
       }
       usingChapterAudio.value = false
@@ -376,7 +381,7 @@ export function useQuranAudio(q) {
       scrollToVerse(hit.verse)
       if (modes.tafsir) loadTafsir(hit.verse)
     }
-    activeWordIndex.value = hit.wordIndex
+    activeWordIndex.value = modes.wordSync ? hit.wordIndex : null
   }
 
   function toggleAyah(verse) {

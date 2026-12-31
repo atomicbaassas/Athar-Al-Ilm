@@ -221,6 +221,7 @@ import {
   loadSavedTranslation,
   modesForExperience,
   QURAN_RECITERS,
+  reciterHasTiming,
   resolveInitialModes,
   saveExperience,
   saveModes,
@@ -383,7 +384,7 @@ function setExperience(exp) {
 
 function syncReciterForWordSync() {
   if (!modes.wordSync) return
-  if (!activeReciter.value.wordSyncId) {
+  if (!reciterHasTiming(activeReciter.value)) {
     reciterId.value = wordSyncReciters()[0]?.id || QURAN_RECITERS[0].id
     saveReciterId(reciterId.value)
   }

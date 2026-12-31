@@ -45,7 +45,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AtharLoader from '@/components/common/AtharLoader.vue'
-import { activeWordAt, quranApi, splitAyahWords, wordSyncReciters } from '@/api/quran'
+import { activeWordAt, quranApi, splitAyahWords, wordSyncIdForReciter, wordSyncReciters } from '@/api/quran'
 // Al-Fatihah 1:1-2 and its translations, copied byte for byte from the editions the reader loads.
 import verses from './verses.json'
 
@@ -53,6 +53,7 @@ const { t, locale } = useI18n({ useScope: 'global' })
 const reciters = wordSyncReciters()
 // The row has room for short names; the reader shows them in full.
 const SHORT = {
+  Abdullah_Humeid: 'Humeid',
   Abdul_Basit_Murattal_192kbps: 'Abdul Basit',
   'Abdurrahmaan_As-Sudais_192kbps': 'As-Sudais',
   'Abu_Bakr_Ash-Shaatree_128kbps': 'Ash-Shatri',
@@ -114,7 +115,7 @@ async function toggle() {
     if (!audio) {
       loading.value = true
       const reciter = reciters.find((r) => r.id === reciterId.value)
-      const timing = await quranApi.getChapterTiming(1, reciter.wordSyncId)
+      const timing = await quranApi.getChapterTiming(1, wordSyncIdForReciter(reciter))
       if (mine !== run) return
       timings = timing.verses.filter((v) => v.verse <= ayat.length)
       if (!timing.audioUrl || !timings.length) throw new Error('no timing')

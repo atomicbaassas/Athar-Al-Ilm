@@ -34,6 +34,15 @@ export const QURAN_RECITERS = [
     wordSyncId: WORD_SYNC_RECITER_ID,
   },
   {
+    id: 'Abdullah_Humeid',
+    label: 'Abdallah Humeid',
+    labelAr: 'عبد الله حميد',
+    base: '/media/lessons/quran-humeid/audio',
+    chapterAudioBase: '/media/lessons/quran-humeid/audio',
+    timingBase: '/media/lessons/quran-humeid/timings',
+    customTiming: true,
+  },
+  {
     id: 'Abdul_Basit_Murattal_192kbps',
     label: 'Abdul Basit (Murattal)',
     labelAr: 'عبد الباسط عبد الصمد',
@@ -208,12 +217,18 @@ export function getReciterById(id) {
 /** Quran.com chapter_reciter ids verified with segments=true (Al-Fatiha). */
 export const VERIFIED_WORD_SYNC_IDS = [2, 3, 4, 5, 6, 7, 9, 10, 97]
 
+export function reciterHasTiming(reciter) {
+  const r = typeof reciter === 'string' ? getReciterById(reciter) : reciter
+  return Boolean(r?.customTiming) || VERIFIED_WORD_SYNC_IDS.includes(Number(r?.wordSyncId))
+}
+
 export function wordSyncReciters() {
-  return QURAN_RECITERS.filter(r => VERIFIED_WORD_SYNC_IDS.includes(Number(r.wordSyncId)))
+  return QURAN_RECITERS.filter(r => reciterHasTiming(r))
 }
 
 export function wordSyncIdForReciter(reciter) {
   const r = typeof reciter === 'string' ? getReciterById(reciter) : (reciter || QURAN_RECITERS[0])
+  if (r?.customTiming) return r.id
   return Number(r?.wordSyncId) || WORD_SYNC_RECITER_ID
 }
 
@@ -596,6 +611,23 @@ export const quranApi = {
    * @returns {{ audioUrl, durationMs, verses: Array<{verse, timestampFrom, timestampTo, segments}> }}
    */
   async getChapterTiming(chapter, reciterId = WORD_SYNC_RECITER_ID) {
+    const custom = QURAN_RECITERS.find(r => r.id === reciterId && r.customTiming)
+    if (custom) {
+      const c = String(Number(chapter)).padStart(3, '0')
+      const res = await fetch(`${custom.timingBase}/${c}.json`)
+      if (!res.ok) throw new Error(`Quran timing ${res.status}`)
+      const data = await res.json()
+      return {
+        audioUrl: `${custom.chapterAudioBase}/${c}.opus`,
+        durationMs: Number(data.durationMs) || 0,
+        verses: (data.verses || []).map(row => ({
+          verse: Number(row.verse),
+          timestampFrom: Number(row.timestampFrom) || 0,
+          timestampTo: Number(row.timestampTo) || 0,
+          segments: normalizeSegments(row.segments),
+        })).filter(v => v.verse >= 1),
+      }
+    }
     const data = await gatewayGet(
       GATEWAY_QURANCOM,
       `/chapter_recitations/${Number(reciterId)}/${Number(chapter)}?segments=true`,
