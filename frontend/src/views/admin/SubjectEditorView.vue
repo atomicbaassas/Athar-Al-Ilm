@@ -1,46 +1,9 @@
 <template>
   <!-- Pattern: Form -->
-  <PageShell class="space-y-8" width="list">
-
-    <AdminPageHeader :title="t(isEdit ? 'admin.subjectEditor.editSubject' : 'admin.subjectEditor.newSubject')">
-      <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
-      </template>
-      <template #actions>
-        <button
-          type="button"
-          :aria-pressed="form.is_published"
-          @click="form.is_published = !form.is_published"
-          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
-        >
-          {{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}
-          <span
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-navy' : 'bg-field'"
-          >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
-            />
-          </span>
-        </button>
-        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          {{ t('admin.common.cancel') }}
-        </RouterLink>
-        <button
-          type="button"
-          :disabled="saving || !!loadError"
-          @click="save"
-          class="athar-btn-primary"
-        >
-          {{ t(saving ? 'admin.common.saving' : (isEdit ? 'admin.subjectEditor.saveChanges' : 'admin.subjectEditor.createSubject')) }}
-        </button>
-      </template>
-    </AdminPageHeader>
-
-    <div v-if="loadingSubject" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 bg-panel rounded-2xl h-64" />
-      <div class="bg-panel rounded-2xl h-48" />
+  <AppDialog size="xl" :title="t(isEdit ? 'admin.subjectEditor.editSubject' : 'admin.subjectEditor.newSubject')" :close-label="t('admin.common.close')" @close="emit('close')">
+    <div v-if="loadingSubject" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
+      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-[14px] bg-panel" />
     </div>
 
     <EmptyState
@@ -51,21 +14,17 @@
     </EmptyState>
 
     <form v-else @submit.prevent="save">
-      <div v-if="apiError" class="mb-6 bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
-        {{ apiError }}
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 gap-7 lg:grid-cols-3">
 
         <!-- Left: main fields -->
-        <div class="lg:col-span-2 athar-card space-y-3">
+        <div class="space-y-5 lg:col-span-2">
           <div>
             <label for="subject-track-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.track') }} <span class="text-danger">*</span></label>
             <select id="subject-track-slug"
               v-model="form.track_slug"
               required
               :disabled="isEdit"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
+              class="athar-control"
             >
               <option value="" disabled>{{ t('admin.subjectEditor.selectTrack') }}</option>
               <option v-for="track in tracks" :key="track.slug" :value="track.slug">{{ track.title }}</option>
@@ -79,7 +38,7 @@
               type="text"
               required
               :placeholder="t('admin.subjectEditor.titlePlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
               :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
@@ -96,7 +55,7 @@
                 type="text"
                 required
                 :placeholder="t('admin.subjectEditor.slugPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control flex-1 min-w-0 font-mono"
                 :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
@@ -104,7 +63,7 @@
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+                class="athar-btn-secondary shrink-0"
               >
                 {{ t('admin.subjectEditor.regenerate') }}
               </button>
@@ -118,27 +77,37 @@
               v-model="form.description"
               rows="4"
               :placeholder="t('admin.subjectEditor.descriptionPlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="athar-control py-3"
             />
           </div>
         </div>
 
         <!-- Right: metadata -->
-        <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
-          <div class="athar-card space-y-3">
+        <div class="space-y-5 lg:border-s lg:border-divider lg:ps-7">
+          <div class="flex min-h-11 items-center justify-between gap-3">
+            <p class="text-sm font-medium text-body">{{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}</p>
+            <button type="button" role="switch" :aria-checked="form.is_published" :aria-label="t('admin.common.published')" @click="form.is_published = !form.is_published"
+              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+              :class="form.is_published ? 'bg-navy' : 'bg-field'">
+              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
+            </button>
+          </div>
+
+          <div class="space-y-5">
             <div>
               <label for="subject-order" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.subjectEditor.displayOrder') }}</label>
               <input id="subject-order"
                 v-model.number="form.order"
                 type="number"
                 min="0"
-                class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control !w-32"
               />
             </div>
           </div>
 
           <!-- SEO -->
-          <div class="athar-card space-y-3">
+          <div class="space-y-5 border-t border-divider pt-5">
             <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
               <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
               {{ t('admin.subjectEditor.seoHeading') }}
@@ -152,7 +121,7 @@
                 type="text"
                 maxlength="70"
                 :placeholder="form.title || t('admin.subjectEditor.metaTitlePlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
               <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
                 {{ t('admin.subjectEditor.aimFor', { n: form.meta_title?.length || 0, max: 70, aim: 60 }) }}
@@ -166,7 +135,7 @@
                 rows="3"
                 maxlength="200"
                 :placeholder="form.description || t('admin.subjectEditor.metaDescriptionPlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+                class="athar-control py-3"
               />
               <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
                 {{ t('admin.subjectEditor.aimFor', { n: form.meta_description?.length || 0, max: 200, aim: 160 }) }}
@@ -180,7 +149,7 @@
                 type="url"
                 dir="ltr"
                 :placeholder="t('admin.subjectEditor.socialPlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
             </div>
           </div>
@@ -189,13 +158,19 @@
       </div>
     </form>
 
-  </PageShell>
+    <template #actions="{ close }">
+      <p v-if="apiError" role="alert" class="me-auto text-sm text-danger">{{ apiError }}</p>
+      <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+      <button type="button" class="athar-btn-primary" :disabled="saving || !!loadError" @click="save">
+        {{ t(saving ? 'admin.common.saving' : (isEdit ? 'admin.subjectEditor.saveChanges' : 'admin.subjectEditor.createSubject')) }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n'
-import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
-import PageShell from '@/components/common/PageShell.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
@@ -207,11 +182,13 @@ const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
+const emit = defineEmits(['saved', 'close'])
 
-const isEdit = computed(() => !!route.params.slug)
+const isEdit = computed(() => !!route.params.subject)
 
 const form = ref({
-  track_slug: route.query.track || '',
+  // Under a track page `slug` is the track's.
+  track_slug: route.params.slug || route.query.track || '',
   title: '',
   slug: '',
   description: '',
@@ -224,13 +201,13 @@ const form = ref({
 const tracks = ref([])
 const loadingSubject = ref(isEdit.value)
 const loadError = ref('')
-const storedSlug = ref(route.params.slug || '')
+const storedSlug = ref(route.params.subject || '')
 const saving = ref(false)
-const saved = ref(false)
 const apiError = ref('')
 const { errors: fieldErrors, required, onInput, clearAll } = useFieldErrors()
 const { markClean } = useUnsavedChanges(() => ({ form: form.value }))
 let slugWasEdited = false
+if (!isEdit.value) markClean() // a new form asks before dropping typed text too
 
 function slugify(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -249,7 +226,8 @@ function adoptSlug(newSlug) {
   const next = (newSlug || '').trim()
   if (!next || next === storedSlug.value) return
   storedSlug.value = next
-  router.replace({ name: 'admin-subject-edit', params: { slug: next } })
+  const name = route.name === 'admin-subject-new' ? 'admin-subject-edit' : route.name
+  return router.replace({ name, params: { ...route.params, subject: next } })
 }
 
 function validateTitle() {
@@ -274,7 +252,6 @@ async function save() {
   validateTitle()
   validateSlug()
   if (fieldErrors.title || fieldErrors.slug) return
-  saved.value = false
   saving.value = true
   try {
     if (isEdit.value) {
@@ -289,16 +266,16 @@ async function save() {
         og_image: form.value.og_image,
       })
       markClean()
-      adoptSlug(form.value.slug)
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
+      await adoptSlug(form.value.slug)
+      emit('saved', storedSlug.value)
+      emit('close')
     } else {
       const created = await adminApi.createSubject({ ...form.value, order: numberOrUndefined(form.value.order) })
       slugWasEdited = true
       markClean()
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
-      adoptSlug(created?.slug)
+      await adoptSlug(created?.slug)
+      emit('saved', storedSlug.value)
+      emit('close')
     }
   } catch (e) {
     const data = e.response?.data

@@ -1,46 +1,9 @@
 <template>
   <!-- Pattern: Form -->
-  <PageShell class="space-y-8" width="list">
-
-    <AdminPageHeader :title="t(isEdit ? 'admin.trackEditor.editTrack' : 'admin.trackEditor.newTrack')">
-      <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
-      </template>
-      <template #actions>
-        <button
-          type="button"
-          :aria-pressed="form.is_published"
-          @click="form.is_published = !form.is_published"
-          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
-        >
-          {{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}
-          <span
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-navy' : 'bg-field'"
-          >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
-            />
-          </span>
-        </button>
-        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          {{ t('admin.common.cancel') }}
-        </RouterLink>
-        <button
-          type="button"
-          :disabled="saving || !!loadError"
-          @click="save"
-          class="athar-btn-primary"
-        >
-          {{ t(saving ? 'admin.common.saving' : (isEdit ? 'admin.trackEditor.saveChanges' : 'admin.trackEditor.createTrack')) }}
-        </button>
-      </template>
-    </AdminPageHeader>
-
-    <div v-if="loadingTrack" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 bg-panel rounded-2xl h-64" />
-      <div class="bg-panel rounded-2xl h-48" />
+  <AppDialog size="xl" :title="t(isEdit ? 'admin.trackEditor.editTrack' : 'admin.trackEditor.newTrack')" :close-label="t('admin.common.close')" @close="emit('close')">
+    <div v-if="loadingTrack" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
+      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-[14px] bg-panel" />
     </div>
 
     <EmptyState
@@ -50,14 +13,10 @@
     />
 
     <form v-else @submit.prevent="save">
-      <div v-if="apiError" class="mb-6 bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
-        {{ apiError }}
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 gap-7 lg:grid-cols-3">
 
         <!-- Left: main fields -->
-        <div class="lg:col-span-2 athar-card space-y-3">
+        <div class="space-y-5 lg:col-span-2">
           <div>
             <label for="track-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
             <input id="track-title"
@@ -65,7 +24,7 @@
               type="text"
               required
               :placeholder="t('admin.trackEditor.titlePlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
               :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
@@ -82,7 +41,7 @@
                 type="text"
                 required
                 :placeholder="t('admin.trackEditor.slugPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control flex-1 min-w-0 font-mono"
                 :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
@@ -90,7 +49,7 @@
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+                class="athar-btn-secondary shrink-0"
               >
                 {{ t('admin.trackEditor.regenerate') }}
               </button>
@@ -104,14 +63,24 @@
               v-model="form.description"
               rows="4"
               :placeholder="t('admin.trackEditor.descriptionPlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="athar-control py-3"
             />
           </div>
         </div>
 
         <!-- Right: metadata + thumbnail -->
-        <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
-          <div class="athar-card space-y-3">
+        <div class="space-y-5 lg:border-s lg:border-divider lg:ps-7">
+          <div class="flex min-h-11 items-center justify-between gap-3">
+            <p class="text-sm font-medium text-body">{{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}</p>
+            <button type="button" role="switch" :aria-checked="form.is_published" :aria-label="t('admin.common.published')" @click="form.is_published = !form.is_published"
+              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+              :class="form.is_published ? 'bg-navy' : 'bg-field'">
+              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
+            </button>
+          </div>
+
+          <div class="space-y-5">
             <div v-if="features.isEnabled('learn_page_media')">
               <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.trackEditor.thumbnail') }}</label>
               <img
@@ -123,7 +92,7 @@
               <div v-else class="mb-2 rounded-xl aspect-video bg-page border border-divider flex items-center justify-center">
                 <span class="text-xs text-quiet">{{ t('admin.common.preview') }}</span>
               </div>
-              <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
+              <label class="inline-flex min-h-11 items-center text-xs font-medium text-navy hover:underline cursor-pointer">
                 {{ t(uploading ? 'admin.trackEditor.uploading' : 'admin.trackEditor.uploadImage') }}
                 <input type="file" accept="image/*" class="hidden" @change="onThumbnailUpload" :disabled="uploading" />
               </label>
@@ -135,7 +104,7 @@
                 type="url"
                 dir="ltr"
                 placeholder="https://…"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
               <img
                 v-if="thumbnailValid"
@@ -154,7 +123,7 @@
                 v-model.number="form.order"
                 type="number"
                 min="0"
-                class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control !w-32"
               />
             </div>
 
@@ -163,7 +132,7 @@
               <select id="track-category-slug"
                 v-model="form.category_slug"
                 @change="form.level_slug = ''"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               >
                 <option value="">{{ t('admin.trackEditor.noCategory') }}</option>
                 <option v-for="c in categories" :key="c.slug" :value="c.slug">{{ c.title }}</option>
@@ -174,7 +143,7 @@
               <label for="track-level-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.trackEditor.level') }}</label>
               <select id="track-level-slug"
                 v-model="form.level_slug"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               >
                 <option value="">{{ t('admin.trackEditor.noLevel') }}</option>
                 <option v-for="l in selectedCategory.levels" :key="l.slug" :value="l.slug">{{ l.name }}</option>
@@ -183,7 +152,7 @@
           </div>
 
           <!-- Audience -->
-          <div class="athar-card">
+          <div class="border-t border-divider pt-5">
             <p class="text-sm font-medium text-body mb-1">{{ t('admin.trackEditor.audienceHeading') }}</p>
             <p class="text-xs text-quiet mb-3">{{ t('admin.trackEditor.audienceHint') }}</p>
             <div class="flex gap-2">
@@ -202,9 +171,9 @@
             <div v-if="form.audience === 'selected'" class="mt-3">
               <div v-if="form.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
                 <span v-for="uid in form.allowed_user_ids" :key="uid"
-                  class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-2.5 pe-1 py-1">
+                  class="inline-flex max-w-full items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-3">
                   {{ userLabel(uid) }}
-                  <button :aria-label="t('admin.trackEditor.removeUser')" @click="removeUser(uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
+                  <button type="button" :aria-label="t('admin.trackEditor.removeUser')" @click="removeUser(uid)" class="h-11 w-11 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                   </button>
                 </span>
@@ -212,11 +181,11 @@
               <div class="relative">
                 <input :aria-label="t('admin.trackEditor.searchUsers')" v-model="userSearch" @input="onUserSearch" type="text"
                   :placeholder="t('admin.trackEditor.searchUsersPlaceholder')"
-                  class="w-full border border-divider rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                  class="athar-control" />
                 <div v-if="userResults.length"
                   class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
-                  <button v-for="u in userResults" :key="u.id" @click="addUser(u)"
-                    class="w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
+                  <button v-for="u in userResults" :key="u.id" type="button" @click="addUser(u)"
+                    class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                     :class="form.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">
                     <span class="truncate">
                       <span class="text-heading">{{ u.full_name || u.username }}</span>
@@ -230,7 +199,7 @@
           </div>
 
           <!-- SEO -->
-          <div class="athar-card space-y-3">
+          <div class="space-y-5 border-t border-divider pt-5">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
@@ -246,7 +215,7 @@
                 type="text"
                 maxlength="70"
                 :placeholder="form.title || t('admin.trackEditor.metaTitlePlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
               <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
                 {{ t('admin.trackEditor.aimFor', { n: form.meta_title?.length || 0, max: 70, aim: 60 }) }}
@@ -260,7 +229,7 @@
                 rows="3"
                 maxlength="200"
                 :placeholder="form.description || t('admin.trackEditor.metaDescriptionPlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+                class="athar-control py-3"
               />
               <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
                 {{ t('admin.trackEditor.aimFor', { n: form.meta_description?.length || 0, max: 200, aim: 160 }) }}
@@ -274,7 +243,7 @@
                 type="url"
                 dir="ltr"
                 :placeholder="form.thumbnail_url || t('admin.trackEditor.socialPlaceholder')"
-                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
               <p class="text-xs text-quiet mt-1">{{ t('admin.trackEditor.socialHint') }}</p>
             </div>
@@ -284,13 +253,19 @@
       </div>
     </form>
 
-  </PageShell>
+    <template #actions="{ close }">
+      <p v-if="apiError" role="alert" class="me-auto text-sm text-danger">{{ apiError }}</p>
+      <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+      <button type="button" class="athar-btn-primary" :disabled="saving || !!loadError" @click="save">
+        {{ t(saving ? 'admin.common.saving' : (isEdit ? 'admin.trackEditor.saveChanges' : 'admin.trackEditor.createTrack')) }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n'
-import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
-import PageShell from '@/components/common/PageShell.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
@@ -303,6 +278,7 @@ const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
+const emit = defineEmits(['saved', 'close'])
 const features = useFeaturesStore()
 const uploading = ref(false)
 
@@ -317,11 +293,11 @@ const loadingTrack = ref(isEdit.value)
 const loadError = ref('')
 const storedSlug = ref(route.params.slug || '')
 const saving = ref(false)
-const saved = ref(false)
 const apiError = ref('')
 const { errors: fieldErrors, required, onInput, clearAll } = useFieldErrors()
 const { markClean } = useUnsavedChanges(() => ({ form: form.value }))
 let slugWasEdited = false
+if (!isEdit.value) markClean() // a new form asks before dropping typed text too
 
 function validateTitle() {
   required('title', form.value.title, t('admin.trackEditor.enterTitle'))
@@ -412,7 +388,7 @@ function adoptSlug(newSlug) {
   const next = (newSlug || '').trim()
   if (!next || next === storedSlug.value) return
   storedSlug.value = next
-  router.replace({ name: 'admin-track-edit', params: { slug: next } })
+  return router.replace({ name: 'admin-track-edit', params: { slug: next } })
 }
 
 function payloadFromForm() {
@@ -426,22 +402,22 @@ async function save() {
   validateTitle()
   validateSlug()
   if (fieldErrors.title || fieldErrors.slug) return
-  saved.value = false
   saving.value = true
   try {
     if (isEdit.value) {
       await adminApi.updateTrack(storedSlug.value, payloadFromForm())
       markClean()
-      adoptSlug(form.value.slug)
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
+      await adoptSlug(form.value.slug)
+      emit('saved', storedSlug.value)
+      emit('close')
     } else {
       const created = await adminApi.createTrack(payloadFromForm())
       slugWasEdited = true
       markClean()
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
+      // Not awaited: opened from the curriculum list, its close must win over this move.
       adoptSlug(created?.slug)
+      emit('saved', storedSlug.value)
+      emit('close')
     }
   } catch (e) {
     const data = e.response?.data
