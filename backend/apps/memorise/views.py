@@ -20,6 +20,10 @@ def _bad(detail):
     return Response({'detail': detail}, status=status.HTTP_400_BAD_REQUEST)
 
 
+def _body(request):
+    return request.data if isinstance(request.data, dict) else {}
+
+
 def _plan(user):
     def upsert():
         return MemorisePlan.objects(user=user).modify(
@@ -101,7 +105,7 @@ class OverviewView(SignedIn):
         return _overview(request, _plan(request.user))
 
     def patch(self, request):
-        goal = request.data.get('daily_goal')
+        goal = _body(request).get('daily_goal')
         if isinstance(goal, bool) or goal not in DAILY_GOALS:
             return _bad('daily_goal must be 1, 2, 3 or 5.')
         plan = _plan(request.user)
@@ -140,10 +144,10 @@ class SurahView(SignedIn):
         if not 1 <= surah <= 114:
             return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
         total = AYAH_COUNTS[surah - 1]
-        marks = request.data.get('marks')
+        marks = _body(request).get('marks')
         if not isinstance(marks, list) or not 1 <= len(marks) <= total:
             return _bad('marks must be a list.')
-        now = datetime.now(timezone.utc).replace(microsecond=0)
+        now = datetime.now(timezone.utc)
         clean = []
         for mark in marks:
             ayah = mark.get('ayah') if isinstance(mark, dict) else None
@@ -153,15 +157,19 @@ class SurahView(SignedIn):
                 return _bad('state must be new, memorised or review.')
             try:
                 changed_at = parse_datetime(str(mark.get('changed_at') or '')) or now
-            except ValueError:
+                if changed_at.tzinfo is None:
+                    changed_at = changed_at.replace(tzinfo=timezone.utc)
+                changed_at = changed_at.astimezone(timezone.utc)
+            except (ValueError, OverflowError):
                 return _bad('changed_at is not a date.')
-            if changed_at.tzinfo is None:
-                changed_at = changed_at.replace(tzinfo=timezone.utc)
+            if changed_at.year < 2020:
+                return _bad('changed_at is not a date.')
             # A device clock running ahead must not block later changes.
-            clean.append((ayah, mark['state'], min(changed_at.astimezone(timezone.utc), datetime.now(timezone.utc))))
-        today = activity_today(tz=request_timezone(request))
+            clean.append((ayah, mark['state'], min(changed_at, now)))
+        tz = request_timezone(request)
         for ayah, state, changed_at in clean:
             # Mongo keeps milliseconds; trim so stored and new values compare equal.
             changed_at = changed_at.replace(microsecond=changed_at.microsecond // 1000 * 1000)
-            apply_mark(request.user, surah, ayah, state, changed_at, today)
+            # The day of the tap counts, also when it is sent later.
+            apply_mark(request.user, surah, ayah, state, changed_at, activity_today(changed_at, tz))
         return self.get(request, surah)
