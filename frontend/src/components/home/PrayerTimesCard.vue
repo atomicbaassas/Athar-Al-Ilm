@@ -9,10 +9,10 @@
         <p class="prayer-card__eyebrow">{{ t('home.prayer.until') }}</p>
         <div class="prayer-card__title-row">
           <h2 class="prayer-card__next-name">
-            {{ t(`home.prayer.${schedule.nextId || 'fajr'}`) }}
+            {{ ready ? t(`home.prayer.${schedule.nextId}`) : '\u00a0' }}
           </h2>
           <span
-            v-if="schedule.currentId"
+            v-if="ready && schedule.currentId"
             class="prayer-card__now-badge"
           >
             {{ t('home.prayer.now') }} · {{ t(`home.prayer.${schedule.currentId}`) }}
@@ -22,7 +22,7 @@
           class="prayer-card__countdown"
           :aria-live="countdownMs < 60_000 ? 'polite' : 'off'"
         >
-          {{ countdownLabel }}
+          {{ ready ? countdownLabel : '–:––' }}
         </p>
         <p class="prayer-card__remaining-hint">
           {{ t('home.prayer.remaining') }}
@@ -35,15 +35,15 @@
           :key="row.id"
           class="prayer-card__slot"
           :class="{
-            'is-current': row.isCurrent,
-            'is-next': row.isNext && !row.isCurrent,
+            'is-current': ready && row.isCurrent,
+            'is-next': ready && row.isNext && !row.isCurrent,
           }"
         >
           <span class="prayer-card__slot-name">{{ t(`home.prayer.${row.id}`) }}</span>
           <time
             class="prayer-card__slot-time"
-            :datetime="row.at.toISOString()"
-          >{{ formatClock(row.at) }}</time>
+            :datetime="ready ? row.at.toISOString() : undefined"
+          >{{ ready ? formatClock(row.at, timezone) : '–:––' }}</time>
         </li>
       </ul>
 
@@ -106,6 +106,8 @@ import { usePrayerTimes } from '@/composables/usePrayerTimes'
 
 const { t } = useI18n()
 const {
+  ready,
+  timezone,
   schedule,
   prayerRows,
   countdownLabel,
@@ -127,8 +129,8 @@ const {
   --prayer-green: #0b3d2e;
   --prayer-mint: #9fd5c0;
   --prayer-ink: rgba(255, 255, 255, 0.92);
-  --prayer-muted: rgba(255, 255, 255, 0.55);
-  --prayer-faint: rgba(255, 255, 255, 0.28);
+  --prayer-muted: rgba(255, 255, 255, 0.68);
+  --prayer-faint: rgba(255, 255, 255, 0.68);
   --prayer-radius: 1rem;
   --prayer-inset: 1.25rem;
 }

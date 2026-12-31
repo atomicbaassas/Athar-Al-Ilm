@@ -19,15 +19,15 @@ export const FALLBACK_CITY = {
   nameKey: 'home.prayer.cityDar',
   latitude: -6.7924,
   longitude: 39.2083,
-  timezoneHint: 'Africa/Dar_es_Salaam',
+  timezone: 'Africa/Dar_es_Salaam',
 }
 
 export const CITY_OPTIONS = [
   FALLBACK_CITY,
-  { id: 'dodoma', nameKey: 'home.prayer.cityDodoma', latitude: -6.1630, longitude: 35.7516 },
-  { id: 'arusha', nameKey: 'home.prayer.cityArusha', latitude: -3.3869, longitude: 36.6830 },
-  { id: 'zanzibar', nameKey: 'home.prayer.cityZanzibar', latitude: -6.1659, longitude: 39.2026 },
-  { id: 'nairobi', nameKey: 'home.prayer.cityNairobi', latitude: -1.2921, longitude: 36.8219 },
+  { id: 'dodoma', nameKey: 'home.prayer.cityDodoma', latitude: -6.1630, longitude: 35.7516, timezone: 'Africa/Dar_es_Salaam' },
+  { id: 'arusha', nameKey: 'home.prayer.cityArusha', latitude: -3.3869, longitude: 36.6830, timezone: 'Africa/Dar_es_Salaam' },
+  { id: 'zanzibar', nameKey: 'home.prayer.cityZanzibar', latitude: -6.1659, longitude: 39.2026, timezone: 'Africa/Dar_es_Salaam' },
+  { id: 'nairobi', nameKey: 'home.prayer.cityNairobi', latitude: -1.2921, longitude: 36.8219, timezone: 'Africa/Nairobi' },
 ]
 
 const PRAYER_ORDER = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
@@ -49,7 +49,7 @@ function distanceKm(aLat, aLon, bLat, bLon) {
   return 2 * R * Math.asin(Math.sqrt(s))
 }
 
-export function nearestCityLabelKey(lat, lon, maxKm = 80) {
+function nearestCity(lat, lon, maxKm = 80) {
   let best = null
   let bestKm = Infinity
   for (const city of CITY_OPTIONS) {
@@ -59,8 +59,36 @@ export function nearestCityLabelKey(lat, lon, maxKm = 80) {
       best = city
     }
   }
-  if (best && bestKm <= maxKm) return best.nameKey
-  return 'home.prayer.nearYou'
+  return bestKm <= maxKm ? best : null
+}
+
+export function nearestCityLabelKey(lat, lon, maxKm = 80) {
+  return nearestCity(lat, lon, maxKm)?.nameKey ?? 'home.prayer.nearYou'
+}
+
+/** The location's own IANA zone, else the nearest preset's; undefined = device zone. */
+export function storedTimezone({ latitude, longitude, timezone }) {
+  if (timezone) {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: timezone })
+      return timezone
+    } catch {
+      /* unknown zone name */
+    }
+  }
+  return nearestCity(latitude, longitude)?.timezone
+}
+
+/** adhan reads a Date's local y/m/d, so hand it the calendar date in the city. */
+function cityDay(now, timeZone, addDays = 0) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now)
+  const get = (type) => Number(parts.find((p) => p.type === type).value)
+  return new Date(get('year'), get('month') - 1, get('day') + addDays, 12)
 }
 
 function dayKey(date) {
@@ -106,25 +134,22 @@ function formatRemaining(ms) {
   return `${pad(m)}:${pad(s)}`
 }
 
-/** Device locale + hour cycle (ignore app UI language). */
-function formatClock(date) {
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(date)
-  } catch {
-    return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-  }
+/** Device locale + hour cycle (ignore app UI language), in the city's timezone. */
+export function formatClock(date, timeZone) {
+  return new Intl.DateTimeFormat(undefined, {
+    timeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date)
 }
 
 /**
  * Resolve next prayer time, rolling to tomorrow's fajr after isha.
  */
-function resolveSchedule(latitude, longitude, now) {
+export function resolveSchedule(latitude, longitude, now, timeZone) {
   const coords = new Coordinates(latitude, longitude)
   const params = egyptianParams()
-  const today = new PrayerTimes(coords, now, params)
+  const today = new PrayerTimes(coords, cityDay(now, timeZone), params)
 
   const slots = PRAYER_ORDER.map((id) => ({
     id,
@@ -141,8 +166,7 @@ function resolveSchedule(latitude, longitude, now) {
   let nextAt = nextId && nextId !== 'none' ? today.timeForPrayer(nextId) : null
 
   if (!nextAt || nextAt.getTime() <= now.getTime()) {
-    const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-    const tomorrow = new PrayerTimes(coords, tomorrowDate, params)
+    const tomorrow = new PrayerTimes(coords, cityDay(now, timeZone, 1), params)
     nextId = 'fajr'
     nextAt = tomorrow.fajr
   }
@@ -154,6 +178,9 @@ export function usePrayerTimes() {
   const now = ref(isClient ? new Date() : new Date(0))
   const latitude = ref(FALLBACK_CITY.latitude)
   const longitude = ref(FALLBACK_CITY.longitude)
+  const timezone = ref(FALLBACK_CITY.timezone)
+  // False during prerender and first hydration: build-time clock values would be wrong.
+  const ready = ref(false)
   const cityId = ref(FALLBACK_CITY.id)
   const locationSource = ref('fallback') // 'geo' | 'city' | 'fallback' | 'stored'
   const locationLabelKey = ref(FALLBACK_CITY.nameKey)
@@ -164,7 +191,7 @@ export function usePrayerTimes() {
   let dayWatchKey = dayKey(now.value)
 
   const schedule = computed(() =>
-    resolveSchedule(latitude.value, longitude.value, now.value),
+    resolveSchedule(latitude.value, longitude.value, now.value, timezone.value),
   )
 
   const countdownMs = computed(() => {
@@ -184,9 +211,10 @@ export function usePrayerTimes() {
     })),
   )
 
-  function applyCoords({ lat, lon, source, labelKey, id }) {
+  function applyCoords({ lat, lon, source, labelKey, id, tz }) {
     latitude.value = lat
     longitude.value = lon
+    timezone.value = storedTimezone({ latitude: lat, longitude: lon, timezone: tz })
     locationSource.value = source
     if (labelKey) locationLabelKey.value = labelKey
     if (id) cityId.value = id
@@ -196,6 +224,7 @@ export function usePrayerTimes() {
       source,
       labelKey: locationLabelKey.value,
       cityId: cityId.value,
+      timezone: timezone.value,
     })
   }
 
@@ -206,6 +235,7 @@ export function usePrayerTimes() {
       source: 'city',
       labelKey: city.nameKey,
       id: city.id,
+      tz: city.timezone,
     })
     showCityPicker.value = false
     geoStatus.value = 'denied'
@@ -250,6 +280,7 @@ export function usePrayerTimes() {
       source: 'ip',
       labelKey: city ? nearestCityLabelKey(lat, lon) : FALLBACK_CITY.nameKey,
       id: 'ip',
+      tz: data.timezone,
     })
     geoStatus.value = 'resolved'
     showCityPicker.value = false
@@ -264,6 +295,7 @@ export function usePrayerTimes() {
         source: stored.source === 'ip' ? 'stored' : (stored.source || 'stored'),
         labelKey: stored.labelKey || FALLBACK_CITY.nameKey,
         id: stored.cityId || 'stored',
+        tz: stored.timezone,
       })
       geoStatus.value = 'resolved'
       // Refresh quietly from IP; keep showing stored coords if lookup fails.
@@ -277,6 +309,7 @@ export function usePrayerTimes() {
       source: 'fallback',
       labelKey: FALLBACK_CITY.nameKey,
       id: FALLBACK_CITY.id,
+      tz: FALLBACK_CITY.timezone,
     })
     requestIpLocation()
   }
@@ -285,6 +318,7 @@ export function usePrayerTimes() {
     now.value = new Date()
     dayWatchKey = dayKey(now.value)
     bootstrapLocation()
+    ready.value = true
     tickTimer = window.setInterval(() => {
       const next = new Date()
       now.value = next
@@ -304,6 +338,8 @@ export function usePrayerTimes() {
 
   return {
     now,
+    ready,
+    timezone,
     schedule,
     prayerRows,
     countdownLabel,

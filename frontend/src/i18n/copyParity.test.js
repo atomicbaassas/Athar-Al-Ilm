@@ -19,7 +19,7 @@ const REQUIRED = [
   'home.heroLine2',
   'home.heroLine3',
   'home.subjectsCount',
-  'home.streakValue',
+  'home.tracksAvailable',
   'home.bentoTrack',
   'home.statMuslims',
   'home.problemStat',
