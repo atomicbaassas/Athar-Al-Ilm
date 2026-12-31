@@ -1,40 +1,22 @@
 <template>
   <!-- Pattern: Form -->
-  <PageShell class="space-y-8" width="list">
+  <AppDialog
+    size="xl"
+    :title="isEdit ? t('admin.lessonEditor.editTitle') : t('admin.lessonEditor.newTitle')"
+    :close-label="t('admin.common.close')"
+    @close="emit('close')"
+  >
+    <template #status>
+      <AdminPill :tone="form.status === 'published' ? 'on' : 'off'">{{ form.status === 'published' ? t('admin.common.published') : t('admin.common.draft') }}</AdminPill>
+      <span v-if="saved" role="status" class="text-sm font-medium text-heading">{{ t('admin.common.saved') }}</span>
+    </template>
 
-    <AdminPageHeader :title="isEdit ? t('admin.lessonEditor.editTitle') : t('admin.lessonEditor.newTitle')">
-      <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
-      </template>
-      <template #actions>
-        <span
-          class="text-xs font-semibold px-2.5 py-1 rounded-full"
-          :class="form.status === 'published' ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
-        >
-          {{ form.status === 'published' ? t('admin.common.published') : t('admin.common.draft') }}
-        </span>
-        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          {{ t('admin.common.cancel') }}
-        </RouterLink>
-        <button
-          type="button"
-          :disabled="saving || !!loadError"
-          @click="onSave"
-          class="athar-btn-primary"
-        >
-          {{ saving ? t('admin.common.saving') : saveLabel }}
-        </button>
-      </template>
-    </AdminPageHeader>
-
-    <!-- Skeleton -->
-    <div v-if="loadingLesson" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 space-y-4">
-        <div class="bg-panel rounded-2xl h-48" />
-        <div class="bg-panel rounded-2xl h-64" />
-        <div class="bg-panel rounded-2xl h-40" />
+    <div v-if="loadingLesson" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
+      <div class="space-y-4 lg:col-span-2">
+        <div class="h-48 rounded-[14px] bg-panel" />
+        <div class="h-64 rounded-[14px] bg-panel" />
       </div>
-      <div class="bg-panel rounded-2xl h-64" />
+      <div class="h-64 rounded-[14px] bg-panel" />
     </div>
 
     <EmptyState
@@ -43,45 +25,49 @@
       :description="loadError"
     />
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div v-else class="grid grid-cols-1 gap-7 lg:grid-cols-3">
 
       <!-- Left: metadata + block editor -->
-      <div class="lg:col-span-2 space-y-4">
+      <div class="min-w-0 space-y-5 lg:col-span-2">
 
         <!-- Language tabs (Original | translations | generate) -->
-        <div v-if="isEdit" class="bg-white border border-divider rounded-2xl p-3 shadow-sm">
+        <div v-if="isEdit" class="border-b border-divider pb-5">
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" @click="activeLang = ''"
-              class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+              class="min-h-11 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
               :class="!activeLang ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
               {{ t('admin.lessonEditor.original') }}
             </button>
-            <button v-for="code in translatedCodes" :key="code" type="button" @click="activeLang = code"
-              class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-              :class="activeLang === code ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
-              {{ langName(code) }}
-              <span v-if="translations[code]?.is_outdated"
-                :class="activeLang === code ? 'text-warn' : 'text-warn'" :title="t('admin.lessonEditor.outdatedDot')">●</span>
-              <span @click.stop="askDeleteTranslation(code)"
-                class="opacity-50 hover:opacity-100" :title="t('admin.lessonEditor.deleteTranslation')">×</span>
-            </button>
+            <span v-for="code in translatedCodes" :key="code" class="inline-flex items-center rounded-lg"
+              :class="activeLang === code ? 'bg-navy text-white' : 'text-quiet'">
+              <button type="button" @click="activeLang = code"
+                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg ps-3 text-sm font-medium">
+                {{ langName(code) }}
+                <span v-if="translations[code]?.is_outdated" class="text-warn" :title="t('admin.lessonEditor.outdatedDot')">●</span>
+              </button>
+              <button type="button" @click="askDeleteTranslation(code)"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg opacity-70 hover:opacity-100"
+                :aria-label="`${t('admin.lessonEditor.deleteTranslation')}: ${langName(code)}`" :title="t('admin.lessonEditor.deleteTranslation')">
+                <i class="pi pi-times text-xs" aria-hidden="true" />
+              </button>
+            </span>
 
             <div class="flex-1" />
 
             <!-- Generate -->
             <template v-if="availableLangs.length">
               <select :aria-label="t('admin.lessonEditor.languageToAdd')" v-model="genLang"
-                class="border border-divider rounded-lg px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40">
+                class="athar-control w-auto">
                 <option value="">{{ t('admin.lessonEditor.addLanguage') }}</option>
                 <option v-for="l in availableLangs" :key="l.code" :value="l.code">{{ l.name }}</option>
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
+                class="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
                 {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.translate') }}
               </button>
             </template>
-            <RouterLink v-else :to="{ name: 'admin-translations' }" class="text-xs text-navy hover:underline">
+            <RouterLink v-else :to="{ name: 'admin-translations' }" class="inline-flex min-h-11 items-center text-xs text-navy hover:underline">
               {{ t('admin.lessonEditor.addLanguagesHint') }}
             </RouterLink>
           </div>
@@ -96,14 +82,14 @@
               <template #name><strong>{{ langName(activeLang) }}</strong></template>
             </i18n-t>
             <button type="button" @click="generateTranslationFor(activeLang)" :disabled="generating"
-              class="shrink-0 font-semibold hover:underline disabled:opacity-50">
+              class="min-h-11 shrink-0 font-semibold hover:underline disabled:opacity-50">
               {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.retranslate') }}
             </button>
           </div>
         </div>
 
-        <!-- Metadata card -->
-        <div class="athar-card space-y-3">
+        <!-- Metadata -->
+        <div class="space-y-5">
           <div>
             <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
             <input
@@ -112,7 +98,7 @@
               required
               :dir="editDir"
               :placeholder="t('admin.lessonEditor.titlePlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
               :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
@@ -128,7 +114,7 @@
                 type="text"
                 dir="ltr"
                 :placeholder="t('admin.lessonEditor.slugPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control flex-1 min-w-0 font-mono"
                 :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
@@ -136,7 +122,7 @@
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+                class="athar-btn-secondary shrink-0"
               >
                 {{ t('admin.lessonEditor.regenerate') }}
               </button>
@@ -150,7 +136,7 @@
               rows="2"
               :dir="editDir"
               :placeholder="t('admin.lessonEditor.summaryPlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="athar-control py-3"
             />
           </div>
         </div>
@@ -162,15 +148,11 @@
           :dir="editDir"
           @error="apiError = $event"
         />
-
-        <div v-if="apiError" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
-          {{ apiError }}
-        </div>
       </div>
 
       <!-- Right: sidebar -->
-      <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
-        <div class="athar-card space-y-3">
+      <div class="space-y-5 lg:border-s lg:border-divider lg:ps-7">
+        <div class="space-y-5">
 
           <div>
             <label for="lesson-subject-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.subject') }} <span class="text-danger">*</span></label>
@@ -178,7 +160,7 @@
               v-model="form.subject_slug"
               required
               :disabled="isEdit"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
+              class="athar-control"
             >
               <option value="" disabled>{{ t('admin.lessonEditor.selectSubject') }}</option>
               <optgroup v-for="track in tracks" :key="track.slug" :label="track.title">
@@ -195,7 +177,7 @@
               <input id="lesson-order"
                 v-model.number="form.order"
                 type="number" min="0"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
             </div>
             <div>
@@ -203,7 +185,7 @@
               <input id="lesson-estimated-minutes"
                 v-model.number="form.estimated_minutes"
                 type="number" min="0"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
             </div>
           </div>
@@ -232,7 +214,7 @@
               <RouterLink
                 :to="{ name: 'lesson', params: { lessonSlug: form.slug } }"
                 target="_blank"
-                class="text-navy hover:underline"
+                class="inline-flex min-h-11 items-center text-navy hover:underline"
               >
                 {{ t('admin.lessonEditor.previewLesson') }}
               </RouterLink>
@@ -240,8 +222,8 @@
           </div>
         </div>
 
-        <!-- SEO card -->
-        <div class="athar-card space-y-3">
+        <!-- SEO -->
+        <div class="space-y-5 border-t border-divider pt-5">
           <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
             <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
             {{ t('admin.lessonEditor.seo') }}
@@ -255,7 +237,7 @@
               type="text"
               maxlength="70"
               :placeholder="form.title || t('admin.lessonEditor.metaTitleDefault')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
             />
             <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
               {{ t('admin.lessonEditor.metaTitleCount', { n: form.meta_title?.length || 0 }) }}
@@ -269,7 +251,7 @@
               rows="3"
               maxlength="200"
               :placeholder="form.summary || t('admin.lessonEditor.metaDescriptionDefault')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="athar-control py-3"
             />
             <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
               {{ t('admin.lessonEditor.metaDescriptionCount', { n: form.meta_description?.length || 0 }) }}
@@ -283,7 +265,7 @@
               type="url"
               dir="ltr"
               :placeholder="t('admin.lessonEditor.socialImagePlaceholder')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
             />
           </div>
         </div>
@@ -291,28 +273,26 @@
 
     </div>
 
-    <!-- Delete translation modal -->
-    <div v-if="deleteLangTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteLangTarget = null">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.lessonEditor.deleteTitle') }}</h3>
-        <i18n-t keypath="admin.lessonEditor.deleteBody" tag="p" class="text-sm text-quiet mb-5">
-          <template #name><strong>{{ langName(deleteLangTarget) }}</strong></template>
-        </i18n-t>
-        <div class="flex gap-3">
-          <button @click="deleteLangTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="deletingLang" @click="confirmDeleteTranslation" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deletingLang ? t('admin.common.deleting') : t('admin.common.delete') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <template #actions="{ close }">
+      <p v-if="apiError" role="alert" class="me-auto text-sm text-danger">{{ apiError }}</p>
+      <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+      <button type="button" class="athar-btn-primary" :disabled="saving || !!loadError" @click="onSave">
+        {{ saving ? t('admin.common.saving') : saveLabel }}
+      </button>
+    </template>
+  </AppDialog>
 
-  </PageShell>
+  <ConfirmDelete v-if="deleteLangTarget" :title="t('admin.lessonEditor.deleteTitle')" :busy="deletingLang" :error="apiError" @close="deleteLangTarget = null" @confirm="confirmDeleteTranslation">
+    <i18n-t keypath="admin.lessonEditor.deleteBody" tag="p">
+      <template #name><strong>{{ langName(deleteLangTarget) }}</strong></template>
+    </i18n-t>
+  </ConfirmDelete>
 </template>
 
 <script setup>
-import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
-import PageShell from '@/components/common/PageShell.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
+import AdminPill from '@/components/admin/AdminPill.vue'
+import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -326,9 +306,10 @@ import EmptyState from '@/components/common/EmptyState.vue'
 
 const route = useRoute()
 const router = useRouter()
+const emit = defineEmits(['saved', 'close'])
 const { t } = useI18n()
 
-const isEdit = computed(() => !!route.params.slug)
+const isEdit = computed(() => !!route.params.lesson)
 
 const form = ref({
   subject_slug: route.query.subject || '',
@@ -348,7 +329,7 @@ const tracks = ref([])
 const subjectsByTrack = ref({})
 const loadingLesson = ref(isEdit.value)
 const loadError = ref('')
-const storedSlug = ref(route.params.slug || '')
+const storedSlug = ref(route.params.lesson || '')
 const saving = ref(false)
 const saved = ref(false)
 const apiError = ref('')
@@ -370,6 +351,8 @@ const { isDirty, markClean } = useUnsavedChanges(() => {
   for (const [code, tr] of Object.entries(translations)) sources[`tr:${code}`] = tr
   return sources
 })
+
+if (!isEdit.value) markClean() // a new form asks before dropping typed text too
 
 // The document currently being edited: the original form, or a translation.
 const doc = computed(() =>
@@ -470,6 +453,7 @@ async function saveTranslation() {
     })
     translations[code] = normalizeTranslation(res.translation)
     markClean(`tr:${code}`)
+    emit('saved', storedSlug.value)
     saved.value = true
     setTimeout(() => { saved.value = false }, 2500)
   } catch {
@@ -484,6 +468,7 @@ function onSave() {
 }
 
 function askDeleteTranslation(code) {
+  apiError.value = ''
   deleteLangTarget.value = code
 }
 
@@ -495,6 +480,7 @@ async function confirmDeleteTranslation() {
     delete translations[code]
     if (activeLang.value === code) activeLang.value = ''
     deleteLangTarget.value = null
+    emit('saved', storedSlug.value)
   } catch {
     apiError.value = t('admin.lessonEditor.deleteTranslationError')
   } finally {
@@ -520,7 +506,8 @@ function adoptSlug(newSlug) {
   const next = (newSlug || '').trim()
   if (!next || next === storedSlug.value) return
   storedSlug.value = next
-  router.replace({ name: 'admin-lesson-edit', params: { slug: next } })
+  const name = route.name === 'admin-lesson-new' ? 'admin-lesson-edit' : route.name
+  return router.replace({ name, params: { ...route.params, lesson: next } })
 }
 
 function toggleStatus() {
@@ -561,7 +548,8 @@ async function save() {
     if (isEdit.value) {
       await adminApi.updateLesson(storedSlug.value, payload)
       markClean('form')
-      adoptSlug(form.value.slug)
+      await adoptSlug(form.value.slug)
+      emit('saved', storedSlug.value)
       saved.value = true
       setTimeout(() => { saved.value = false }, 2500)
     } else {
@@ -570,8 +558,9 @@ async function save() {
       markClean('form')
       saved.value = true
       setTimeout(() => { saved.value = false }, 2500)
-      // Go to the edit page so the user stays on the editor (now editable)
-      adoptSlug(created?.slug)
+      // Go to the edit route so the user stays on the editor (translations follow)
+      await adoptSlug(created?.slug)
+      emit('saved', storedSlug.value)
     }
   } catch (e) {
     const data = e.response?.data

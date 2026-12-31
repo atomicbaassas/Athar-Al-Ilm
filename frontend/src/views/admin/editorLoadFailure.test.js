@@ -59,8 +59,8 @@ function headerSave(wrapper) {
   return wrapper.findAll('button').find(b => /^(Save|Create|Add)/.test(b.text()))
 }
 
-function mountView(View, slug) {
-  mockRoute.params = slug ? { slug } : {}
+function mountView(View, slug, param = 'slug') {
+  mockRoute.params = slug ? { [param]: slug } : {}
   return mount(View, { global: { stubs } })
 }
 
@@ -148,7 +148,7 @@ describe('SubjectEditorView', () => {
       getSubject: vi.fn().mockRejectedValue(serverError),
       updateSubject: vi.fn().mockResolvedValue({}),
     })
-    const wrapper = mountView(SubjectEditorView, 'old-slug')
+    const wrapper = mountView(SubjectEditorView, 'old-slug', 'subject')
     await flushPromises()
 
     expect(wrapper.find('form').exists()).toBe(false)
@@ -164,7 +164,7 @@ describe('SubjectEditorView', () => {
       listTracks: vi.fn().mockRejectedValue(serverError),
       getSubject: vi.fn().mockResolvedValue({ slug: 'old-slug', title: 'S', track_slug: 'tr' }),
     })
-    const wrapper = mountView(SubjectEditorView, 'old-slug')
+    const wrapper = mountView(SubjectEditorView, 'old-slug', 'subject')
     await flushPromises()
 
     expect(mockAdmin.getSubject).toHaveBeenCalledWith('old-slug')
@@ -176,7 +176,7 @@ describe('SubjectEditorView', () => {
       getSubject: vi.fn().mockResolvedValue({ slug: 'old-slug', title: 'S', track_slug: 'tr' }),
       updateSubject: vi.fn().mockResolvedValue({}),
     })
-    const wrapper = mountView(SubjectEditorView, 'old-slug')
+    const wrapper = mountView(SubjectEditorView, 'old-slug', 'subject')
     await flushPromises()
 
     wrapper.find('input.font-mono').setValue('new-slug')
@@ -234,7 +234,7 @@ describe('LessonEditorView', () => {
       listTracks: vi.fn().mockRejectedValue(serverError),
       getLesson: vi.fn().mockResolvedValue(lesson),
     })
-    const wrapper = mountView(LessonEditorView, 'old-slug')
+    const wrapper = mountView(LessonEditorView, 'old-slug', 'lesson')
     await flushPromises()
 
     expect(wrapper.find('.animate-pulse').exists()).toBe(false)
@@ -247,7 +247,7 @@ describe('LessonEditorView', () => {
       getLesson: vi.fn().mockRejectedValue(serverError),
       updateLesson: vi.fn().mockResolvedValue({}),
     })
-    const wrapper = mountView(LessonEditorView, 'old-slug')
+    const wrapper = mountView(LessonEditorView, 'old-slug', 'lesson')
     await flushPromises()
 
     expect(wrapper.find('.animate-pulse').exists()).toBe(false)
@@ -264,7 +264,7 @@ describe('LessonEditorView', () => {
       getLesson: vi.fn().mockResolvedValue(lesson),
       updateLesson: vi.fn().mockResolvedValue({}),
     })
-    const wrapper = mountView(LessonEditorView, 'old-slug')
+    const wrapper = mountView(LessonEditorView, 'old-slug', 'lesson')
     await flushPromises()
 
     wrapper.find('input.font-mono').setValue('new-slug')

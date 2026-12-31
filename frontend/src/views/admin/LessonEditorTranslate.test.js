@@ -56,7 +56,7 @@ async function openFrench(wrapper) {
 
 describe('LessonEditorView translation', () => {
   beforeEach(() => {
-    mockRoute.params = { slug: 'lesson-a' }
+    mockRoute.params = { lesson: 'lesson-a' }
     mockRoute.query = {}
     mockAdmin.listTracks = vi.fn().mockResolvedValue([])
     mockAdmin.getLesson = vi.fn().mockResolvedValue(structuredClone(lesson))
@@ -133,7 +133,7 @@ describe('LessonEditorView translation', () => {
 
 describe('LessonEditorView save payload', () => {
   beforeEach(() => {
-    mockRoute.params = { slug: 'lesson-a' }
+    mockRoute.params = { lesson: 'lesson-a' }
     mockRoute.query = {}
     mockAdmin.listTracks = vi.fn().mockResolvedValue([])
     mockAdmin.getLesson = vi.fn().mockResolvedValue(structuredClone({ ...lesson, translations: {} }))

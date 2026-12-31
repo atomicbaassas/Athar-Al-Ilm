@@ -10,24 +10,16 @@ import '@/i18n/admin'
 vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} }))
 config.global.plugins = [i18n]
 
-const { mockRouter, mockAdmin } = vi.hoisted(() => ({
-  mockRouter: { replace: vi.fn() },
-  mockAdmin: {},
-}))
+const { mockAdmin } = vi.hoisted(() => ({ mockAdmin: {} }))
 
 const mockRoute = reactive({ params: {}, query: {} })
-mockRouter.replace.mockImplementation(loc => {
-  mockRoute.params = { ...loc.params }
-})
 
-vi.mock('vue-router', () => ({
+vi.mock('vue-router', async importOriginal => ({
+  ...(await importOriginal()),
   useRoute: () => mockRoute,
-  useRouter: () => mockRouter,
+  useRouter: () => ({ push: vi.fn() }),
 }))
 vi.mock('@/api/admin', () => ({ adminApi: mockAdmin }))
-vi.mock('@/stores/features', () => ({
-  useFeaturesStore: () => ({ isEnabled: () => false }),
-}))
 vi.mock('vue-chartjs', () => ({ Bar: { name: 'Bar', render: () => null } }))
 vi.mock('chart.js', () => ({
   Chart: { register: () => {} },
@@ -45,7 +37,6 @@ function resetApi(overrides) {
   for (const k of Object.keys(mockAdmin)) delete mockAdmin[k]
   Object.assign(mockAdmin, {
     getTrack: vi.fn().mockResolvedValue(track),
-    updateTrack: vi.fn().mockResolvedValue({ ...track }),
     listSubjects: vi.fn().mockResolvedValue([]),
     listLessons: vi.fn().mockResolvedValue([]),
     getTrackStats: vi.fn().mockResolvedValue(null),
@@ -57,53 +48,42 @@ function mountView(slug = 'old-slug') {
   mockRoute.params = { slug }
   return mount(AdminTrackDetailView, {
     global: {
-      stubs: { RouterLink: true, Bar: true },
+      stubs: { RouterLink: true, RouterView: true, Bar: true },
       directives: { tooltip: {} },
     },
   })
 }
 
-function saveButton(wrapper) {
-  return wrapper.findAll('button').find(b => b.text() === 'Save Track')
-}
-
-function slugInput(wrapper) {
-  return wrapper.find('input.font-mono')
+function editTrackLink(wrapper) {
+  return wrapper.find('router-link-stub.athar-btn-primary')
 }
 
 beforeEach(() => {
-  mockRouter.replace.mockClear()
   mockRoute.params = {}
   mockRoute.query = {}
 })
 
 describe('AdminTrackDetailView', () => {
-  it('keeps saving to the new slug after a rename', async () => {
+  it('reloads under the new slug after a rename', async () => {
     resetApi()
-    const wrapper = mountView('old-slug')
+    mountView('old-slug')
     await flushPromises()
 
-    slugInput(wrapper).setValue('new-slug')
-    await saveButton(wrapper).trigger('click')
+    mockRoute.params = { slug: 'new-slug' }
     await flushPromises()
 
-    expect(mockAdmin.updateTrack).toHaveBeenLastCalledWith('old-slug', expect.objectContaining({ slug: 'new-slug' }))
-    expect(mockRouter.replace).toHaveBeenCalledWith({ name: 'admin-track-detail', params: { slug: 'new-slug' } })
-
-    await saveButton(wrapper).trigger('click')
-    await flushPromises()
-    expect(mockAdmin.updateTrack).toHaveBeenLastCalledWith('new-slug', expect.objectContaining({ slug: 'new-slug' }))
+    expect(mockAdmin.getTrack).toHaveBeenLastCalledWith('new-slug')
+    expect(mockAdmin.listSubjects).toHaveBeenLastCalledWith('new-slug')
   })
 
-  it('shows an error and no form when the track fails to load', async () => {
+  it('shows an error and no edit button when the track fails to load', async () => {
     resetApi({ getTrack: vi.fn().mockRejectedValue(serverError) })
     const wrapper = mountView('old-slug')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Could not load this track')
     expect(wrapper.text()).not.toContain('Track not found.')
-    expect(saveButton(wrapper)).toBeUndefined()
-    expect(mockAdmin.updateTrack).not.toHaveBeenCalled()
+    expect(editTrackLink(wrapper).exists()).toBe(false)
   })
 
   it('shows the backend detail when a subject delete is refused', async () => {
@@ -118,7 +98,8 @@ describe('AdminTrackDetailView', () => {
     const wrapper = mountView('old-slug')
     await flushPromises()
 
-    await wrapper.find('button[aria-label="Delete subject"]').trigger('click')
+    await wrapper.find('button[aria-label="Actions for Fiqh"]').trigger('click')
+    await wrapper.findAll('button').find(b => b.text() === 'Delete subject').trigger('click')
     const confirm = wrapper.findAll('button').find(b => b.text() === 'Delete')
     await confirm.trigger('click')
     await flushPromises()
