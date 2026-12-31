@@ -1,0 +1,47 @@
+{
+  "en": {
+    "title": "Analytics",
+    "description": "Lesson completions & quiz answers across all users",
+    "allLessons": "All lessons",
+    "lessonCompletions": "Lesson Completions",
+    "clickHint": "Click a lesson to see quiz breakdown",
+    "noData": "No completion data yet.",
+    "completions": "Completions",
+    "usersCompleted": "users completed this lesson",
+    "noAttempts": "No quiz attempts recorded for this lesson.",
+    "quizBlock": "Quiz Block {n}",
+    "attempts": "{n} attempts | {n} attempt | {n} attempts",
+    "correct": "{n} correct ({percent}%)",
+    "loadError": "Could not load analytics. This account needs admin access."
+  },
+  "ar": {
+    "title": "التحليلات",
+    "description": "إكمال الدروس وإجابات الاختبارات لجميع المستخدمين",
+    "allLessons": "كل الدروس",
+    "lessonCompletions": "إكمال الدروس",
+    "clickHint": "اضغط على درس لعرض تفاصيل الاختبار",
+    "noData": "لا توجد بيانات إكمال بعد.",
+    "completions": "مرات الإكمال",
+    "usersCompleted": "من المستخدمين أكملوا هذا الدرس",
+    "noAttempts": "لا توجد محاولات اختبار مسجلة لهذا الدرس.",
+    "quizBlock": "قسم الاختبار {n}",
+    "attempts": "المحاولات: {n}",
+    "correct": "الإجابات الصحيحة: {n} ({percent}%)",
+    "loadError": "تعذّر تحميل التحليلات. يحتاج هذا الحساب إلى صلاحية الإدارة."
+  },
+  "sw": {
+    "title": "Takwimu",
+    "description": "Ukamilishaji wa masomo na majibu ya chemsha bongo kwa watumiaji wote",
+    "allLessons": "Masomo yote",
+    "lessonCompletions": "Ukamilishaji wa masomo",
+    "clickHint": "Bofya somo kuona uchambuzi wa chemsha bongo",
+    "noData": "Bado hakuna data ya ukamilishaji.",
+    "completions": "Waliokamilisha",
+    "usersCompleted": "watumiaji wamekamilisha somo hili",
+    "noAttempts": "Hakuna majaribio ya chemsha bongo yaliyorekodiwa kwa somo hili.",
+    "quizBlock": "Sehemu ya chemsha bongo {n}",
+    "attempts": "Majaribio: {n}",
+    "correct": "Sahihi: {n} ({percent}%)",
+    "loadError": "Imeshindikana kupakia takwimu. Akaunti hii inahitaji ruhusa ya usimamizi."
+  }
+}
