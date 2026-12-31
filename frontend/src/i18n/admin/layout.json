@@ -1,7 +1,6 @@
 {
   "en": {
     "openMenu": "Open admin menu",
-    "admin": "Admin",
     "overview": "Overview",
     "curriculum": "Curriculum",
     "categories": "Categories",
@@ -26,7 +25,6 @@
   },
   "ar": {
     "openMenu": "فتح قائمة الإدارة",
-    "admin": "الإدارة",
     "overview": "نظرة عامة",
     "curriculum": "المنهج",
     "categories": "التصنيفات",
@@ -51,7 +49,6 @@
   },
   "sw": {
     "openMenu": "Fungua menyu ya usimamizi",
-    "admin": "Usimamizi",
     "overview": "Muhtasari",
     "curriculum": "Mtaala",
     "categories": "Makundi",

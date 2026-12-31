@@ -75,6 +75,6 @@ function logout() {
   .side { order: 2; position: sticky; bottom: 0; z-index: 2; flex: 1 1 100%; padding: 6px 8px; }
   .side--above-player { bottom: calc(7rem + env(safe-area-inset-bottom)); }
   .menu { --dock: 0; flex-direction: row; justify-content: space-between; gap: 0; }
-  .item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; border-radius: 18px; padding: 6px 0; font-size: 14px; }
+  .item { flex: 1 1 auto; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; border-radius: 18px; padding: 6px 2px; font-size: 14px; }
 }
 </style>

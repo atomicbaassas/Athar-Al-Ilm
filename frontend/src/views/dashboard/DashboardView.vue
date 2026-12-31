@@ -4,7 +4,7 @@
     <DashboardMenu />
 
     <div class="flex min-w-0 flex-[999_1_560px] flex-wrap items-stretch">
-      <div class="box-border min-w-0 flex-[999_1_600px] px-[clamp(20px,2.8vw,40px)] pb-11 pt-[26px]">
+      <div class="box-border min-w-0 flex-[999_1_600px] px-gutter pb-11 pt-[26px]">
         <div class="mb-[18px] flex items-center justify-between min-[800px]:hidden">
           <BrandLockup class="phone-brand" />
           <span class="flex gap-2.5">
@@ -155,8 +155,8 @@
           <template v-else>
             <h2 class="panel-title">{{ t('dashboard.prayerIn', { name: t(`home.prayer.${schedule.nextId}`), time: countdown }) }}</h2>
             <p class="mb-6 mt-0.5">{{ t(locationLabelKey) }}</p>
-            <ol v-dock="'subjects'" :aria-label="t('home.times.label')" class="flex items-end gap-1.5 text-sm leading-[1.35] text-heading">
-              <li v-for="row in prayerRows" :key="row.id" class="dock-item min-w-0 flex-1" :class="row.isNext ? 'font-semibold' : ''">
+            <ol v-dock="'subjects'" :aria-label="t('home.times.label')" class="flex items-end gap-1 text-xs leading-[1.35] text-heading">
+              <li v-for="row in prayerRows" :key="row.id" class="dock-item flex-auto" :class="row.isNext ? 'font-semibold' : ''">
                 <div class="dock-grow sky mb-2 rounded-t-full" :class="`sky--${row.id}`" :style="{ height: row.isNext ? '104px' : '78px' }" aria-hidden="true" />
                 {{ t(`home.prayer.${row.id}`) }}<br>{{ clock(row.at) }}
               </li>
@@ -172,7 +172,7 @@
             <p class="mb-4 mt-0.5">
               {{ weekTotal ? t('dashboard.weekLessons', { week: weekTotal, total: progress.data.total_lessons_completed }) : t('dashboard.weekQuiet') }}
             </p>
-            <ol :aria-label="t('dashboard.weekLabel')" class="grid grid-cols-7 gap-1.5 text-center text-sm">
+            <ol :aria-label="t('dashboard.weekLabel')" class="grid grid-cols-7 gap-1.5 text-center text-xs">
               <li v-for="day in days" :key="day.name" class="min-w-0" :class="day.today ? 'font-semibold text-heading' : ''" :aria-current="day.today ? 'date' : undefined">
                 <span aria-hidden="true" class="mb-1.5 block h-9 rounded-md" :class="day.box" />
                 {{ day.name }}<span class="sr-only">: {{ t('dashboard.lessonCount', day.count) }}</span>
@@ -392,13 +392,14 @@ const week = computed(() => progress.data?.week || [0, 0, 0, 0, 0, 0, 0])
 const weekTotal = computed(() => week.value.reduce((sum, n) => sum + n, 0))
 const days = computed(() => {
   const today = (new Date().getDay() + 6) % 7
-  // Arabic has no short weekday names, and the full ones do not fit seven across.
+  // Arabic and Swahili have no short weekday names, and the full ones do not fit seven across.
   const format = new Intl.DateTimeFormat(locale.value, { weekday: locale.value === 'ar' ? 'narrow' : 'short' })
+  const swahili = ['Jtatu', 'Jnne', 'Jtano', 'Alh', 'Ijm', 'Jmosi', 'Jpili']
   return week.value.map((count, i) => {
     let box = i === today ? 'border-2 border-highlight' : 'border border-field'
     if (count) box = i === today ? 'bg-highlight' : 'bg-memorised'
     // 2024-01-01 was a Monday.
-    return { name: format.format(new Date(2024, 0, 1 + i)), count, today: i === today, box }
+    return { name: locale.value === 'sw' ? swahili[i] : format.format(new Date(2024, 0, 1 + i)), count, today: i === today, box }
   })
 })
 
@@ -443,8 +444,7 @@ onMounted(() => {
 @media (min-width: 800px) { .hero { min-height: 216px; } }
 @media (max-width: 1100px) { .hero-motif { display: none; } }
 .play { display: flex; flex: 0 0 60px; height: 60px; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #061238; }
-.subjects { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px clamp(12px, 1.6vw, 22px); }
-@media (max-width: 599px) { .subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 22px clamp(12px, 1.6vw, 22px); }
 .hadith-row { border-bottom: 1px solid #C9D3E3; }
 [data-theme='dark'] .hadith-row { border-bottom-color: #2C3B6E; }
 .sky--fajr { background: linear-gradient(#14215A 0%, #5A5FA6 46%, #EE8F7C 74%, #FFD79A 86%, #061238 86%); }

@@ -24,7 +24,7 @@ One scale, the same on every screen. No other margins, paddings or gaps between 
 | Where | Class |
 |---|---|
 | Page padding | from `PageShell` only (bottom 56px on phones, 80px above); pages add none |
-| Left and right of a page | `px-gutter` / `var(--gutter)` only: 20px on a small phone to 100px on a wide screen. In the admin area, beside its menu, 20px to 40px |
+| Left and right of a page | `px-gutter` / `var(--gutter)` only: 20px on a small phone to 100px on a wide screen. Beside a side menu (admin, dashboard) 20px to 40px |
 | Title band | 32px above and below on phones, 48px on tablets, set by `.title-band` |
 | Above and below a home page section | `py-section` (56px on a phone to 104px on a wide screen); a section that continues the one before it uses only `pb-section` |
 | Band to content | from `PageShell` only (32px) |

@@ -21,9 +21,9 @@
 
 /* Shared learner parts. Sizes follow the approved design. */
 @layer components {
-  /* The one side gap. The admin area has its menu beside it, so its gap stops growing sooner. */
+  /* The one side gap. Beside a side menu (admin, dashboard) it stops growing sooner. */
   :root { --gutter: clamp(20px, 7vw, 100px); }
-  .admin-area { --gutter: clamp(20px, 3vw, 40px); }
+  .admin-area, .dash { --gutter: clamp(20px, 3vw, 40px); }
   .page-shell {
     @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-14 sm:pb-20;
     padding-inline: var(--gutter);
@@ -40,7 +40,7 @@
   [dir='rtl'] .admin-area :is(.truncate, [class*='line-clamp']) { text-align: right; }
 
   .athar-control {
-    @apply min-h-[52px] w-full rounded-lg border border-field bg-card px-4 text-heading;
+    @apply min-h-[52px] w-full max-w-full rounded-lg border border-field bg-card px-4 text-heading;
   }
   /* Pills: main (marigold) for the one main action, primary (navy) for the second, secondary (outlined) for the rest. */
   .athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger {

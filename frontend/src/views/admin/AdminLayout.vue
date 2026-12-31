@@ -285,12 +285,12 @@
         <AdminMenu
           v-if="auth.user"
           class="ms-auto"
-          :label="t('admin.layout.account')"
           trigger-class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1.5 text-sm font-medium text-white hover:bg-white/10"
         >
           <template #trigger>
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-highlight font-semibold text-on-highlight" aria-hidden="true">{{ initial }}</span>
-            <span class="hidden max-w-40 truncate sm:block">{{ firstName }}</span>
+            <span class="sr-only sm:not-sr-only sm:max-w-40 sm:truncate">{{ firstName }}</span>
+            <span class="sr-only">{{ t('admin.layout.account') }}</span>
             <i class="pi pi-chevron-down hidden text-xs sm:block" aria-hidden="true" />
           </template>
           <div class="border-b border-divider px-3 pb-3 pt-2" @click.stop>

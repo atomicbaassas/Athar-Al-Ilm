@@ -33,7 +33,7 @@
       @close="editing = null"
     >
       <fieldset class="space-y-5" :disabled="editing.is_system">
-        <p v-if="editing.is_system" class="text-sm text-body">{{ t('admin.roles.builtInHint') }}</p>
+        <p v-if="editing.is_system" tabindex="0" class="text-sm text-body">{{ t('admin.roles.builtInHint') }}</p>
         <div v-if="!editing.id">
           <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.roles.nameHint') }}</label>
           <input :aria-label="t('admin.roles.roleName')" v-model="editing.name" type="text" dir="ltr" :placeholder="t('admin.roles.namePlaceholder')" class="athar-control" />

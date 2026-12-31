@@ -92,7 +92,7 @@
       </i18n-t>
     </ConfirmDelete>
 
-    <RouterView @saved="load" @close="router.push({ name: 'admin-curriculum' })" />
+    <RouterView @saved="load" @close="router.replace({ name: 'admin-curriculum' })" />
   </PageShell>
 </template>
 

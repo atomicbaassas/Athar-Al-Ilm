@@ -175,7 +175,7 @@
       </i18n-t>
     </ConfirmDelete>
 
-    <RouterView @saved="load" @close="router.push({ name: 'admin-track-detail', params: { slug: route.params.slug } })" />
+    <RouterView @saved="load" @close="router.replace({ name: 'admin-track-detail', params: { slug: route.params.slug } })" />
 
   </PageShell>
 </template>

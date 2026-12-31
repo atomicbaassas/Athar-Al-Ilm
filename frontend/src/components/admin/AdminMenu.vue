@@ -26,7 +26,8 @@
 import { onBeforeUnmount, ref } from 'vue'
 
 defineProps({
-  label: { type: String, required: true },
+  /** Leave out when the button shows its own text. */
+  label: { type: String, default: undefined },
   triggerClass: { type: String, default: 'inline-flex h-11 w-11 items-center justify-center rounded-full text-body hover:bg-panel hover:text-heading' },
 })
 
