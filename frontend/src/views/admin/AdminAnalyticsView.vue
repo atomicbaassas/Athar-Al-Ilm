@@ -2,9 +2,9 @@
   <!-- Pattern: Analytics / Reporting -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader title="Analytics" description="Lesson completions &amp; quiz answers across all users">
+    <AdminPageHeader :title="t('admin.analytics.title')" :description="t('admin.analytics.description')">
       <template #actions>
-        <label class="sr-only" for="analytics-lesson">Lesson</label>
+        <label class="sr-only" for="analytics-lesson">{{ t('admin.common.lesson') }}</label>
         <select
           id="analytics-lesson"
           :value="selectedLesson ?? ''"
@@ -12,7 +12,7 @@
           class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-divider bg-white px-3 text-sm text-body focus:outline-none focus:ring-2 focus:ring-navy/40"
           @change="pickLesson($event.target.value)"
         >
-          <option value="">All lessons</option>
+          <option value="">{{ t('admin.analytics.allLessons') }}</option>
           <option v-for="row in stats" :key="row.lesson_slug" :value="row.lesson_slug">{{ row.lesson_slug }}</option>
         </select>
       </template>
@@ -33,20 +33,20 @@
       <!-- Summary table -->
       <div v-if="!selectedLesson" class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm">
         <div class="px-5 py-4 border-b border-divider">
-          <h2 class="font-semibold text-heading">Lesson Completions</h2>
-          <p class="text-xs text-quiet mt-0.5">Click a lesson to see quiz breakdown</p>
+          <h2 class="font-semibold text-heading">{{ t('admin.analytics.lessonCompletions') }}</h2>
+          <p class="text-xs text-quiet mt-0.5">{{ t('admin.analytics.clickHint') }}</p>
         </div>
 
         <div v-if="stats.length === 0" class="px-5 py-10 text-center text-quiet text-sm">
-          No completion data yet.
+          {{ t('admin.analytics.noData') }}
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
-              <th class="px-5 py-3 text-start font-medium">Lesson</th>
-              <th class="px-5 py-3 text-end font-medium">Completions</th>
+              <th class="px-5 py-3 text-start font-medium">{{ t('admin.common.lesson') }}</th>
+              <th class="px-5 py-3 text-end font-medium">{{ t('admin.analytics.completions') }}</th>
               <th class="px-5 py-3 text-end font-medium w-10"></th>
             </tr>
           </thead>
@@ -64,7 +64,7 @@
                 </span>
               </td>
               <td class="px-5 py-3 text-end text-quiet hover:text-navy transition-colors">
-                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 inline icon-dir" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </td>
@@ -85,17 +85,17 @@
         <template v-else-if="detail">
           <!-- Completion summary -->
           <div class="athar-card">
-            <p class="text-xs text-quiet uppercase tracking-wider mb-1">Lesson</p>
+            <p class="text-xs text-quiet uppercase tracking-wider mb-1">{{ t('admin.common.lesson') }}</p>
             <p class="font-semibold text-heading font-mono text-sm mb-3">{{ detail.lesson_slug }}</p>
             <div class="flex items-center gap-2">
               <span class="text-3xl font-semibold text-navy">{{ detail.completion_count }}</span>
-              <span class="text-quiet text-sm">users completed this lesson</span>
+              <span class="text-quiet text-sm">{{ t('admin.analytics.usersCompleted') }}</span>
             </div>
           </div>
 
           <!-- Quiz blocks -->
           <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm bg-white border border-divider rounded-2xl">
-            No quiz attempts recorded for this lesson.
+            {{ t('admin.analytics.noAttempts') }}
           </div>
 
           <div v-else class="space-y-4">
@@ -107,14 +107,13 @@
               <!-- Quiz header -->
               <div class="bg-page px-5 py-4 border-b border-divider">
                 <p class="text-xs font-semibold uppercase tracking-widest text-quiet mb-1">
-                  Quiz Block {{ blockOrder }}
+                  {{ t('admin.analytics.quizBlock', { n: blockOrder }) }}
                 </p>
                 <p class="font-semibold text-heading text-sm">{{ quiz.question || '—' }}</p>
                 <div class="flex items-center gap-4 mt-2 text-xs text-quiet">
-                  <span>{{ quiz.total_attempts }} attempt{{ quiz.total_attempts !== 1 ? 's' : '' }}</span>
+                  <span>{{ t('admin.analytics.attempts', quiz.total_attempts) }}</span>
                   <span class="text-heading font-semibold">
-                    {{ quiz.correct_count }} correct
-                    ({{ quiz.total_attempts > 0 ? Math.round(quiz.correct_count / quiz.total_attempts * 100) : 0 }}%)
+                    {{ t('admin.analytics.correct', { n: quiz.correct_count, percent: Math.round(percentOf(quiz.correct_count, quiz.total_attempts)) }) }}
                   </span>
                 </div>
               </div>
@@ -156,11 +155,14 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, onMounted } from 'vue'
 import { progressApi } from '@/api/progress'
 import { percentOf, fillWidth } from '@/utils/chartData'
+
+const { t } = useI18n()
 
 const stats = ref([])
 const loading = ref(true)
@@ -205,7 +207,7 @@ onMounted(async () => {
   try {
     stats.value = await progressApi.getAdminLessonStats(null)
   } catch {
-    error.value = 'Could not load analytics. This account needs admin access.'
+    error.value = t('admin.analytics.loadError')
   } finally {
     loading.value = false
   }
