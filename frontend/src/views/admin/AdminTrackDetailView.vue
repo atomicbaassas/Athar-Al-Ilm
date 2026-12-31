@@ -2,7 +2,7 @@
   <!-- Pattern: Detail / Record -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader :title="track?.title || 'Track'" :description="track?.slug || ''" />
+    <AdminPageHeader :title="track?.title || t('admin.common.track')" :description="track?.slug || ''" />
 
     <!-- Skeleton -->
     <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
@@ -16,7 +16,7 @@
 
     <div v-else-if="loadError" class="text-center py-16 text-quiet">{{ loadError }}</div>
 
-    <div v-else-if="!track" class="text-center py-16 text-quiet">Track not found.</div>
+    <div v-else-if="!track" class="text-center py-16 text-quiet">{{ t('admin.trackDetail.notFound') }}</div>
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
@@ -26,20 +26,20 @@
         <!-- Subjects header -->
         <div class="flex items-center justify-between">
           <h2 class="text-base font-semibold text-body">
-            Subjects
-            <span class="ml-1.5 text-xs font-normal text-quiet">({{ subjects.length }})</span>
+            {{ t('admin.common.subjects') }}
+            <span class="ms-1.5 text-xs font-normal text-quiet">({{ subjects.length }})</span>
           </h2>
           <RouterLink
             :to="{ name: 'admin-subject-new', query: { track: storedSlug } }"
             class="text-sm font-semibold text-navy hover:underline transition-colors"
           >
-            + Add Subject
+            {{ t('admin.trackDetail.addSubject') }}
           </RouterLink>
         </div>
 
         <!-- Empty state -->
         <div v-if="subjects.length === 0" class="text-sm text-quiet py-12 text-center border-2 border-dashed border-divider rounded-2xl">
-          No subjects yet. Add your first subject above.
+          {{ t('admin.trackDetail.noSubjects') }}
         </div>
 
         <!-- Subject accordion cards -->
@@ -52,11 +52,11 @@
             <!-- Subject header -->
             <div class="flex items-center gap-3 px-5 py-4">
               <button
-                :aria-label="`Lessons in ${subj.title}`" :aria-expanded="expanded.has(subj.slug)" @click="toggleSubject(subj.slug)"
+                :aria-label="t('admin.trackDetail.lessonsIn', { name: subj.title })" :aria-expanded="expanded.has(subj.slug)" @click="toggleSubject(subj.slug)"
                 class="shrink-0 w-6 h-6 flex items-center justify-center text-quiet hover:text-body transition-transform duration-200"
-                :class="expanded.has(subj.slug) ? 'rotate-90' : ''"
+                :class="expanded.has(subj.slug) ? 'rotate-90 rtl:-rotate-90' : ''"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="icon-dir w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </button>
@@ -65,19 +65,19 @@
                 class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md"
                 :class="subj.is_published ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
               >
-                {{ subj.is_published ? 'Published' : 'Draft' }}
+                {{ t(subj.is_published ? 'admin.common.published' : 'admin.common.draft') }}
               </span>
 
               <span class="font-semibold text-heading flex-1 truncate">{{ subj.title }}</span>
 
-              <span class="text-xs text-quiet shrink-0 mr-2">
-                {{ (lessons[subj.slug] || []).length }} lessons
+              <span class="text-xs text-quiet shrink-0 me-2">
+                {{ t('admin.trackDetail.lessonCount', { n: (lessons[subj.slug] || []).length }) }}
               </span>
 
               <div class="flex items-center gap-1 shrink-0">
-                <button v-tooltip.top="subj.is_published ? 'Unpublish' : 'Publish'"
+                <button v-tooltip.top="t(subj.is_published ? 'admin.common.unpublish' : 'admin.common.publish')"
                   @click="togglePublishSubject(subj)"
-                  :aria-label="subj.is_published ? 'Unpublish' : 'Publish'"
+                  :aria-label="t(subj.is_published ? 'admin.common.unpublish' : 'admin.common.publish')"
                   class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg v-if="subj.is_published" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,7 +91,7 @@
 
                 <RouterLink
                   :to="{ name: 'admin-subject-edit', params: { slug: subj.slug } }"
-                  aria-label="Edit subject"
+                  :aria-label="t('admin.trackDetail.editSubject')"
                   class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +101,7 @@
 
                 <RouterLink
                   :to="{ name: 'admin-lesson-new', query: { subject: subj.slug } }"
-                  aria-label="Add lesson"
+                  :aria-label="t('admin.trackDetail.addLesson')"
                   class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,9 +109,9 @@
                   </svg>
                 </RouterLink>
 
-                <button v-tooltip.top="'Delete subject'"
+                <button v-tooltip.top="t('admin.trackDetail.deleteSubject')"
                   @click="deleteTarget = { type: 'subject', item: subj }"
-                  aria-label="Delete subject"
+                  :aria-label="t('admin.trackDetail.deleteSubject')"
                   class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-danger-bg hover:text-danger flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,10 +124,10 @@
             <!-- Lessons (expandable) -->
             <div v-show="expanded.has(subj.slug)" class="border-t border-divider">
               <div v-if="loadingLessons[subj.slug]" class="px-8 py-3 text-xs text-quiet animate-pulse">
-                Loading lessons…
+                {{ t('admin.trackDetail.loadingLessons') }}
               </div>
               <div v-else-if="!lessons[subj.slug]?.length" class="px-8 py-4 text-sm text-quiet italic text-center">
-                No lessons yet in this subject.
+                {{ t('admin.trackDetail.noLessons') }}
               </div>
 
               <div
@@ -139,15 +139,15 @@
                   class="shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded-md"
                   :class="lesson.status === 'published' ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
                 >
-                  {{ lesson.status === 'published' ? 'Live' : 'Draft' }}
+                  {{ t(lesson.status === 'published' ? 'admin.trackDetail.live' : 'admin.common.draft') }}
                 </span>
                 <span class="text-sm text-body flex-1 truncate">{{ lesson.title }}</span>
-                <span class="text-xs text-quiet shrink-0">{{ lesson.block_count }} blocks · {{ lesson.estimated_minutes }}m</span>
+                <span class="text-xs text-quiet shrink-0">{{ t('admin.trackDetail.lessonMeta', { blocks: lesson.block_count, minutes: lesson.estimated_minutes }) }}</span>
 
                 <div class="flex items-center gap-1 shrink-0">
-                  <button v-tooltip.top="lesson.status === 'published' ? 'Unpublish' : 'Publish'"
+                  <button v-tooltip.top="t(lesson.status === 'published' ? 'admin.common.unpublish' : 'admin.common.publish')"
                     @click="togglePublishLesson(lesson, subj.slug)"
-                    :aria-label="lesson.status === 'published' ? 'Unpublish' : 'Publish'"
+                    :aria-label="t(lesson.status === 'published' ? 'admin.common.unpublish' : 'admin.common.publish')"
                     class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg v-if="lesson.status === 'published'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -161,7 +161,7 @@
 
                   <RouterLink
                     :to="{ name: 'admin-lesson-edit', params: { slug: lesson.slug } }"
-                    aria-label="Edit lesson"
+                    :aria-label="t('admin.trackDetail.editLesson')"
                     class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,9 +169,9 @@
                     </svg>
                   </RouterLink>
 
-                  <button v-tooltip.top="'Delete lesson'"
+                  <button v-tooltip.top="t('admin.trackDetail.deleteLesson')"
                     @click="deleteTarget = { type: 'lesson', item: lesson, subjectSlug: subj.slug }"
-                    aria-label="Delete lesson"
+                    :aria-label="t('admin.trackDetail.deleteLesson')"
                     class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-danger-bg hover:text-danger flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +187,7 @@
                   :to="{ name: 'admin-lesson-new', query: { subject: subj.slug } }"
                   class="text-xs font-medium text-navy hover:underline"
                 >
-                  + Add Lesson to {{ subj.title }}
+                  {{ t('admin.trackDetail.addLessonTo', { name: subj.title }) }}
                 </RouterLink>
               </div>
             </div>
@@ -201,27 +201,28 @@
 
           <!-- Sidebar header -->
           <div class="px-5 py-4 border-b border-divider">
-            <h3 class="text-sm font-semibold text-body">Track Settings</h3>
+            <h3 class="text-sm font-semibold text-body">{{ t('admin.trackDetail.settings') }}</h3>
           </div>
 
           <div class="p-5 space-y-4">
 
             <div>
-              <label for="trackdetail-title" class="block text-xs font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+              <label for="trackdetail-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
               <input id="trackdetail-title"
                 v-model="form.title"
                 @input="autofillSlug"
                 type="text"
-                placeholder="Track title"
+                :placeholder="t('admin.trackDetail.titlePlaceholder')"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
 
             <div>
-              <label for="trackdetail-slug" class="block text-xs font-medium text-body mb-1.5">Slug</label>
+              <label for="trackdetail-slug" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.trackDetail.slug') }}</label>
               <div class="flex gap-1.5">
                 <input id="trackdetail-slug"
                   v-model="form.slug"
+                  dir="ltr"
                   @input="slugEdited = true"
                   type="text"
                   class="flex-1 border border-divider rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40"
@@ -231,36 +232,37 @@
                   @click="regenerateSlug"
                   class="px-2.5 py-2 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors whitespace-nowrap"
                 >
-                  Regen
+                  {{ t('admin.trackDetail.regen') }}
                 </button>
               </div>
             </div>
 
             <div>
-              <label for="trackdetail-description" class="block text-xs font-medium text-body mb-1.5">Description</label>
+              <label for="trackdetail-description" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.common.description') }}</label>
               <textarea id="trackdetail-description"
                 v-model="form.description"
                 rows="3"
-                placeholder="Short description…"
+                :placeholder="t('admin.trackDetail.descriptionPlaceholder')"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
             </div>
 
             <div v-if="features.isEnabled('learn_page_media')">
-              <label class="block text-xs font-medium text-body mb-1.5">Thumbnail</label>
+              <label class="block text-xs font-medium text-body mb-1.5">{{ t('admin.trackDetail.thumbnail') }}</label>
               <div v-if="form.thumbnail_url" class="mb-2 rounded-xl overflow-hidden h-20 bg-panel">
                 <img :src="form.thumbnail_url" class="w-full h-full object-cover" />
               </div>
               <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
-                {{ uploading ? 'Uploading…' : 'Upload image' }}
+                {{ t(uploading ? 'admin.trackDetail.uploading' : 'admin.trackDetail.uploadImage') }}
                 <input type="file" accept="image/*" class="hidden" @change="onThumbnailUpload" :disabled="uploading" />
               </label>
             </div>
             <div v-else>
-              <label for="trackdetail-thumbnail-url" class="block text-xs font-medium text-body mb-1.5">Thumbnail URL</label>
+              <label for="trackdetail-thumbnail-url" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.trackDetail.thumbnailUrl') }}</label>
               <input id="trackdetail-thumbnail-url"
                 v-model="form.thumbnail_url"
                 type="url"
+                dir="ltr"
                 placeholder="https://…"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
@@ -270,7 +272,7 @@
             </div>
 
             <div>
-              <label for="trackdetail-order" class="block text-xs font-medium text-body mb-1.5">Display Order</label>
+              <label for="trackdetail-order" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.trackDetail.displayOrder') }}</label>
               <input id="trackdetail-order"
                 v-model.number="form.order"
                 type="number" min="0"
@@ -281,18 +283,18 @@
             <!-- Published toggle -->
             <div class="flex items-center justify-between py-1 border-t border-divider pt-3">
               <div>
-                <p class="text-sm font-medium text-body">Published</p>
-                <p class="text-xs text-quiet mt-0.5">Visible to all learners.</p>
+                <p class="text-sm font-medium text-body">{{ t('admin.common.published') }}</p>
+                <p class="text-xs text-quiet mt-0.5">{{ t('admin.trackDetail.visibleAll') }}</p>
               </div>
               <button
                 type="button"
-                role="switch" :aria-checked="form.is_published" aria-label="Published" @click="form.is_published = !form.is_published"
+                role="switch" :aria-checked="form.is_published" :aria-label="t('admin.common.published')" @click="form.is_published = !form.is_published"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
                 :class="form.is_published ? 'bg-navy' : 'bg-field'"
               >
                 <span
                   class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                  :class="form.is_published ? 'translate-x-5' : 'translate-x-1.5'"
+                  :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
                 />
               </button>
             </div>
@@ -301,7 +303,7 @@
               {{ saveError }}
             </div>
             <div v-if="saveSuccess" class="text-xs text-heading bg-panel border border-divider rounded-lg px-3 py-2">
-              Track saved successfully.
+              {{ t('admin.trackDetail.savedMessage') }}
             </div>
 
             <button
@@ -310,18 +312,18 @@
               :disabled="saving"
               class="w-full bg-navy hover:bg-navy/90 disabled:opacity-60 text-white py-2.5 rounded-xl text-sm font-semibold transition-colors min-h-11"
             >
-              {{ saving ? 'Saving…' : 'Save Track' }}
+              {{ t(saving ? 'admin.common.saving' : 'admin.trackDetail.saveTrack') }}
             </button>
 
             <!-- Stats -->
             <div class="pt-3 border-t border-divider space-y-1 text-xs text-quiet">
-              <p>{{ subjects.length }} subject{{ subjects.length !== 1 ? 's' : '' }}</p>
-              <p>{{ totalLessons }} lesson{{ totalLessons !== 1 ? 's' : '' }}</p>
+              <p>{{ t('admin.trackDetail.subjectCount', subjects.length) }}</p>
+              <p>{{ t('admin.trackDetail.totalLessons', totalLessons) }}</p>
               <RouterLink
                 :to="{ name: 'admin-track-edit', params: { slug: storedSlug } }"
                 class="block text-navy hover:underline mt-1"
               >
-                Advanced editor ↗
+                {{ t('admin.trackDetail.advancedEditor') }}
               </RouterLink>
             </div>
           </div>
@@ -331,7 +333,7 @@
       <!-- Analytics -->
       <div class="lg:col-span-3 space-y-5">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-semibold text-body">Analytics</h2>
+          <h2 class="text-base font-semibold text-body">{{ t('admin.trackDetail.analytics') }}</h2>
           <div v-if="trackStats" class="flex rounded-lg border border-divider overflow-hidden text-xs">
             <button
               v-for="d in [7, 30, 90]"
@@ -340,7 +342,7 @@
               class="px-2.5 py-1 transition-colors"
               :class="statsDays === d ? 'bg-navy text-white font-semibold' : 'text-quiet hover:text-body'"
             >
-              {{ d }}d
+              {{ t('admin.trackDetail.daysShort', { n: d }) }}
             </button>
           </div>
         </div>
@@ -352,41 +354,41 @@
         <template v-else-if="trackStats">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="athar-card">
-              <p class="text-xs text-quiet mb-1">Enrolled</p>
-              <p class="text-2xl font-semibold text-heading">{{ trackStats.enrolled_count.toLocaleString() }}</p>
-              <p class="text-xs text-quiet mt-1">{{ trackStats.not_started_count.toLocaleString() }} not started yet</p>
+              <p class="text-xs text-quiet mb-1">{{ t('admin.trackDetail.enrolled') }}</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.enrolled_count.toLocaleString(locale) }}</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.trackDetail.notStarted', { n: trackStats.not_started_count.toLocaleString(locale) }) }}</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-quiet mb-1">In progress</p>
-              <p class="text-2xl font-semibold text-heading">{{ trackStats.in_progress_count.toLocaleString() }}</p>
-              <p class="text-xs text-quiet mt-1">started, not finished</p>
+              <p class="text-xs text-quiet mb-1">{{ t('admin.trackDetail.inProgress') }}</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.in_progress_count.toLocaleString(locale) }}</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.trackDetail.startedNotFinished') }}</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-quiet mb-1">Completed</p>
-              <p class="text-2xl font-semibold text-heading">{{ trackStats.completed_count.toLocaleString() }}</p>
-              <p class="text-xs text-quiet mt-1">finished every lesson</p>
+              <p class="text-xs text-quiet mb-1">{{ t('admin.trackDetail.completed') }}</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.completed_count.toLocaleString(locale) }}</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.trackDetail.finishedAll') }}</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-quiet mb-1">Last opened</p>
+              <p class="text-xs text-quiet mb-1">{{ t('admin.trackDetail.lastOpened') }}</p>
               <p v-if="trackStats.last_opened" class="text-sm font-semibold text-heading leading-tight">{{ formatLastOpened(trackStats.last_opened.viewed_at) }}</p>
               <p v-else class="text-2xl font-semibold text-quiet">—</p>
-              <p v-if="trackStats.last_opened" class="text-xs text-quiet mt-1 truncate">by {{ trackStats.last_opened.user_name }}</p>
+              <p v-if="trackStats.last_opened" class="text-xs text-quiet mt-1 truncate">{{ t('admin.trackDetail.openedBy', { name: trackStats.last_opened.user_name }) }}</p>
             </div>
           </div>
 
           <div class="athar-card">
-            <h3 class="text-sm font-semibold text-heading mb-4">Readers, last {{ statsDays }} days</h3>
+            <h3 class="text-sm font-semibold text-heading mb-4">{{ t('admin.trackDetail.readersHeading', { n: statsDays }) }}</h3>
             <div class="relative h-56">
-              <Bar v-if="readersHasData" aria-label="Readers per day" :data="readersData" :options="readersChartOptions" />
+              <Bar v-if="readersHasData" :aria-label="t('admin.trackDetail.readersPerDay')" :data="readersData" :options="readersChartOptions" />
               <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-quiet text-center px-4">
-                No one has read this track in the last {{ statsDays }} days yet.
+                {{ t('admin.trackDetail.noReaders', { n: statsDays }) }}
               </p>
             </div>
           </div>
         </template>
 
         <div v-else class="text-sm text-quiet py-6 text-center border-2 border-dashed border-divider rounded-2xl">
-          Could not load analytics.
+          {{ t('admin.trackDetail.analyticsError') }}
         </div>
       </div>
     </div>
@@ -399,23 +401,22 @@
     >
       <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
         <h3 class="font-semibold text-heading mb-2">
-          Delete {{ deleteTarget.type === 'subject' ? 'Subject' : 'Lesson' }}?
+          {{ t(deleteTarget.type === 'subject' ? 'admin.trackDetail.deleteSubjectHeading' : 'admin.trackDetail.deleteLessonHeading') }}
         </h3>
         <p class="text-sm text-quiet mb-5">
-          "<strong>{{ deleteTarget.item.title }}</strong>" will be permanently deleted. This cannot be undone.
-          <template v-if="deleteTarget.type === 'subject'">A subject that still has lessons cannot be deleted.</template>
+          <template v-for="(part, i) in t(deleteTarget.type === 'subject' ? 'admin.trackDetail.deleteSubjectBody' : 'admin.trackDetail.deleteLessonBody', { name: '{name}' }).split('{name}')" :key="i"><strong v-if="i">{{ deleteTarget.item.title }}</strong>{{ part }}</template>
         </p>
         <p v-if="deleteError" class="text-xs text-danger bg-danger-bg border border-danger/40 rounded-lg px-3 py-2 mb-4">
           {{ deleteError }}
         </p>
         <div class="flex gap-3 justify-end">
-          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-body hover:text-heading">Cancel</button>
+          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-body hover:text-heading">{{ t('admin.common.cancel') }}</button>
           <button
             :disabled="deleting"
             @click="doDelete"
             class="px-4 py-2 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
           >
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ t(deleting ? 'admin.common.deleting' : 'admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -425,6 +426,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
@@ -438,6 +440,8 @@ import { useFeaturesStore } from '@/stores/features'
 import { formatDateTime } from '@/utils/datetime'
 import { seriesChartData, hasSeriesValues, chartOptions } from '@/utils/chartData'
 import { numberOrUndefined } from '@/composables/useUnsavedChanges'
+
+const { t, locale } = useI18n()
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip)
 
@@ -469,7 +473,7 @@ const statsDays = ref(30)
 const readersHasData = computed(() => hasSeriesValues(trackStats.value?.readers_series))
 
 const readersData = computed(() =>
-  seriesChartData(trackStats.value?.readers_series, { label: 'Readers', color: '#061238' })
+  seriesChartData(trackStats.value?.readers_series, { label: t('admin.trackDetail.readers'), color: '#061238' })
 )
 
 const readersChartOptions = chartOptions()
@@ -581,7 +585,7 @@ async function onThumbnailUpload(e) {
     if (!res.ok) throw new Error('upload failed')
     form.value.thumbnail_url = public_url
   } catch {
-    saveError.value = 'Image upload failed.'
+    saveError.value = t('admin.trackDetail.uploadError')
   } finally {
     uploading.value = false
     e.target.value = ''
@@ -615,7 +619,7 @@ async function saveTrack() {
     setTimeout(() => { saveSuccess.value = false }, 3000)
   } catch (e) {
     const data = e.response?.data
-    saveError.value = typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Could not save track.'
+    saveError.value = typeof data === 'object' ? Object.values(data).flat().join(' ') : t('admin.trackDetail.saveError')
   } finally {
     saving.value = false
   }
@@ -638,7 +642,7 @@ async function doDelete() {
     }
     deleteTarget.value = null
   } catch (e) {
-    deleteError.value = e.response?.data?.detail || 'Could not delete. Try again.'
+    deleteError.value = e.response?.data?.detail || t('admin.trackDetail.deleteError')
   } finally {
     deleting.value = false
   }
@@ -668,8 +672,8 @@ onMounted(async () => {
   } catch (e) {
     track.value = null
     loadError.value = e.response?.status === 404
-      ? 'Track not found.'
-      : 'Could not load this track. Refresh the page and try again.'
+      ? t('admin.trackDetail.notFound')
+      : t('admin.trackDetail.loadError')
   } finally {
     loading.value = false
   }

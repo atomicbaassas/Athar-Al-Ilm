@@ -2,9 +2,9 @@
   <!-- Pattern: Form -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader :title="isEdit ? 'Edit subject' : 'New subject'">
+    <AdminPageHeader :title="t(isEdit ? 'admin.subjectEditor.editSubject' : 'admin.subjectEditor.newSubject')">
       <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">Saved</p>
+        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
       </template>
       <template #actions>
         <button
@@ -13,19 +13,19 @@
           @click="form.is_published = !form.is_published"
           class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
         >
-          {{ form.is_published ? 'Published' : 'Draft' }}
+          {{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}
           <span
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
             :class="form.is_published ? 'bg-navy' : 'bg-field'"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="form.is_published ? 'translate-x-5' : 'translate-x-1.5'"
+              :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
             />
           </span>
         </button>
         <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          Cancel
+          {{ t('admin.common.cancel') }}
         </RouterLink>
         <button
           type="button"
@@ -33,7 +33,7 @@
           @click="save"
           class="athar-btn-primary"
         >
-          {{ saving ? 'Saving…' : (isEdit ? 'Save Changes' : 'Create Subject') }}
+          {{ t(saving ? 'admin.common.saving' : (isEdit ? 'admin.subjectEditor.saveChanges' : 'admin.subjectEditor.createSubject')) }}
         </button>
       </template>
     </AdminPageHeader>
@@ -45,7 +45,7 @@
 
     <EmptyState
       v-else-if="loadError"
-      title="Nothing to edit here"
+      :title="t('admin.subjectEditor.nothingToEdit')"
       :description="loadError"
     >
     </EmptyState>
@@ -60,25 +60,25 @@
         <!-- Left: main fields -->
         <div class="lg:col-span-2 athar-card space-y-3">
           <div>
-            <label for="subject-track-slug" class="block text-sm font-medium text-body mb-1.5">Track <span class="text-danger">*</span></label>
+            <label for="subject-track-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.track') }} <span class="text-danger">*</span></label>
             <select id="subject-track-slug"
               v-model="form.track_slug"
               required
               :disabled="isEdit"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
             >
-              <option value="" disabled>Select a track…</option>
-              <option v-for="t in tracks" :key="t.slug" :value="t.slug">{{ t.title }}</option>
+              <option value="" disabled>{{ t('admin.subjectEditor.selectTrack') }}</option>
+              <option v-for="track in tracks" :key="track.slug" :value="track.slug">{{ track.title }}</option>
             </select>
           </div>
 
           <div>
-            <label for="subject-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+            <label for="subject-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
             <input id="subject-title"
               v-model="form.title"
               type="text"
               required
-              placeholder="e.g. Pillars of Islam"
+              :placeholder="t('admin.subjectEditor.titlePlaceholder')"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
@@ -88,13 +88,14 @@
           </div>
 
           <div>
-            <label for="subject-slug" class="block text-sm font-medium text-body mb-1.5">Slug <span class="text-danger">*</span></label>
+            <label for="subject-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.subjectEditor.slug') }} <span class="text-danger">*</span></label>
             <div class="flex gap-2">
               <input id="subject-slug"
                 v-model="form.slug"
+                dir="ltr"
                 type="text"
                 required
-                placeholder="e.g. pillars-of-islam"
+                :placeholder="t('admin.subjectEditor.slugPlaceholder')"
                 class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                 :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
@@ -105,18 +106,18 @@
                 @click="regenerateSlug"
                 class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
-                Regenerate
+                {{ t('admin.subjectEditor.regenerate') }}
               </button>
             </div>
-            <p class="text-xs text-quiet mt-1">URL-safe identifier. Auto-filled from title.</p>
+            <p class="text-xs text-quiet mt-1">{{ t('admin.subjectEditor.slugHint') }}</p>
           </div>
 
           <div>
-            <label for="subject-description" class="block text-sm font-medium text-body mb-1.5">Description</label>
+            <label for="subject-description" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.description') }}</label>
             <textarea id="subject-description"
               v-model="form.description"
               rows="4"
-              placeholder="Short description of this subject…"
+              :placeholder="t('admin.subjectEditor.descriptionPlaceholder')"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
@@ -126,7 +127,7 @@
         <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label for="subject-order" class="block text-sm font-medium text-body mb-1.5">Display Order</label>
+              <label for="subject-order" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.subjectEditor.displayOrder') }}</label>
               <input id="subject-order"
                 v-model.number="form.order"
                 type="number"
@@ -140,44 +141,45 @@
           <div class="athar-card space-y-3">
             <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
               <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-              Search & Social (SEO)
+              {{ t('admin.subjectEditor.seoHeading') }}
             </h3>
-            <p class="text-xs text-quiet -mt-1">Optional. Left blank, Google uses the title &amp; description.</p>
+            <p class="text-xs text-quiet -mt-1">{{ t('admin.subjectEditor.seoHint') }}</p>
 
             <div>
-              <label for="subject-meta-title" class="block text-xs font-medium text-body mb-1.5">Meta Title</label>
+              <label for="subject-meta-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.subjectEditor.metaTitle') }}</label>
               <input id="subject-meta-title"
                 v-model="form.meta_title"
                 type="text"
                 maxlength="70"
-                :placeholder="form.title || 'Defaults to subject title'"
+                :placeholder="form.title || t('admin.subjectEditor.metaTitlePlaceholder')"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
-                {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
+                {{ t('admin.subjectEditor.aimFor', { n: form.meta_title?.length || 0, max: 70, aim: 60 }) }}
               </p>
             </div>
 
             <div>
-              <label for="subject-meta-description" class="block text-xs font-medium text-body mb-1.5">Meta Description</label>
+              <label for="subject-meta-description" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.subjectEditor.metaDescription') }}</label>
               <textarea id="subject-meta-description"
                 v-model="form.meta_description"
                 rows="3"
                 maxlength="200"
-                :placeholder="form.description || 'Defaults to subject description'"
+                :placeholder="form.description || t('admin.subjectEditor.metaDescriptionPlaceholder')"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
-                {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
+                {{ t('admin.subjectEditor.aimFor', { n: form.meta_description?.length || 0, max: 200, aim: 160 }) }}
               </p>
             </div>
 
             <div>
-              <label for="subject-og-image" class="block text-xs font-medium text-body mb-1.5">Social Image URL</label>
+              <label for="subject-og-image" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.subjectEditor.socialImage') }}</label>
               <input id="subject-og-image"
                 v-model="form.og_image"
                 type="url"
-                placeholder="https://… (1200×630 recommended)"
+                dir="ltr"
+                :placeholder="t('admin.subjectEditor.socialPlaceholder')"
                 class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
@@ -191,6 +193,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, onMounted } from 'vue'
@@ -199,6 +202,8 @@ import { adminApi } from '@/api/admin'
 import { useFieldErrors } from '@/composables/useFieldErrors'
 import { useUnsavedChanges, numberOrUndefined } from '@/composables/useUnsavedChanges'
 import EmptyState from '@/components/common/EmptyState.vue'
+
+const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
@@ -248,10 +253,10 @@ function adoptSlug(newSlug) {
 }
 
 function validateTitle() {
-  required('title', form.value.title, 'Enter a subject title.')
+  required('title', form.value.title, t('admin.subjectEditor.enterTitle'))
 }
 function validateSlug() {
-  required('slug', form.value.slug, 'Enter a URL slug.')
+  required('slug', form.value.slug, t('admin.subjectEditor.enterSlug'))
 }
 function onTitleInput() {
   onInput('title')
@@ -299,7 +304,7 @@ async function save() {
     const data = e.response?.data
     apiError.value = typeof data === 'object'
       ? Object.values(data).flat().join(' ')
-      : 'Could not save subject.'
+      : t('admin.subjectEditor.saveError')
   } finally {
     saving.value = false
   }
@@ -309,7 +314,7 @@ onMounted(async () => {
   try {
     tracks.value = await adminApi.listTracks()
   } catch {
-    apiError.value = 'Could not load the track list.'
+    apiError.value = t('admin.subjectEditor.trackListError')
   }
   if (!isEdit.value) return
   loadingSubject.value = true
@@ -330,8 +335,8 @@ onMounted(async () => {
     markClean()
   } catch (e) {
     loadError.value = e.response?.status === 404
-      ? 'Subject not found.'
-      : 'Could not load this subject. Refresh the page and try again.'
+      ? t('admin.subjectEditor.notFound')
+      : t('admin.subjectEditor.loadError')
   } finally {
     loadingSubject.value = false
   }
