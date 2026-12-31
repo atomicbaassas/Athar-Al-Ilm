@@ -10,6 +10,7 @@
  * Tafsir: Al-Sa'di (resource 91) via /athar/v1/qurancom — Salafi text, not invented.
  */
 import { audioBlobToWav16k } from './practiceAudio.js'
+import { SURAH_NAMES } from './surahNames.js'
 
 const GATEWAY_QURANAPI = '/athar/v1/quranapi'
 const GATEWAY_QURANCOM = '/athar/v1/qurancom'
@@ -166,7 +167,6 @@ export const QURAN_EDITIONS = {
 }
 
 const STORAGE_RECITER = 'athar-quran-reciter'
-const STORAGE_POSITION = 'athar-quran-position'
 const STORAGE_TRANSLATION = 'athar-quran-translation'
 const STORAGE_MODES = 'athar-quran-modes'
 const STORAGE_SPEED = 'athar-quran-speed'
@@ -524,29 +524,6 @@ export function juzForPosition(juzRefs, chapter, verse) {
   return null
 }
 
-export function loadSavedPosition() {
-  if (typeof localStorage === 'undefined') return null
-  try {
-    const raw = localStorage.getItem(STORAGE_POSITION)
-    if (!raw) return null
-    const pos = JSON.parse(raw)
-    const chapter = Number(pos?.chapter)
-    const verse = Number(pos?.verse)
-    if (!chapter || chapter < 1 || chapter > 114) return null
-    return { chapter, verse: verse >= 1 ? verse : 1 }
-  } catch {
-    return null
-  }
-}
-
-export function savePosition(chapter, verse) {
-  if (typeof localStorage === 'undefined') return
-  localStorage.setItem(STORAGE_POSITION, JSON.stringify({
-    chapter: Number(chapter),
-    verse: Number(verse) || 1,
-  }))
-}
-
 /** Split Uthmani ayah into display words (space-separated). */
 export function splitAyahWords(arabic) {
   return String(arabic || '')
@@ -618,7 +595,10 @@ export function stripHtml(html) {
 }
 
 export const quranApi = {
-  getInfo: () => gatewayGet(GATEWAY_QURANAPI, '/info'),
+  getInfo: () => gatewayGet(GATEWAY_QURANAPI, '/info').then(info => ({
+    ...info,
+    chapters: (info.chapters || []).map(c => ({ ...c, arabicname: SURAH_NAMES[c.chapter - 1] || c.arabicname })),
+  })),
   getChapter: (editionId, chapter) =>
     gatewayGet(GATEWAY_QURANAPI, `/editions/${editionId}/${Number(chapter)}`),
   getPage: (editionId, page) =>

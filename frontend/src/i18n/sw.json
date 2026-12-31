@@ -115,6 +115,7 @@
     "audioError": "Imeshindikana kucheza qiraa. Jaribu tena.",
     "reciter": "Mishary Rashid Alafasy",
     "reciterLabel": "Msomaji",
+    "searchSubject": "Mada",
     "searchSurah": "Tafuta sura",
     "searchPlaceholder": "Jina au nambari…",
     "noSurahMatch": "Hakuna sura inayolingana.",
@@ -496,6 +497,14 @@
     "opening": "Inafungua somo"
   },
   "dashboard": {
+    "search": "Tafuta",
+    "searchPlaceholder": "Tafuta masomo, sura, hadithi",
+    "searchResults": "Matokeo ya utafutaji",
+    "searchHadith": "Tafuta hadithi kuhusu “{text}”",
+    "searchLesson": "Somo",
+    "searchSubject": "Mada",
+    "searchSurah": "Sura",
+    "searchPartial": "Baadhi ya masomo hayakuweza kutafutwa.",
     "overview": "Muhtasari",
     "account": "Akaunti na mipangilio",
     "today": "Leo",

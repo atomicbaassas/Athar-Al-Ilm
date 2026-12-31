@@ -3,12 +3,11 @@ import {
   chapterForJuz,
   chapterForPage,
   firstPageOfChapter,
-  loadSavedPosition,
   quranApi,
   QURAN_EDITIONS,
-  savePosition,
   splitAyahWords,
 } from '@/api/quran'
+import { resumePosition, savePosition } from '@/api/quranPosition'
 
 export function useQuranNavigation(q) {
   const { t, route, modes, experience, translationLang, showTranslation, chapterTiming, tafsirMap } = q
@@ -160,16 +159,17 @@ export function useQuranNavigation(q) {
 
       const qSurah = Number(route.query.surah)
       const qAyah = Number(route.query.ayah)
-      const saved = loadSavedPosition()
 
       if (qSurah >= 1 && qSurah <= 114) {
         selectedChapter.value = qSurah
         if (qAyah >= 1) pendingScrollVerse.value = qAyah
-      } else if (saved) {
-        selectedChapter.value = saved.chapter
-        pendingScrollVerse.value = saved.verse
-      } else if (surahs.value.length) {
-        selectedChapter.value = surahs.value[0].chapter
+      } else {
+        const saved = await resumePosition()
+        // A surah tapped while the account answered wins.
+        if (!selectedChapter.value) {
+          if (saved) pendingScrollVerse.value = saved.verse
+          selectedChapter.value = saved?.chapter || surahs.value[0]?.chapter
+        }
       }
     } catch {
       infoError.value = t('quran.loadError')

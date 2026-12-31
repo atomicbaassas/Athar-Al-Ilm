@@ -10,7 +10,7 @@
       <span class="say rest" :class="{ 'say--lit': percent > 50 }">
         <svg v-if="finished" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="tick"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         <svg v-else-if="!done" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 3v14L17 10z" /></svg>
-        <span dir="ltr">{{ percent }}%</span>
+        <span v-else dir="ltr">{{ percent }}%</span>
       </span>
       <span class="say more" :class="{ 'say--lit': percent > 50 }">{{ hint }}</span>
     </span>

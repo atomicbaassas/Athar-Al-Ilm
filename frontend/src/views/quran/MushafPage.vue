@@ -154,7 +154,7 @@ const juz = computed(() => juzForPosition(props.juzRefs, firstChapter.value, fir
 
 const groupText = group => group.verses.map(v => `${v.arabic} (${toArabicDigits(v.verse)})`).join(' ') 
 const surahRow = chapter => props.surahs.find(row => Number(row.chapter) === Number(chapter))
-const surahArabic = chapter => surahRow(chapter)?.arabicname || ''
+const surahArabic = chapter => (surahRow(chapter) ? `سورة ${surahRow(chapter).arabicname}` : '')
 const surahName = chapter => {
   const s = surahRow(chapter)
   return s ? `${chapter}. ${s.englishname || s.name}` : ''

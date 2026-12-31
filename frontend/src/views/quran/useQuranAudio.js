@@ -7,11 +7,11 @@ import {
   getReciterById,
   loadSavedSpeed,
   quranApi,
-  savePosition,
   saveSpeed,
   tafsirCacheKey,
   wordSyncIdForReciter,
 } from '@/api/quran'
+import { savePosition } from '@/api/quranPosition'
 
 /** Playback state shared by the reader composables; create it first. */
 export function useQuranPlayback(q) {

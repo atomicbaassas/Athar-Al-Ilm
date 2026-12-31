@@ -1,6 +1,7 @@
 import client from './client'
 
 export const progressApi = {
+  saveQuranPosition: (position) => client.put('/progress/quran-position/', position).then(r => r.data),
   getProgress: () => client.get('/progress/').then(r => r.data),
   markComplete: (slug) => client.post(`/progress/complete/${slug}/`).then(r => r.data),
   uncompleteLesson: (slug) => client.post(`/progress/uncomplete/${slug}/`).then(r => r.data),

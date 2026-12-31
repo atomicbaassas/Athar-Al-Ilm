@@ -13,9 +13,12 @@
           </span>
         </div>
 
+        <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h1 class="flex min-h-12 items-center text-[clamp(26px,2.4vw,34px)] font-medium leading-[1.2] tracking-[-0.015em] text-heading">
           {{ auth.user?.full_name ? t('dashboard.greetingName', { name: auth.user.full_name }) : t('dashboard.greeting') }}
         </h1>
+        <DashboardSearch :chapters="Object.values(chapters)" :tracks="trackList.data || []" />
+        </div>
 
         <!-- Continue: saved audio wins, then the next lesson, then the first one. -->
         <section class="hero" :aria-label="t('player.continueListening')">
@@ -227,6 +230,7 @@ import AtharLoader from '@/components/common/AtharLoader.vue'
 import BrandLockup from '@/components/common/BrandLockup.vue'
 import LanguageSelect from '@/components/common/LanguageSelect.vue'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
+import DashboardSearch from './DashboardSearch.vue'
 import DashboardMenu from './DashboardMenu.vue'
 import SunriseArch from './SunriseArch.vue'
 

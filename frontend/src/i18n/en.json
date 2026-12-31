@@ -115,6 +115,7 @@
     "audioError": "Could not play recitation. Please try again.",
     "reciter": "Mishary Rashid Alafasy",
     "reciterLabel": "Reciter",
+    "searchSubject": "Subject",
     "searchSurah": "Find surah",
     "searchPlaceholder": "Name or number…",
     "noSurahMatch": "No surah matches that search.",
@@ -496,6 +497,14 @@
     "opening": "Opening lesson"
   },
   "dashboard": {
+    "search": "Search",
+    "searchPlaceholder": "Search lessons, surahs, hadith",
+    "searchResults": "Search results",
+    "searchHadith": "Search hadith for “{text}”",
+    "searchLesson": "Lesson",
+    "searchSubject": "Subject",
+    "searchSurah": "Surah",
+    "searchPartial": "Some lessons could not be searched.",
     "overview": "Overview",
     "account": "Account and settings",
     "today": "Today",

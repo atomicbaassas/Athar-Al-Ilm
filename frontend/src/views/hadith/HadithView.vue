@@ -477,7 +477,7 @@ function bookSearchCardProps(row) {
     bookmarkable: true,
     shareUrl: `${window.location.origin}/hadith?mode=books&book=${row.collection}&n=${row.hadithnumber}`,
     arabic: row.arabic || '',
-    translation: language.value === 'ar' ? '' : (row.english || ''),
+    translation: language.value === 'ar' ? '' : row.translation,
     facts: [
       { label: t('hadith.sourceLabel'), value: bookName(book, language.value) },
     ],
@@ -580,6 +580,7 @@ onMounted(() => {
   syncSaved()
   loadCategories()
   loadBooks()
+  if (query.value.q) search.value = String(query.value.q)
 })
 
 watch(language, loadCategories)

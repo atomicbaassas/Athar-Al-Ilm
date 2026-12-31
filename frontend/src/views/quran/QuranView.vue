@@ -220,11 +220,11 @@ import {
   resolveInitialModes,
   saveExperience,
   saveModes,
-  savePosition,
   saveReciterId,
   saveTranslation,
   wordSyncReciters,
 } from '@/api/quran'
+import { savePosition } from '@/api/quranPosition'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 

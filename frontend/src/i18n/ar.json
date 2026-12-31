@@ -115,6 +115,7 @@
     "audioError": "تعذّر تشغيل التلاوة. حاول مرة أخرى.",
     "reciter": "مشاري راشد العفاسي",
     "reciterLabel": "القارئ",
+    "searchSubject": "مادة",
     "searchSurah": "ابحث عن سورة",
     "searchPlaceholder": "الاسم أو الرقم…",
     "noSurahMatch": "لا توجد سورة مطابقة.",
@@ -496,6 +497,14 @@
     "opening": "جارٍ فتح الدرس"
   },
   "dashboard": {
+    "search": "بحث",
+    "searchPlaceholder": "ابحث في الدروس والسور والأحاديث",
+    "searchResults": "نتائج البحث",
+    "searchHadith": "ابحث في الأحاديث عن «{text}»",
+    "searchLesson": "درس",
+    "searchSubject": "مادة",
+    "searchSurah": "سورة",
+    "searchPartial": "تعذر البحث في بعض الدروس.",
     "overview": "نظرة عامة",
     "account": "الحساب والإعدادات",
     "today": "اليوم",
