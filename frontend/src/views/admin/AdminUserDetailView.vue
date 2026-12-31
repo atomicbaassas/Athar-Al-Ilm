@@ -7,12 +7,12 @@
       <div class="bg-panel rounded-2xl h-40" />
     </div>
 
-    <div v-else-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm">{{ error }}</div>
+    <div v-else-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <template v-else-if="user">
-      <div v-if="actionError" class="bg-danger-bg border border-danger/40 text-danger px-5 py-3 rounded-xl text-sm mb-5 flex items-start justify-between gap-3">
+      <div v-if="actionError" role="alert" class="flex items-center justify-between gap-3 rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-2 text-sm text-danger">
         <span>{{ actionError }}</span>
-        <button @click="actionError = ''" class="text-danger shrink-0">✕</button>
+        <button type="button" :aria-label="t('admin.common.close')" @click="actionError = ''" class="h-11 w-11 shrink-0 text-danger"><i class="pi pi-times" aria-hidden="true" /></button>
       </div>
 
       <AdminPageHeader :title="user.full_name || user.username" :description="`${user.email} · @${user.username}`" />
@@ -24,10 +24,10 @@
           </span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-              <span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy font-semibold capitalize">{{ user.role }}</span>
-              <span class="px-2 py-0.5 rounded-md font-semibold" :class="user.is_active ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'">
+              <AdminPill><span class="capitalize">{{ user.role }}</span></AdminPill>
+              <AdminPill :tone="user.is_active ? 'on' : 'off'">
                 {{ user.is_active ? t('admin.common.active') : t('admin.users.deactivated') }}
-              </span>
+              </AdminPill>
               <span class="text-quiet">{{ t('admin.users.joined', { date: formatDate(user.created_at) }) }}</span>
               <span class="text-quiet">· {{ t('admin.users.lastLogin', { date: formatDate(user.last_login) }) }}</span>
             </div>
@@ -57,29 +57,26 @@
 
       <!-- Management controls -->
       <div class="athar-card">
-        <h2 class="font-semibold text-heading mb-4">{{ t('admin.users.manage') }}</h2>
+        <h2 class="font-semibold text-heading mb-3">{{ t('admin.users.manage') }}</h2>
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm text-quiet">{{ t('admin.users.role') }}
-            <select :value="user.role" :aria-label="t('admin.users.role')" @change="changeRole($event.target.value)"
-              class="ms-2 border border-divider rounded-lg px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
+          <label class="inline-flex items-center gap-2 text-sm text-body">{{ t('admin.users.role') }}
+            <select :value="user.role" :aria-label="t('admin.users.role')" @change="changeRole($event.target.value)" class="athar-control w-auto">
               <option v-for="r in roleOptions" :key="r.name" :value="r.name">{{ r.label }}</option>
               <option v-if="!roleOptions.some(r => r.name === user.role)" :value="user.role">{{ user.role }}</option>
             </select>
           </label>
-          <button @click="toggleActive"
-            class="text-sm font-semibold px-4 py-2 rounded-xl transition-colors min-h-11"
-            :class="user.is_active ? 'bg-panel text-body hover:bg-divider' : 'bg-navy text-on-navy hover:bg-navy'">
+          <button type="button" @click="toggleActive" class="athar-btn-secondary">
             {{ user.is_active ? t('admin.users.deactivate') : t('admin.users.activate') }}
           </button>
-          <button @click="showPassword = true" class="text-sm font-semibold px-4 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white transition-colors min-h-11">{{ t('admin.users.resetPassword') }}</button>
-          <button @click="showDelete = true" class="text-sm font-semibold px-4 py-2 rounded-xl border border-danger/40 text-danger hover:bg-danger-bg transition-colors ms-auto min-h-11">{{ t('admin.users.deleteUser') }}</button>
+          <button type="button" @click="openPassword" class="athar-btn-primary">{{ t('admin.users.resetPassword') }}</button>
+          <button type="button" @click="showDelete = true" class="athar-btn-danger ms-auto">{{ t('admin.users.deleteUser') }}</button>
         </div>
       </div>
 
       <div class="grid lg:grid-cols-2 gap-4">
         <!-- Per-track progress -->
         <div class="athar-card">
-          <h2 class="font-semibold text-heading mb-4">{{ t('admin.users.progressByTrack') }}</h2>
+          <h2 class="font-semibold text-heading mb-3">{{ t('admin.users.progressByTrack') }}</h2>
           <div v-if="tracks.length === 0" class="text-sm text-quiet py-6 text-center">{{ t('admin.users.noCompleted') }}</div>
           <ul v-else class="space-y-3">
             <li v-for="row in tracks" :key="row.track_slug" class="flex items-center justify-between text-sm">
@@ -91,7 +88,7 @@
 
         <!-- Activity timeline -->
         <div class="athar-card">
-          <h2 class="font-semibold text-heading mb-4">{{ t('admin.users.recentActivity') }}</h2>
+          <h2 class="font-semibold text-heading mb-3">{{ t('admin.users.recentActivity') }}</h2>
           <div v-if="events.length === 0" class="text-sm text-quiet py-6 text-center">{{ t('admin.users.noActivity') }}</div>
           <ol v-else class="relative border-s border-divider ms-2 space-y-4">
             <li v-for="(e, i) in events" :key="i" class="ms-4">
@@ -104,40 +101,31 @@
       </div>
     </template>
 
-    <!-- Reset password modal -->
-    <div v-if="showPassword" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="showPassword = false">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.users.resetPassword') }}</h3>
-        <i18n-t keypath="admin.users.passwordFor" tag="p" class="text-sm text-quiet mb-4">
-          <template #email><strong>{{ user.email }}</strong></template>
-        </i18n-t>
-        <input :aria-label="t('admin.users.newPassword')" v-model="newPassword" type="text" :placeholder="t('admin.users.newPasswordPlaceholder')"
-          class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-        <div class="flex gap-3">
-          <button @click="showPassword = false; newPassword = ''" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="newPassword.length < 8 || saving" @click="doResetPassword"
-            class="flex-1 px-4 py-2.5 bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ saving ? t('admin.common.saving') : t('admin.users.setPassword') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <AppDialog
+      v-if="showPassword"
+      :title="t('admin.users.resetPassword')"
+      :close-label="t('admin.common.close')"
+      :guard="{ newPassword }"
+      @close="closePassword"
+    >
+      <i18n-t keypath="admin.users.passwordFor" tag="p" class="text-sm text-body mb-3">
+        <template #email><strong>{{ user.email }}</strong></template>
+      </i18n-t>
+      <input :aria-label="t('admin.users.newPassword')" v-model="newPassword" type="text" :placeholder="t('admin.users.newPasswordPlaceholder')" class="athar-control" />
+      <template #actions="{ close }">
+        <p v-if="actionError" role="alert" class="me-auto text-sm text-danger">{{ actionError }}</p>
+        <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+        <button type="button" class="athar-btn-primary" :disabled="newPassword.length < 8 || saving" @click="doResetPassword">
+          {{ saving ? t('admin.common.saving') : t('admin.users.setPassword') }}
+        </button>
+      </template>
+    </AppDialog>
 
-    <!-- Delete modal -->
-    <div v-if="showDelete" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="showDelete = false">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ t('admin.users.deleteTitle') }}</h3>
-        <i18n-t keypath="admin.users.deleteBody" tag="p" class="text-sm text-quiet mb-5">
-          <template #email><strong>{{ user.email }}</strong></template>
-        </i18n-t>
-        <div class="flex gap-3">
-          <button @click="showDelete = false" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
-          <button :disabled="saving" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ saving ? t('admin.common.deleting') : t('admin.common.delete') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDelete v-if="showDelete" :title="t('admin.users.deleteTitle')" :busy="saving" @close="showDelete = false" @confirm="doDelete">
+      <i18n-t keypath="admin.users.deleteBody" tag="p">
+        <template #email><strong>{{ user.email }}</strong></template>
+      </i18n-t>
+    </ConfirmDelete>
 
   </PageShell>
 </template>
@@ -146,6 +134,9 @@
 import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
+import AdminPill from '@/components/admin/AdminPill.vue'
+import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
@@ -204,6 +195,16 @@ async function toggleActive() {
   user.value.is_active = !prev
   try { await adminApi.updateUser(id, { is_active: user.value.is_active }) }
   catch (e) { user.value.is_active = prev; actionError.value = apiError(e, t('admin.users.statusError')) }
+}
+
+function openPassword() {
+  actionError.value = ''
+  showPassword.value = true
+}
+
+function closePassword() {
+  showPassword.value = false
+  newPassword.value = ''
 }
 
 async function doResetPassword() {

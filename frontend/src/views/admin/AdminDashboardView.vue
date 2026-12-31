@@ -3,22 +3,22 @@
   <PageShell class="space-y-8" width="list">
     <AdminPageHeader :title="t('admin.dashboard.title')" :description="t('admin.dashboard.description')" />
 
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <!-- Skeleton -->
     <div v-if="loading" class="space-y-4 animate-pulse">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div v-for="n in 4" :key="n" class="bg-panel rounded-2xl h-24" />
+        <div v-for="n in 4" :key="n" class="bg-panel rounded-[14px] h-24" />
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-panel rounded-2xl h-72" />
-        <div class="bg-panel rounded-2xl h-72" />
+        <div class="bg-panel rounded-[14px] h-72" />
+        <div class="bg-panel rounded-[14px] h-72" />
       </div>
     </div>
 
     <template v-else-if="stats">
       <!-- Stat cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="athar-card">
           <p class="text-xs text-quiet mb-1">{{ t('admin.dashboard.totalUsers') }}</p>
           <p class="text-2xl font-semibold text-heading">{{ stats.total_users.toLocaleString(locale) }}</p>
@@ -42,9 +42,9 @@
       </div>
 
       <!-- Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="athar-card">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-heading">{{ t('admin.dashboard.newSignups') }}</h2>
             <div class="flex rounded-lg border border-divider overflow-hidden text-xs">
               <button
@@ -67,7 +67,7 @@
         </div>
 
         <div class="athar-card">
-          <h2 class="text-sm font-semibold text-heading mb-4">{{ t('admin.dashboard.readersWeek') }}</h2>
+          <h2 class="text-sm font-semibold text-heading mb-3">{{ t('admin.dashboard.readersWeek') }}</h2>
           <div class="relative h-56">
             <Bar v-if="readersHasData" :aria-label="t('admin.dashboard.readersPerDay')" :data="readersData" :options="barOptions" />
             <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-quiet text-center px-4">
@@ -79,9 +79,9 @@
 
       <!-- Top tracks -->
       <div class="athar-card">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-semibold text-heading">{{ t('admin.dashboard.topTracks') }}</h2>
-          <RouterLink :to="{ name: 'admin-curriculum' }" class="text-xs font-semibold text-navy hover:text-link-hover">
+          <RouterLink :to="{ name: 'admin-curriculum' }" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-navy hover:text-link-hover">
             {{ t('admin.dashboard.manageCurriculum') }} <span class="icon-dir inline-block" aria-hidden="true">→</span>
           </RouterLink>
         </div>

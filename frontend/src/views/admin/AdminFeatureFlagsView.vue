@@ -3,10 +3,10 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader :title="t('admin.featureFlags.title')" :description="t('admin.featureFlags.description')" />
 
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-panel rounded-2xl h-28" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-[14px] h-28" />
     </div>
 
     <div v-else class="space-y-4">
@@ -36,14 +36,12 @@
         <div v-if="row.enabled" class="mt-4 pt-4 border-t border-divider">
           <p class="text-xs font-medium text-quiet mb-2">{{ t('admin.featureFlags.audience') }}</p>
           <div class="flex gap-2">
-            <button type="button" @click="row.audience = 'all'"
-              class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
+            <button type="button" :aria-pressed="row.audience === 'all'" @click="row.audience = 'all'"
+              class="athar-chip text-sm" :class="row.audience === 'all' && 'border-navy bg-navy text-on-navy'">
               {{ t('admin.featureFlags.allUsers') }}
             </button>
-            <button type="button" @click="row.audience = 'selected'"
-              class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
+            <button type="button" :aria-pressed="row.audience === 'selected'" @click="row.audience = 'selected'"
+              class="athar-chip text-sm" :class="row.audience === 'selected' && 'border-navy bg-navy text-on-navy'">
               {{ t('admin.featureFlags.selectedUsers') }}
             </button>
           </div>
@@ -52,9 +50,9 @@
           <div v-if="row.audience === 'selected'" class="mt-3">
             <div v-if="row.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
               <span v-for="uid in row.allowed_user_ids" :key="uid"
-                class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-2.5 pe-1 py-1">
+                class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-3">
                 {{ userLabel(uid) }}
-                <button :aria-label="t('admin.featureFlags.removeUser')" @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
+                <button :aria-label="t('admin.featureFlags.removeUser')" @click="removeUser(row, uid)" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
               </span>
@@ -62,11 +60,11 @@
             <div class="relative">
               <input :aria-label="t('admin.featureFlags.searchLabel')" v-model="search[row.key]" @input="onSearch(row.key)" type="text"
                 :placeholder="t('admin.featureFlags.searchPlaceholder')"
-                class="w-full border border-divider rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="athar-control" />
               <div v-if="results[row.key]?.length"
-                class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                class="absolute z-10 mt-1 w-full rounded-[14px] border border-divider bg-card shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
-                  class="w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
+                  class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                   :class="row.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">
                   <span class="truncate">
                     <span class="text-heading">{{ u.full_name || u.username }}</span>
@@ -83,9 +81,7 @@
         <!-- Save -->
         <div class="mt-4 flex items-center justify-end gap-3">
           <span v-if="savedKey === row.key" class="text-xs text-heading font-medium">{{ t('admin.common.saved') }} ✓</span>
-          <button :disabled="!isDirty(row) || savingKey === row.key" @click="saveFlag(row)"
-            class="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-            :class="isDirty(row) ? 'bg-navy hover:bg-navy/90 text-white' : 'bg-panel text-quiet cursor-default'">
+          <button type="button" :disabled="!isDirty(row) || savingKey === row.key" @click="saveFlag(row)" class="athar-btn-primary">
             {{ savingKey === row.key ? t('admin.common.saving') : t('admin.common.save') }}
           </button>
         </div>

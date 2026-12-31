@@ -1,46 +1,14 @@
 <template>
-  <!-- Pattern: Form -->
-  <PageShell class="space-y-8" width="list">
-
-    <AdminPageHeader :title="isEdit ? t('admin.bookEditor.editBook') : t('admin.bookEditor.newBook')">
-      <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
-      </template>
-      <template #actions>
-        <button
-          type="button"
-          :aria-pressed="form.is_published"
-          @click="form.is_published = !form.is_published"
-          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
-        >
-          {{ form.is_published ? t('admin.common.published') : t('admin.common.draft') }}
-          <span
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-navy' : 'bg-field'"
-          >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
-            />
-          </span>
-        </button>
-        <RouterLink :to="{ name: 'admin-library' }" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          {{ t('admin.common.cancel') }}
-        </RouterLink>
-        <button
-          type="button"
-          :disabled="saving || !!loadError"
-          @click="save"
-          class="athar-btn-primary"
-        >
-          {{ saving ? t('admin.common.saving') : (isEdit ? t('admin.bookEditor.saveChanges') : t('admin.bookEditor.addBook')) }}
-        </button>
-      </template>
-    </AdminPageHeader>
-
-    <div v-if="loadingBook" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 bg-panel rounded-2xl h-96" />
-      <div class="bg-panel rounded-2xl h-80" />
+  <!-- Pattern: Form (pop-up over the library list) -->
+  <AppDialog
+    size="xl"
+    :title="isEdit ? t('admin.bookEditor.editBook') : t('admin.bookEditor.newBook')"
+    :close-label="t('admin.common.close')"
+    @close="emit('close')"
+  >
+    <div v-if="loadingBook" class="grid grid-cols-1 lg:grid-cols-3 gap-7 animate-pulse">
+      <div class="lg:col-span-2 bg-panel rounded-[14px] h-96" />
+      <div class="bg-panel rounded-[14px] h-80" />
     </div>
 
     <EmptyState
@@ -49,14 +17,10 @@
       :description="loadError"
     />
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-7">
 
       <!-- Left: book details -->
-      <div class="lg:col-span-2 athar-card space-y-3">
-
-        <div v-if="apiError" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
-          {{ apiError }}
-        </div>
+      <div class="lg:col-span-2 space-y-5">
 
         <div>
           <label for="book-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
@@ -65,7 +29,7 @@
             type="text"
             required
             :placeholder="t('admin.bookEditor.titlePlaceholder')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="athar-control"
             :class="{ 'border-danger/40': fieldErrors.title }"
             @input="onTitleInput"
             @blur="validateTitle"
@@ -82,7 +46,7 @@
               required
               :placeholder="t('admin.bookEditor.slugPlaceholder')"
               dir="ltr"
-              class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control flex-1 font-mono"
               :class="{ 'border-danger/40': fieldErrors.slug }"
               @input="onSlugInput"
               @blur="validateSlug"
@@ -90,7 +54,7 @@
             <button
               type="button"
               @click="regenerateSlug"
-              class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+              class="athar-btn-secondary"
             >
               {{ t('admin.bookEditor.regenerate') }}
             </button>
@@ -103,7 +67,7 @@
             v-model="form.author"
             type="text"
             :placeholder="t('admin.bookEditor.authorPlaceholder')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="athar-control"
           />
         </div>
 
@@ -113,7 +77,7 @@
             v-model="form.description"
             rows="4"
             :placeholder="t('admin.bookEditor.descriptionPlaceholder')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+            class="athar-control resize-none py-3"
           />
         </div>
 
@@ -125,7 +89,7 @@
               list="category-options"
               type="text"
               :placeholder="t('admin.bookEditor.categoryPlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control"
             />
             <datalist id="category-options">
               <option v-for="c in CATEGORIES" :key="c" :value="c" />
@@ -136,7 +100,7 @@
             <label for="book-language" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.language') }}</label>
             <select id="book-language"
               v-model="form.language"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white min-h-11"
+              class="athar-control"
             >
               <option value="en">{{ t('admin.bookEditor.lang.en') }}</option>
               <option value="ar">{{ t('admin.bookEditor.lang.ar') }}</option>
@@ -154,7 +118,7 @@
             :aria-label="t('admin.bookEditor.tags')" v-model="tagsInput"
             type="text"
             :placeholder="t('admin.bookEditor.tagsPlaceholder')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="athar-control"
           />
           <p class="text-xs text-quiet mt-1">{{ t('admin.bookEditor.tagsHint') }}</p>
         </div>
@@ -190,7 +154,7 @@
                 <button
                   type="button"
                   @click="removeVolume(i)"
-                  class="text-xs text-danger hover:underline"
+                  class="min-h-11 text-sm text-danger hover:underline"
                 >
                   {{ t('admin.common.remove') }}
                 </button>
@@ -202,7 +166,7 @@
                   <input
                     :aria-label="t('admin.bookEditor.volumeNumber')" v-model.number="vol.number"
                     type="number" min="1"
-                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="athar-control"
                   />
                 </div>
                 <div class="col-span-2">
@@ -211,7 +175,7 @@
                     :aria-label="t('admin.bookEditor.volumeTitle')" v-model="vol.title"
                     type="text"
                     :placeholder="t('admin.bookEditor.volumeTitlePlaceholder')"
-                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="athar-control"
                   />
                 </div>
               </div>
@@ -222,7 +186,7 @@
                   <input
                     :aria-label="t('admin.bookEditor.volumePages')" v-model.number="vol.page_count"
                     type="number" min="0"
-                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="athar-control"
                   />
                 </div>
                 <div>
@@ -230,13 +194,13 @@
                   <input
                     :aria-label="t('admin.bookEditor.volumeSize')" v-model.number="vol.file_size_mb"
                     type="number" min="0" step="0.1"
-                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="athar-control"
                   />
                 </div>
               </div>
 
               <!-- Volume PDF upload -->
-              <div class="border border-dashed border-divider rounded-lg p-3 space-y-2 bg-white">
+              <div class="border border-dashed border-divider rounded-lg p-3 space-y-2 bg-card">
                 <p v-if="vol.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(vol.pdf_key) }}</p>
                 <p v-if="volUploading[i]" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
                 <p v-if="volUploaded[i]" class="text-xs text-heading flex items-center gap-1">
@@ -254,7 +218,7 @@
                   type="button"
                   @click="volInputs[i]?.click()"
                   :disabled="volUploading[i]"
-                  class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors"
+                  class="athar-btn-secondary"
                 >
                   {{ vol.pdf_key ? t('admin.bookEditor.replacePdf') : t('admin.bookEditor.uploadPdf') }}
                 </button>
@@ -270,12 +234,28 @@
             </button>
           </div>
         </div>
-
       </div>
 
       <!-- Right: publish + files -->
-      <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
-        <div class="athar-card space-y-3">
+      <div class="space-y-5 lg:border-s lg:border-divider lg:ps-7">
+
+          <button
+            type="button"
+            :aria-pressed="form.is_published"
+            @click="form.is_published = !form.is_published"
+            class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-body"
+          >
+            {{ form.is_published ? t('admin.common.published') : t('admin.common.draft') }}
+            <span
+              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+              :class="form.is_published ? 'bg-navy' : 'bg-field'"
+            >
+              <span
+                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
+              />
+            </span>
+          </button>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -283,7 +263,7 @@
               <input id="book-order"
                 v-model.number="form.order"
                 type="number" min="0"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
             </div>
             <div>
@@ -291,7 +271,7 @@
               <input id="book-file-size-mb"
                 v-model.number="form.file_size_mb"
                 type="number" min="0" step="0.1"
-                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="athar-control"
               />
             </div>
           </div>
@@ -301,7 +281,7 @@
             <input id="book-page-count"
               v-model.number="form.page_count"
               type="number" min="0"
-              class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="athar-control w-32"
             />
           </div>
 
@@ -319,7 +299,7 @@
               </p>
               <input ref="coverInput" type="file" accept="image/*" class="hidden" @change="handleUpload('cover', 'book_cover', $event)" />
               <button type="button" @click="coverInput.click()" :disabled="uploading.cover"
-                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="athar-btn-secondary">
                 {{ t('admin.bookEditor.chooseFile') }}
               </button>
             </div>
@@ -339,7 +319,7 @@
               </p>
               <input ref="pdfInput" type="file" accept="application/pdf" class="hidden" @change="handleUpload('pdf', 'book_pdf', $event)" />
               <button type="button" @click="pdfInput.click()" :disabled="uploading.pdf"
-                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="athar-btn-secondary">
                 {{ t('admin.bookEditor.chooseFile') }}
               </button>
             </div>
@@ -362,22 +342,27 @@
               </p>
               <input ref="audioInput" type="file" accept="audio/*" class="hidden" @change="handleUpload('audio', 'book_audio', $event)" />
               <button type="button" @click="audioInput.click()" :disabled="uploading.audio"
-                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="athar-btn-secondary">
                 {{ t('admin.bookEditor.chooseFile') }}
               </button>
             </div>
           </div>
-
-        </div>
       </div>
 
     </div>
-  </PageShell>
+
+    <template #actions="{ close }">
+      <p v-if="apiError" role="alert" class="me-auto text-sm text-danger">{{ apiError }}</p>
+      <button type="button" class="athar-btn-secondary" @click="close">{{ t('admin.common.cancel') }}</button>
+      <button type="button" :disabled="saving || !!loadError" @click="save" class="athar-btn-primary">
+        {{ saving ? t('admin.common.saving') : (isEdit ? t('admin.bookEditor.saveChanges') : t('admin.bookEditor.addBook')) }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup>
-import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
-import PageShell from '@/components/common/PageShell.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
@@ -387,6 +372,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const emit = defineEmits(['saved', 'close'])
 
 const route = useRoute()
 const router = useRouter()
@@ -417,7 +403,6 @@ const loadingBook = ref(isEdit.value)
 const loadError = ref('')
 const storedSlug = ref(route.params.slug || '')
 const saving = ref(false)
-const saved = ref(false)
 const apiError = ref('')
 let slugWasEdited = false
 const { errors: fieldErrors, required, onInput, clearAll } = useFieldErrors()
@@ -546,7 +531,6 @@ async function save() {
   validateTitle()
   validateSlug()
   if (fieldErrors.title || fieldErrors.slug) return
-  saved.value = false
   saving.value = true
   try {
     const payload = {
@@ -573,16 +557,14 @@ async function save() {
       await adminApi.updateBook(storedSlug.value, payload)
       markClean()
       adoptSlug(form.value.slug)
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
     } else {
       const created = await adminApi.createBook(payload)
       slugWasEdited = true
       markClean()
-      saved.value = true
-      setTimeout(() => { saved.value = false }, 2500)
       adoptSlug(created?.slug)
     }
+    emit('saved', storedSlug.value)
+    emit('close')
   } catch (e) {
     const data = e.response?.data
     apiError.value = typeof data === 'object'
@@ -594,7 +576,8 @@ async function save() {
 }
 
 onMounted(async () => {
-  if (!isEdit.value) return
+  // A new book starts from the empty form, so typing in it counts as unsaved.
+  if (!isEdit.value) return markClean()
   try {
     const data = await adminApi.getBook(storedSlug.value)
     form.value = {

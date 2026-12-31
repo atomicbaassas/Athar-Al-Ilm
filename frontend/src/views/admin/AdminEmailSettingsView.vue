@@ -3,7 +3,7 @@
   <PageShell class="space-y-8" width="reading">
     <AdminPageHeader :title="t('admin.emailSettings.title')" :description="t('admin.emailSettings.description')" />
 
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="animate-pulse space-y-3">
       <div v-for="n in 6" :key="n" class="bg-panel rounded-xl h-12" />
@@ -11,7 +11,7 @@
 
     <template v-else>
       <!-- Status -->
-      <div class="mb-6 flex items-center gap-2 text-sm">
+      <div class="flex items-center gap-2 text-sm">
         <span v-if="form.configured" class="inline-flex items-center gap-1.5 text-heading bg-panel border border-divider rounded-full px-3 py-1 font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-navy" /> {{ t('admin.emailSettings.configured') }}
         </span>
@@ -20,24 +20,24 @@
         </span>
       </div>
 
-      <div class="athar-card space-y-3">
+      <div class="athar-card space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label for="emailsettings-host" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailSettings.host') }}</label>
             <input id="emailsettings-host" v-model="form.host" type="text" dir="ltr" placeholder="smtp.your-provider.com"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
           </div>
           <div>
             <label for="emailsettings-port" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailSettings.port') }}</label>
             <input id="emailsettings-port" v-model.number="form.port" type="number"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
           </div>
         </div>
 
         <div>
           <label for="emailsettings-username" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailSettings.username') }}</label>
           <input id="emailsettings-username" v-model="form.username" type="text" dir="ltr" autocomplete="off" :placeholder="t('admin.emailSettings.usernamePlaceholder')"
-            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            class="athar-control" />
         </div>
 
         <div>
@@ -46,10 +46,10 @@
           <div dir="ltr">
             <PasswordField :aria-label="t('admin.emailSettings.password')" v-model="passwordInput" autocomplete="new-password"
               :placeholder="form.has_password ? t('admin.emailSettings.savedPassword', { hint: form.password_hint }) : t('admin.emailSettings.passwordPlaceholder')"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
           </div>
           <button v-if="form.has_password" type="button" @click="clearPassword = !clearPassword"
-            class="mt-1.5 text-xs" :class="clearPassword ? 'text-danger font-medium' : 'text-quiet hover:text-body'">
+            class="mt-1.5 min-h-11 text-sm" :class="clearPassword ? 'text-danger font-medium' : 'text-quiet hover:text-body'">
             {{ clearPassword ? t('admin.emailSettings.willRemove') : t('admin.emailSettings.removePassword') }}
           </button>
         </div>
@@ -58,13 +58,13 @@
           <div>
             <label for="emailsettings-from-email" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailSettings.from') }}</label>
             <input id="emailsettings-from-email" v-model="form.from_email" type="text" dir="ltr" placeholder="Athar Al 'Ilm <no-reply@atharulilm.or.tz>"
-              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
           </div>
           <div class="flex items-end gap-4 pb-1">
-            <label class="inline-flex items-center gap-2 text-sm text-body">
+            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-body">
               <input v-model="form.use_tls" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> TLS
             </label>
-            <label class="inline-flex items-center gap-2 text-sm text-body">
+            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-body">
               <input v-model="form.use_ssl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> SSL
             </label>
           </div>
@@ -74,8 +74,7 @@
 
         <div class="flex items-center justify-end gap-3 pt-2 border-t border-divider">
           <span v-if="saved" class="text-sm text-heading font-medium">{{ t('admin.common.saved') }} ✓</span>
-          <button :disabled="saving" @click="save"
-            class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors min-h-11">
+          <button type="button" :disabled="saving" @click="save" class="athar-btn-primary">
             {{ saving ? t('admin.common.saving') : t('admin.emailSettings.save') }}
           </button>
         </div>

@@ -9,7 +9,7 @@
           id="analytics-lesson"
           :value="selectedLesson ?? ''"
           :disabled="loading || stats.length === 0"
-          class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-divider bg-white px-3 text-sm text-body focus:outline-none focus:ring-2 focus:ring-navy/40"
+          class="athar-control w-auto max-w-full"
           @change="pickLesson($event.target.value)"
         >
           <option value="">{{ t('admin.analytics.allLessons') }}</option>
@@ -20,23 +20,24 @@
 
     <!-- Loading -->
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-panel rounded-2xl h-14" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-[14px] h-14" />
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm">
+    <div v-else-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
       {{ error }}
     </div>
 
     <template v-else>
 
       <!-- Summary table -->
-      <div v-if="!selectedLesson" class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm">
-        <div class="px-5 py-4 border-b border-divider">
+      <section v-if="!selectedLesson">
+        <div class="mb-3">
           <h2 class="font-semibold text-heading">{{ t('admin.analytics.lessonCompletions') }}</h2>
           <p class="text-xs text-quiet mt-0.5">{{ t('admin.analytics.clickHint') }}</p>
         </div>
 
+        <div class="overflow-hidden rounded-[14px] border border-divider bg-card">
         <div v-if="stats.length === 0" class="px-5 py-10 text-center text-quiet text-sm">
           {{ t('admin.analytics.noData') }}
         </div>
@@ -72,14 +73,15 @@
           </tbody>
           </table>
         </div>
-      </div>
+        </div>
+      </section>
 
       <!-- Lesson detail: quiz breakdown -->
       <template v-else>
         <!-- Detail loading -->
         <div v-if="detailLoading" class="space-y-3 animate-pulse">
-          <div class="bg-panel rounded-2xl h-20" />
-          <div class="bg-panel rounded-2xl h-40" />
+          <div class="bg-panel rounded-[14px] h-20" />
+          <div class="bg-panel rounded-[14px] h-40" />
         </div>
 
         <template v-else-if="detail">
@@ -94,7 +96,7 @@
           </div>
 
           <!-- Quiz blocks -->
-          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm bg-white border border-divider rounded-2xl">
+          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm rounded-[14px] border border-divider bg-card">
             {{ t('admin.analytics.noAttempts') }}
           </div>
 
@@ -102,7 +104,7 @@
             <div
               v-for="(quiz, blockOrder) in detail.quiz_stats"
               :key="blockOrder"
-              class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm"
+              class="overflow-hidden rounded-[14px] border border-divider bg-card"
             >
               <!-- Quiz header -->
               <div class="bg-page px-5 py-4 border-b border-divider">
