@@ -29,10 +29,9 @@ export function useQuranPractice(q) {
 
   const practiceSpeaking = ref(false)
 
+  // "surah:ayah" that passed the check.
   const practiceCleared = reactive({})
-
-  // "surah:ayah" that passed the check, for the offer to mark it memorised.
-  const practicePassed = reactive({})
+  const ayahKey = verse => `${selectedChapter.value}:${verse}`
 
   const practiceServerAdvisory = ref('')
 
@@ -73,7 +72,7 @@ export function useQuranPractice(q) {
     if (experience.value !== 'practice') return true
     const v = playingVerse.value
     if (v == null) return false
-    return practiceAdvanceAllowed(practiceCleared[v] === true)
+    return practiceAdvanceAllowed(practiceCleared[ayahKey(v)] === true)
   })
 
   const canRecordPractice = computed(() => (
@@ -186,7 +185,7 @@ export function useQuranPractice(q) {
     stopPracticeSpeechRec()
     stopPracticeLevelMeter()
     stopPracticeRecorder()
-    if (practiceCleared[v]) delete practiceCleared[v]
+    delete practiceCleared[ayahKey(v)]
     practiceWrongWords.value = []
     practiceHeardWords.value = []
     practiceSpokenWord.value = null
@@ -401,7 +400,7 @@ export function useQuranPractice(q) {
           : []
         practiceWrongWords.value = words.length ? words : []
         practiceSpokenWord.value = words[0] || null
-        practiceCleared[verse] = false
+        practiceCleared[`${chapter}:${verse}`] = false
         practiceError.value = matched
           ? t('quran.practice.needsFix')
           : t('quran.practice.wrongAyah')
@@ -413,8 +412,7 @@ export function useQuranPractice(q) {
       practiceHeardWords.value = Array.from({ length: n }, (_, i) => i + 1)
       practiceSpokenWord.value = null
       practiceWrongWords.value = []
-      practiceCleared[verse] = true
-      practicePassed[`${chapter}:${verse}`] = true
+      practiceCleared[`${chapter}:${verse}`] = true
       practicePhase.value = 'clear'
       practiceError.value = ''
       if (practiceAdvanceTimer) clearTimeout(practiceAdvanceTimer)
@@ -472,7 +470,7 @@ export function useQuranPractice(q) {
   }
 
   return {
-    practicePassed,
+    practiceCleared,
     practicePhase,
     practiceError,
     practiceWrongWords,

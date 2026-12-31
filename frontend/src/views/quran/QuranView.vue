@@ -262,7 +262,10 @@ useSeo(() => {
   }
 })
 
-const boot = resolveInitialModes(loadSavedExperience(), loadSavedModes())
+// "Practise" links ask for a mode; otherwise the last one used.
+const boot = route.query.mode === 'practice'
+  ? { experience: 'practice', modes: modesForExperience('practice') }
+  : resolveInitialModes(loadSavedExperience(), loadSavedModes())
 const modes = reactive({ ...boot.modes })
 const experience = ref(boot.experience)
 saveModes(modes)

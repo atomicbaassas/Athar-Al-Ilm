@@ -556,7 +556,8 @@ export function normalizeSegments(segments) {
  */
 export function activeWordAt(ms, verseTimings) {
   if (!verseTimings?.length || !Number.isFinite(ms)) return null
-  for (const vt of verseTimings) {
+  // Some recordings' ayat overlap: once the next one has begun, it is the one heard.
+  for (const vt of [...verseTimings].reverse()) {
     if (ms < vt.timestampFrom || ms > vt.timestampTo) continue
     const segs = vt.segments || []
     for (let i = segs.length - 1; i >= 0; i -= 1) {

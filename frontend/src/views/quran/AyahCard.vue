@@ -46,7 +46,7 @@
     </div>
 
     <MemoriseOffer
-      v-if="experience === 'practice' && auth.isLoggedIn && practicePassed[`${selectedChapter}:${ayah.verse}`]"
+      v-if="experience === 'practice' && auth.isLoggedIn && practiceCleared[`${selectedChapter}:${ayah.verse}`]"
       :key="selectedChapter"
       :surah="selectedChapter"
       :ayah="ayah.verse"
@@ -85,7 +85,7 @@ const {
   copyShare,
   toggleAyah,
   loadTafsir,
-  practicePassed,
+  practiceCleared,
 } = inject('quranReader')
 const auth = useAuthStore()
 

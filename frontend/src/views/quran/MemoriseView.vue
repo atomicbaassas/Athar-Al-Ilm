@@ -66,7 +66,7 @@
                   <h2 class="text-[30px] font-medium leading-tight text-heading"><bdi>{{ name }}</bdi></h2>
                   <p class="mt-1">{{ t('memorise.progress', { done: current.memorised, total: current.total, review: current.review }) }}</p>
                 </div>
-                <RouterLink :to="practiceTo" class="athar-btn-primary no-underline" @click="preparePractice">
+                <RouterLink :to="practiceTo" class="athar-btn-primary no-underline">
                   {{ nextAyah ? t('memorise.practise', { ayah: nextAyah }) : t('memorise.reviewSurah') }}
                 </RouterLink>
               </div>
@@ -173,7 +173,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import { useAuthStore } from '@/stores/auth'
 import { memoriseApi } from '@/api/memorise'
-import { modesForExperience, quranApi, saveExperience, saveModes } from '@/api/quran'
+import { quranApi } from '@/api/quran'
 import AppDialog from '@/components/common/AppDialog.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -228,13 +228,8 @@ const nextAyah = computed(() => ayat.value.find((a) => a.state === 'new')?.n)
 
 const practiceTo = computed(() => ({
   path: '/quran',
-  query: { surah: selected.value, ayah: nextAyah.value || due.value[0] || 1 },
+  query: { mode: 'practice', surah: selected.value, ayah: nextAyah.value || due.value[0] || 1 },
 }))
-
-function preparePractice() {
-  saveExperience('practice')
-  saveModes(modesForExperience('practice'))
-}
 
 const finish = computed(() => {
   const { total, memorised } = current.value

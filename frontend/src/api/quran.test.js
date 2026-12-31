@@ -91,6 +91,13 @@ describe('word timing helpers', () => {
     expect(activeWordAt(3000, verses)).toEqual({ verse: 1, wordIndex: 4 })
   })
 
+  it('gives overlapping ayat to the one that has begun', () => {
+    const at = (verse, from, to) => ({ verse, timestampFrom: from, timestampTo: to, segments: normalizeSegments([[1, from, to]]) })
+    const verses = [at(28, 0, 1000), at(29, 900, 2000)]
+    expect(activeWordAt(899, verses).verse).toBe(28)
+    expect(activeWordAt(900, verses).verse).toBe(29)
+  })
+
   it('strips tafsir HTML without inventing text', () => {
     expect(stripHtml('<span>بِسْمِ</span> أي: أبتدئ')).toBe('بِسْمِ أي: أبتدئ')
   })

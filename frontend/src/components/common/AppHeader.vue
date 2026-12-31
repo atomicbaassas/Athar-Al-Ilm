@@ -26,7 +26,7 @@
           :key="link.to"
           :to="link.to"
           class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover"
-          active-class="shadow-[inset_0_-3px_0_#FDB93F]"
+          :class="{ 'shadow-[inset_0_-3px_0_#FDB93F]': route.path === link.to || route.path.startsWith(`${link.to}/`) }"
         >
           {{ t(link.label) }}
         </RouterLink>
@@ -35,15 +35,7 @@
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-base font-medium min-[1141px]:flex-nowrap">
         <ThemeToggle />
         <LanguageSelect />
-        <button
-          v-if="auth.isLoggedIn"
-          id="logout-btn"
-          type="button"
-          class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover"
-          @click="handleLogout"
-        >
-          {{ t('nav.logout') }}
-        </button>
+        <RouterLink v-if="auth.isLoggedIn" to="/dashboard" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.myDashboard') }}</RouterLink>
         <template v-else>
           <RouterLink id="login-btn" to="/login" class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover">{{ t('nav.login') }}</RouterLink>
           <RouterLink id="get-started-btn" to="/register" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.getStarted') }}</RouterLink>
@@ -55,7 +47,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import BrandLockup from '@/components/common/BrandLockup.vue'
@@ -64,7 +56,6 @@ import ThemeToggle from '@/components/common/ThemeToggle.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
-const router = useRouter()
 const { t } = useI18n({ useScope: 'global' })
 
 const links = computed(() => [
@@ -73,7 +64,6 @@ const links = computed(() => [
   { to: '/hadith', label: 'nav.hadith' },
   { to: '/library', label: 'nav.library' },
   ...(auth.can('videos') ? [{ to: '/videos', label: 'nav.videos' }] : []),
-  ...(auth.isLoggedIn ? [{ to: '/dashboard', label: 'nav.dashboard' }] : []),
   ...(auth.hasAdminAccess ? [{ to: '/admin', label: 'nav.admin' }] : []),
 ])
 
@@ -95,10 +85,4 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', onOutsidePointer)
   document.removeEventListener('keydown', onEscape)
 })
-
-function handleLogout() {
-  menuOpen.value = false
-  auth.logout()
-  router.push('/')
-}
 </script>

@@ -362,7 +362,9 @@ export function useQuranAudio(q) {
       }
     }
 
-    const hit = activeWordAt(ms, chapterTiming.value.verses)
+    // One ayah on its own stays on that ayah, even where the recording overlaps the next.
+    const { verses } = chapterTiming.value
+    const hit = activeWordAt(ms, queueMode.value ? verses : verses.filter(v => v.verse === playingVerse.value))
     if (!hit) return
     if (hit.verse && hit.verse !== playingVerse.value) {
       if (abLoop.start && abLoop.end && hit.verse > abLoop.end) {
