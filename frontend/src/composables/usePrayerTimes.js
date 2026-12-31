@@ -250,7 +250,8 @@ export function usePrayerTimes() {
     geoStatus.value = 'denied'
   }
 
-  async function requestIpLocation() {
+  // quiet: on load, when nobody asked, a failed lookup must not open the city list.
+  async function requestIpLocation({ quiet = false } = {}) {
     if (!isClient) {
       geoStatus.value = 'unavailable'
       showCityPicker.value = true
@@ -272,7 +273,7 @@ export function usePrayerTimes() {
     }
     if (!data) {
       geoStatus.value = 'failed'
-      showCityPicker.value = true
+      if (!quiet) showCityPicker.value = true
       return
     }
     const lat = Number(data.latitude)
@@ -280,7 +281,7 @@ export function usePrayerTimes() {
     const city = data.city || ''
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
       geoStatus.value = 'failed'
-      showCityPicker.value = true
+      if (!quiet) showCityPicker.value = true
       return
     }
     applyCoords({
@@ -307,8 +308,8 @@ export function usePrayerTimes() {
         tz: stored.timezone,
       })
       geoStatus.value = 'resolved'
-      // Refresh quietly from IP; keep showing stored coords if lookup fails.
-      requestIpLocation()
+      // Refresh quietly from IP, unless the visitor chose a city themselves.
+      if (stored.source !== 'city') requestIpLocation({ quiet: true })
       return
     }
     // Immediate fallback so the card never waits on a location lookup.
@@ -320,7 +321,7 @@ export function usePrayerTimes() {
       id: FALLBACK_CITY.id,
       tz: FALLBACK_CITY.timezone,
     })
-    requestIpLocation()
+    requestIpLocation({ quiet: true })
   }
 
   onMounted(() => {

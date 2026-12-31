@@ -51,7 +51,7 @@ const total = computed(() => {
 
 const books = computed(() => SHELF.map((b) => {
   const live = collections.value[b.key]
-  const [w, h, up] = b.thin || []
+  const [w, h, up, x] = b.thin || []
   return {
     key: b.key,
     name: live ? bookName(live, locale.value) : b.name,
@@ -59,7 +59,7 @@ const books = computed(() => SHELF.map((b) => {
     thin: !!b.thin,
     style: {
       '--bg': b.bg,
-      '--bg-dark': b.dark || b.bg,
+      '--bg-dark': b.darkBg || b.bg,
       color: b.text,
       flex: b.fixed ? `0 0 ${b.fixed}px` : `${live?.total_hadiths || 1} 1 0`,
       minWidth: `${b.min || 0}px`,
@@ -71,7 +71,7 @@ const books = computed(() => SHELF.map((b) => {
       background: b.cal,
       maskImage: `url("${b.art}")`,
       WebkitMaskImage: `url("${b.art}")`,
-      ...(b.thin ? { '--w': `${w}px`, '--h': `${h}px`, '--up': `${up}px` } : {}),
+      ...(b.thin ? { '--w': `${w}px`, '--h': `${h}px`, '--up': `${up}px`, '--x': `${x}px` } : {}),
     },
   }
 }))
@@ -85,8 +85,8 @@ const books = computed(() => SHELF.map((b) => {
 .book { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden; border-radius: 6px 6px 0 0; background: var(--bg); }
 [data-theme='dark'] .book { background: var(--bg-dark); }
 .cal { position: absolute; display: block; mask-size: contain; mask-position: center; mask-repeat: no-repeat; -webkit-mask-size: contain; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; width: calc((100% - 28px) * 0.7); height: calc((100% - 146px) * 0.7); left: calc(14px + (100% - 28px) * 0.15); top: calc(84px + (100% - 146px) * 0.15); }
-.thin .title { writing-mode: vertical-rl; }
-.thin .cal { width: var(--w); height: var(--h); left: calc(50% + var(--h) / 2 - 3px); top: calc(50% - var(--up)); transform: rotate(90deg); transform-origin: 0 0; }
+.thin span { writing-mode: vertical-rl; }
+.thin .cal { width: var(--w); height: var(--h); left: var(--x); top: calc(50% - var(--up)); transform: rotate(90deg); transform-origin: 0 0; }
 @media (max-width: 1240px) {
   .book:not(.thin) { min-width: 104px !important; }
   .book:not(.thin) .title { font-size: 18px; }
@@ -100,7 +100,7 @@ const books = computed(() => SHELF.map((b) => {
   .shelf::after { display: none; }
   .book { height: auto !important; flex: none !important; width: auto; min-width: 0 !important; flex-direction: row; align-items: center; min-height: 56px; border-radius: 0 6px 6px 0; }
   .title { white-space: nowrap; }
-  .thin .title { writing-mode: horizontal-tb; }
+  .thin span { writing-mode: horizontal-tb; }
   .cal, .thin .cal { display: block; position: static; transform: none; margin: -9px 6px -9px auto; margin-inline: auto 6px; width: 110px; height: 46px; flex: 0 1 auto; min-width: 0; mask-position: right center; -webkit-mask-position: right center; }
   .thin .cal { height: 24px; margin-block: 0; }
 }

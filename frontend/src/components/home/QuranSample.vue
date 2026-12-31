@@ -33,7 +33,7 @@
             :class="r.id === reciterId ? 'text-highlight underline' : ''"
             :aria-pressed="r.id === reciterId ? 'true' : 'false'"
             @click="choose(r.id)"
-          >{{ locale === 'ar' ? r.labelAr : r.label }}</button>
+          >{{ locale === 'ar' ? r.labelAr : SHORT[r.id] || r.label }}</button>
         </div>
       </div>
       <p v-if="failed" role="status" class="mb-0 mt-4 text-base text-highlight">{{ t('home.quran.failed') }}</p>
@@ -51,6 +51,17 @@ import verses from './verses.json'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 const reciters = wordSyncReciters()
+// The row has room for short names; the reader shows them in full.
+const SHORT = {
+  Abdul_Basit_Murattal_192kbps: 'Abdul Basit',
+  'Abdurrahmaan_As-Sudais_192kbps': 'As-Sudais',
+  'Abu_Bakr_Ash-Shaatree_128kbps': 'Ash-Shatri',
+  Hani_Rifai_192kbps: 'Ar-Rifai',
+  Husary_128kbps: 'Al-Husary',
+  Minshawy_Murattal_128kbps: 'El-Minshawi',
+  'Saood_ash-Shuraym_128kbps': 'Ash-Shuraym',
+  'Yasser_Ad-Dussary_128kbps': 'Al-Dosari',
+}
 const ayat = verses.ar.map(splitAyahWords)
 const translation = computed(() => verses[locale.value === 'ar' ? '' : locale.value]?.join('. ').concat('.'))
 

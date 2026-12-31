@@ -267,7 +267,7 @@
     },
     "learn": {
       "title": "Begin with how you worship",
-      "lead": "{track} is a lecture series in Kiswahili by {speaker}. Subjects: {n}. Take them in order, or go straight to the one you need.",
+      "lead": "{track} is a lecture series in Kiswahili by {speaker}. Take the {n} subjects in order, or go straight to the one you need.",
       "start": "Start {track}",
       "open": "Open this track",
       "loading": "Opening the tracks"
