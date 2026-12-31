@@ -38,6 +38,7 @@ import { usePlayerStore } from '@/stores/player'
 import BrandLockup from '@/components/common/BrandLockup.vue'
 import LanguageSelect from '@/components/common/LanguageSelect.vue'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
+import { syncSaved } from '@/views/hadith/savedHadith.js'
 
 const auth = useAuthStore()
 const player = usePlayerStore()
@@ -55,6 +56,7 @@ const items = computed(() => [
 
 function logout() {
   auth.logout()
+  syncSaved()
   router.push('/')
 }
 </script>

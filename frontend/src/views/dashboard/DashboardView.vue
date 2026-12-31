@@ -13,7 +13,7 @@
           </span>
         </div>
 
-        <h1 class="text-[clamp(26px,2.4vw,34px)] font-medium leading-[1.2] tracking-[-0.015em] text-heading">
+        <h1 class="flex min-h-12 items-center text-[clamp(26px,2.4vw,34px)] font-medium leading-[1.2] tracking-[-0.015em] text-heading">
           {{ auth.user?.full_name ? t('dashboard.greetingName', { name: auth.user.full_name }) : t('dashboard.greeting') }}
         </h1>
 
@@ -94,7 +94,7 @@
             <template v-else>
               <RouterLink :to="position ? { path: '/quran', query: { surah: position.chapter, ayah: position.verse } } : '/quran'" class="flex min-h-16 items-center justify-between gap-4 rounded-full bg-highlight px-[26px] py-1.5 font-medium text-on-highlight">
                 <span>{{ position ? t('dashboard.carryOn', { surah: surahName(position.chapter), ayah: `${position.chapter}:${position.verse}` }) : t('dashboard.startQuran') }}</span>
-                <span v-if="position" lang="ar" dir="rtl" class="font-arabic text-[22px] font-normal leading-loose">{{ chapters[position.chapter]?.arabicname }}</span>
+                <span v-if="position" lang="ar" dir="rtl" class="whitespace-nowrap font-arabic text-[22px] font-normal leading-loose">{{ chapters[position.chapter]?.arabicname }}</span>
               </RouterLink>
               <ul class="mt-1.5">
                 <li v-for="n in SHORTCUTS" :key="n" class="border-b border-divider">
@@ -179,12 +179,12 @@
 
         <section>
           <h2 class="panel-title mb-2">{{ t('dashboard.savedHadith') }}</h2>
-          <AtharLoader v-if="saved.loading" :label="t('dashboard.loading')" />
-          <PanelError v-else-if="saved.failed" @retry="saved.run" />
-          <ul v-else-if="saved.data.length">
-            <li v-for="row in saved.data.slice(0, 3)" :key="row.id" class="hadith-row">
-              <RouterLink :to="{ path: '/hadith', query: { id: row.id } }" class="flex min-h-[54px] items-center py-2 font-medium text-heading">
-                <span class="line-clamp-2" dir="auto">{{ row.title || t('dashboard.hadithNumber', { n: row.id }) }}</span>
+          <AtharLoader v-if="savedLoading" :label="t('dashboard.loading')" />
+          <PanelError v-else-if="savedError && !savedList.length" @retry="loadSaved" />
+          <ul v-else-if="savedList.length">
+            <li v-for="row in savedList.slice(0, 3)" :key="row.id" class="hadith-row">
+              <RouterLink :to="savedRoute(row.id)" class="flex min-h-[54px] items-center py-2 font-medium text-heading">
+                <span class="line-clamp-2" dir="auto">{{ row.title || t('dashboard.hadithNumber', { n: savedRoute(row.id).query.n || row.id }) }}</span>
               </RouterLink>
             </li>
           </ul>
@@ -218,7 +218,7 @@ import { useBadgesStore } from '@/stores/badges'
 import { progressApi } from '@/api/progress'
 import { curriculumApi } from '@/api/curriculum'
 import { memoriseApi } from '@/api/memorise'
-import { savedHadithApi } from '@/api/savedHadith'
+import { savedError, savedList, savedRoute, syncSaved } from '@/views/hadith/savedHadith.js'
 import { quranApi } from '@/api/quran'
 import { usePrayerTimes } from '@/composables/usePrayerTimes'
 import { loadAudioDuration, loadLastLesson } from '@/utils/lessonAudio'
@@ -282,7 +282,14 @@ const quran = panel(async () => {
   return Object.fromEntries(info.chapters.map(c => [c.chapter, c]))
 })
 const memorise = panel(() => memoriseApi.overview())
-const saved = panel(() => savedHadithApi.list())
+// syncSaved hands over hadith saved before login, then holds the account's list.
+const savedLoading = ref(true)
+async function loadSaved() {
+  savedError.value = false
+  savedLoading.value = true
+  await syncSaved()
+  savedLoading.value = false
+}
 
 async function loadAll() {
   await progress.run()
@@ -326,7 +333,9 @@ const featured = computed(() => {
   const name = subject.value?.title || next.value?.subject_title || ''
   let context = name
   if (at >= 0) context = t('dashboard.lessonOf', { subject: name, n: at + 1, total: lessons.length })
-  if (audio?.speaker) context = [context, t('dashboard.withSpeaker', { speaker: audio.speaker })].filter(Boolean).join(', ')
+  if (audio?.speaker) context = context
+    ? t('dashboard.withSpeaker', { context, speaker: audio.speaker })
+    : audio.speaker
   return {
     audio,
     context,
@@ -378,7 +387,8 @@ const week = computed(() => progress.data?.week || [0, 0, 0, 0, 0, 0, 0])
 const weekTotal = computed(() => week.value.reduce((sum, n) => sum + n, 0))
 const days = computed(() => {
   const today = (new Date().getDay() + 6) % 7
-  const format = new Intl.DateTimeFormat(locale.value, { weekday: 'short' })
+  // Arabic has no short weekday names, and the full ones do not fit seven across.
+  const format = new Intl.DateTimeFormat(locale.value, { weekday: locale.value === 'ar' ? 'narrow' : 'short' })
   return week.value.map((count, i) => {
     let box = i === today ? 'border-2 border-highlight' : 'border border-field'
     if (count) box = i === today ? 'bg-highlight' : 'bg-memorised'
@@ -404,6 +414,7 @@ const initial = computed(() => (auth.user?.full_name || auth.user?.email || 'A')
 function logout() {
   accountOpen.value = false
   auth.logout()
+  syncSaved()
   router.push('/')
 }
 
@@ -411,7 +422,7 @@ onMounted(() => {
   loadAll()
   quran.run()
   memorise.run()
-  saved.run()
+  loadSaved()
   if (features.isEnabled('badges')) badges.fetchEarned(true)
 })
 </script>
@@ -427,7 +438,7 @@ onMounted(() => {
 @media (max-width: 1100px) { .hero-motif { display: none; } }
 .play { display: flex; flex: 0 0 60px; height: 60px; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #061238; }
 .subjects { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px clamp(12px, 1.6vw, 22px); }
-@media (max-width: 799px) { .subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hadith-row { border-bottom: 1px solid #C9D3E3; }
 [data-theme='dark'] .hadith-row { border-bottom-color: #2C3B6E; }
 .sky--fajr { background: linear-gradient(#14215A 0%, #5A5FA6 46%, #EE8F7C 74%, #FFD79A 86%, #061238 86%); }

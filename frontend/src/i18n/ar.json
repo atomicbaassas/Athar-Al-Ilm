@@ -570,7 +570,7 @@
     "loadFailed": "تعذّر تحميل هذا الجزء.",
     "retry": "أعد المحاولة",
     "lessonOf": "{subject}، الدرس {n} من {total}",
-    "withSpeaker": "مع {speaker}",
+    "withSpeaker": "{context}، مع {speaker}",
     "startFirst": "ابدأ الدرس الأول",
     "browseCurriculum": "تصفّح المنهج",
     "lessonProgress": "تقدّم الدرس",

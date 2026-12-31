@@ -20,6 +20,7 @@ vi.mock('@/components/common/LanguageSelect.vue', () => ({ default: { template: 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: () => {} }) }))
 
 const mounted = []
+let account = 0
 
 async function mountView() {
   const wrapper = mount(DashboardView, {
@@ -55,6 +56,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   const data = new Map()
   vi.stubGlobal('localStorage', { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) })
+  data.set('access_token', `x.${btoa(JSON.stringify({ user_id: ++account }))}.x`)
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
   api.progress = vi.fn().mockResolvedValue(progressPayload())
   api.track = vi.fn().mockResolvedValue(trackPayload(0))

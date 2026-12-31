@@ -570,7 +570,7 @@
     "loadFailed": "This part could not load.",
     "retry": "Try again",
     "lessonOf": "{subject}, lesson {n} of {total}",
-    "withSpeaker": "with {speaker}",
+    "withSpeaker": "{context}, with {speaker}",
     "startFirst": "Start the first lesson",
     "browseCurriculum": "Browse the curriculum",
     "lessonProgress": "Lesson progress",

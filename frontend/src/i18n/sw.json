@@ -570,7 +570,7 @@
     "loadFailed": "Sehemu hii haikuweza kupakia.",
     "retry": "Jaribu tena",
     "lessonOf": "{subject}, somo la {n} kati ya {total}",
-    "withSpeaker": "na {speaker}",
+    "withSpeaker": "{context}, na {speaker}",
     "startFirst": "Anza somo la kwanza",
     "browseCurriculum": "Angalia mtaala",
     "lessonProgress": "Maendeleo ya somo",
