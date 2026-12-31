@@ -4,11 +4,11 @@
 
     <!-- ── LIST MODE ─────────────────────────────────────────────── -->
     <template v-if="!editing">
-      <AdminPageHeader title="Email Automation" description="Condition-based transactional emails triggered by learner activity — separate from marketing campaigns.">
+      <AdminPageHeader :title="t('admin.automations.title')" :description="t('admin.automations.subtitle')">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            New workflow
+            {{ t('admin.automations.new') }}
           </button>
         </template>
       </AdminPageHeader>
@@ -21,12 +21,12 @@
 
       <EmptyState
         v-else-if="items.length === 0"
-        title="No workflows yet"
-        description="Create a workflow to remind learners who started a track but have not finished."
+        :title="t('admin.automations.emptyTitle')"
+        :description="t('admin.automations.emptyText')"
       >
         <template #action>
           <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
-            Create workflow
+            {{ t('admin.automations.create') }}
           </button>
         </template>
       </EmptyState>
@@ -38,31 +38,31 @@
             <div class="flex items-center gap-2 flex-wrap">
               <p class="font-medium text-heading truncate">{{ w.name }}</p>
               <span class="text-xs font-medium px-2 py-0.5 rounded-md" :class="w.is_active ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'">
-                {{ w.is_active ? 'Active' : 'Paused' }}
+                {{ w.is_active ? t('admin.common.active') : t('admin.automations.paused') }}
               </span>
             </div>
             <p class="text-xs text-quiet truncate mt-0.5">
               {{ triggerLabel(w.trigger_event) }}<template v-if="w.track_slug"> · {{ w.track_slug }}</template>
-              <template v-if="w.delay_hours"> · after {{ w.delay_hours }}h</template>
-              <template v-else> · immediately</template>
+              <template v-if="w.delay_hours">· {{ t('admin.automations.after', { n: w.delay_hours }) }}</template>
+              <template v-else> · {{ t('admin.automations.immediately') }}</template>
             </p>
           </div>
-          <svg class="w-4 h-4 text-quiet shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <svg class="w-4 h-4 text-quiet shrink-0 icon-dir" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
     </template>
 
     <!-- ── EDIT MODE ─────────────────────────────────────────────── -->
     <template v-else>
-      <AdminPageHeader :title="form.id ? 'Edit workflow' : 'New workflow'">
+      <AdminPageHeader :title="form.id ? t('admin.automations.edit') : t('admin.automations.new')">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="saved" class="text-sm font-medium text-heading">{{ t('admin.automations.savedMark') }}</span>
           <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
           <button v-if="form.id" type="button" @click="deleteTarget = { id: form.id, name: form.name }"
-            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">Delete</button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
+            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">{{ t('admin.common.delete') }}</button>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">{{ t('admin.common.cancel') }}</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
-            {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
+            {{ saving ? t('admin.common.saving') : (form.id ? t('admin.common.save') : t('admin.common.create')) }}
           </button>
         </template>
       </AdminPageHeader>
@@ -71,90 +71,90 @@
         <div class="space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label for="automations-name" class="block text-sm font-medium text-body mb-1.5">Name <span class="text-danger">*</span></label>
-              <input id="automations-name" v-model="form.name" type="text" placeholder="e.g. Track reminder"
+              <label for="automations-name" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.name') }} <span class="text-danger">*</span></label>
+              <input id="automations-name" v-model="form.name" type="text" :placeholder="t('admin.automations.namePlaceholder')"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="automations-trigger-event" class="block text-sm font-medium text-body mb-1.5">Trigger</label>
+                <label for="automations-trigger-event" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.automations.trigger') }}</label>
                 <select id="automations-trigger-event" v-model="form.trigger_event" class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
-                  <option value="track_started">Track started (not yet finished)</option>
-                  <option value="track_completed">Track completed</option>
-                  <option value="lesson_completed">Lesson completed</option>
+                  <option value="track_started">{{ t('admin.automations.triggerStartedUnfinished') }}</option>
+                  <option value="track_completed">{{ t('admin.automations.triggers.track_completed') }}</option>
+                  <option value="lesson_completed">{{ t('admin.automations.triggers.lesson_completed') }}</option>
                 </select>
               </div>
               <div>
-                <label for="automations-delay-hours" class="block text-sm font-medium text-body mb-1.5">Send after</label>
+                <label for="automations-delay-hours" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.automations.sendAfter') }}</label>
                 <div class="flex items-center gap-2">
                   <input id="automations-delay-hours" v-model.number="form.delay_hours" type="number" min="0" step="1"
                     class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-                  <span class="text-xs text-quiet shrink-0">hours</span>
+                  <span class="text-xs text-quiet shrink-0">{{ t('admin.automations.hours') }}</span>
                 </div>
               </div>
             </div>
-            <p class="text-xs text-quiet -mt-2">0 = send immediately when the trigger fires. Greater than 0 schedules a delayed check.</p>
+            <p class="text-xs text-quiet -mt-2">{{ t('admin.automations.delayHint') }}</p>
 
             <div>
               <label for="automations-track-slug" class="block text-sm font-medium text-body mb-1.5">
-                Track {{ trackRequired ? '' : '(optional — blank = any track)' }}
+                {{ trackRequired ? t('admin.common.track') : t('admin.automations.trackOptional') }}
                 <span v-if="trackRequired" class="text-danger">*</span>
               </label>
               <select id="automations-track-slug" v-model="form.track_slug" class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
-                <option value="">{{ trackRequired ? 'Select a track…' : 'Any track' }}</option>
+                <option value="">{{ trackRequired ? t('admin.automations.selectTrack') : t('admin.automations.anyTrack') }}</option>
                 <option v-for="t in tracks" :key="t.slug" :value="t.slug">{{ t.title }}</option>
               </select>
             </div>
 
             <label v-if="form.delay_hours > 0" class="flex items-center gap-2.5 cursor-pointer">
-              <button type="button" role="switch" :aria-checked="form.recheck_condition" aria-label="Skip the send if the condition is no longer true" @click="form.recheck_condition = !form.recheck_condition"
+              <button type="button" role="switch" :aria-checked="form.recheck_condition" :aria-label="t('admin.automations.recheck')" @click="form.recheck_condition = !form.recheck_condition"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
                 :class="form.recheck_condition ? 'bg-navy' : 'bg-field'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                  :class="form.recheck_condition ? 'translate-x-5' : 'translate-x-1.5'" />
+                  :class="form.recheck_condition ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
               </button>
-              <span class="text-sm text-body">Skip the send if the condition is no longer true</span>
+              <span class="text-sm text-body">{{ t('admin.automations.recheck') }}</span>
             </label>
 
             <label class="flex items-center gap-2.5 cursor-pointer">
-              <button type="button" role="switch" :aria-checked="form.is_active" aria-label="Active" @click="form.is_active = !form.is_active"
+              <button type="button" role="switch" :aria-checked="form.is_active" :aria-label="t('admin.common.active')" @click="form.is_active = !form.is_active"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
                 :class="form.is_active ? 'bg-navy' : 'bg-field'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                  :class="form.is_active ? 'translate-x-5' : 'translate-x-1.5'" />
+                  :class="form.is_active ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
               </button>
-              <span class="text-sm text-body">Active</span>
+              <span class="text-sm text-body">{{ t('admin.common.active') }}</span>
             </label>
           </div>
 
           <div class="athar-card space-y-3">
             <div>
-              <label for="automations-subject" class="block text-sm font-medium text-body mb-1.5">Subject</label>
-              <input id="automations-subject" v-model="form.subject" type="text" placeholder="Email subject line"
+              <label for="automations-subject" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.automations.emailSubject') }}</label>
+              <input id="automations-subject" v-model="form.subject" type="text" :placeholder="t('admin.automations.subjectPlaceholder')"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label for="automations-html-body" class="block text-sm font-medium text-body mb-1.5">HTML body</label>
+              <label for="automations-html-body" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.automations.htmlBody') }}</label>
               <textarea id="automations-html-body" v-model="form.html_body" rows="10" spellcheck="false"
-                placeholder="<p>Assalamu alaikum, don't forget to finish your track…</p>"
+                :placeholder="`<p>${t('admin.automations.bodyPlaceholder')}</p>`"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y" />
             </div>
           </div>
 
           <!-- Audience -->
           <div class="athar-card">
-            <p class="text-xs font-medium text-quiet mb-2">Who this applies to</p>
+            <p class="text-xs font-medium text-quiet mb-2">{{ t('admin.automations.audience') }}</p>
             <div class="flex gap-2">
               <button type="button" @click="form.audience = 'all'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
                 :class="form.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
-                All users
+                {{ t('admin.automations.allUsers') }}
               </button>
               <button type="button" @click="form.audience = 'selected'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
                 :class="form.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
-                Selected users
+                {{ t('admin.automations.selectedUsers') }}
               </button>
             </div>
 
@@ -163,14 +163,14 @@
                 <span v-for="uid in form.allowed_user_ids" :key="uid"
                   class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-2.5 pe-1 py-1">
                   {{ userLabel(uid) }}
-                  <button aria-label="Remove user" @click="removeUser(uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
+                  <button :aria-label="t('admin.automations.removeUser')" @click="removeUser(uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                   </button>
                 </span>
               </div>
               <div class="relative">
-                <input aria-label="Search users" v-model="userSearch" @input="onUserSearch" type="text"
-                  placeholder="Search users by email or name…"
+                <input :aria-label="t('admin.automations.searchUsers')" v-model="userSearch" @input="onUserSearch" type="text"
+                  :placeholder="t('admin.automations.searchPlaceholder')"
                   class="w-full border border-divider rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
                 <div v-if="userResults.length"
                   class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
@@ -190,12 +190,12 @@
 
         <!-- Recent sends (audit trail) -->
         <div class="space-y-2">
-          <p class="text-sm font-medium text-body">Recent sends</p>
+          <p class="text-sm font-medium text-body">{{ t('admin.automations.recent') }}</p>
           <div v-if="!form.id" class="bg-white border border-divider rounded-2xl p-6 text-sm text-quiet text-center">
-            Save the workflow to start tracking sends.
+            {{ t('admin.automations.saveFirst') }}
           </div>
           <div v-else-if="sends.length === 0" class="bg-white border border-divider rounded-2xl p-6 text-sm text-quiet text-center">
-            No sends yet.
+            {{ t('admin.automations.noSends') }}
           </div>
           <div v-else class="bg-white border border-divider rounded-2xl shadow-sm divide-y divide-divider max-h-[32rem] overflow-y-auto">
             <div v-for="s in sends" :key="s.id" class="px-4 py-3 text-sm flex items-center justify-between gap-3">
@@ -204,7 +204,7 @@
                 <p class="text-xs text-quiet">{{ formatDate(s.sent_at || s.scheduled_for || s.created_at) }}</p>
                 <p v-if="s.reason" class="text-xs text-danger truncate mt-0.5">{{ reasonLabel(s.reason) }}</p>
               </div>
-              <span class="text-xs font-medium px-2 py-0.5 rounded-md shrink-0" :class="statusClass(s.status)">{{ s.status }}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-md shrink-0" :class="statusClass(s.status)">{{ statusLabel(s.status) }}</span>
             </div>
           </div>
         </div>
@@ -214,12 +214,14 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">Delete workflow?</h3>
-        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.name }}</strong> will be removed. Already-scheduled sends for it are cancelled.</p>
+        <h3 class="font-semibold text-heading mb-1">{{ t('admin.automations.deleteTitle') }}</h3>
+        <i18n-t keypath="admin.automations.deleteText" tag="p" class="text-sm text-quiet mb-5">
+          <template #name><strong>{{ deleteTarget.name }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
           <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -235,6 +237,9 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { formatDateTime } from '@/utils/datetime'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const items = ref([])
 const tracks = ref([])
@@ -263,12 +268,11 @@ let userSearchTimer = null
 
 const trackRequired = computed(() => form.trigger_event === 'track_started' || form.trigger_event === 'track_completed')
 
-const TRIGGER_LABELS = {
-  track_started: 'Track started',
-  track_completed: 'Track completed',
-  lesson_completed: 'Lesson completed',
-}
-function triggerLabel(key) { return TRIGGER_LABELS[key] || key }
+const TRIGGERS = ['track_started', 'track_completed', 'lesson_completed']
+function triggerLabel(key) { return TRIGGERS.includes(key) ? t(`admin.automations.triggers.${key}`) : key }
+
+const STATUSES = ['scheduled', 'sending', 'sent', 'skipped', 'failed']
+function statusLabel(s) { return STATUSES.includes(s) ? t(`admin.automations.statuses.${s}`) : s }
 
 function userLabel(uid) {
   const u = userCache[uid]
@@ -287,7 +291,7 @@ function statusClass(status) {
 }
 
 function reasonLabel(reason) {
-  if (reason === 'audience') return "Skipped — this user isn't in the workflow's selected audience."
+  if (reason === 'audience') return t('admin.automations.errors.audience')
   return reason
 }
 
@@ -298,7 +302,7 @@ async function load() {
     items.value = workflows
     tracks.value = trackList
   } catch {
-    error.value = 'Could not load workflows. This account needs Email Automation access.'
+    error.value = t('admin.automations.errors.load')
   } finally {
     loading.value = false
   }
@@ -336,7 +340,7 @@ async function startEdit(row) {
         users.forEach(u => { userCache[u.id] = u })
       } catch { /* labels just show as … */ }
     }
-  } catch { error.value = 'Could not open that workflow.' }
+  } catch { error.value = t('admin.automations.errors.open') }
 }
 
 async function loadSends() {
@@ -371,8 +375,8 @@ function removeUser(uid) {
 
 async function save() {
   formError.value = ''
-  if (!form.name.trim()) { formError.value = 'A name is required.'; return }
-  if (trackRequired.value && !form.track_slug) { formError.value = 'A track is required for this trigger.'; return }
+  if (!form.name.trim()) { formError.value = t('admin.automations.errors.name'); return }
+  if (trackRequired.value && !form.track_slug) { formError.value = t('admin.automations.errors.track'); return }
   saving.value = true
   try {
     const payload = {
@@ -395,7 +399,7 @@ async function save() {
     setTimeout(() => { saved.value = false }, 2500)
     await load()
   } catch (e) {
-    formError.value = e?.response?.data?.name || e?.response?.data?.track_slug || e?.response?.data?.trigger_event || 'Could not save.'
+    formError.value = e?.response?.data?.name || e?.response?.data?.track_slug || e?.response?.data?.trigger_event || t('admin.automations.errors.save')
   } finally {
     saving.value = false
   }
@@ -409,7 +413,7 @@ async function doDelete() {
     deleteTarget.value = null
     await load()
   } catch {
-    error.value = 'Could not delete this workflow.'
+    error.value = t('admin.automations.errors.delete')
     deleteTarget.value = null
   } finally {
     deleting.value = false
