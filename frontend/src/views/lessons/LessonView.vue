@@ -557,6 +557,12 @@ async function handleEnroll() {
   await loadLesson(route.params.lessonSlug)
 }
 
+watch(() => route.hash, (hash) => {
+  if (hash === '#transcript') {
+    nextTick(() => document.getElementById('transcript')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+})
+
 watch(() => route.params.lessonSlug, (slug) => {
   if (!slug) return
   // Keep the chosen language across next/prev: prefer the saved track choice.

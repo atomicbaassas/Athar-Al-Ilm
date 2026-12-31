@@ -78,8 +78,9 @@ function downloadTxt() {
 }
 
 function printHandout() {
-  const w = window.open('', '_blank', 'noopener,noreferrer')
+  const w = window.open('', '_blank')
   if (!w) return
+  w.opener = null
   const body = rows.value.length
     ? rows.value.map(r => `<div class="seg">${r.start != null ? `<span class="ts">${esc(fmtTime(r.start))}</span>` : ''}<span dir="auto">${esc(r.text)}</span></div>`).join('')
     : `<p dir="auto">${esc(props.transcript?.text || '')}</p>`
