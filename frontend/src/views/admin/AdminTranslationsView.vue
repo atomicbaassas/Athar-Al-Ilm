@@ -3,7 +3,7 @@
   <PageShell class="space-y-8" width="detail">
 
     <!-- Header -->
-    <AdminPageHeader title="Languages" description="Offer AI translations of lessons. Authors generate them in the lesson editor." />
+    <AdminPageHeader :title="t('admin.translations.title')" :description="t('admin.translations.description')" />
 
     <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
@@ -17,36 +17,36 @@
       <section class="bg-white border border-divider rounded-2xl shadow-sm mb-8">
         <div class="px-5 py-4 border-b border-divider">
           <h2 class="font-semibold text-heading">Gemini</h2>
-          <p class="text-xs text-quiet mt-0.5">Used to generate translations. The key is stored securely and never shown again.</p>
+          <p class="text-xs text-quiet mt-0.5">{{ t('admin.translations.geminiHelp') }}</p>
         </div>
         <div class="px-5 py-5 grid sm:grid-cols-2 gap-4">
           <div>
-            <label for="translations-model" class="block text-xs font-medium text-quiet mb-1">Model</label>
-            <input id="translations-model" v-model="form.model" type="text" placeholder="gemini-flash-lite-latest"
+            <label for="translations-model" class="block text-xs font-medium text-quiet mb-1">{{ t('admin.translations.model') }}</label>
+            <input id="translations-model" v-model="form.model" type="text" dir="ltr" placeholder="gemini-flash-lite-latest"
               class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <div>
             <label class="block text-xs font-medium text-quiet mb-1">
-              API key
+              {{ t('admin.translations.apiKey') }}
               <span v-if="hasKey" class="text-heading font-normal">
-                · set ({{ keyHint }}<template v-if="keySource === 'env'"> · from env</template>)
+                {{ t(keySource === 'env' ? 'admin.translations.keySetEnv' : 'admin.translations.keySet', { hint: keyHint }) }}
               </span>
-              <span v-else class="text-warn font-normal">· not set</span>
+              <span v-else class="text-warn font-normal">{{ t('admin.translations.notSet') }}</span>
             </label>
-            <PasswordField aria-label="Gemini API key" v-model="keyInput" autocomplete="off"
-              :placeholder="hasKey ? 'Enter a new key to replace it' : 'Paste your Gemini API key'"
+            <PasswordField :aria-label="t('admin.translations.keyAria')" v-model="keyInput" autocomplete="off" dir="ltr"
+              :placeholder="hasKey ? t('admin.translations.replaceKey') : t('admin.translations.pasteKey')"
               class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             <button v-if="hasKey && keySource === 'admin'" type="button" @click="clearKey = !clearKey"
               class="mt-1.5 text-xs" :class="clearKey ? 'text-danger font-semibold' : 'text-quiet hover:text-danger'">
-              {{ clearKey ? 'Key will be removed on save · undo' : 'Remove stored key' }}
+              {{ clearKey ? t('admin.translations.willRemove') : t('admin.translations.removeKey') }}
             </button>
           </div>
           <div class="sm:col-span-2">
             <details>
-              <summary class="text-xs font-medium text-quiet cursor-pointer select-none">Translation instructions (advanced)</summary>
-              <textarea aria-label="Translation instructions" v-model="form.system_instruction" rows="6"
+              <summary class="text-xs font-medium text-quiet cursor-pointer select-none">{{ t('admin.translations.instructionsSummary') }}</summary>
+              <textarea :aria-label="t('admin.translations.instructions')" v-model="form.system_instruction" rows="6"
                 class="mt-2 w-full border border-divider rounded-xl px-3 py-2.5 text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y min-h-11"></textarea>
-              <p class="text-xs text-quiet mt-1">Guides tone and what to preserve (Arabic, ﷺ, names, Islamic terms).</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.translations.instructionsHelp') }}</p>
             </details>
           </div>
         </div>
@@ -56,45 +56,47 @@
       <section class="bg-white border border-divider rounded-2xl shadow-sm mb-8">
         <div class="px-5 py-4 border-b border-divider flex items-center justify-between">
           <div>
-            <h2 class="font-semibold text-heading">Offered languages</h2>
-            <p class="text-xs text-quiet mt-0.5">The <span class="font-medium">Name</span> is what Gemini translates into (e.g. “Hinglish”, “Urdu”).</p>
+            <h2 class="font-semibold text-heading">{{ t('admin.translations.offered') }}</h2>
+            <i18n-t keypath="admin.translations.nameHelp" tag="p" class="text-xs text-quiet mt-0.5" scope="global">
+              <template #name><span class="font-medium">{{ t('admin.common.name') }}</span></template>
+            </i18n-t>
           </div>
           <button @click="addLanguage" type="button"
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-link-hover transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            Add
+            {{ t('admin.common.add') }}
           </button>
         </div>
 
         <div v-if="!languages.length" class="px-5 py-12 text-center text-sm text-quiet">
-          No languages yet. Add one to start offering translations.
+          {{ t('admin.translations.empty') }}
         </div>
 
         <div v-else class="divide-y divide-divider">
           <div v-for="(lang, i) in languages" :key="i" class="px-5 py-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div class="sm:col-span-4">
-              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">Name</label>
-              <input aria-label="Language name" v-model="lang.name" type="text" placeholder="Hinglish"
+              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.common.name') }}</label>
+              <input :aria-label="t('admin.translations.nameAria')" v-model="lang.name" type="text" placeholder="Hinglish"
                 class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">Code</label>
-              <input aria-label="Language code" v-model="lang.code" type="text" :placeholder="slugify(lang.name) || 'code'"
+              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.translations.code') }}</label>
+              <input :aria-label="t('admin.translations.codeAria')" v-model="lang.code" type="text" dir="ltr" :placeholder="slugify(lang.name) || t('admin.translations.codePlaceholder')"
                 class="w-full border border-divider rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">Native name</label>
-              <input aria-label="Native name" v-model="lang.native_name" type="text" placeholder="Native name (optional)"
+              <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.translations.nativeName') }}</label>
+              <input :aria-label="t('admin.translations.nativeName')" v-model="lang.native_name" type="text" :placeholder="t('admin.translations.nativePlaceholder')"
                 class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div class="sm:col-span-2 flex items-center justify-between gap-3">
-              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" title="Right-to-left script">
-                <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> RTL
+              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" :title="t('admin.translations.rtlTitle')">
+                <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.rtl') }}
               </label>
-              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" title="Show to learners">
-                <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> On
+              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" :title="t('admin.translations.showTitle')">
+                <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.on') }}
               </label>
-              <button v-tooltip.top="'Remove'" @click="languages.splice(i, 1)" type="button" aria-label="Remove"
+              <button v-tooltip.top="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
                 class="min-h-11 min-w-11 w-11 h-11 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
@@ -107,9 +109,9 @@
       <div class="flex flex-wrap items-center gap-3">
         <button @click="save" :disabled="saving"
           class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors min-h-11">
-          {{ saving ? 'Saving…' : 'Save changes' }}
+          {{ saving ? t('admin.common.saving') : t('admin.translations.saveChanges') }}
         </button>
-        <span v-if="saved" class="text-sm text-heading font-semibold">Saved ✓</span>
+        <span v-if="saved" class="text-sm text-heading font-semibold">{{ t('admin.common.saved') }} ✓</span>
         <span v-if="saveError" class="text-sm text-danger">{{ saveError }}</span>
       </div>
     </template>
@@ -120,9 +122,12 @@
 <script setup>
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
+import { useI18n } from 'vue-i18n'
 import { ref, reactive, onMounted } from 'vue'
 import PasswordField from '@/components/common/PasswordField.vue'
 import { adminApi } from '@/api/admin'
+
+const { t } = useI18n()
 
 const loading = ref(true)
 const error = ref('')
@@ -167,7 +172,7 @@ async function save() {
     .map(l => ({ ...l, name: (l.name || '').trim(), code: (l.code || '').trim() || slugify(l.name) }))
     .filter(l => l.name)
   if (cleaned.length !== languages.value.filter(l => (l.name || '').trim() || (l.code || '').trim()).length) {
-    saveError.value = 'Every language needs a name.'
+    saveError.value = t('admin.translations.needName')
     return
   }
 
@@ -186,7 +191,7 @@ async function save() {
     saved.value = true
     setTimeout(() => { saved.value = false }, 2500)
   } catch (e) {
-    saveError.value = e?.response?.data?.languages || 'Could not save. This account needs Languages access.'
+    saveError.value = e?.response?.data?.languages || t('admin.translations.saveError')
   } finally {
     saving.value = false
   }
@@ -196,7 +201,7 @@ onMounted(async () => {
   try {
     applySettings(await adminApi.getTranslationSettings())
   } catch {
-    error.value = 'Could not load translation settings. This account needs Languages access.'
+    error.value = t('admin.translations.loadError')
   } finally {
     loading.value = false
   }

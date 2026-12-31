@@ -1,0 +1,44 @@
+{
+  "en": {
+    "title": "Feature Flags",
+    "description": "Turn features on or off, or roll them out to selected users.",
+    "audience": "Who can use it",
+    "allUsers": "All users",
+    "selectedUsers": "Selected users",
+    "removeUser": "Remove user",
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Search users by email or name…",
+    "added": "added",
+    "onlyThese": "Only these users will see the feature while it's in pre-testing.",
+    "loadError": "Could not load feature flags. This account needs Feature Flags access.",
+    "saveError": "Could not save that flag."
+  },
+  "ar": {
+    "title": "مفاتيح الميزات",
+    "description": "فعّل الميزات أو عطّلها، أو أتحها لمستخدمين محددين.",
+    "audience": "من يمكنه استخدامها",
+    "allUsers": "جميع المستخدمين",
+    "selectedUsers": "مستخدمون محددون",
+    "removeUser": "إزالة المستخدم",
+    "searchLabel": "البحث عن مستخدمين",
+    "searchPlaceholder": "ابحث عن مستخدمين بالبريد الإلكتروني أو الاسم…",
+    "added": "مضاف",
+    "onlyThese": "لن يرى الميزة سوى هؤلاء المستخدمين أثناء فترة الاختبار المسبق.",
+    "loadError": "تعذّر تحميل مفاتيح الميزات. يحتاج هذا الحساب إلى صلاحية مفاتيح الميزات.",
+    "saveError": "تعذّر حفظ هذا المفتاح."
+  },
+  "sw": {
+    "title": "Swichi za Vipengele",
+    "description": "Washa au zima vipengele, au vitoe kwa watumiaji waliochaguliwa.",
+    "audience": "Nani anaweza kukitumia",
+    "allUsers": "Watumiaji wote",
+    "selectedUsers": "Watumiaji waliochaguliwa",
+    "removeUser": "Ondoa mtumiaji",
+    "searchLabel": "Tafuta watumiaji",
+    "searchPlaceholder": "Tafuta watumiaji kwa barua pepe au jina…",
+    "added": "ameongezwa",
+    "onlyThese": "Watumiaji hawa tu ndio watakaoona kipengele wakati wa majaribio ya awali.",
+    "loadError": "Imeshindikana kupakia swichi za vipengele. Akaunti hii inahitaji ruhusa ya Swichi za Vipengele.",
+    "saveError": "Imeshindikana kuhifadhi swichi hiyo."
+  }
+}

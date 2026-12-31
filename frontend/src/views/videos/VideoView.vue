@@ -5,7 +5,7 @@
       <p class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>{{ video.channel_title }}</span>
         <span v-if="video.published_at">{{ formatDate(video.published_at, { month: 'long' }) }}</span>
-        <span v-if="video.view_count !== '0'">{{ Number(video.view_count).toLocaleString() }} views</span>
+        <span v-if="video.view_count !== '0'">{{ t('views', { n: Number(video.view_count).toLocaleString(locale) }) }}</span>
       </p>
     </template>
     <template #actions>
@@ -15,14 +15,14 @@
         rel="noopener noreferrer"
         class="athar-btn-secondary"
       >
-        Watch on YouTube
+        {{ t('watchOnYoutube') }}
       </a>
     </template>
   </PageHeader>
   <PageHeader v-else-if="loading" />
   <PageShell width="detail">
 
-    <AtharLoader v-if="loading" label="Loading video" />
+    <AtharLoader v-if="loading" :label="t('loadingOne')" />
 
     <!-- ── Error ─────────────────────────────────────────────────────── -->
     <div
@@ -50,7 +50,7 @@
 
         <!-- Description -->
         <div v-if="video.description" class="athar-card">
-          <h2 class="mb-3 text-[20px] font-medium text-heading">Description</h2>
+          <h2 class="mb-3 text-[20px] font-medium text-heading">{{ t('descriptionTitle') }}</h2>
           <p
             class="whitespace-pre-line leading-relaxed text-body" dir="auto"
             :class="descExpanded ? '' : 'line-clamp-6'"
@@ -61,7 +61,7 @@
             @click="descExpanded = !descExpanded"
             class="inline-flex min-h-11 items-center font-medium text-heading hover:underline"
           >
-            {{ descExpanded ? 'Show less' : 'Show more' }}
+            {{ descExpanded ? t('showLess') : t('showMore') }}
           </button>
         </div>
       </div>
@@ -76,10 +76,13 @@ import { useRoute } from 'vue-router'
 import { videosApi } from '@/api/videos'
 import { useSeo } from '@/composables/useSeo'
 import { formatDate } from '@/utils/datetime'
+import { useI18n } from 'vue-i18n'
+import messages from '@/i18n/pages/videos.json'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 
+const { t, locale } = useI18n({ messages })
 const route       = useRoute()
 const video       = ref(null)
 const loading     = ref(true)
@@ -92,8 +95,8 @@ useSeo(() => {
   const v = video.value
   if (!v) return {}
   return {
-    title: `${v.title} — Athar Al 'Ilm Videos`,
-    description: v.description?.slice(0, 160) || 'Watch this Islamic video on Athar Al \'Ilm.',
+    title: t('videoSeoTitle', { title: v.title }),
+    description: v.description?.slice(0, 160) || t('videoSeoDescription'),
   }
 })
 
@@ -105,7 +108,7 @@ async function loadVideo(id) {
   try {
     video.value = await videosApi.getVideo(id)
   } catch (e) {
-    error.value = e.response?.status === 404 ? 'Video not found.' : 'Failed to load video.'
+    error.value = e.response?.status === 404 ? t('notFound') : t('loadError')
   } finally {
     loading.value = false
   }

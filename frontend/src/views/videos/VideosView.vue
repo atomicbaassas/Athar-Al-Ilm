@@ -1,12 +1,12 @@
 <template>
   <!-- Pattern: List / Index -->
   <PageHeader
-    title="From Our Channel"
-    description="Lectures, lessons, and talks — all in one place."
+    :title="t('title')"
+    :description="t('description')"
   />
   <PageShell>
 
-    <AtharLoader v-if="loading && videos.length === 0" label="Loading videos" />
+    <AtharLoader v-if="loading && videos.length === 0" :label="t('loading')" />
 
     <!-- Error -->
     <div v-else-if="error"
@@ -17,12 +17,12 @@
 
     <EmptyState
       v-else-if="notConfigured || videos.length === 0"
-      title="No videos yet"
-      description="Channel lectures will appear here once they are published."
+      :title="t('emptyTitle')"
+      :description="t('emptyDescription')"
     >
       <template #action>
         <RouterLink to="/learn" class="athar-btn-main">
-          Start learning
+          {{ t('startLearning') }}
         </RouterLink>
       </template>
     </EmptyState>
@@ -72,11 +72,11 @@
         @click="loadMore"
         class="athar-btn-secondary"
       >
-        Load more videos
+        {{ t('loadMore') }}
       </button>
     </div>
 
-    <AtharLoader v-if="loading && videos.length > 0" label="Loading more videos" />
+    <AtharLoader v-if="loading && videos.length > 0" :label="t('loadingMore')" />
   </PageShell>
 </template>
 
@@ -85,15 +85,19 @@ import { ref, onMounted } from 'vue'
 import { videosApi } from '@/api/videos'
 import { useSeo } from '@/composables/useSeo'
 import { formatDate } from '@/utils/datetime'
+import { useI18n } from 'vue-i18n'
+import messages from '@/i18n/pages/videos.json'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 
-useSeo({
-  title: 'Videos — Athar Al \'Ilm',
-  description: 'Watch Islamic lectures, lessons, and talks from our YouTube channel.',
-})
+const { t, locale } = useI18n({ messages })
+
+useSeo(() => ({
+  title: t('seoTitle'),
+  description: t('seoDescription'),
+}))
 
 const videos        = ref([])
 const loading       = ref(true)
@@ -116,7 +120,7 @@ async function fetchPage(pageToken = '') {
     if (e.response?.status === 503) {
       notConfigured.value = true
     } else {
-      error.value = 'Failed to load videos. Please try again later.'
+      error.value = t('loadListError')
     }
   } finally {
     loading.value = false

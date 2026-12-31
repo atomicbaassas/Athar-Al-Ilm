@@ -1,84 +1,60 @@
 <template>
   <!-- Pattern: Marketing — legal -->
-  <div dir="ltr">
-    <PageHeader title="Terms &amp; Conditions" description="Last updated: 25 June 2026" />
+  <div>
+    <PageHeader :title="t('terms.title')" :description="t('lastUpdated')" />
     <PageShell width="reading">
     <div class="legal">
 
-      <p>
-        Welcome to Athar Al 'Ilm. These Terms &amp; Conditions ("Terms") govern your use of
-        <a href="https://atharulilm.or.tz">atharulilm.or.tz</a> (the "Service"). By accessing or using the
-        Service, you agree to these Terms. If you do not agree, please do not use the Service.
-      </p>
+      <p v-if="locale !== 'en'"><strong>{{ t('englishPrevails') }}</strong></p>
 
-      <h2>About the Service</h2>
-      <p>
-        Athar Al 'Ilm is a free, open-source platform offering structured, scholar-verified Islamic learning
-        content. The Service is provided for educational purposes and is free to use.
-      </p>
+      <i18n-t keypath="terms.intro" tag="p" scope="parent">
+        <template #link><a href="https://atharulilm.or.tz">atharulilm.or.tz</a></template>
+      </i18n-t>
 
-      <h2>Your account</h2>
+      <h2>{{ t('terms.aboutTitle') }}</h2>
+      <p>{{ t('terms.about') }}</p>
+
+      <h2>{{ t('terms.accountTitle') }}</h2>
       <ul>
-        <li>You are responsible for providing accurate information when registering.</li>
-        <li>You are responsible for keeping your password secure and for activity under your account.</li>
-        <li>You must notify us of any unauthorised use of your account.</li>
-        <li>We may suspend or remove accounts that violate these Terms.</li>
+        <li>{{ t('terms.accountAccurate') }}</li>
+        <li>{{ t('terms.accountPassword') }}</li>
+        <li>{{ t('terms.accountNotify') }}</li>
+        <li>{{ t('terms.accountSuspend') }}</li>
       </ul>
 
-      <h2>Acceptable use</h2>
-      <p>You agree not to:</p>
+      <h2>{{ t('terms.useTitle') }}</h2>
+      <p>{{ t('terms.useLead') }}</p>
       <ul>
-        <li>Use the Service for any unlawful purpose or to harm others.</li>
-        <li>Attempt to disrupt, attack, or gain unauthorised access to the platform or its data.</li>
-        <li>Misrepresent religious content or use the Service to spread misinformation.</li>
-        <li>Scrape, resell, or redistribute content in violation of its licence.</li>
+        <li>{{ t('terms.useUnlawful') }}</li>
+        <li>{{ t('terms.useAttack') }}</li>
+        <li>{{ t('terms.useMisrepresent') }}</li>
+        <li>{{ t('terms.useScrape') }}</li>
       </ul>
 
-      <h2>Content &amp; intellectual property</h2>
-      <p>
-        Learning content is reviewed by qualified scholars and provided for personal, educational use.
-        The platform's source code is open source under the MIT Licence and available on
-        <a href="https://github.com/atomicbaassas/Athar-Al-Ilm" target="_blank" rel="noopener noreferrer">GitHub</a>.
-        Third-party materials (such as books and videos) remain the property of their respective owners.
-      </p>
+      <h2>{{ t('terms.ipTitle') }}</h2>
+      <i18n-t keypath="terms.ip" tag="p" scope="parent">
+        <template #link><a href="https://github.com/atomicbaassas/Athar-Al-Ilm" target="_blank" rel="noopener noreferrer">GitHub</a></template>
+      </i18n-t>
 
-      <h2>Religious content disclaimer</h2>
-      <p>
-        Content on Athar Al 'Ilm is provided for learning and reflection. While we strive for accuracy and
-        scholarly review, it is not a substitute for guidance from a qualified scholar. For personal
-        rulings or sensitive matters, please consult a trusted scholar directly.
-      </p>
+      <h2>{{ t('terms.religiousTitle') }}</h2>
+      <p>{{ t('terms.religious') }}</p>
 
-      <h2>Disclaimer of warranties</h2>
-      <p>
-        The Service is provided "as is" and "as available", without warranties of any kind, whether
-        express or implied. We do not guarantee that the Service will be uninterrupted, error-free, or
-        free of inaccuracies.
-      </p>
+      <h2>{{ t('terms.warrantyTitle') }}</h2>
+      <p>{{ t('terms.warranty') }}</p>
 
-      <h2>Limitation of liability</h2>
-      <p>
-        To the fullest extent permitted by law, Athar Al 'Ilm and its contributors shall not be liable for any
-        indirect, incidental, or consequential damages arising from your use of the Service.
-      </p>
+      <h2>{{ t('terms.liabilityTitle') }}</h2>
+      <p>{{ t('terms.liability') }}</p>
 
-      <h2>Third-party links</h2>
-      <p>
-        The Service may link to or embed third-party sites and services (such as YouTube and GitHub). We
-        are not responsible for the content or practices of those third parties.
-      </p>
+      <h2>{{ t('terms.linksTitle') }}</h2>
+      <p>{{ t('terms.links') }}</p>
 
-      <h2>Changes to these Terms</h2>
-      <p>
-        We may update these Terms from time to time. The "last updated" date above reflects the latest
-        version. Continued use of the Service after changes means you accept the updated Terms.
-      </p>
+      <h2>{{ t('terms.changesTitle') }}</h2>
+      <p>{{ t('terms.changes') }}</p>
 
-      <h2>Contact</h2>
-      <p>
-        Questions about these Terms? Email us at
-        <a href="mailto:admin@atharulilm.or.tz">admin@atharulilm.or.tz</a>.
-      </p>
+      <h2>{{ t('contact') }}</h2>
+      <i18n-t keypath="terms.contact" tag="p" scope="parent">
+        <template #email><a href="mailto:admin@atharulilm.or.tz">admin@atharulilm.or.tz</a></template>
+      </i18n-t>
     </div>
     </PageShell>
   </div>
@@ -86,14 +62,18 @@
 
 <script setup>
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
+import { useI18n } from 'vue-i18n'
+import messages from '@/i18n/pages/legal.json'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 
-useSeo({
-  title: 'Terms & Conditions',
-  description: 'The terms that govern your use of the Athar Al \'Ilm Islamic learning platform.',
+const { t, locale } = useI18n({ messages })
+
+useSeo(() => ({
+  title: t('terms.title'),
+  description: t('terms.seoDescription'),
   url: `${SEO_ORIGIN}/terms`,
-})
+}))
 </script>
 
 <style scoped>

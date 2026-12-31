@@ -1,10 +1,10 @@
 <template>
   <!-- Pattern: Settings / Configuration -->
   <PageShell class="space-y-8" width="reading">
-    <AdminPageHeader title="Integrations" description="Superadmin-only API keys. Stored server-side and never shown again." />
+    <AdminPageHeader :title="t('admin.integrations.title')" :description="t('admin.integrations.description')" />
 
     <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
-    <div v-if="saved" class="bg-panel border border-divider text-heading px-5 py-4 rounded-xl text-sm mb-6">Saved.</div>
+    <div v-if="saved" class="bg-panel border border-divider text-heading px-5 py-4 rounded-xl text-sm mb-6">{{ t('admin.integrations.saved') }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
       <div class="bg-panel rounded-2xl h-40" />
@@ -19,24 +19,25 @@
       >
         <div class="px-5 py-4 border-b border-divider">
           <h2 class="font-semibold text-heading">{{ field.label }}</h2>
-          <p class="text-xs text-quiet mt-0.5">{{ field.help }}</p>
+          <p class="text-xs text-quiet mt-0.5">{{ t(field.helpKey) }}</p>
         </div>
         <div class="px-5 py-5">
           <label class="block text-xs font-medium text-quiet mb-1">
-            API key
+            {{ t('admin.integrations.apiKey') }}
             <span v-if="status[field.key]?.has_key" class="text-heading font-normal">
-              · set
+              {{ t('admin.integrations.set') }}
               <template v-if="status[field.key].key_hint"> ({{ status[field.key].key_hint }})</template>
               <template v-if="status[field.key].key_source && status[field.key].key_source !== 'admin'">
-                · from {{ status[field.key].key_source }}
+                {{ t('admin.integrations.fromSource', { source: status[field.key].key_source }) }}
               </template>
             </span>
-            <span v-else class="text-warn font-normal">· not set</span>
+            <span v-else class="text-warn font-normal">{{ t('admin.integrations.notSet') }}</span>
           </label>
           <PasswordField
-            :aria-label="`${field.label || field.key} API key`" v-model="inputs[field.key]"
+            :aria-label="t('admin.integrations.fieldKey', { name: field.label || field.key })" v-model="inputs[field.key]"
             autocomplete="off"
-            :placeholder="status[field.key]?.has_key ? 'Enter a new key to replace it' : field.placeholder"
+            dir="ltr"
+            :placeholder="status[field.key]?.has_key ? t('admin.integrations.replaceKey') : field.placeholderKey ? t(field.placeholderKey) : field.placeholder"
             class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
           <button
@@ -46,24 +47,25 @@
             :class="clearFlags[field.key] ? 'text-danger font-semibold' : 'text-quiet hover:text-danger'"
             @click="clearFlags[field.key] = !clearFlags[field.key]"
           >
-            {{ clearFlags[field.key] ? 'Key will be removed on save · undo' : 'Remove stored key' }}
+            {{ clearFlags[field.key] ? t('admin.integrations.willRemove') : t('admin.integrations.removeKey') }}
           </button>
         </div>
       </section>
 
       <section class="bg-white border border-divider rounded-2xl shadow-sm">
         <div class="px-5 py-4 border-b border-divider">
-          <h2 class="font-semibold text-heading">YouTube channel</h2>
-          <p class="text-xs text-quiet mt-0.5">Channel ID used with the YouTube Data API key above.</p>
+          <h2 class="font-semibold text-heading">{{ t('admin.integrations.channelTitle') }}</h2>
+          <p class="text-xs text-quiet mt-0.5">{{ t('admin.integrations.channelHelp') }}</p>
         </div>
         <div class="px-5 py-5">
           <label class="block text-xs font-medium text-quiet mb-1">
-            Channel ID
-            <span v-if="channelSource === 'env'" class="text-heading font-normal">· from env</span>
+            {{ t('admin.integrations.channelId') }}
+            <span v-if="channelSource === 'env'" class="text-heading font-normal">{{ t('admin.integrations.fromSource', { source: 'env' }) }}</span>
           </label>
           <input
-            aria-label="YouTube channel ID" v-model="youtubeChannelId"
+            :aria-label="t('admin.integrations.channelAria')" v-model="youtubeChannelId"
             type="text"
+            dir="ltr"
             placeholder="UCxxxxxxxxxxxxxxxxxxxxxxxx"
             class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
@@ -76,7 +78,7 @@
           :disabled="saving"
           class="inline-flex items-center px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy/90 disabled:opacity-60 min-h-11"
         >
-          {{ saving ? 'Saving…' : 'Save keys' }}
+          {{ saving ? t('admin.common.saving') : t('admin.integrations.saveKeys') }}
         </button>
       </div>
     </form>
@@ -86,34 +88,37 @@
 <script setup>
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
+import { useI18n } from 'vue-i18n'
 import { onMounted, reactive, ref } from 'vue'
 import PasswordField from '@/components/common/PasswordField.vue'
 import { adminApi } from '@/api/admin'
+
+const { t } = useI18n()
 
 const fields = [
   {
     key: 'islamhouse_api_key',
     label: 'IslamHouse',
-    help: 'Path key for api.islamhouse.com/v1/{KEY}. Required for library catalog via /athar/.',
-    placeholder: 'Paste IslamHouse API key',
+    helpKey: 'admin.integrations.islamhouseHelp',
+    placeholderKey: 'admin.integrations.islamhousePlaceholder',
   },
   {
     key: 'dorar_api_key',
     label: 'Dorar',
-    help: 'Athar Dorar token when issued. Gateway stays 501 until the adapter is wired.',
-    placeholder: 'Paste Dorar API token',
+    helpKey: 'admin.integrations.dorarHelp',
+    placeholderKey: 'admin.integrations.dorarPlaceholder',
   },
   {
     key: 'resend_api_key',
     label: 'Resend',
-    help: 'Also updates Email Settings SMTP password for smtp.resend.com.',
+    helpKey: 'admin.integrations.resendHelp',
     placeholder: 're_…',
   },
   {
     key: 'youtube_api_key',
     label: 'YouTube',
-    help: 'YouTube Data API v3 key for the Videos admin feature.',
-    placeholder: 'Paste YouTube API key',
+    helpKey: 'admin.integrations.youtubeHelp',
+    placeholderKey: 'admin.integrations.youtubePlaceholder',
   },
 ]
 
@@ -148,7 +153,7 @@ async function load() {
   try {
     apply(await adminApi.getIntegrationSettings())
   } catch (e) {
-    error.value = e?.response?.data?.detail || e.message || 'Failed to load integrations.'
+    error.value = e?.response?.data?.detail || e.message || t('admin.integrations.loadError')
   } finally {
     loading.value = false
   }
@@ -167,7 +172,7 @@ async function save() {
     apply(await adminApi.updateIntegrationSettings(payload))
     saved.value = true
   } catch (e) {
-    error.value = e?.response?.data?.detail || e.message || 'Save failed.'
+    error.value = e?.response?.data?.detail || e.message || t('admin.integrations.saveError')
   } finally {
     saving.value = false
   }
