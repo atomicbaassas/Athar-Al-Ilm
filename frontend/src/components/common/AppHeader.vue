@@ -25,7 +25,7 @@
       />
 
       <!-- ── Desktop Nav ─────────────────────────────────────── -->
-      <nav class="hidden md:flex items-center gap-1" role="navigation" :aria-label="t('nav.mainNav')">
+      <nav class="hidden lg:flex items-center gap-1" role="navigation" :aria-label="t('nav.mainNav')">
         <RouterLink
           to="/learn"
           :class="navLinkClass"
@@ -213,7 +213,7 @@
           </RouterLink>
         </template>
 
-        <!-- Hamburger button (mobile only, < md) -->
+        <!-- Hamburger button (below lg) -->
         <button
           type="button"
           @click="mobileMenuOpen = !mobileMenuOpen"
@@ -222,7 +222,7 @@
               ? 'text-white/80 hover:text-white hover:bg-white/10'
               : 'text-gray-800 hover:text-gray-900 hover:bg-black/[0.06]'
             : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
-          class="md:hidden flex items-center justify-center w-11 h-11 -me-2 rounded-lg transition-all duration-200"
+          class="lg:hidden flex items-center justify-center w-11 h-11 -me-2 rounded-lg transition-all duration-200"
           :aria-label="t('nav.openMenu')"
           :aria-expanded="mobileMenuOpen"
         >
@@ -246,7 +246,7 @@
     >
       <div
         v-if="mobileMenuOpen"
-        class="md:hidden mt-2 mx-auto max-w-6xl"
+        class="lg:hidden mt-2 mx-auto max-w-6xl"
       >
         <nav
           class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden"

@@ -184,7 +184,6 @@ select:disabled {
     .home-page [data-reveal],
     .home-page [data-stat-item],
     .home-page [data-bento-card],
-    .home-page [data-hero-badge-streak],
     .home-page [data-hero-track-card],
     .home-page [data-hero-lesson-row],
     .home-page [data-hero-badge-success],
@@ -201,7 +200,6 @@ select:disabled {
     html.no-home-motion .home-page [data-reveal],
     html.no-home-motion .home-page [data-stat-item],
     html.no-home-motion .home-page [data-bento-card],
-    html.no-home-motion .home-page [data-hero-badge-streak],
     html.no-home-motion .home-page [data-hero-track-card],
     html.no-home-motion .home-page [data-hero-lesson-row],
     html.no-home-motion .home-page [data-hero-badge-success],
@@ -358,8 +356,8 @@ select:disabled {
   background: linear-gradient(180deg, #d8e4f8 0%, #eef2fb 45%, #f5f7fd 100%) !important;
 }
 /* Hero gradient headline: dark-navy→blue */
-:root.home-light .home-page [data-hero-section] [style*="-webkit-background-clip: text"] {
-  background-image: linear-gradient(135deg, #1e293b 20%, #3f9c7a 100%) !important;
+:root.home-light .home-page [data-hero-section] [data-headline-accent] {
+  background-image: linear-gradient(135deg, #1e293b 20%, #1f6b52 100%) !important;
 }
 
 /* ─── Section backgrounds — author hex form ──────────────────── */
@@ -372,6 +370,8 @@ select:disabled {
 /* ─── Text — Tailwind classes ────────────────────────────────── */
 :root.home-light .home-page .text-white             { color: #111827 !important; }
 :root.home-light .home-page [class*="text-white\/"] { color: #4b5563 !important; }
+/* Brand buttons stay white-on-green in light mode. */
+:root.home-light .home-page .bg-brand.text-white    { color: #ffffff !important; }
 
 /* ─── Text — inline color (author form) ──────────────────────── */
 :root.home-light .home-page [style*="color:rgba(255,255,255"]     { color: #374151 !important; }
@@ -477,13 +477,13 @@ select:disabled {
 
 /* ─── Browser frame mockup (intentionally dark) ──────────────── */
 :root.home-light .home-page [data-h-mockup] .text-white             { color: #ffffff !important; }
-:root.home-light .home-page [data-h-mockup] [class*="text-white\/"] { color: rgba(255,255,255,0.4) !important; }
+:root.home-light .home-page [data-h-mockup] [class*="text-white\/"] { color: rgba(255,255,255,0.55) !important; }
 :root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255,0.9"]     { color: rgba(255,255,255,0.9) !important; }
 :root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255,0.8"]     { color: rgba(255,255,255,0.8) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255"]         { color: rgba(255,255,255,0.4) !important; }
+:root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255"]         { color: rgba(255,255,255,0.55) !important; }
 :root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255, 0.9"] { color: rgba(255,255,255,0.9) !important; }
 :root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255, 0.8"] { color: rgba(255,255,255,0.8) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255"]      { color: rgba(255,255,255,0.4) !important; }
+:root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255"]      { color: rgba(255,255,255,0.55) !important; }
 :root.home-light .home-page [data-h-mockup] .rounded-xl[style*="background:rgba(255,255,255"]    { background: rgba(255,255,255,0.03) !important; }
 :root.home-light .home-page [data-h-mockup] .rounded-lg[style*="background:rgba(255,255,255"]    { background: rgba(255,255,255,0.03) !important; }
 :root.home-light .home-page [data-h-mockup] .rounded-xl[style*="background: rgba(255, 255, 255"] { background: rgba(255,255,255,0.03) !important; }
@@ -502,7 +502,7 @@ select:disabled {
 }
 :root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] [class*="text-white\/"],
 :root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] [class*="text-white\/"] {
-  color: rgba(255,255,255,0.65) !important;
+  color: rgba(255,255,255,0.8) !important;
 }
 :root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] [style*="color: rgba(255, 255, 255"],
 :root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] [style*="color:rgba(255,255,255"] {
