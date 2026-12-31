@@ -72,10 +72,13 @@ def transcribe_one(item: dict, model_name: str = "large-v3-turbo") -> dict:
 
     output = Path("/data") / item["course"] / item["relative_path"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    stem = output.with_suffix("")
-    json_path = stem.with_suffix(".json")
-    txt_path = stem.with_suffix(".txt")
-    progress = output.parent / "progress" / f"{output.stem}.json"
+    # Do not use Path.with_suffix() here: filenames like "33-33.-title.opus"
+    # contain another dot, and with_suffix would truncate them to "33-33.txt".
+    base = output.stem
+    json_path = output.parent / f"{base}.json"
+    txt_path = output.parent / f"{base}.txt"
+    timestamped_path = output.parent / f"{base}.timestamped.txt"
+    progress = output.parent / "progress" / f"{base}.json"
     if json_path.exists() and txt_path.exists():
         try:
             existing = json.loads(json_path.read_text())
@@ -161,7 +164,7 @@ def transcribe_one(item: dict, model_name: str = "large-v3-turbo") -> dict:
         "segments": rows,
     }
     txt_path.write_text("\n".join(x["text"] for x in rows) + "\n")
-    stem.with_suffix(".timestamped.txt").write_text(
+    timestamped_path.write_text(
         "\n".join(f"[{x['start']:.3f} --> {x['end']:.3f}] {x['text']}" for x in rows) + "\n"
     )
     # JSON last: its presence marks a complete output pair.
