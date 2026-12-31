@@ -1,42 +1,41 @@
 <template>
   <!-- Pattern: List / Index -->
+  <PageHeader :title="t('contributors.title')" :description="t('contributors.subtitle')" />
   <PageShell width="detail">
-    <PageHeader :title="t('contributors.title')" :description="t('contributors.subtitle')" />
-
     <div class="space-y-8">
       <section class="athar-card" aria-labelledby="dua-heading">
-        <h2 id="dua-heading" class="text-sm font-semibold text-heading mb-3">
+        <h2 id="dua-heading" class="mb-3 text-[20px] font-medium text-heading">
           {{ t('contributors.duaTitle') }}
         </h2>
-        <p class="font-arabic text-xl sm:text-2xl leading-relaxed text-heading text-end mb-3" dir="rtl" lang="ar">
+        <p class="mb-3 font-arabic text-[26px] leading-loose text-heading sm:text-[30px]" dir="rtl" lang="ar">
           {{ t('contributors.duaArabic') }}
         </p>
-        <p class="text-sm sm:text-base text-body leading-relaxed mb-2">
+        <p class="mb-2 leading-relaxed text-body">
           {{ t('contributors.duaTranslation') }}
         </p>
-        <p class="text-xs text-body">
+        <p class="text-sm text-quiet">
           {{ t('contributors.duaSource') }}
         </p>
       </section>
 
-      <ul class="athar-card divide-y divide-divider p-0">
+      <ul class="athar-card divide-y divide-divider p-0 sm:p-0">
         <li
           v-for="item in items"
           :key="item.id"
-          class="flex gap-4 p-4 sm:p-5"
+          class="flex gap-4 p-5 sm:p-7"
         >
-          <span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-panel text-heading items-center justify-center" aria-hidden="true">
+          <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-heading sm:flex" aria-hidden="true">
             <i class="pi pi-user" />
           </span>
           <div class="min-w-0">
-            <h3 class="text-base font-semibold text-heading">{{ item.name }}</h3>
-            <p class="mt-1 text-sm text-body leading-relaxed">{{ item.taken }}</p>
+            <h3 class="text-[19px] font-medium text-heading">{{ item.name }}</h3>
+            <p class="mt-1 leading-relaxed text-body">{{ item.taken }}</p>
             <a
               v-if="item.href"
               :href="item.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-heading hover:underline"
+              class="mt-2 inline-flex min-h-11 items-center font-medium [overflow-wrap:anywhere] text-heading hover:underline"
             >
               {{ item.linkLabel || item.href }}
             </a>
@@ -44,7 +43,7 @@
         </li>
       </ul>
 
-      <p class="text-sm text-body leading-relaxed">
+      <p class="leading-relaxed text-body">
         {{ t('contributors.mitNote') }}
       </p>
     </div>

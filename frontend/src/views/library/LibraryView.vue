@@ -1,164 +1,126 @@
 <template>
   <!-- Pattern: List / Index -->
+  <PageHeader
+    title="Books for the Ummah"
+    description="Scholar-reviewed Islamic books to read online, listen to or download."
+  />
   <PageShell>
-    <PageHeader
-      title="Books for the Ummah"
-      description="Scholar-reviewed Islamic books — read online, listen, or download. Free forever."
-    />
-
     <!-- Search + filters -->
-    <div class="mb-6 space-y-3">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div class="relative flex-1">
-          <svg
-            class="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-body pointer-events-none"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          >
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
-          <input
-            v-model="searchQuery"
-            type="search"
-            placeholder="Search books…"
-            class="athar-control pl-9 rtl:pl-3 rtl:pr-9"
-            @input="debouncedSearch"
-          />
-        </div>
-
-        <select
-          v-model="langFilter"
-          @change="fetchBooks"
-          class="athar-control cursor-pointer sm:w-48"
-        >
-          <option value="">All Languages</option>
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-          <option value="ur">اردو</option>
-          <option value="fr">Français</option>
-          <option value="id">Bahasa</option>
-        </select>
-      </div>
-
-      <div v-if="categories.length" class="flex flex-wrap gap-2">
-        <button
-          @click="categoryFilter = ''; fetchBooks()"
-          class="athar-chip"
-          :class="categoryFilter === '' ? 'athar-chip--on' : ''"
-        >
-          All
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          @click="categoryFilter = cat; fetchBooks()"
-          class="athar-chip"
-          :class="categoryFilter === cat ? 'athar-chip--on' : ''"
-        >
-          {{ cat }}
-        </button>
-      </div>
+    <div class="flex flex-wrap gap-3">
+      <SearchBox v-model="searchQuery" label="Search books" @input="debouncedSearch" />
+      <select
+        v-model="langFilter"
+        @change="fetchBooks"
+        aria-label="Book language"
+        class="athar-control !w-auto flex-[0_1_220px]"
+      >
+        <option value="">All languages</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="ur">اردو</option>
+        <option value="fr">Français</option>
+        <option value="id">Bahasa</option>
+      </select>
     </div>
 
-    <!-- Loading -->
-    <div v-if="loading" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <div v-if="categories.length" role="group" aria-label="Subject" class="mt-4 flex flex-wrap gap-2.5">
+      <button
+        v-for="cat in ['', ...categories]"
+        :key="cat"
+        type="button"
+        :aria-pressed="categoryFilter === cat"
+        class="athar-chip min-h-[46px] px-[22px]"
+        :class="categoryFilter === cat ? 'border-navy bg-navy text-on-navy' : ''"
+        @click="categoryFilter = cat; fetchBooks()"
+      >
+        {{ cat || 'All' }}
+      </button>
+    </div>
+
+    <div class="mt-8">
+      <AtharLoader v-if="loading" label="Loading books" />
+
+      <!-- Error -->
       <div
-        v-for="n in 8" :key="n"
-        class="animate-pulse overflow-hidden rounded-2xl border border-divider bg-panel"
+        v-else-if="error"
+        role="alert"
+        class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
       >
-        <div class="aspect-[3/4] bg-track"></div>
-        <div class="p-3 space-y-2">
-          <div class="h-3 rounded-full bg-track w-full"></div>
-          <div class="h-3 rounded-full bg-panel w-2/3"></div>
-        </div>
+        {{ error }}
       </div>
-    </div>
 
-    <!-- Error -->
-    <div
-      v-else-if="error"
-      role="alert"
-      class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm"
-    >
-      {{ error }}
-    </div>
-
-    <EmptyState
-      v-else-if="books.length === 0 && (searchQuery || categoryFilter || langFilter)"
-      title="No books match these filters"
-      description="Try a broader search or reset filters."
-      clear-label="Clear all filters"
-      @clear="resetFilters"
-    />
-    <EmptyState
-      v-else-if="books.length === 0"
-      title="No books yet"
-      description="Scholar-reviewed books will appear here when published."
-    >
-      <template #action>
-        <RouterLink
-          to="/learn"
-          class="athar-btn-primary"
-        >
-          Start learning
-        </RouterLink>
-      </template>
-    </EmptyState>
-
-    <!-- Grid -->
-    <div
-      v-else
-      class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-    >
-      <RouterLink
-        v-for="book in books"
-        :key="book.id"
-        :to="{ name: 'book', params: { slug: book.slug } }"
-        class="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-2xl"
+      <EmptyState
+        v-else-if="books.length === 0 && (searchQuery || categoryFilter || langFilter)"
+        title="No books match these filters"
+        description="Try a broader search or reset filters."
+        clear-label="Clear all filters"
+        @clear="resetFilters"
+      />
+      <EmptyState
+        v-else-if="books.length === 0"
+        title="No books yet"
+        description="Scholar-reviewed books will appear here when published."
       >
-        <!-- Cover -->
-        <div class="relative aspect-[3/4] overflow-hidden rounded-xl ring-1 ring-black/5 shadow-sm transition-shadow duration-300 group-hover:shadow-md">
-          <!-- Real cover -->
-          <img
-            v-if="book.cover_url && !brokenCovers.has(book.id)"
-            :src="book.cover_url"
-            :alt="book.title"
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            loading="lazy"
-            @error="markCoverBroken(book.id)"
-          />
+        <template #action>
+          <RouterLink to="/learn" class="athar-btn-main">Start learning</RouterLink>
+        </template>
+      </EmptyState>
 
-          <!-- Branded fallback cover (deterministic per book) -->
-          <BrandCover
-            v-else
-            :seed="book.slug || String(book.id)"
-            :title="book.title"
-            icon="pi-book"
-          />
+      <!-- Grid -->
+      <div
+        v-else
+        v-dock="'libraryCovers'"
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-x-8 gap-y-9"
+      >
+        <RouterLink
+          v-for="(book, i) in books"
+          :key="book.id"
+          :to="{ name: 'book', params: { slug: book.slug } }"
+          class="dock-item block"
+        >
+          <div class="relative aspect-[3/4] overflow-hidden rounded-e-[12px] rounded-s-[4px]">
+            <!-- Real cover; its title is printed under it, so the picture is decorative -->
+            <img
+              v-if="hasCover(book)"
+              :src="book.cover_url"
+              alt=""
+              class="h-full w-full object-cover"
+              loading="lazy"
+              @error="markCoverBroken(book.id)"
+            />
 
+            <!-- Branded fallback cover: navy, marigold, coral in turn -->
+            <BrandCover
+              v-else
+              :seed="book.slug || String(book.id)"
+              :step="i"
+              :title="book.title"
+              icon="pi-book"
+            />
 
-          <!-- Audio indicator (top-end) -->
-          <div
-            v-if="book.has_audio"
-            class="absolute top-2.5 end-2.5 w-6 h-6 rounded-full flex items-center justify-center bg-navy shadow-md"
-            title="Audiobook available"
-          >
-            <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-            </svg>
+            <!-- Audio indicator (top-end) -->
+            <span
+              v-if="book.has_audio"
+              class="absolute end-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-field bg-card text-heading"
+              title="Audiobook available"
+            >
+              <i class="pi pi-headphones" aria-hidden="true" />
+              <span class="sr-only">Audiobook available</span>
+            </span>
           </div>
-        </div>
 
-        <!-- Info -->
-        <div class="pt-3 flex flex-col">
-          <h3 class="text-heading text-sm font-semibold leading-snug line-clamp-2 group-hover:text-heading transition-colors duration-200">
+          <!-- The drawn cover is hidden from screen readers, so its title is repeated for them. -->
+          <h3
+            class="mt-3.5"
+            :class="hasCover(book) ? 'line-clamp-2 font-medium text-heading' : 'sr-only'"
+            dir="auto"
+          >
             {{ book.title }}
           </h3>
-          <p class="text-body text-xs mt-1 truncate">{{ book.author || 'Unknown' }}</p>
-
-          <p v-if="metaLine(book)" class="mt-1 text-xs text-body">{{ metaLine(book) }}</p>
-        </div>
-      </RouterLink>
+          <p class="text-body" :class="hasCover(book) ? '' : 'mt-3.5'" dir="auto">{{ book.author || 'Unknown' }}</p>
+          <p v-if="metaLine(book)" class="text-[15px] text-quiet">{{ metaLine(book) }}</p>
+        </RouterLink>
+      </div>
     </div>
   </PageShell>
 </template>
@@ -172,6 +134,8 @@ import BrandCover from '@/components/common/BrandCover.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 
 const ssr            = useSsrDataStore()
 const books          = ref(ssr.get('library:books') ?? [])
@@ -223,6 +187,10 @@ let debounceTimer = null
 const brokenCovers = ref(new Set())
 function markCoverBroken(id) {
   brokenCovers.value = new Set(brokenCovers.value).add(id)
+}
+
+function hasCover(book) {
+  return !!book.cover_url && !brokenCovers.value.has(book.id)
 }
 
 function metaLine(book) {

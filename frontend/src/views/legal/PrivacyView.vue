@@ -1,8 +1,9 @@
 <template>
   <!-- Pattern: Marketing — legal -->
-  <PageShell width="reading">
-    <div class="legal" dir="ltr">
-      <PageHeader title="Privacy Policy" description="Last updated: 25 June 2026" />
+  <div dir="ltr">
+    <PageHeader title="Privacy Policy" description="Last updated: 25 June 2026" />
+    <PageShell width="reading">
+    <div class="legal">
 
       <p>
         Athar Al 'Ilm ("we", "us", "our") is a free, open-source Islamic learning platform. This Privacy
@@ -73,7 +74,8 @@
         <a href="mailto:admin@atharulilm.or.tz">admin@atharulilm.or.tz</a>.
       </p>
     </div>
-  </PageShell>
+    </PageShell>
+  </div>
 </template>
 
 <script setup>
@@ -92,14 +94,15 @@ useSeo({
 .legal { color: rgb(var(--body)); }
 .legal :deep(p) { line-height: 1.75; margin-bottom: 1rem; color: rgb(var(--body)); }
 .legal :deep(h2) {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
   color: rgb(var(--heading));
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
 }
-.legal :deep(ul) { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+.legal :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; margin-bottom: 1rem; }
 .legal :deep(li) { line-height: 1.7; margin-bottom: 0.5rem; color: rgb(var(--body)); }
 .legal :deep(a) { color: rgb(var(--heading)); text-decoration: underline; text-underline-offset: 2px; }
-.legal :deep(a:hover) { color: rgb(var(--quiet)); }
+.legal :deep(a:hover) { color: rgb(var(--link-hover)); }
 </style>

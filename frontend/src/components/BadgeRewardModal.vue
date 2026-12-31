@@ -1,46 +1,30 @@
 <template>
-  <div
+  <AppDialog
     v-if="current"
-    class="fixed inset-0 bg-black/70 flex items-center justify-center z-[70] p-4 backdrop-blur-sm"
-    @click.self="close"
+    ref="card"
+    :title="current.name"
+    :close-label="t('announce.close')"
+    @close="close"
   >
-    <div
-      ref="card"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="current.name"
-      tabindex="-1"
-      class="bg-card rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden text-center focus:outline-none"
-    >
-      <!-- Celebration header band -->
-      <div class="bg-gradient-to-br from-heading to-[rgb(var(--quiet))] px-6 pt-7 pb-10 relative">
-        <p class="text-white/80 text-xs font-semibold tracking-wider uppercase">{{ t('badges.unlocked') }}</p>
-        <div ref="medal" class="mx-auto mt-4 w-24 h-24 rounded-full bg-card shadow-lg flex items-center justify-center overflow-hidden">
-          <img v-if="current.icon_url" :src="current.icon_url" :alt="current.name" class="w-full h-full object-cover" />
-          <svg v-else class="w-12 h-12 text-warn" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/>
-          </svg>
-        </div>
+    <div class="text-center">
+      <p class="font-medium text-quiet">{{ t('badges.unlocked') }}</p>
+      <div ref="medal" class="mx-auto mt-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-panel">
+        <img v-if="current.icon_url" :src="current.icon_url" :alt="current.name" class="h-full w-full object-cover" />
+        <svg v-else class="h-12 w-12 text-warn" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/>
+        </svg>
+      </div>
+      <p v-if="current.description" class="mt-4">{{ current.description }}</p>
+      <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 rounded-lg border border-highlight bg-warn-bg px-4 py-2 font-medium text-warn">
+        <i class="pi pi-gift" aria-hidden="true" />
+        {{ current.reward }}
       </div>
 
-      <!-- Body -->
-      <div class="px-6 pt-5 pb-6 -mt-4 bg-card rounded-t-3xl relative">
-        <h2 class="text-xl font-semibold text-heading">{{ current.name }}</h2>
-        <p v-if="current.description" class="text-sm text-body mt-1.5">{{ current.description }}</p>
-        <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 bg-warn-bg text-warn border border-highlight rounded-xl px-4 py-2 text-sm font-medium">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-          {{ current.reward }}
-        </div>
-
-        <button
-          @click="close"
-          class="mt-6 w-full bg-navy hover:bg-navy/90 text-on-navy font-semibold py-3 rounded-xl transition-colors"
-        >
-          {{ queue.length > 1 ? t('badges.next') : t('badges.close') }}
-        </button>
-      </div>
+      <button type="button" class="athar-btn-main mt-6 w-full" @click="close">
+        {{ queue.length > 1 ? t('badges.next') : t('badges.close') }}
+      </button>
     </div>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup>
@@ -50,7 +34,7 @@ import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useBadgesStore } from '@/stores/badges'
-import { useModalA11y } from '@/composables/useModalA11y'
+import AppDialog from '@/components/common/AppDialog.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -116,6 +100,10 @@ function celebrateHaptics() {
 }
 
 async function celebrate() {
+  playRewardSound()
+  celebrateHaptics()
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+
   // Confetti burst (lazy-loaded so it stays out of the main bundle / SSR).
   try {
     const confetti = (await import('canvas-confetti')).default
@@ -123,14 +111,12 @@ async function celebrate() {
     setTimeout(() => confetti({ particleCount: 60, spread: 100, origin: { y: 0.45 }, zIndex: 80 }), 250)
   } catch { /* confetti unavailable — skip */ }
 
-  playRewardSound()
-  celebrateHaptics()
-
   // GSAP entrance on the card + a little pop on the medal.
   try {
     const { default: gsap } = await import('gsap')
     await nextTick()
-    if (card.value) gsap.fromTo(card.value, { scale: 0.8, opacity: 0, y: 20 }, { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.7)' })
+    const dialog = card.value?.$el?.querySelector?.('[role="dialog"]')
+    if (dialog) gsap.fromTo(dialog, { scale: 0.8, opacity: 0, y: 20 }, { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.7)' })
     if (medal.value) gsap.fromTo(medal.value, { scale: 0, rotate: -30 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'back.out(2)', delay: 0.1 })
   } catch { /* gsap unavailable — static modal */ }
 }
@@ -142,8 +128,6 @@ watch(current, (b) => {
     celebrate()
   }
 }, { immediate: true })
-
-useModalA11y(current, close)
 
 // Fetch unseen badges once the user is logged in + profile loaded.
 watch(

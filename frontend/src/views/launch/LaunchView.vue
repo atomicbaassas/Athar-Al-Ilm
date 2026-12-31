@@ -46,12 +46,14 @@
             <div v-if="errors.general" class="launch__error-banner">{{ errors.general }}</div>
 
             <div>
-              <label>Full name</label>
+              <label for="launch-full_name">Full name</label>
               <input
+                id="launch-full_name"
+                class="athar-control"
                 v-model="form.full_name"
                 type="text"
                 autocomplete="name"
-                :class="{ bad: errors.full_name }"
+                :class="{ '!border-danger': errors.full_name }"
                 placeholder="Your name"
                 @blur="validateField('full_name')"
                 @input="onFieldInput('full_name')"
@@ -60,12 +62,14 @@
             </div>
 
             <div>
-              <label>Email</label>
+              <label for="launch-email">Email</label>
               <input
+                id="launch-email"
+                class="athar-control"
                 v-model="form.email"
                 type="email"
                 autocomplete="email"
-                :class="{ bad: errors.email }"
+                :class="{ '!border-danger': errors.email }"
                 placeholder="you@example.com"
                 @blur="validateField('email')"
                 @input="onFieldInput('email')"
@@ -74,16 +78,20 @@
             </div>
 
             <div>
-              <label>WhatsApp number <span>(optional)</span></label>
-              <input v-model="form.phone" type="tel" autocomplete="tel" placeholder="+91 1234567890" />
+              <label for="launch-phone">WhatsApp number <span>(optional)</span></label>
+              <input id="launch-phone"
+                class="athar-control"
+                v-model="form.phone" type="tel" autocomplete="tel" placeholder="+91 1234567890" />
             </div>
 
             <div>
-              <label>Country / City <span>(optional)</span></label>
-              <input v-model="form.country" type="text" placeholder="e.g. Punjab, India" />
+              <label for="launch-country">Country / City <span>(optional)</span></label>
+              <input id="launch-country"
+                class="athar-control"
+                v-model="form.country" type="text" placeholder="e.g. Punjab, India" />
             </div>
 
-            <button type="submit" class="launch__submit" :disabled="loading">
+            <button type="submit" class="athar-btn-main w-full" :disabled="loading">
               {{ loading ? 'Registering…' : 'Register for the launch' }}
             </button>
             <p class="launch__fineprint">Details are used only for this event. No spam.</p>
@@ -231,15 +239,15 @@ async function submit() {
 .launch {
   position: relative;
   min-height: 100svh;
-  background: #08070b;
-  color: #f6f7fb;
+  background: rgb(var(--band));
+  color: #fff;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 .launch__glow {
   position: absolute; top: -10%; left: 50%; width: min(90vw, 720px); aspect-ratio: 1;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(11,61,46,0.22), transparent 70%);
+  background: radial-gradient(circle, rgb(var(--highlight) / 0.14), transparent 70%);
   pointer-events: none;
 }
 .launch__grid {
@@ -266,23 +274,23 @@ async function submit() {
 }
 
 .launch__eyebrow {
-  display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
-  text-transform: uppercase; color: #5b7cf0; margin-bottom: 1rem;
+  display: inline-block; font-size: 0.875rem; font-weight: 500; letter-spacing: 0.2em;
+  text-transform: uppercase; color: rgb(var(--highlight)); margin-bottom: 1rem;
 }
 .launch__title {
   font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 600; line-height: 1.05;
   letter-spacing: -0.02em; margin-bottom: 1.25rem;
 }
-.launch__title span { color: #5b7cf0; }
-.launch__lead { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.7; color: rgba(255,255,255,0.62); max-width: 46ch; }
+.launch__title span { color: rgb(var(--highlight)); }
+.launch__lead { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.7; color: rgb(var(--on-band)); max-width: 46ch; }
 
 .launch__when {
   display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.75rem;
-  font-weight: 600; color: #f6f7fb;
+  font-weight: 500; color: #fff;
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 0.95rem;
+  padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 1rem;
 }
-.launch__when svg { width: 1.15rem; height: 1.15rem; color: #5b7cf0; }
+.launch__when svg { width: 1.15rem; height: 1.15rem; color: rgb(var(--highlight)); }
 
 .launch__countdown { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
 .cd {
@@ -291,51 +299,39 @@ async function submit() {
   border-radius: 0.85rem; padding: 0.85rem 0.5rem;
 }
 .cd__num { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.cd__label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 0.45rem; }
-.launch__live { margin-top: 1.5rem; font-weight: 600; color: #fca5a5; }
+.cd__label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; color: rgb(var(--on-band)); margin-top: 0.45rem; }
+.launch__live { margin-top: 1.5rem; font-weight: 600; color: rgb(var(--highlight)); }
 
 .launch__points { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
-.launch__points li { position: relative; padding-left: 1.6rem; font-size: 0.95rem; color: rgba(255,255,255,0.7); }
+.launch__points li { position: relative; padding-inline-start: 1.6rem; color: rgb(var(--on-band)); }
 .launch__points li::before {
-  content: ""; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem;
-  border-radius: 999px; background: #0B3D2E;
+  content: ""; position: absolute; inset-inline-start: 0; top: 0.55em; width: 0.5rem; height: 0.5rem;
+  border-radius: 999px; background: rgb(var(--highlight));
 }
 
 /* Form card */
 .launch__card {
-  background: #fff; color: #111827; border-radius: 1.5rem; padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: rgb(var(--card)); color: rgb(var(--body)); border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.25rem);
   box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
 }
-.launch__card-title { font-size: 1.4rem; font-weight: 600; }
-.launch__card-sub { color: #6b7280; font-size: 0.92rem; margin-top: 0.25rem; }
+.launch__card-title { font-size: 1.5rem; font-weight: 500; color: rgb(var(--heading)); }
+.launch__card-sub { margin-top: 0.25rem; }
 .launch__fields { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
-.launch__fields label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 0.35rem; }
-.launch__fields label span { color: #9ca3af; font-weight: 400; }
-.launch__fields input {
-  width: 100%; padding: 0.7rem 0.9rem; font-size: 1rem; color: #111827;
-  border: 1px solid #e5e7eb; border-radius: 0.7rem; transition: border-color 0.15s, box-shadow 0.15s;
-}
-.launch__fields input:focus { outline: none; border-color: #0B3D2E; box-shadow: 0 0 0 3px rgba(31,107,82,0.15); }
-.launch__fields input.bad { border-color: #f87171; }
-.launch__err { color: #dc2626; font-size: 0.78rem; margin-top: 0.3rem; }
-.launch__error-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.85rem; padding: 0.7rem 0.9rem; border-radius: 0.6rem; }
-.launch__submit {
-  width: 100%; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 600; color: #fff;
-  background: #0B3D2E; border: none; border-radius: 0.8rem; cursor: pointer; transition: background 0.2s, transform 0.15s;
-}
-.launch__submit:hover:not(:disabled) { background: #1f6b52; transform: translateY(-1px); }
-.launch__submit:disabled { opacity: 0.6; cursor: default; }
-.launch__fineprint { text-align: center; font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem; }
+.launch__fields label { display: block; font-weight: 500; color: rgb(var(--heading)); margin-bottom: 0.35rem; }
+.launch__fields label span { color: rgb(var(--faint)); font-weight: 400; }
+.launch__err { color: rgb(var(--danger)); font-size: 0.9375rem; margin-top: 0.3rem; }
+.launch__error-banner { background: rgb(var(--danger-bg)); border: 1px solid rgb(var(--danger) / 0.4); color: rgb(var(--danger)); padding: 0.7rem 0.9rem; border-radius: 8px; }
+.launch__fineprint { text-align: center; font-size: 0.875rem; color: rgb(var(--faint)); margin-top: 0.25rem; }
 
 /* Thank-you */
 .launch__thanks { text-align: center; }
 .launch__check {
   width: 3.5rem; height: 3.5rem; margin: 0 auto 1.25rem; border-radius: 999px;
-  background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center;
+  background: rgb(var(--highlight)); color: rgb(var(--on-highlight)); display: flex; align-items: center; justify-content: center;
 }
 .launch__check svg { width: 1.75rem; height: 1.75rem; }
-.launch__thanks-when { margin-top: 1rem; font-weight: 600; color: #0B3D2E; }
-.launch__thanks-link { display: inline-block; margin-top: 1.5rem; color: #0B3D2E; font-weight: 600; text-decoration: none; }
+.launch__thanks-when { margin-top: 1rem; font-weight: 500; color: rgb(var(--heading)); }
+.launch__thanks-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 1.5rem; color: rgb(var(--heading)); font-weight: 500; text-decoration: none; }
 .launch__thanks-link:hover { text-decoration: underline; }
 
 @media (max-width: 860px) {
