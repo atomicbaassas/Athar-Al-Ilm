@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><img src="logos/Rounded.png" alt="Athar Al 'Ilm" width="120" /></h1>
+<h1><img src="frontend/public/logo-rounded.png" alt="Athar Al 'Ilm" width="120" /></h1>
 <h3>A Research & Learning Platform for the Muslim World</h3>
 
 <p><em>"Athar Al 'Ilm" (أثر العلم) — to reflect deeply, to ponder with purpose</em></p>

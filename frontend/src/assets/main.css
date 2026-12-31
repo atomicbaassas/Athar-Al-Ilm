@@ -10,6 +10,10 @@
   font-display: swap;
 }
 
+/* Stand-ins with the same width and height as Readex Pro, so text keeps its place while the font loads. */
+@font-face { font-family: 'Readex Fallback'; font-weight: 300 400; src: local('Arial'), local('Liberation Sans'); size-adjust: 109.3%; ascent-override: 91.5%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Readex Fallback'; font-weight: 500; src: local('Arial'), local('Liberation Sans'); size-adjust: 111.5%; ascent-override: 89.7%; descent-override: 22.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Readex Fallback'; font-weight: 600 700; src: local('Arial Bold'), local('Liberation Sans Bold'); size-adjust: 105%; ascent-override: 95.2%; descent-override: 23.8%; line-gap-override: 0%; }
 
 @tailwind base;
 @tailwind components;
@@ -87,6 +91,15 @@
   .dock { position: relative; --dock: 1; }
   @media (max-width: 760px) { .dock { --dock: 0; } }
 }
+
+/* Prerendered page not right for this visitor yet (index.html decides, App.vue ends it). */
+[data-waiting] #app,
+[data-signed-in] [data-guest] { visibility: hidden; }
+[data-waiting] body::after {
+  content: ''; position: fixed; inset: 0; margin: auto; width: 56px; height: 56px;
+  background: url('/favicon.svg') center / contain no-repeat; opacity: 0; animation: waiting 0.2s 0.5s forwards;
+}
+@keyframes waiting { to { opacity: 1; } }
 
 /* Native <select> chrome. Unlayered so it beats Tailwind px-* and the
    chevron stays inset from the border in LTR and RTL. */

@@ -37,7 +37,7 @@
         </h2>
 
         <template v-if="mode === 'books'">
-          <AtharLoader v-if="bookLoading" :label="t('hadith.loadingHadith')" />
+          <AtharLoader v-if="bookLoading" class="min-h-[550px]" :label="t('hadith.loadingHadith')" />
           <p v-else-if="bookError" class="text-danger">{{ t('hadith.loadError') }}</p>
           <template v-else>
             <p v-if="filterTopic && splitError" class="text-danger">{{ t('hadith.loadError') }}</p>
@@ -66,7 +66,7 @@
         </h2>
 
         <template v-if="mode === 'topics'">
-          <AtharLoader v-if="catLoading" :label="t('hadith.loadingHadith')" />
+          <AtharLoader v-if="catLoading" class="min-h-[430px]" :label="t('hadith.loadingHadith')" />
           <p v-else-if="catError" class="text-danger">{{ t('hadith.loadError') }}</p>
           <template v-else>
             <HadithTopicList
@@ -331,7 +331,7 @@ const categories = ref([])
 const catLoading = ref(true)
 const catError = ref(false)
 const books = ref([])
-const bookLoading = ref(false)
+const bookLoading = ref(true)
 const bookError = ref(false)
 let catSeq = 0
 
@@ -557,7 +557,6 @@ async function loadCategories() {
 }
 
 async function loadBooks() {
-  if (books.value.length || bookLoading.value) return
   bookLoading.value = true
   bookError.value = false
   try {

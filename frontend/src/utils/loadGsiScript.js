@@ -7,7 +7,8 @@ export const GSI_SRC = 'https://accounts.google.com/gsi/client'
 
 let promised = null
 
-export function loadGsiScript() {
+/** `language` is the button's language; without it Google goes by the visitor's country. */
+export function loadGsiScript(language = 'en') {
   if (promised) return promised
   if (window.google?.accounts?.id) {
     promised = Promise.resolve()
@@ -15,7 +16,7 @@ export function loadGsiScript() {
   }
   promised = new Promise((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = GSI_SRC
+    script.src = `${GSI_SRC}?hl=${language}`
     script.async = true
     script.defer = true
     script.dataset.gsi = '1'

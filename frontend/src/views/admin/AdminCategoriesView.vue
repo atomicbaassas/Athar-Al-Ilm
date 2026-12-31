@@ -14,22 +14,22 @@
       </AdminPageHeader>
 
       <!-- Learn page banner (powers the public /learn page hero) -->
-      <details v-if="features.isEnabled('learn_page_media')" class="bg-white border border-gray-200 rounded-2xl shadow-sm mb-8" open>
+      <details v-if="features.isEnabled('learn_page_media')" class="bg-white border border-divider rounded-2xl shadow-sm mb-8" open>
         <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
           <div>
-            <h2 class="font-semibold text-gray-800">Learn page banner</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Background image shown behind the header on the <span class="font-mono">/learn</span> page.</p>
+            <h2 class="font-semibold text-heading">Learn page banner</h2>
+            <p class="text-xs text-quiet mt-0.5">Background image shown behind the header on the <span class="font-mono">/learn</span> page.</p>
           </div>
-          <span v-if="bannerSaved" class="text-xs text-emerald-600 font-semibold shrink-0">Saved ✓</span>
+          <span v-if="bannerSaved" class="text-xs text-heading font-semibold shrink-0">Saved ✓</span>
         </summary>
-        <div class="px-5 pb-5 border-t border-gray-100 pt-5">
+        <div class="px-5 pb-5 border-t border-divider pt-5">
 
           <!-- Live preview — mirrors the actual /learn hero styling -->
           <div
-            class="rounded-xl overflow-hidden relative px-6 py-10 mb-4 bg-gray-100 bg-cover bg-center"
+            class="rounded-xl overflow-hidden relative px-6 py-10 mb-4 bg-panel bg-cover bg-center"
             :style="bannerForm.banner_image ? { backgroundImage: `url(${bannerForm.banner_image})` } : {}"
           >
-            <p v-if="!bannerForm.banner_image" class="text-xs text-gray-400">No banner image — upload one below to preview.</p>
+            <p v-if="!bannerForm.banner_image" class="text-xs text-quiet">No banner image — upload one below to preview.</p>
             <template v-else>
               <h3
                 class="font-semibold mb-1"
@@ -51,9 +51,9 @@
           </div>
 
           <div class="flex items-center gap-4">
-            <div class="w-32 h-20 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 flex items-center justify-center shrink-0">
+            <div class="w-32 h-20 rounded-xl overflow-hidden bg-panel border border-divider flex items-center justify-center shrink-0">
               <img v-if="bannerForm.banner_image" :src="bannerForm.banner_image" class="w-full h-full object-cover" />
-              <span v-else class="text-xs text-gray-300">No banner</span>
+              <span v-else class="text-xs text-quiet">No banner</span>
             </div>
             <div class="flex flex-col gap-2">
               <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
@@ -61,44 +61,44 @@
                 <input type="file" accept="image/*" class="hidden" @change="onBannerUpload" :disabled="bannerUploading" />
               </label>
               <button v-if="bannerForm.banner_image" type="button" @click="bannerForm.banner_image = ''"
-                class="text-xs text-gray-400 hover:text-red-500 text-left transition-colors">Remove banner</button>
+                class="text-xs text-quiet hover:text-danger text-left transition-colors">Remove banner</button>
             </div>
           </div>
           <div class="mt-4 grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Title</label>
-              <input v-model="bannerForm.banner_title" type="text" maxlength="200"
+              <label for="categories-banner-title" class="block text-xs font-medium text-body mb-1.5">Title</label>
+              <input id="categories-banner-title" v-model="bannerForm.banner_title" type="text" maxlength="200"
                 placeholder="Defaults to &quot;Learning Tracks&quot;"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Subtitle</label>
-              <input v-model="bannerForm.banner_subtitle" type="text" maxlength="300"
+              <label for="categories-banner-subtitle" class="block text-xs font-medium text-body mb-1.5">Subtitle</label>
+              <input id="categories-banner-subtitle" v-model="bannerForm.banner_subtitle" type="text" maxlength="300"
                 placeholder="Defaults to the standard subtitle"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
           </div>
 
           <!-- Text styling -->
           <div class="mt-4 grid sm:grid-cols-3 gap-4 items-end">
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Text color</label>
+              <label for="categories-banner-text-color" class="block text-xs font-medium text-body mb-1.5">Text color</label>
               <div class="flex items-center gap-2">
-                <input v-model="bannerForm.banner_text_color" type="color"
-                  class="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5 shrink-0" />
-                <input v-model="bannerForm.banner_text_color" type="text" maxlength="20"
-                  class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                <input id="categories-banner-text-color" v-model="bannerForm.banner_text_color" type="color"
+                  class="w-10 h-10 rounded-lg border border-divider cursor-pointer p-0.5 shrink-0" />
+                <input aria-label="Text colour code" v-model="bannerForm.banner_text_color" type="text" maxlength="20"
+                  class="w-full border border-divider rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Title font size ({{ bannerForm.banner_font_size }}px)</label>
-              <input v-model.number="bannerForm.banner_font_size" type="range" min="16" max="56" step="1"
+              <label for="categories-banner-font-size" class="block text-xs font-medium text-body mb-1.5">Title font size ({{ bannerForm.banner_font_size }}px)</label>
+              <input id="categories-banner-font-size" v-model.number="bannerForm.banner_font_size" type="range" min="16" max="56" step="1"
                 class="w-full cursor-pointer" />
             </div>
             <div>
-              <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none py-2">
+              <label class="inline-flex items-center gap-2 text-sm text-body cursor-pointer select-none py-2">
                 <input v-model="bannerForm.banner_text_shadow" type="checkbox"
-                  class="w-4 h-4 rounded border-gray-300 text-navy focus:ring-navy/40" />
+                  class="w-4 h-4 rounded border-field text-navy focus:ring-navy/40" />
                 Text shadow
               </label>
             </div>
@@ -109,15 +109,15 @@
               class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors min-h-11">
               {{ bannerSaving ? 'Saving…' : 'Save banner' }}
             </button>
-            <span v-if="bannerError" class="text-xs text-red-600">{{ bannerError }}</span>
+            <span v-if="bannerError" class="text-xs text-danger">{{ bannerError }}</span>
           </div>
         </div>
       </details>
 
-      <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
       <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 3" :key="n" class="bg-gray-100 rounded-xl h-16" />
+        <div v-for="n in 3" :key="n" class="bg-panel rounded-xl h-16" />
       </div>
 
       <EmptyState
@@ -132,16 +132,16 @@
         </template>
       </EmptyState>
 
-      <div v-else class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
+      <div v-else class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm divide-y divide-divider">
         <button v-for="c in items" :key="c.id" @click="startEdit(c)"
-          class="w-full text-left px-5 py-4 hover:bg-gray-50/60 transition-colors flex items-center justify-between gap-4">
+          class="w-full text-left px-5 py-4 hover:bg-page transition-colors flex items-center justify-between gap-4">
           <div class="min-w-0">
-            <p class="font-medium text-gray-800 truncate">{{ c.title }}</p>
-            <p class="text-xs text-gray-400 truncate mt-0.5">
+            <p class="font-medium text-heading truncate">{{ c.title }}</p>
+            <p class="text-xs text-quiet truncate mt-0.5">
               {{ c.levels.length ? c.levels.map(l => l.name).join(', ') : 'No levels yet' }}
             </p>
           </div>
-          <svg class="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <svg class="w-4 h-4 text-quiet shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
     </template>
@@ -150,11 +150,11 @@
     <template v-else>
       <AdminPageHeader :title="form.id ? 'Edit category' : 'New category'">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-emerald-600">Saved ✓</span>
-          <span v-if="formError" class="text-sm text-red-600">{{ formError }}</span>
+          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
           <button v-if="form.id" type="button" @click="deleteTarget = { id: form.id, title: form.title }"
-            class="min-h-11 px-3 text-sm font-semibold text-red-600 hover:text-red-700 transition-colors">Delete</button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors" @click="editing = null">Cancel</button>
+            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">Delete</button>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
             {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
           </button>
@@ -163,17 +163,17 @@
 
       <div class="athar-card space-y-3">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-          <input v-model="form.title" type="text" placeholder="e.g. Quran Studies"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+          <label for="categories-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+          <input id="categories-title" v-model="form.title" type="text" placeholder="e.g. Quran Studies"
+            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
         </div>
 
         <div v-if="features.isEnabled('learn_page_media')">
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Icon</label>
+          <label class="block text-sm font-medium text-body mb-1.5">Icon</label>
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-panel flex items-center justify-center overflow-hidden shrink-0">
               <img v-if="form.icon_url" :src="form.icon_url" class="w-full h-full object-cover" />
-              <svg v-else class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h16M4 4h16v16H4V4z"/></svg>
+              <svg v-else class="w-5 h-5 text-quiet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h16M4 4h16v16H4V4z"/></svg>
             </div>
             <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
               {{ iconUploading ? 'Uploading…' : 'Upload image' }}
@@ -183,26 +183,26 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Display order</label>
-          <input v-model.number="form.order" type="number" min="0"
-            class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+          <label for="categories-order" class="block text-sm font-medium text-body mb-1.5">Display order</label>
+          <input id="categories-order" v-model.number="form.order" type="number" min="0"
+            class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-sm font-medium text-gray-700">Levels</label>
-            <button type="button" @click="addLevel" class="text-xs font-semibold text-navy hover:text-[#4E6680]">+ Add level</button>
+            <label class="block text-sm font-medium text-body">Levels</label>
+            <button type="button" @click="addLevel" class="text-xs font-semibold text-navy hover:text-link-hover">+ Add level</button>
           </div>
-          <p class="text-xs text-gray-400 mb-2">e.g. Beginner, Intermediate, Advanced — assigned to tracks from the track editor.</p>
+          <p class="text-xs text-quiet mb-2">e.g. Beginner, Intermediate, Advanced — assigned to tracks from the track editor.</p>
 
-          <div v-if="form.levels.length === 0" class="text-sm text-gray-400 border border-dashed border-gray-200 rounded-xl py-4 text-center">
+          <div v-if="form.levels.length === 0" class="text-sm text-quiet border border-dashed border-divider rounded-xl py-4 text-center">
             No levels yet — add one above.
           </div>
           <div v-for="(lvl, i) in form.levels" :key="i" class="flex items-center gap-2 mb-2">
-            <input v-model="lvl.name" type="text" placeholder="Level name"
-              class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            <button type="button" @click="form.levels.splice(i, 1)"
-              class="w-9 h-9 shrink-0 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors">
+            <input aria-label="Level name" v-model="lvl.name" type="text" placeholder="Level name"
+              class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            <button type="button" aria-label="Remove level" @click="form.levels.splice(i, 1)"
+              class="w-9 h-9 shrink-0 rounded-lg text-quiet hover:text-danger hover:bg-danger-bg flex items-center justify-center transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           </div>
@@ -213,11 +213,11 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-1">Delete category?</h3>
-        <p class="text-sm text-gray-500 mb-5"><strong>{{ deleteTarget.title }}</strong> will be removed. Tracks still assigned to it will block the delete.</p>
+        <h3 class="font-semibold text-heading mb-1">Delete category?</h3>
+        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.title }}</strong> will be removed. Tracks still assigned to it will block the delete.</p>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>
         </div>

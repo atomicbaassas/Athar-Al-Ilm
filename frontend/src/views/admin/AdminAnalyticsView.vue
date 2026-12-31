@@ -9,7 +9,7 @@
           id="analytics-lesson"
           :value="selectedLesson ?? ''"
           :disabled="loading || stats.length === 0"
-          class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy/40"
+          class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-divider bg-white px-3 text-sm text-body focus:outline-none focus:ring-2 focus:ring-navy/40"
           @change="pickLesson($event.target.value)"
         >
           <option value="">All lessons</option>
@@ -20,31 +20,31 @@
 
     <!-- Loading -->
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-gray-100 rounded-2xl h-14" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-2xl h-14" />
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm">
+    <div v-else-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm">
       {{ error }}
     </div>
 
     <template v-else>
 
       <!-- Summary table -->
-      <div v-if="!selectedLesson" class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-        <div class="px-5 py-4 border-b border-gray-100">
-          <h2 class="font-semibold text-gray-800">Lesson Completions</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Click a lesson to see quiz breakdown</p>
+      <div v-if="!selectedLesson" class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-5 py-4 border-b border-divider">
+          <h2 class="font-semibold text-heading">Lesson Completions</h2>
+          <p class="text-xs text-quiet mt-0.5">Click a lesson to see quiz breakdown</p>
         </div>
 
-        <div v-if="stats.length === 0" class="px-5 py-10 text-center text-gray-400 text-sm">
+        <div v-if="stats.length === 0" class="px-5 py-10 text-center text-quiet text-sm">
           No completion data yet.
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
           <thead>
-            <tr class="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
+            <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
               <th class="px-5 py-3 text-start font-medium">Lesson</th>
               <th class="px-5 py-3 text-end font-medium">Completions</th>
               <th class="px-5 py-3 text-end font-medium w-10"></th>
@@ -55,15 +55,15 @@
               v-for="row in stats"
               :key="row.lesson_slug"
               @click="loadDetail(row.lesson_slug)"
-              class="border-b border-gray-50 last:border-0 hover:bg-gray-50 cursor-pointer transition-colors"
+              class="border-b border-divider last:border-0 hover:bg-page cursor-pointer transition-colors"
             >
-              <td class="px-5 py-3 font-medium text-gray-800 font-mono text-xs">{{ row.lesson_slug }}</td>
+              <td class="px-5 py-3 font-medium text-heading font-mono text-xs">{{ row.lesson_slug }}</td>
               <td class="px-5 py-3 text-end">
                 <span class="inline-flex items-center justify-center bg-navy/10 text-navy text-xs font-semibold rounded-full px-2.5 py-0.5 min-w-[2rem]">
                   {{ row.completion_count }}
                 </span>
               </td>
-              <td class="px-5 py-3 text-end text-gray-300 hover:text-navy transition-colors">
+              <td class="px-5 py-3 text-end text-quiet hover:text-navy transition-colors">
                 <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
@@ -78,23 +78,23 @@
       <template v-else>
         <!-- Detail loading -->
         <div v-if="detailLoading" class="space-y-3 animate-pulse">
-          <div class="bg-gray-100 rounded-2xl h-20" />
-          <div class="bg-gray-100 rounded-2xl h-40" />
+          <div class="bg-panel rounded-2xl h-20" />
+          <div class="bg-panel rounded-2xl h-40" />
         </div>
 
         <template v-else-if="detail">
           <!-- Completion summary -->
           <div class="athar-card">
-            <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Lesson</p>
-            <p class="font-semibold text-gray-900 font-mono text-sm mb-3">{{ detail.lesson_slug }}</p>
+            <p class="text-xs text-quiet uppercase tracking-wider mb-1">Lesson</p>
+            <p class="font-semibold text-heading font-mono text-sm mb-3">{{ detail.lesson_slug }}</p>
             <div class="flex items-center gap-2">
               <span class="text-3xl font-semibold text-navy">{{ detail.completion_count }}</span>
-              <span class="text-gray-500 text-sm">users completed this lesson</span>
+              <span class="text-quiet text-sm">users completed this lesson</span>
             </div>
           </div>
 
           <!-- Quiz blocks -->
-          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-gray-400 text-sm bg-white border border-gray-100 rounded-2xl">
+          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm bg-white border border-divider rounded-2xl">
             No quiz attempts recorded for this lesson.
           </div>
 
@@ -102,17 +102,17 @@
             <div
               v-for="(quiz, blockOrder) in detail.quiz_stats"
               :key="blockOrder"
-              class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm"
+              class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm"
             >
               <!-- Quiz header -->
-              <div class="bg-gray-50 px-5 py-4 border-b border-gray-100">
-                <p class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">
+              <div class="bg-page px-5 py-4 border-b border-divider">
+                <p class="text-xs font-semibold uppercase tracking-widest text-quiet mb-1">
                   Quiz Block {{ blockOrder }}
                 </p>
-                <p class="font-semibold text-gray-800 text-sm">{{ quiz.question || '—' }}</p>
-                <div class="flex items-center gap-4 mt-2 text-xs text-gray-400">
+                <p class="font-semibold text-heading text-sm">{{ quiz.question || '—' }}</p>
+                <div class="flex items-center gap-4 mt-2 text-xs text-quiet">
                   <span>{{ quiz.total_attempts }} attempt{{ quiz.total_attempts !== 1 ? 's' : '' }}</span>
-                  <span class="text-emerald-600 font-semibold">
+                  <span class="text-heading font-semibold">
                     {{ quiz.correct_count }} correct
                     ({{ quiz.total_attempts > 0 ? Math.round(quiz.correct_count / quiz.total_attempts * 100) : 0 }}%)
                   </span>
@@ -129,20 +129,20 @@
                   <span
                     class="flex-shrink-0 w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center"
                     :class="Number(idx) === quiz.correct_index
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-gray-100 text-gray-500'"
+                      ? 'bg-navy text-on-navy'
+                      : 'bg-panel text-quiet'"
                   >
                     {{ ['A','B','C','D'][Number(idx)] }}
                   </span>
-                  <div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                  <div class="flex-1 bg-panel rounded-full h-2 overflow-hidden">
                     <div
                       class="h-2 rounded-full transition-all duration-500"
-                      :class="Number(idx) === quiz.correct_index ? 'bg-emerald-500' : 'bg-gray-300'"
+                      :class="Number(idx) === quiz.correct_index ? 'bg-navy' : 'bg-field'"
                       :style="{ width: fillWidth(percentOf(count, quiz.total_attempts)) }"
                     />
                   </div>
-                  <span class="text-xs text-gray-500 w-12 text-end">
-                    {{ count }} <span class="text-gray-300">({{ Math.round(percentOf(count, quiz.total_attempts)) }}%)</span>
+                  <span class="text-xs text-quiet w-12 text-end">
+                    {{ count }} <span class="text-quiet">({{ Math.round(percentOf(count, quiz.total_attempts)) }}%)</span>
                   </span>
                 </div>
               </div>

@@ -46,6 +46,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Athar Al 'Ilm" />
 
+    <!-- Loaded before the text is drawn, so headings and buttons do not change size. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/readex/readex-pro-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/readex/readex-pro-latin-500-normal.woff2" />
+
     <!-- Mode before first paint, so the page never flashes the other one. Admin is always light. -->
     <script>
       (function () {
@@ -55,6 +59,17 @@
         if (location.pathname.indexOf('/admin') === 0) dark = false
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         document.querySelector('meta[name="theme-color"]').content = dark ? '#070E22' : '#061238'
+
+        // Prerendered pages are in English and signed out (data-page is set at build time). When this file
+        // is another page or language than the visitor's, it stays hidden until the app has drawn the right one.
+        var root = document.documentElement
+        var lang = null, signedIn = null
+        try { lang = localStorage.getItem('athar-locale'); signedIn = localStorage.getItem('access_token') } catch (e) {}
+        var path = location.pathname.replace(/(.)\/$/, '$1')
+        var reader = /^\/(quran|hadith)$/.test(path) && location.search
+        if (root.dataset.page && (root.dataset.page !== path || reader || lang === 'ar' || lang === 'sw')) root.dataset.waiting = ''
+        if (signedIn) root.dataset.signedIn = ''
+        setTimeout(function () { delete root.dataset.waiting; delete root.dataset.signedIn }, 8000)
       })()
     </script>
 

@@ -7,16 +7,16 @@
     <!-- Skeleton -->
     <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
       <div class="lg:col-span-2 space-y-3">
-        <div class="bg-gray-100 rounded-2xl h-16" />
-        <div class="bg-gray-100 rounded-2xl h-16" />
-        <div class="bg-gray-100 rounded-2xl h-16" />
+        <div class="bg-panel rounded-2xl h-16" />
+        <div class="bg-panel rounded-2xl h-16" />
+        <div class="bg-panel rounded-2xl h-16" />
       </div>
-      <div class="bg-gray-100 rounded-2xl h-72" />
+      <div class="bg-panel rounded-2xl h-72" />
     </div>
 
-    <div v-else-if="loadError" class="text-center py-16 text-gray-400">{{ loadError }}</div>
+    <div v-else-if="loadError" class="text-center py-16 text-quiet">{{ loadError }}</div>
 
-    <div v-else-if="!track" class="text-center py-16 text-gray-400">Track not found.</div>
+    <div v-else-if="!track" class="text-center py-16 text-quiet">Track not found.</div>
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
@@ -25,9 +25,9 @@
 
         <!-- Subjects header -->
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-semibold text-gray-700">
+          <h2 class="text-base font-semibold text-body">
             Subjects
-            <span class="ml-1.5 text-xs font-normal text-gray-400">({{ subjects.length }})</span>
+            <span class="ml-1.5 text-xs font-normal text-quiet">({{ subjects.length }})</span>
           </h2>
           <RouterLink
             :to="{ name: 'admin-subject-new', query: { track: storedSlug } }"
@@ -38,7 +38,7 @@
         </div>
 
         <!-- Empty state -->
-        <div v-if="subjects.length === 0" class="text-sm text-gray-400 py-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+        <div v-if="subjects.length === 0" class="text-sm text-quiet py-12 text-center border-2 border-dashed border-divider rounded-2xl">
           No subjects yet. Add your first subject above.
         </div>
 
@@ -47,13 +47,13 @@
           <div
             v-for="subj in sortedSubjects"
             :key="subj.slug"
-            class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transition-shadow hover:shadow-md"
+            class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm transition-shadow hover:shadow-md"
           >
             <!-- Subject header -->
             <div class="flex items-center gap-3 px-5 py-4">
               <button
-                @click="toggleSubject(subj.slug)"
-                class="shrink-0 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-transform duration-200"
+                :aria-label="`Lessons in ${subj.title}`" :aria-expanded="expanded.has(subj.slug)" @click="toggleSubject(subj.slug)"
+                class="shrink-0 w-6 h-6 flex items-center justify-center text-quiet hover:text-body transition-transform duration-200"
                 :class="expanded.has(subj.slug) ? 'rotate-90' : ''"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -63,14 +63,14 @@
 
               <span
                 class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md"
-                :class="subj.is_published ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+                :class="subj.is_published ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
               >
                 {{ subj.is_published ? 'Published' : 'Draft' }}
               </span>
 
-              <span class="font-semibold text-gray-900 flex-1 truncate">{{ subj.title }}</span>
+              <span class="font-semibold text-heading flex-1 truncate">{{ subj.title }}</span>
 
-              <span class="text-xs text-gray-400 shrink-0 mr-2">
+              <span class="text-xs text-quiet shrink-0 mr-2">
                 {{ (lessons[subj.slug] || []).length }} lessons
               </span>
 
@@ -78,7 +78,7 @@
                 <button v-tooltip.top="subj.is_published ? 'Unpublish' : 'Publish'"
                   @click="togglePublishSubject(subj)"
                   :aria-label="subj.is_published ? 'Unpublish' : 'Publish'"
-                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-navy/10 hover:text-navy flex items-center justify-center text-gray-400 transition-colors"
+                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg v-if="subj.is_published" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -92,7 +92,7 @@
                 <RouterLink
                   :to="{ name: 'admin-subject-edit', params: { slug: subj.slug } }"
                   aria-label="Edit subject"
-                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-navy/10 hover:text-navy flex items-center justify-center text-gray-400 transition-colors"
+                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -102,7 +102,7 @@
                 <RouterLink
                   :to="{ name: 'admin-lesson-new', query: { subject: subj.slug } }"
                   aria-label="Add lesson"
-                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-navy/10 hover:text-navy flex items-center justify-center text-gray-400 transition-colors"
+                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -112,7 +112,7 @@
                 <button v-tooltip.top="'Delete subject'"
                   @click="deleteTarget = { type: 'subject', item: subj }"
                   aria-label="Delete subject"
-                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-red-50 hover:text-red-500 flex items-center justify-center text-gray-400 transition-colors"
+                  class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-danger-bg hover:text-danger flex items-center justify-center text-quiet transition-colors"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -122,33 +122,33 @@
             </div>
 
             <!-- Lessons (expandable) -->
-            <div v-show="expanded.has(subj.slug)" class="border-t border-gray-100">
-              <div v-if="loadingLessons[subj.slug]" class="px-8 py-3 text-xs text-gray-400 animate-pulse">
+            <div v-show="expanded.has(subj.slug)" class="border-t border-divider">
+              <div v-if="loadingLessons[subj.slug]" class="px-8 py-3 text-xs text-quiet animate-pulse">
                 Loading lessons…
               </div>
-              <div v-else-if="!lessons[subj.slug]?.length" class="px-8 py-4 text-sm text-gray-400 italic text-center">
+              <div v-else-if="!lessons[subj.slug]?.length" class="px-8 py-4 text-sm text-quiet italic text-center">
                 No lessons yet in this subject.
               </div>
 
               <div
                 v-for="lesson in sortedLessons(subj.slug)"
                 :key="lesson.slug"
-                class="flex items-center gap-3 px-8 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors"
+                class="flex items-center gap-3 px-8 py-3 border-b border-divider last:border-0 hover:bg-page transition-colors"
               >
                 <span
                   class="shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded-md"
-                  :class="lesson.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+                  :class="lesson.status === 'published' ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
                 >
                   {{ lesson.status === 'published' ? 'Live' : 'Draft' }}
                 </span>
-                <span class="text-sm text-gray-700 flex-1 truncate">{{ lesson.title }}</span>
-                <span class="text-xs text-gray-400 shrink-0">{{ lesson.block_count }} blocks · {{ lesson.estimated_minutes }}m</span>
+                <span class="text-sm text-body flex-1 truncate">{{ lesson.title }}</span>
+                <span class="text-xs text-quiet shrink-0">{{ lesson.block_count }} blocks · {{ lesson.estimated_minutes }}m</span>
 
                 <div class="flex items-center gap-1 shrink-0">
                   <button v-tooltip.top="lesson.status === 'published' ? 'Unpublish' : 'Publish'"
                     @click="togglePublishLesson(lesson, subj.slug)"
                     :aria-label="lesson.status === 'published' ? 'Unpublish' : 'Publish'"
-                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-navy/10 hover:text-navy flex items-center justify-center text-gray-400 transition-colors"
+                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg v-if="lesson.status === 'published'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -162,7 +162,7 @@
                   <RouterLink
                     :to="{ name: 'admin-lesson-edit', params: { slug: lesson.slug } }"
                     aria-label="Edit lesson"
-                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-navy/10 hover:text-navy flex items-center justify-center text-gray-400 transition-colors"
+                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-navy/10 hover:text-navy flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -172,7 +172,7 @@
                   <button v-tooltip.top="'Delete lesson'"
                     @click="deleteTarget = { type: 'lesson', item: lesson, subjectSlug: subj.slug }"
                     aria-label="Delete lesson"
-                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-gray-100 hover:bg-red-50 hover:text-red-500 flex items-center justify-center text-gray-400 transition-colors"
+                    class="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-panel hover:bg-danger-bg hover:text-danger flex items-center justify-center text-quiet transition-colors"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -182,7 +182,7 @@
               </div>
 
               <!-- Add lesson footer -->
-              <div class="px-8 py-3 border-t border-gray-50 bg-gray-50/50">
+              <div class="px-8 py-3 border-t border-divider bg-page">
                 <RouterLink
                   :to="{ name: 'admin-lesson-new', query: { subject: subj.slug } }"
                   class="text-xs font-medium text-navy hover:underline"
@@ -197,39 +197,39 @@
 
       <!-- Sidebar: Track Settings -->
       <div class="lg:col-span-1">
-        <div class="lg:sticky lg:top-24 bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="lg:sticky lg:top-24 bg-white border border-divider rounded-2xl shadow-sm overflow-hidden">
 
           <!-- Sidebar header -->
-          <div class="px-5 py-4 border-b border-gray-100">
-            <h3 class="text-sm font-semibold text-gray-700">Track Settings</h3>
+          <div class="px-5 py-4 border-b border-divider">
+            <h3 class="text-sm font-semibold text-body">Track Settings</h3>
           </div>
 
           <div class="p-5 space-y-4">
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Title <span class="text-red-500">*</span></label>
-              <input
+              <label for="trackdetail-title" class="block text-xs font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+              <input id="trackdetail-title"
                 v-model="form.title"
                 @input="autofillSlug"
                 type="text"
                 placeholder="Track title"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Slug</label>
+              <label for="trackdetail-slug" class="block text-xs font-medium text-body mb-1.5">Slug</label>
               <div class="flex gap-1.5">
-                <input
+                <input id="trackdetail-slug"
                   v-model="form.slug"
                   @input="slugEdited = true"
                   type="text"
-                  class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40"
+                  class="flex-1 border border-divider rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40"
                 />
                 <button
                   type="button"
                   @click="regenerateSlug"
-                  class="px-2.5 py-2 text-xs text-gray-400 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors whitespace-nowrap"
+                  class="px-2.5 py-2 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors whitespace-nowrap"
                 >
                   Regen
                 </button>
@@ -237,18 +237,18 @@
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Description</label>
-              <textarea
+              <label for="trackdetail-description" class="block text-xs font-medium text-body mb-1.5">Description</label>
+              <textarea id="trackdetail-description"
                 v-model="form.description"
                 rows="3"
                 placeholder="Short description…"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
             </div>
 
             <div v-if="features.isEnabled('learn_page_media')">
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Thumbnail</label>
-              <div v-if="form.thumbnail_url" class="mb-2 rounded-xl overflow-hidden h-20 bg-gray-100">
+              <label class="block text-xs font-medium text-body mb-1.5">Thumbnail</label>
+              <div v-if="form.thumbnail_url" class="mb-2 rounded-xl overflow-hidden h-20 bg-panel">
                 <img :src="form.thumbnail_url" class="w-full h-full object-cover" />
               </div>
               <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
@@ -257,38 +257,38 @@
               </label>
             </div>
             <div v-else>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Thumbnail URL</label>
-              <input
+              <label for="trackdetail-thumbnail-url" class="block text-xs font-medium text-body mb-1.5">Thumbnail URL</label>
+              <input id="trackdetail-thumbnail-url"
                 v-model="form.thumbnail_url"
                 type="url"
                 placeholder="https://…"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
-              <div v-if="form.thumbnail_url" class="mt-2 rounded-xl overflow-hidden h-20 bg-gray-100">
+              <div v-if="form.thumbnail_url" class="mt-2 rounded-xl overflow-hidden h-20 bg-panel">
                 <img :src="form.thumbnail_url" class="w-full h-full object-cover" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Display Order</label>
-              <input
+              <label for="trackdetail-order" class="block text-xs font-medium text-body mb-1.5">Display Order</label>
+              <input id="trackdetail-order"
                 v-model.number="form.order"
                 type="number" min="0"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
 
             <!-- Published toggle -->
-            <div class="flex items-center justify-between py-1 border-t border-gray-100 pt-3">
+            <div class="flex items-center justify-between py-1 border-t border-divider pt-3">
               <div>
-                <p class="text-sm font-medium text-gray-700">Published</p>
-                <p class="text-xs text-gray-400 mt-0.5">Visible to all learners.</p>
+                <p class="text-sm font-medium text-body">Published</p>
+                <p class="text-xs text-quiet mt-0.5">Visible to all learners.</p>
               </div>
               <button
                 type="button"
-                @click="form.is_published = !form.is_published"
+                role="switch" :aria-checked="form.is_published" aria-label="Published" @click="form.is_published = !form.is_published"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                :class="form.is_published ? 'bg-navy' : 'bg-gray-300'"
+                :class="form.is_published ? 'bg-navy' : 'bg-field'"
               >
                 <span
                   class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -297,10 +297,10 @@
               </button>
             </div>
 
-            <div v-if="saveError" class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+            <div v-if="saveError" class="text-xs text-danger bg-danger-bg border border-danger/40 rounded-lg px-3 py-2">
               {{ saveError }}
             </div>
-            <div v-if="saveSuccess" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">
+            <div v-if="saveSuccess" class="text-xs text-heading bg-panel border border-divider rounded-lg px-3 py-2">
               Track saved successfully.
             </div>
 
@@ -314,7 +314,7 @@
             </button>
 
             <!-- Stats -->
-            <div class="pt-3 border-t border-gray-100 space-y-1 text-xs text-gray-400">
+            <div class="pt-3 border-t border-divider space-y-1 text-xs text-quiet">
               <p>{{ subjects.length }} subject{{ subjects.length !== 1 ? 's' : '' }}</p>
               <p>{{ totalLessons }} lesson{{ totalLessons !== 1 ? 's' : '' }}</p>
               <RouterLink
@@ -331,14 +331,14 @@
       <!-- Analytics -->
       <div class="lg:col-span-3 space-y-5">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-semibold text-gray-700">Analytics</h2>
-          <div v-if="trackStats" class="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
+          <h2 class="text-base font-semibold text-body">Analytics</h2>
+          <div v-if="trackStats" class="flex rounded-lg border border-divider overflow-hidden text-xs">
             <button
               v-for="d in [7, 30, 90]"
               :key="d"
               @click="statsDays = d"
               class="px-2.5 py-1 transition-colors"
-              :class="statsDays === d ? 'bg-navy text-white font-semibold' : 'text-gray-500 hover:text-gray-700'"
+              :class="statsDays === d ? 'bg-navy text-white font-semibold' : 'text-quiet hover:text-body'"
             >
               {{ d }}d
             </button>
@@ -346,46 +346,46 @@
         </div>
 
         <div v-if="loadingStats" class="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-          <div v-for="n in 4" :key="n" class="bg-gray-100 rounded-2xl h-24" />
+          <div v-for="n in 4" :key="n" class="bg-panel rounded-2xl h-24" />
         </div>
 
         <template v-else-if="trackStats">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="athar-card">
-              <p class="text-xs text-gray-400 mb-1">Enrolled</p>
-              <p class="text-2xl font-semibold text-gray-900">{{ trackStats.enrolled_count.toLocaleString() }}</p>
-              <p class="text-xs text-gray-400 mt-1">{{ trackStats.not_started_count.toLocaleString() }} not started yet</p>
+              <p class="text-xs text-quiet mb-1">Enrolled</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.enrolled_count.toLocaleString() }}</p>
+              <p class="text-xs text-quiet mt-1">{{ trackStats.not_started_count.toLocaleString() }} not started yet</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-gray-400 mb-1">In progress</p>
-              <p class="text-2xl font-semibold text-gray-900">{{ trackStats.in_progress_count.toLocaleString() }}</p>
-              <p class="text-xs text-gray-400 mt-1">started, not finished</p>
+              <p class="text-xs text-quiet mb-1">In progress</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.in_progress_count.toLocaleString() }}</p>
+              <p class="text-xs text-quiet mt-1">started, not finished</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-gray-400 mb-1">Completed</p>
-              <p class="text-2xl font-semibold text-gray-900">{{ trackStats.completed_count.toLocaleString() }}</p>
-              <p class="text-xs text-gray-400 mt-1">finished every lesson</p>
+              <p class="text-xs text-quiet mb-1">Completed</p>
+              <p class="text-2xl font-semibold text-heading">{{ trackStats.completed_count.toLocaleString() }}</p>
+              <p class="text-xs text-quiet mt-1">finished every lesson</p>
             </div>
             <div class="athar-card">
-              <p class="text-xs text-gray-400 mb-1">Last opened</p>
-              <p v-if="trackStats.last_opened" class="text-sm font-semibold text-gray-900 leading-tight">{{ formatLastOpened(trackStats.last_opened.viewed_at) }}</p>
-              <p v-else class="text-2xl font-semibold text-gray-300">—</p>
-              <p v-if="trackStats.last_opened" class="text-xs text-gray-400 mt-1 truncate">by {{ trackStats.last_opened.user_name }}</p>
+              <p class="text-xs text-quiet mb-1">Last opened</p>
+              <p v-if="trackStats.last_opened" class="text-sm font-semibold text-heading leading-tight">{{ formatLastOpened(trackStats.last_opened.viewed_at) }}</p>
+              <p v-else class="text-2xl font-semibold text-quiet">—</p>
+              <p v-if="trackStats.last_opened" class="text-xs text-quiet mt-1 truncate">by {{ trackStats.last_opened.user_name }}</p>
             </div>
           </div>
 
           <div class="athar-card">
-            <h3 class="text-sm font-semibold text-gray-900 mb-4">Readers, last {{ statsDays }} days</h3>
+            <h3 class="text-sm font-semibold text-heading mb-4">Readers, last {{ statsDays }} days</h3>
             <div class="relative h-56">
-              <Bar v-if="readersHasData" :data="readersData" :options="readersChartOptions" />
-              <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-gray-500 text-center px-4">
+              <Bar v-if="readersHasData" aria-label="Readers per day" :data="readersData" :options="readersChartOptions" />
+              <p v-else class="absolute inset-0 flex items-center justify-center text-sm text-quiet text-center px-4">
                 No one has read this track in the last {{ statsDays }} days yet.
               </p>
             </div>
           </div>
         </template>
 
-        <div v-else class="text-sm text-gray-400 py-6 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+        <div v-else class="text-sm text-quiet py-6 text-center border-2 border-dashed border-divider rounded-2xl">
           Could not load analytics.
         </div>
       </div>
@@ -398,22 +398,22 @@
       @click.self="deleteTarget = null"
     >
       <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-2">
+        <h3 class="font-semibold text-heading mb-2">
           Delete {{ deleteTarget.type === 'subject' ? 'Subject' : 'Lesson' }}?
         </h3>
-        <p class="text-sm text-gray-500 mb-5">
+        <p class="text-sm text-quiet mb-5">
           "<strong>{{ deleteTarget.item.title }}</strong>" will be permanently deleted. This cannot be undone.
           <template v-if="deleteTarget.type === 'subject'">A subject that still has lessons cannot be deleted.</template>
         </p>
-        <p v-if="deleteError" class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-4">
+        <p v-if="deleteError" class="text-xs text-danger bg-danger-bg border border-danger/40 rounded-lg px-3 py-2 mb-4">
           {{ deleteError }}
         </p>
         <div class="flex gap-3 justify-end">
-          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancel</button>
+          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-body hover:text-heading">Cancel</button>
           <button
             :disabled="deleting"
             @click="doDelete"
-            class="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
+            class="px-4 py-2 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
           >
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>

@@ -145,9 +145,6 @@ export const QURAN_RECITERS = [
   },
 ]
 
-/** @deprecated use QURAN_RECITERS[0] — kept for older imports */
-export const QURAN_RECITER = QURAN_RECITERS[0]
-
 export const QURAN_EDITIONS = {
   ar: {
     id: 'ara-quranuthmanihaf',
@@ -175,17 +172,6 @@ const STORAGE_EXPERIENCE = 'athar-quran-experience'
 export const QURAN_SPEEDS = [0.75, 1, 1.25, 1.5]
 export const QURAN_EXPERIENCES = ['read', 'learn', 'listen', 'practice']
 export const QURAN_SLEEP_MINUTES = [0, 5, 15, 30, 45]
-/** Practice listen→repeat phases (gated advance until clear). */
-export const PRACTICE_PHASES = [
-  'idle',
-  'listening',
-  'awaiting_repeat',
-  'recording',
-  'checking',
-  'correcting',
-  'clear',
-]
-
 export const DEFAULT_QURAN_MODES = {
   tafsir: false,
   player: true,

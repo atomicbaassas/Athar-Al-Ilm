@@ -14,7 +14,7 @@
     </AdminPageHeader>
 
     <!-- Error -->
-    <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">
+    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">
       {{ error }}
     </div>
 
@@ -23,21 +23,21 @@
       <div class="flex flex-col lg:flex-row gap-3">
         <!-- Search -->
         <div class="relative flex-1">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none"
                fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
           </svg>
           <input
-            v-model="searchQuery"
+            aria-label="Search books" v-model="searchQuery"
             type="search"
             placeholder="Search by title or author…"
-            class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="w-full border border-divider rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
         </div>
         <!-- Sort -->
         <select
-          v-model="sortBy"
-          class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+          aria-label="Sort books" v-model="sortBy"
+          class="border border-divider rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="order">Published first</option>
           <option value="newest">Newest first</option>
@@ -50,8 +50,8 @@
       <div class="flex flex-wrap items-center gap-3">
         <!-- Status -->
         <select
-          v-model="statusFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+          aria-label="Status" v-model="statusFilter"
+          class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="all">All status</option>
           <option value="published">Published</option>
@@ -59,16 +59,16 @@
         </select>
         <!-- Category -->
         <select
-          v-model="categoryFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+          aria-label="Category" v-model="categoryFilter"
+          class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="">All categories</option>
           <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
         </select>
         <!-- Language -->
         <select
-          v-model="languageFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+          aria-label="Language" v-model="languageFilter"
+          class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="">All languages</option>
           <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
@@ -77,12 +77,12 @@
         <button
           v-if="hasActiveFilters"
           @click="resetFilters"
-          class="text-sm text-gray-500 hover:text-navy transition-colors"
+          class="text-sm text-quiet hover:text-navy transition-colors"
         >
           Clear filters
         </button>
 
-        <span class="ml-auto text-xs text-gray-400">
+        <span class="ml-auto text-xs text-quiet">
           {{ sorted.length }} book{{ sorted.length === 1 ? '' : 's' }}
         </span>
       </div>
@@ -91,9 +91,9 @@
     <!-- Loading skeleton -->
     <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
       <div v-for="i in 10" :key="i" class="animate-pulse">
-        <div class="aspect-[2/3] bg-gray-100 rounded-2xl mb-3" />
-        <div class="h-4 bg-gray-100 rounded w-3/4 mb-2" />
-        <div class="h-3 bg-gray-100 rounded w-1/2" />
+        <div class="aspect-[2/3] bg-panel rounded-2xl mb-3" />
+        <div class="h-4 bg-panel rounded w-3/4 mb-2" />
+        <div class="h-3 bg-panel rounded w-1/2" />
       </div>
     </div>
 
@@ -137,23 +137,13 @@
             class="w-full h-full object-cover"
           />
           <!-- Placeholder cover -->
-          <div
-            v-else
-            class="w-full h-full flex flex-col items-center justify-center"
-            :style="placeholderStyle(book.title)"
-          >
-            <svg class="w-10 h-10 text-white/40 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                    d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-            <span class="text-white/60 text-xs font-medium px-3 text-center line-clamp-2 leading-tight">{{ book.title }}</span>
-          </div>
+          <BrandCover v-else :seed="book.slug" :title="book.title" />
 
           <!-- Status badge -->
           <span
             class="absolute top-2 left-2 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md"
             :class="book.is_published
-              ? 'bg-emerald-500/90 text-white'
+              ? 'bg-navy text-on-navy'
               : 'bg-black/40 text-white/80'"
           >
             {{ book.is_published ? 'Live' : 'Draft' }}
@@ -166,16 +156,16 @@
               PDF
             </span>
             <span v-if="book.has_audio"
-                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-purple-500/80 text-white">
+                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy text-white">
               Audio
             </span>
           </div>
 
           <!-- Hover overlay with actions -->
-          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             <RouterLink
               :to="{ name: 'admin-book-edit', params: { slug: book.slug } }"
-              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-700 hover:text-navy transition-colors shadow-sm"
+              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-body hover:text-navy transition-colors shadow-sm"
               aria-label="Edit"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +177,7 @@
               @click="togglePublish(book)"
               :aria-label="book.is_published ? 'Unpublish' : 'Publish'"
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center transition-colors shadow-sm"
-              :class="book.is_published ? 'text-emerald-600 hover:text-gray-600' : 'text-gray-400 hover:text-emerald-600'"
+              :class="book.is_published ? 'text-heading hover:text-body' : 'text-quiet hover:text-heading'"
             >
               <svg v-if="book.is_published" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -200,7 +190,7 @@
             <button v-tooltip.top="'Delete'"
               @click="confirmDelete(book)"
               aria-label="Delete"
-              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shadow-sm"
+              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-quiet hover:text-danger transition-colors shadow-sm"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -211,8 +201,8 @@
         </div>
 
         <!-- Info below card -->
-        <p class="font-semibold text-gray-900 text-sm truncate leading-tight">{{ book.title }}</p>
-        <p v-if="book.author" class="text-xs text-gray-400 mt-0.5 truncate">{{ book.author }}</p>
+        <p class="font-semibold text-heading text-sm truncate leading-tight">{{ book.title }}</p>
+        <p v-if="book.author" class="text-xs text-quiet mt-0.5 truncate">{{ book.author }}</p>
         <div v-if="book.category" class="mt-1.5">
           <span class="text-xs text-navy bg-navy/8 font-semibold px-2 py-0.5 rounded-md">
             {{ book.category }}
@@ -226,19 +216,19 @@
       <button
         @click="goToPage(currentPage - 1)"
         :disabled="currentPage === 1"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
+        class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
         Prev
       </button>
       <template v-for="(p, i) in pageNumbers" :key="i">
-        <span v-if="p === '…'" class="px-2 text-gray-400 select-none">…</span>
+        <span v-if="p === '…'" class="px-2 text-quiet select-none">…</span>
         <button
           v-else
           @click="goToPage(p)"
           class="min-w-[2.25rem] px-3 py-2 text-sm rounded-lg border transition-colors min-h-11"
           :class="p === currentPage
             ? 'bg-navy border-navy text-white font-semibold'
-            : 'border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy'"
+            : 'border-divider text-body hover:border-navy/40 hover:text-navy'"
         >
           {{ p }}
         </button>
@@ -246,7 +236,7 @@
       <button
         @click="goToPage(currentPage + 1)"
         :disabled="currentPage === totalPages"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
+        class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
         Next
       </button>
@@ -259,27 +249,27 @@
       @click.self="deleteTarget = null"
     >
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-4">
-          <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="w-12 h-12 bg-danger-bg rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
         </div>
-        <h3 class="font-semibold text-gray-900 mb-1">Delete Book?</h3>
-        <p class="text-sm text-gray-500 mb-5">
+        <h3 class="font-semibold text-heading mb-1">Delete Book?</h3>
+        <p class="text-sm text-quiet mb-5">
           "<strong>{{ deleteTarget.title }}</strong>" will be permanently removed. This cannot be undone.
         </p>
         <div class="flex gap-3">
           <button
             @click="deleteTarget = null"
-            class="flex-1 px-4 py-2.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl transition-colors min-h-11"
+            class="flex-1 px-4 py-2.5 text-sm text-body hover:text-heading border border-divider rounded-xl transition-colors min-h-11"
           >
             Cancel
           </button>
           <button
             :disabled="deleting"
             @click="doDelete"
-            class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
+            class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
           >
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>
@@ -291,6 +281,7 @@
 </template>
 
 <script setup>
+import BrandCover from '@/components/common/BrandCover.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, watch, onMounted } from 'vue'
@@ -391,22 +382,6 @@ function resetFilters() {
 
 function goToPage(p) {
   currentPage.value = Math.min(Math.max(1, p), totalPages.value)
-}
-
-const COVER_GRADIENTS = [
-  'linear-gradient(135deg, #1e3a5f, #061238)',
-  'linear-gradient(135deg, #2d1b69, #7c3aed)',
-  'linear-gradient(135deg, #1a3a2a, #16a34a)',
-  'linear-gradient(135deg, #3d1515, #dc2626)',
-  'linear-gradient(135deg, #1a2a3d, #0891b2)',
-  'linear-gradient(135deg, #3d2a00, #d97706)',
-  'linear-gradient(135deg, #1a1a2e, #e11d48)',
-  'linear-gradient(135deg, #0f2027, #203a43)',
-]
-
-function placeholderStyle(title) {
-  const index = (title?.charCodeAt(0) || 0) % COVER_GRADIENTS.length
-  return { background: COVER_GRADIENTS[index] }
 }
 
 async function togglePublish(book) {

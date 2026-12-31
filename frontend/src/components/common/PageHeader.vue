@@ -4,7 +4,8 @@
   <header class="relative isolate overflow-hidden bg-band text-on-band">
     <div class="pattern-band" aria-hidden="true" />
     <div class="title-band" :class="{ 'title-band--tabs': $slots.tabs }">
-      <h1 class="text-[clamp(32px,3.6vw,50px)] font-medium leading-[1.15] tracking-[-0.02em] text-white"><bdi>{{ title }}</bdi></h1>
+      <!-- Without a title the band holds its place while the record loads. -->
+      <component :is="title ? 'h1' : 'div'" class="text-[clamp(32px,3.6vw,50px)] font-medium leading-[1.15] tracking-[-0.02em] text-white"><bdi>{{ title || '\u00a0' }}</bdi></component>
       <p v-if="description" class="mt-2.5 max-w-[720px] text-[18px]"><bdi>{{ description }}</bdi></p>
       <slot name="meta" />
       <div v-if="$slots.actions" class="mt-6 flex flex-wrap items-center gap-3">
@@ -19,7 +20,7 @@
 
 <script setup>
 defineProps({
-  title: { type: String, required: true },
+  title: { type: String, default: '' },
   description: { type: String, default: '' },
 })
 </script>

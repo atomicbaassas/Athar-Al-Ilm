@@ -1,79 +1,72 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="flex min-h-screen items-center justify-center px-5 py-12">
-    <div class="w-full max-w-md">
-      <div class="text-center mb-6">
-        <h1 class="text-[32px] font-medium leading-tight text-heading">{{ t('auth.resetPassword.title') }}</h1>
-      </div>
-
-      <div class="athar-card sm:p-8">
-        <div v-if="!token" class="text-center">
-          <p class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
-            {{ t('auth.resetPassword.invalidToken') }}
-          </p>
-          <RouterLink to="/forgot-password" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
-            {{ t('auth.forgotPassword.title') }}
-          </RouterLink>
-        </div>
-
-        <div v-else-if="success" class="text-center">
-          <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
-            {{ t('auth.resetPassword.success') }}
-          </p>
-          <RouterLink to="/login" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
-            {{ t('auth.resetPassword.goToLogin') }}
-          </RouterLink>
-        </div>
-
-        <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-          <div v-if="error" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
-            {{ error }}
-          </div>
-
-          <div>
-            <label for="resetpassword-password" class="mb-1.5 block font-medium text-heading">{{ t('auth.resetPassword.password') }}</label>
-            <input
-              id="resetpassword-password"
-              v-model="password"
-              type="password"
-              required
-              minlength="8"
-              autocomplete="new-password"
-              class="athar-control"
-              :placeholder="t('auth.resetPassword.passwordHint')"
-            />
-          </div>
-
-          <div>
-            <label for="resetpassword-confirm" class="mb-1.5 block font-medium text-heading">{{ t('auth.resetPassword.confirm') }}</label>
-            <input
-              id="resetpassword-confirm"
-              v-model="confirm"
-              type="password"
-              required
-              autocomplete="new-password"
-              class="athar-control"
-            />
-            <p v-if="mismatch" class="mt-1 text-[15px] text-danger">{{ t('auth.resetPassword.mismatch') }}</p>
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="athar-btn-main w-full"
-          >
-            {{ loading ? t('auth.resetPassword.saving') : t('auth.resetPassword.save') }}
-          </button>
-        </form>
-      </div>
+  <AuthCard :title="t('auth.resetPassword.title')">
+    <div v-if="!token" class="text-center">
+      <p class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+        {{ t('auth.resetPassword.invalidToken') }}
+      </p>
+      <RouterLink to="/forgot-password" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
+        {{ t('auth.forgotPassword.title') }}
+      </RouterLink>
     </div>
-  </div>
+
+    <div v-else-if="success" class="text-center">
+      <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+        {{ t('auth.resetPassword.success') }}
+      </p>
+      <RouterLink to="/login" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
+        {{ t('auth.resetPassword.goToLogin') }}
+      </RouterLink>
+    </div>
+
+    <form v-else @submit.prevent="handleSubmit" class="space-y-5">
+      <div v-if="error" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+        {{ error }}
+      </div>
+
+      <div>
+        <label for="resetpassword-password" class="mb-1.5 block font-medium text-heading">{{ t('auth.resetPassword.password') }}</label>
+        <PasswordField
+          id="resetpassword-password"
+          v-model="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+          class="athar-control"
+          :placeholder="t('auth.resetPassword.passwordPlaceholder')"
+        />
+      </div>
+
+      <div>
+        <label for="resetpassword-confirm" class="mb-1.5 block font-medium text-heading">{{ t('auth.resetPassword.confirm') }}</label>
+        <PasswordField
+          id="resetpassword-confirm"
+          v-model="confirm"
+          required
+          autocomplete="new-password"
+          class="athar-control"
+          :placeholder="t('auth.resetPassword.confirmPlaceholder')"
+        />
+        <p v-if="mismatch" role="alert" class="mt-1.5 text-[15px] text-danger">{{ t('auth.resetPassword.mismatch') }}</p>
+      </div>
+
+      <button
+        type="submit"
+        :disabled="loading"
+        class="athar-btn-main w-full"
+      >
+        {{ loading ? t('auth.resetPassword.saving') : t('auth.resetPassword.save') }}
+      </button>
+    </form>
+  </AuthCard>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import AuthCard from '@/components/auth/AuthCard.vue'
+import PasswordField from '@/components/common/PasswordField.vue'
 import { authApi } from '@/api/auth'
 
 const route = useRoute()

@@ -4,19 +4,19 @@
 
     <AdminPageHeader :title="isEdit ? 'Edit subject' : 'New subject'">
       <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-emerald-600">Saved</p>
+        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">Saved</p>
       </template>
       <template #actions>
         <button
           type="button"
           :aria-pressed="form.is_published"
           @click="form.is_published = !form.is_published"
-          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-600"
+          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
         >
           {{ form.is_published ? 'Published' : 'Draft' }}
           <span
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-navy' : 'bg-gray-300'"
+            :class="form.is_published ? 'bg-navy' : 'bg-field'"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -24,7 +24,7 @@
             />
           </span>
         </button>
-        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors">
+        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
           Cancel
         </RouterLink>
         <button
@@ -39,8 +39,8 @@
     </AdminPageHeader>
 
     <div v-if="loadingSubject" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 bg-gray-100 rounded-2xl h-64" />
-      <div class="bg-gray-100 rounded-2xl h-48" />
+      <div class="lg:col-span-2 bg-panel rounded-2xl h-64" />
+      <div class="bg-panel rounded-2xl h-48" />
     </div>
 
     <EmptyState
@@ -51,7 +51,7 @@
     </EmptyState>
 
     <form v-else @submit.prevent="save">
-      <div v-if="apiError" class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+      <div v-if="apiError" class="mb-6 bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
         {{ apiError }}
       </div>
 
@@ -60,12 +60,12 @@
         <!-- Left: main fields -->
         <div class="lg:col-span-2 athar-card space-y-3">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Track <span class="text-red-500">*</span></label>
-            <select
+            <label for="subject-track-slug" class="block text-sm font-medium text-body mb-1.5">Track <span class="text-danger">*</span></label>
+            <select id="subject-track-slug"
               v-model="form.track_slug"
               required
               :disabled="isEdit"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-gray-50 disabled:text-gray-500 min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
             >
               <option value="" disabled>Select a track…</option>
               <option v-for="t in tracks" :key="t.slug" :value="t.slug">{{ t.title }}</option>
@@ -73,51 +73,51 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-            <input
+            <label for="subject-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+            <input id="subject-title"
               v-model="form.title"
               type="text"
               required
               placeholder="e.g. Pillars of Islam"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-              :class="{ 'border-red-400': fieldErrors.title }"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
             />
-            <p v-if="fieldErrors.title" class="text-red-600 text-xs mt-1">{{ fieldErrors.title }}</p>
+            <p v-if="fieldErrors.title" class="text-danger text-xs mt-1">{{ fieldErrors.title }}</p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Slug <span class="text-red-500">*</span></label>
+            <label for="subject-slug" class="block text-sm font-medium text-body mb-1.5">Slug <span class="text-danger">*</span></label>
             <div class="flex gap-2">
-              <input
+              <input id="subject-slug"
                 v-model="form.slug"
                 type="text"
                 required
                 placeholder="e.g. pillars-of-islam"
-                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-                :class="{ 'border-red-400': fieldErrors.slug }"
+                class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
               />
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+                class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
                 Regenerate
               </button>
             </div>
-            <p class="text-xs text-gray-400 mt-1">URL-safe identifier. Auto-filled from title.</p>
+            <p class="text-xs text-quiet mt-1">URL-safe identifier. Auto-filled from title.</p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
-            <textarea
+            <label for="subject-description" class="block text-sm font-medium text-body mb-1.5">Description</label>
+            <textarea id="subject-description"
               v-model="form.description"
               rows="4"
               placeholder="Short description of this subject…"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
         </div>
@@ -126,59 +126,59 @@
         <div class="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Display Order</label>
-              <input
+              <label for="subject-order" class="block text-sm font-medium text-body mb-1.5">Display Order</label>
+              <input id="subject-order"
                 v-model.number="form.order"
                 type="number"
                 min="0"
-                class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>
 
           <!-- SEO -->
           <div class="athar-card space-y-3">
-            <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+            <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
               Search & Social (SEO)
             </h3>
-            <p class="text-xs text-gray-400 -mt-1">Optional. Left blank, Google uses the title &amp; description.</p>
+            <p class="text-xs text-quiet -mt-1">Optional. Left blank, Google uses the title &amp; description.</p>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Meta Title</label>
-              <input
+              <label for="subject-meta-title" class="block text-xs font-medium text-body mb-1.5">Meta Title</label>
+              <input id="subject-meta-title"
                 v-model="form.meta_title"
                 type="text"
                 maxlength="70"
                 :placeholder="form.title || 'Defaults to subject title'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
-              <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-amber-500' : 'text-gray-400'">
+              <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
                 {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
               </p>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Meta Description</label>
-              <textarea
+              <label for="subject-meta-description" class="block text-xs font-medium text-body mb-1.5">Meta Description</label>
+              <textarea id="subject-meta-description"
                 v-model="form.meta_description"
                 rows="3"
                 maxlength="200"
                 :placeholder="form.description || 'Defaults to subject description'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
-              <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-amber-500' : 'text-gray-400'">
+              <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
                 {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
               </p>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1.5">Social Image URL</label>
-              <input
+              <label for="subject-og-image" class="block text-xs font-medium text-body mb-1.5">Social Image URL</label>
+              <input id="subject-og-image"
                 v-model="form.og_image"
                 type="url"
                 placeholder="https://… (1200×630 recommended)"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>

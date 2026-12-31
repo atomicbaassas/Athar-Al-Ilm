@@ -3,10 +3,10 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader title="Track Feedback" description="Ratings and comments learners left after completing a track." />
 
-    <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 3" :key="n" class="bg-gray-100 rounded-2xl h-40" />
+      <div v-for="n in 3" :key="n" class="bg-panel rounded-2xl h-40" />
     </div>
 
     <EmptyState
@@ -28,13 +28,13 @@
       <div v-for="row in rows" :key="row.track_slug" class="athar-card">
         <div class="flex items-start justify-between gap-4 mb-4">
           <div class="min-w-0">
-            <h2 class="text-sm font-semibold text-gray-900 truncate">{{ row.track_slug }}</h2>
-            <p class="text-xs text-gray-400 mt-0.5">{{ row.count }} response{{ row.count === 1 ? '' : 's' }}</p>
+            <h2 class="text-sm font-semibold text-heading truncate">{{ row.track_slug }}</h2>
+            <p class="text-xs text-quiet mt-0.5">{{ row.count }} response{{ row.count === 1 ? '' : 's' }}</p>
           </div>
           <div class="text-end shrink-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-2xl font-semibold text-gray-900">{{ row.average.toFixed(1) }}</span>
-              <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <span class="text-2xl font-semibold text-heading">{{ row.average.toFixed(1) }}</span>
+              <svg class="w-5 h-5 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
             </div>
           </div>
         </div>
@@ -42,33 +42,33 @@
         <!-- Distribution -->
         <div class="space-y-1.5 mb-4">
           <div v-for="n in [5,4,3,2,1]" :key="n" class="flex items-center gap-2 text-xs">
-            <span class="w-3 text-gray-400">{{ n }}</span>
-            <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-            <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div class="h-full bg-amber-400 rounded-full" :style="{ width: fillWidth(pct(row, n)) }" />
+            <span class="w-3 text-quiet">{{ n }}</span>
+            <svg class="w-3 h-3 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <div class="flex-1 h-2 bg-panel rounded-full overflow-hidden">
+              <div class="h-full bg-highlight rounded-full" :style="{ width: fillWidth(pct(row, n)) }" />
             </div>
-            <span class="w-6 text-end text-gray-400">{{ row.distribution[String(n)] || 0 }}</span>
+            <span class="w-6 text-end text-quiet">{{ row.distribution[String(n)] || 0 }}</span>
           </div>
         </div>
 
         <!-- Recent comments -->
-        <div v-if="row.recent_comments.length" class="pt-4 border-t border-gray-100 space-y-3">
-          <p class="text-xs font-medium text-gray-500">Recent comments</p>
+        <div v-if="row.recent_comments.length" class="pt-4 border-t border-divider space-y-3">
+          <p class="text-xs font-medium text-quiet">Recent comments</p>
           <div v-for="(c, i) in row.recent_comments" :key="i" class="text-sm">
             <div class="flex items-center gap-2 mb-1">
-              <div v-if="c.user?.avatar_url" class="w-6 h-6 rounded-full overflow-hidden shrink-0 bg-gray-100">
+              <div v-if="c.user?.avatar_url" class="w-6 h-6 rounded-full overflow-hidden shrink-0 bg-panel">
                 <img :src="c.user.avatar_url" class="w-full h-full object-cover" alt="" />
               </div>
               <div v-else class="w-6 h-6 rounded-full shrink-0 bg-navy/10 text-navy text-xs font-semibold flex items-center justify-center">
                 {{ initials(c.user) }}
               </div>
-              <span class="font-medium text-gray-800 truncate">{{ displayName(c.user) }}</span>
-              <span v-if="c.user?.joined_at" class="text-xs text-gray-400 shrink-0">joined {{ formatDate(c.user.joined_at) }}</span>
+              <span class="font-medium text-heading truncate">{{ displayName(c.user) }}</span>
+              <span v-if="c.user?.joined_at" class="text-xs text-quiet shrink-0">joined {{ formatDate(c.user.joined_at) }}</span>
             </div>
             <div class="flex items-center gap-1 mb-0.5">
-              <svg v-for="s in c.rating" :key="s" class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg v-for="s in c.rating" :key="s" class="w-3 h-3 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
             </div>
-            <p class="text-gray-700">{{ c.comment }}</p>
+            <p class="text-body">{{ c.comment }}</p>
           </div>
         </div>
       </div>

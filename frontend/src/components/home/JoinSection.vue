@@ -9,7 +9,7 @@
       <h2 class="mb-0 mt-9 text-balance text-[clamp(34px,3.5vw,50px)] font-medium leading-[1.12] tracking-[-0.025em] text-white">{{ t('home.join.title') }}</h2>
       <p class="mx-auto mb-0 mt-[18px] max-w-[420px] text-balance text-lg">{{ t('home.join.lead') }}</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <RouterLink v-if="!auth.isLoggedIn" to="/register" class="flex min-h-[56px] items-center rounded-full bg-white px-7 text-lg font-medium text-[#061238]">{{ t('nav.getStarted') }}</RouterLink>
+        <RouterLink v-if="!auth.isLoggedIn" data-guest to="/register" class="flex min-h-[56px] items-center rounded-full bg-white px-7 text-lg font-medium text-[#061238]">{{ t('nav.getStarted') }}</RouterLink>
         <RouterLink to="/learn" class="flex min-h-[54px] items-center rounded-full border border-on-band px-[26px] text-lg font-medium text-white">{{ t('home.startLearning') }}</RouterLink>
       </div>
     </div>

@@ -72,16 +72,10 @@
       <div class="mt-[30px] flex flex-wrap items-start gap-x-14 gap-y-9">
         <SurahList />
 
-        <section class="min-w-0 flex-[2.6_1_520px]">
-          <p v-if="!selectedChapter" class="py-24 text-center text-faint">
+        <section class="min-h-screen min-w-0 flex-[2.6_1_520px]">
+          <AtharLoader v-if="infoLoading && !selectedChapter" :label="t('quran.loadingSurahs')" />
+          <p v-else-if="!selectedChapter" class="py-24 text-center text-faint">
             {{ t('quran.pickSurah') }}
-          </p>
-          <AtharLoader
-            v-else-if="ayahLoading"
-            :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
-          />
-          <p v-else-if="ayahError" role="alert" class="rounded-lg bg-danger-bg px-6 py-4 text-danger">
-            {{ ayahError }}
           </p>
           <div v-else>
             <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -89,7 +83,7 @@
                 <bdi>{{ [activeSurah?.name, activeSurah?.englishname].filter(Boolean).join(', ') }}</bdi>
               </h2>
               <div class="-my-2 flex items-center gap-2">
-                <p class="me-2">{{ activeSurah?.revelation }}, {{ ayahs.length }} {{ t('quran.ayahs') }}</p>
+                <p v-if="activeSurah" class="me-2">{{ activeSurah.revelation }}, {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}</p>
                 <button
                   type="button"
                   class="quran-round"
@@ -111,52 +105,62 @@
               </div>
             </header>
 
-            <p v-if="audioError" class="mt-3 text-danger" role="alert">{{ audioError }}</p>
-            <p v-if="timingError" class="mt-3 text-warn">{{ timingError }}</p>
-            <p v-if="shareCopied" class="mt-3 text-heading" role="status">{{ t('quran.shareCopied') }}</p>
-
-            <!-- Reading: ayah rows or a printed Mushaf page -->
-            <div v-if="experience === 'read'" class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex gap-2" role="tablist" :aria-label="t('quran.readView.label')">
-                <button
-                  v-for="view in READ_VIEWS"
-                  :key="view"
-                  type="button"
-                  role="tab"
-                  class="athar-chip"
-                  :class="readView === view ? 'athar-chip--on' : ''"
-                  :aria-selected="readView === view"
-                  @click="setReadView(view)"
-                >
-                  {{ t(`quran.readView.${view}`) }}
-                </button>
-              </div>
-              <div class="flex gap-2" role="group" :aria-label="t('quran.arabicSize')">
-                <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 0" :aria-label="t('quran.smallerText')" @click="stepQuranSize(-1)">A−</button>
-                <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 2" :aria-label="t('quran.largerText')" @click="stepQuranSize(1)">A+</button>
-              </div>
-            </div>
-
-            <MushafPage
-              v-if="experience === 'read' && readView === 'mushaf'"
-              class="mt-3.5"
-              :page="mushafPage"
-              :page-refs="pageRefs"
-              :juz-refs="juzRefs"
-              :surahs="surahs"
-              :arabic-size="quranArSize"
-              :docked="modes.player"
-              :translation-lang="translationLang === 'none' ? 'en' : translationLang"
-              @update:page="setMushafPage"
+            <!-- The heading and its buttons stay put while another surah opens. -->
+            <AtharLoader
+              v-if="ayahLoading"
+              :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
             />
-            <ol
-              v-else
-              class="quran-ayahs mt-3.5 touch-pan-y"
-              @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
-              @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
-            >
-              <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
-            </ol>
+            <p v-else-if="ayahError" role="alert" class="mt-3.5 rounded-lg bg-danger-bg px-6 py-4 text-danger">
+              {{ ayahError }}
+            </p>
+            <template v-else>
+              <p v-if="audioError" class="mt-3 text-danger" role="alert">{{ audioError }}</p>
+              <p v-if="timingError" class="mt-3 text-warn">{{ timingError }}</p>
+              <p v-if="shareCopied" class="mt-3 text-heading" role="status">{{ t('quran.shareCopied') }}</p>
+
+              <!-- Reading: ayah rows or a printed Mushaf page -->
+              <div v-if="experience === 'read'" class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex gap-2" role="tablist" :aria-label="t('quran.readView.label')">
+                  <button
+                    v-for="view in READ_VIEWS"
+                    :key="view"
+                    type="button"
+                    role="tab"
+                    class="athar-chip"
+                    :class="readView === view ? 'athar-chip--on' : ''"
+                    :aria-selected="readView === view"
+                    @click="setReadView(view)"
+                  >
+                    {{ t(`quran.readView.${view}`) }}
+                  </button>
+                </div>
+                <div class="flex gap-2" role="group" :aria-label="t('quran.arabicSize')">
+                  <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 0" :aria-label="t('quran.smallerText')" @click="stepQuranSize(-1)">A−</button>
+                  <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 2" :aria-label="t('quran.largerText')" @click="stepQuranSize(1)">A+</button>
+                </div>
+              </div>
+
+              <MushafPage
+                v-if="experience === 'read' && readView === 'mushaf'"
+                class="mt-3.5"
+                :page="mushafPage"
+                :page-refs="pageRefs"
+                :juz-refs="juzRefs"
+                :surahs="surahs"
+                :arabic-size="quranArSize"
+                :docked="modes.player"
+                :translation-lang="translationLang === 'none' ? 'en' : translationLang"
+                @update:page="setMushafPage"
+              />
+              <ol
+                v-else
+                class="quran-ayahs mt-3.5 touch-pan-y"
+                @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
+                @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
+              >
+                <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
+              </ol>
+            </template>
           </div>
         </section>
       </div>
@@ -308,9 +312,11 @@ const {
   pageRefs,
   surahs,
   selectedChapter,
+  infoLoading,
   ayahLoading,
   ayahError,
   activeSurah,
+  verseCount,
   ayahs,
   goSurah,
   loadInfo,

@@ -54,7 +54,7 @@
                 type="text"
                 autocomplete="name"
                 :class="{ '!border-danger': errors.full_name }"
-                placeholder="Your name"
+                placeholder="Enter your name"
                 @blur="validateField('full_name')"
                 @input="onFieldInput('full_name')"
               />
@@ -70,7 +70,7 @@
                 type="email"
                 autocomplete="email"
                 :class="{ '!border-danger': errors.email }"
-                placeholder="you@example.com"
+                placeholder="Enter your email"
                 @blur="validateField('email')"
                 @input="onFieldInput('email')"
               />

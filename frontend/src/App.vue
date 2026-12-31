@@ -27,6 +27,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useFeaturesStore } from '@/stores/features'
 import { usePlayerStore } from '@/stores/player'
 import { setLightOnly, startTheme } from '@/composables/useTheme'
+import quranFont from '@/assets/fonts/amiri-quran.woff2?url'
 import { clearLastLesson } from '@/utils/lessonAudio'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MiniPlayer from '@/components/audio/MiniPlayer.vue'
@@ -60,7 +61,16 @@ watch(() => auth.isLoggedIn, (signedIn, wasSignedIn) => {
 // from prerender + sitemap). Overrides the index.html default robots tag.
 useHead(() => (route.meta.noindex ? { meta: [{ name: 'robots', content: 'noindex, nofollow' }] } : {}))
 
+// Pages that open on Arabic text fetch its font first, so the lines do not move when it arrives.
+const ARABIC_FIRST = ['home', 'quran', 'quran-dua', 'hadith', 'contributors']
+useHead(() => (ARABIC_FIRST.includes(route.name)
+  ? { link: [{ rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: quranFont }] }
+  : {}))
+
 onMounted(() => {
+  // The right page is on screen now (see index.html).
+  delete document.documentElement.dataset.waiting
+  delete document.documentElement.dataset.signedIn
   startTheme()
   watch(() => route.path.startsWith('/admin'), setLightOnly, { immediate: true })
   // Restore session from localStorage on app load

@@ -4,19 +4,19 @@
 
     <AdminPageHeader :title="isEdit ? 'Edit book' : 'New book'">
       <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-emerald-600">Saved</p>
+        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">Saved</p>
       </template>
       <template #actions>
         <button
           type="button"
           :aria-pressed="form.is_published"
           @click="form.is_published = !form.is_published"
-          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-600"
+          class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-body"
         >
           {{ form.is_published ? 'Published' : 'Draft' }}
           <span
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-navy' : 'bg-gray-300'"
+            :class="form.is_published ? 'bg-navy' : 'bg-field'"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -24,7 +24,7 @@
             />
           </span>
         </button>
-        <RouterLink :to="{ name: 'admin-library' }" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors">
+        <RouterLink :to="{ name: 'admin-library' }" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
           Cancel
         </RouterLink>
         <button
@@ -39,8 +39,8 @@
     </AdminPageHeader>
 
     <div v-if="loadingBook" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
-      <div class="lg:col-span-2 bg-gray-100 rounded-2xl h-96" />
-      <div class="bg-gray-100 rounded-2xl h-80" />
+      <div class="lg:col-span-2 bg-panel rounded-2xl h-96" />
+      <div class="bg-panel rounded-2xl h-80" />
     </div>
 
     <EmptyState
@@ -54,42 +54,42 @@
       <!-- Left: book details -->
       <div class="lg:col-span-2 athar-card space-y-3">
 
-        <div v-if="apiError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+        <div v-if="apiError" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
           {{ apiError }}
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-          <input
+          <label for="book-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+          <input id="book-title"
             v-model="form.title"
             type="text"
             required
             placeholder="e.g. Riyad as-Salihin"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-            :class="{ 'border-red-400': fieldErrors.title }"
+            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            :class="{ 'border-danger/40': fieldErrors.title }"
             @input="onTitleInput"
             @blur="validateTitle"
           />
-          <p v-if="fieldErrors.title" class="text-red-600 text-xs mt-1">{{ fieldErrors.title }}</p>
+          <p v-if="fieldErrors.title" class="text-danger text-xs mt-1">{{ fieldErrors.title }}</p>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Slug <span class="text-red-500">*</span></label>
+          <label for="book-slug" class="block text-sm font-medium text-body mb-1.5">Slug <span class="text-danger">*</span></label>
           <div class="flex gap-2">
-            <input
+            <input id="book-slug"
               v-model="form.slug"
               type="text"
               required
               placeholder="e.g. riyad-as-salihin"
-              class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-              :class="{ 'border-red-400': fieldErrors.slug }"
+              class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              :class="{ 'border-danger/40': fieldErrors.slug }"
               @input="onSlugInput"
               @blur="validateSlug"
             />
             <button
               type="button"
               @click="regenerateSlug"
-              class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+              class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
             >
               Regenerate
             </button>
@@ -97,34 +97,34 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Author</label>
-          <input
+          <label for="book-author" class="block text-sm font-medium text-body mb-1.5">Author</label>
+          <input id="book-author"
             v-model="form.author"
             type="text"
             placeholder="e.g. Imam al-Nawawi"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
-          <textarea
+          <label for="book-description" class="block text-sm font-medium text-body mb-1.5">Description</label>
+          <textarea id="book-description"
             v-model="form.description"
             rows="4"
             placeholder="Brief description of this book…"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Category</label>
-            <input
+            <label for="book-category" class="block text-sm font-medium text-body mb-1.5">Category</label>
+            <input id="book-category"
               v-model="form.category"
               list="category-options"
               type="text"
               placeholder="e.g. Hadith"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
             <datalist id="category-options">
               <option v-for="c in CATEGORIES" :key="c" :value="c" />
@@ -132,10 +132,10 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Language</label>
-            <select
+            <label for="book-language" class="block text-sm font-medium text-body mb-1.5">Language</label>
+            <select id="book-language"
               v-model="form.language"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white min-h-11"
             >
               <option value="en">English</option>
               <option value="ar">Arabic</option>
@@ -148,28 +148,28 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Tags</label>
+          <label class="block text-sm font-medium text-body mb-1.5">Tags</label>
           <input
-            v-model="tagsInput"
+            aria-label="Tags" v-model="tagsInput"
             type="text"
             placeholder="fiqh, sunnah, worship (comma-separated)"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
-          <p class="text-xs text-gray-400 mt-1">Comma-separated list of tags.</p>
+          <p class="text-xs text-quiet mt-1">Comma-separated list of tags.</p>
         </div>
 
         <!-- Multi-volume books -->
-        <div class="pt-2 border-t border-gray-100">
+        <div class="pt-2 border-t border-divider">
           <div class="flex items-start justify-between gap-4 mb-1">
             <div>
-              <label class="block text-sm font-medium text-gray-700">Multi-volume book</label>
-              <p class="text-xs text-gray-400 mt-0.5">Combine several PDF volumes (e.g. a tafsir) into one book.</p>
+              <label class="block text-sm font-medium text-body">Multi-volume book</label>
+              <p class="text-xs text-quiet mt-0.5">Combine several PDF volumes (e.g. a tafsir) into one book.</p>
             </div>
             <button
               type="button"
-              @click="toggleMultiVolume"
+              role="switch" :aria-checked="multiVolume" aria-label="Multi-volume book" @click="toggleMultiVolume"
               class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-1"
-              :class="multiVolume ? 'bg-navy' : 'bg-gray-300'"
+              :class="multiVolume ? 'bg-navy' : 'bg-field'"
             >
               <span
                 class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -182,14 +182,14 @@
             <div
               v-for="(vol, i) in form.volumes"
               :key="i"
-              class="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60"
+              class="border border-divider rounded-xl p-4 space-y-3 bg-page"
             >
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Volume {{ i + 1 }}</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-quiet">Volume {{ i + 1 }}</span>
                 <button
                   type="button"
                   @click="removeVolume(i)"
-                  class="text-xs text-red-500 hover:text-red-600 hover:underline"
+                  class="text-xs text-danger hover:underline"
                 >
                   Remove
                 </button>
@@ -197,48 +197,48 @@
 
               <div class="grid grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-gray-600 mb-1">No.</label>
+                  <label class="block text-xs font-medium text-body mb-1">No.</label>
                   <input
-                    v-model.number="vol.number"
+                    aria-label="Volume number" v-model.number="vol.number"
                     type="number" min="1"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                   />
                 </div>
                 <div class="col-span-2">
-                  <label class="block text-xs font-medium text-gray-600 mb-1">Title</label>
+                  <label class="block text-xs font-medium text-body mb-1">Title</label>
                   <input
-                    v-model="vol.title"
+                    aria-label="Volume title" v-model="vol.title"
                     type="text"
                     placeholder="e.g. Al-Fatiha – Al-Baqarah"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                   />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-gray-600 mb-1">Pages</label>
+                  <label class="block text-xs font-medium text-body mb-1">Pages</label>
                   <input
-                    v-model.number="vol.page_count"
+                    aria-label="Volume pages" v-model.number="vol.page_count"
                     type="number" min="0"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-gray-600 mb-1">Size (MB)</label>
+                  <label class="block text-xs font-medium text-body mb-1">Size (MB)</label>
                   <input
-                    v-model.number="vol.file_size_mb"
+                    aria-label="Volume size in MB" v-model.number="vol.file_size_mb"
                     type="number" min="0" step="0.1"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                    class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                   />
                 </div>
               </div>
 
               <!-- Volume PDF upload -->
-              <div class="border border-dashed border-gray-200 rounded-lg p-3 space-y-2 bg-white">
-                <p v-if="vol.pdf_key" class="text-xs text-gray-500 truncate">{{ fileBasename(vol.pdf_key) }}</p>
+              <div class="border border-dashed border-divider rounded-lg p-3 space-y-2 bg-white">
+                <p v-if="vol.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(vol.pdf_key) }}</p>
                 <p v-if="volUploading[i]" class="text-xs text-navy animate-pulse">Uploading…</p>
-                <p v-if="volUploaded[i]" class="text-xs text-emerald-600 flex items-center gap-1">
+                <p v-if="volUploaded[i]" class="text-xs text-heading flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                   </svg>
@@ -253,7 +253,7 @@
                   type="button"
                   @click="volInputs[i]?.click()"
                   :disabled="volUploading[i]"
-                  class="text-xs text-gray-500 border border-gray-200 px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors"
+                  class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors"
                 >
                   {{ vol.pdf_key ? 'Replace PDF' : 'Upload PDF' }}
                 </button>
@@ -263,7 +263,7 @@
             <button
               type="button"
               @click="addVolume"
-              class="w-full border border-dashed border-gray-300 rounded-xl py-2.5 text-sm font-medium text-gray-500 hover:border-navy/40 hover:text-navy transition-colors min-h-11"
+              class="w-full border border-dashed border-field rounded-xl py-2.5 text-sm font-medium text-quiet hover:border-navy/40 hover:text-navy transition-colors min-h-11"
             >
               + Add volume
             </button>
@@ -278,39 +278,39 @@
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Order</label>
-              <input
+              <label for="book-order" class="block text-sm font-medium text-body mb-1.5">Order</label>
+              <input id="book-order"
                 v-model.number="form.order"
                 type="number" min="0"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Size (MB)</label>
-              <input
+              <label for="book-file-size-mb" class="block text-sm font-medium text-body mb-1.5">Size (MB)</label>
+              <input id="book-file-size-mb"
                 v-model.number="form.file_size_mb"
                 type="number" min="0" step="0.1"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Pages</label>
-            <input
+            <label for="book-page-count" class="block text-sm font-medium text-body mb-1.5">Pages</label>
+            <input id="book-page-count"
               v-model.number="form.page_count"
               type="number" min="0"
-              class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="w-32 border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
           </div>
 
           <!-- Cover upload -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Cover Image</label>
-            <div class="border border-dashed border-gray-200 rounded-xl p-4 space-y-2">
-              <p v-if="form.cover_key" class="text-xs text-gray-500 truncate">{{ fileBasename(form.cover_key) }}</p>
+            <label class="block text-sm font-medium text-body mb-2">Cover Image</label>
+            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+              <p v-if="form.cover_key" class="text-xs text-quiet truncate">{{ fileBasename(form.cover_key) }}</p>
               <p v-if="uploading.cover" class="text-xs text-navy animate-pulse">Uploading…</p>
-              <p v-if="uploaded.cover" class="text-xs text-emerald-600 flex items-center gap-1">
+              <p v-if="uploaded.cover" class="text-xs text-heading flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -318,7 +318,7 @@
               </p>
               <input ref="coverInput" type="file" accept="image/*" class="hidden" @change="handleUpload('cover', 'book_cover', $event)" />
               <button type="button" @click="coverInput.click()" :disabled="uploading.cover"
-                class="text-xs text-gray-500 border border-gray-200 px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
                 Choose File
               </button>
             </div>
@@ -326,11 +326,11 @@
 
           <!-- PDF upload (single-volume books only) -->
           <div v-if="!multiVolume">
-            <label class="block text-sm font-medium text-gray-700 mb-2">PDF File</label>
-            <div class="border border-dashed border-gray-200 rounded-xl p-4 space-y-2">
-              <p v-if="form.pdf_key" class="text-xs text-gray-500 truncate">{{ fileBasename(form.pdf_key) }}</p>
+            <label class="block text-sm font-medium text-body mb-2">PDF File</label>
+            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+              <p v-if="form.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(form.pdf_key) }}</p>
               <p v-if="uploading.pdf" class="text-xs text-navy animate-pulse">Uploading…</p>
-              <p v-if="uploaded.pdf" class="text-xs text-emerald-600 flex items-center gap-1">
+              <p v-if="uploaded.pdf" class="text-xs text-heading flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -338,7 +338,7 @@
               </p>
               <input ref="pdfInput" type="file" accept="application/pdf" class="hidden" @change="handleUpload('pdf', 'book_pdf', $event)" />
               <button type="button" @click="pdfInput.click()" :disabled="uploading.pdf"
-                class="text-xs text-gray-500 border border-gray-200 px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
                 Choose File
               </button>
             </div>
@@ -346,14 +346,14 @@
 
           <!-- Audio upload (optional) -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label class="block text-sm font-medium text-body mb-2">
               Audio File
-              <span class="text-gray-400 font-normal ml-1">(optional)</span>
+              <span class="text-quiet font-normal ml-1">(optional)</span>
             </label>
-            <div class="border border-dashed border-gray-200 rounded-xl p-4 space-y-2">
-              <p v-if="form.audio_key" class="text-xs text-gray-500 truncate">{{ fileBasename(form.audio_key) }}</p>
+            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+              <p v-if="form.audio_key" class="text-xs text-quiet truncate">{{ fileBasename(form.audio_key) }}</p>
               <p v-if="uploading.audio" class="text-xs text-navy animate-pulse">Uploading…</p>
-              <p v-if="uploaded.audio" class="text-xs text-emerald-600 flex items-center gap-1">
+              <p v-if="uploaded.audio" class="text-xs text-heading flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -361,7 +361,7 @@
               </p>
               <input ref="audioInput" type="file" accept="audio/*" class="hidden" @change="handleUpload('audio', 'book_audio', $event)" />
               <button type="button" @click="audioInput.click()" :disabled="uploading.audio"
-                class="text-xs text-gray-500 border border-gray-200 px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
+                class="text-xs text-quiet border border-divider px-3 py-1.5 rounded-lg hover:border-navy/40 hover:text-navy disabled:opacity-50 transition-colors">
                 Choose File
               </button>
             </div>

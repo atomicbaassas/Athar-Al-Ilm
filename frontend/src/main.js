@@ -40,6 +40,17 @@ export const createApp = ViteSSG(
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'))
     }
 
+    // After a deploy an open tab asks for page files that no longer exist: load the
+    // new version once. The time check stops a reload loop when the file is really gone.
+    if (!import.meta.env.SSR) {
+      window.addEventListener('vite:preloadError', (event) => {
+        if (Date.now() - Number(sessionStorage.getItem('reloadedAt')) < 60000) return
+        event.preventDefault()
+        sessionStorage.setItem('reloadedAt', Date.now())
+        window.location.reload()
+      })
+    }
+
     app.use(i18n)
     app.use(PrimeVue, {
       theme: {
@@ -56,7 +67,7 @@ export const createApp = ViteSSG(
     // sign-in button is ready immediately instead of flashing an empty slot
     // while the script fetches after mount.
     if (!import.meta.env.SSR && typeof window !== 'undefined') {
-      loadGsiScript().catch(() => { /* GIS unavailable — sign-in stays email/password */ })
+      loadGsiScript(i18n.global.locale.value).catch(() => { /* GIS unavailable — sign-in stays email/password */ })
     }
   },
 )

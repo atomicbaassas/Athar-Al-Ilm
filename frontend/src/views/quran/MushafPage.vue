@@ -45,11 +45,10 @@
       </label>
     </div>
 
-    <AtharLoader v-if="loading" :label="t('quran.pageN', { n: page })" />
+    <AtharLoader v-if="loading" :style="{ minHeight: `${sheetHeight}px` }" :label="t('quran.pageN', { n: page })" />
     <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
 
-    <template v-else>
-      <div class="mushaf-mat rounded-[14px] p-2.5 sm:p-5">
+    <div v-else ref="sheet" class="mushaf-mat rounded-[14px] p-2.5 sm:p-5">
         <div
           class="mushaf-sheet relative mx-auto max-w-2xl rounded-lg p-2.5 sm:p-3 shadow-sm touch-pan-y"
           @touchstart.passive="onTouchStart"
@@ -109,7 +108,6 @@
           <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
         </button>
       </nav>
-    </template>
   </div>
 </template>
 
@@ -160,8 +158,13 @@ const surahName = chapter => {
   return s ? `${chapter}. ${s.englishname || s.name}` : ''
 }
 
+// Turning a page keeps the sheet's height, so the buttons under it do not jump.
+const sheet = ref(null)
+const sheetHeight = ref(600)
+
 async function load() {
   const mine = ++requestSeq
+  sheetHeight.value = sheet.value?.offsetHeight || sheetHeight.value
   loading.value = true
   error.value = false
   try {

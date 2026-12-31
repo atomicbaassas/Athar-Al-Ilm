@@ -13,10 +13,10 @@
         </template>
       </AdminPageHeader>
 
-      <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
       <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 3" :key="n" class="bg-gray-100 rounded-xl h-16" />
+        <div v-for="n in 3" :key="n" class="bg-panel rounded-xl h-16" />
       </div>
 
       <EmptyState
@@ -31,18 +31,18 @@
         </template>
       </EmptyState>
 
-      <div v-else class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
+      <div v-else class="bg-white border border-divider rounded-2xl overflow-hidden shadow-sm divide-y divide-divider">
         <button v-for="t in items" :key="t.id" @click="startEdit(t)"
-          class="w-full text-start px-5 py-4 hover:bg-gray-50/60 transition-colors flex items-center justify-between gap-4">
+          class="w-full text-start px-5 py-4 hover:bg-page transition-colors flex items-center justify-between gap-4">
           <div class="min-w-0 flex items-center gap-2.5">
             <div class="min-w-0">
-              <p class="font-medium text-gray-800 truncate">{{ t.name }}</p>
-              <p class="text-xs text-gray-400 truncate">{{ t.subject || 'No subject' }}</p>
+              <p class="font-medium text-heading truncate">{{ t.name }}</p>
+              <p class="text-xs text-quiet truncate">{{ t.subject || 'No subject' }}</p>
             </div>
-            <span v-if="t.slug" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">System</span>
-            <span v-if="t.slug && !t.is_active" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">Inactive (fallback in use)</span>
+            <span v-if="t.slug" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-panel text-heading">System</span>
+            <span v-if="t.slug && !t.is_active" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-panel text-quiet">Inactive (fallback in use)</span>
           </div>
-          <svg class="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <svg class="w-4 h-4 text-quiet shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
     </template>
@@ -51,11 +51,11 @@
     <template v-else>
       <AdminPageHeader :title="form.id ? 'Edit template' : 'New template'">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-emerald-600">Saved ✓</span>
-          <span v-if="formError" class="text-sm text-red-600">{{ formError }}</span>
+          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
           <button v-if="form.id" type="button" @click="deleteTarget = { id: form.id, name: form.name }"
-            class="min-h-11 px-3 text-sm font-semibold text-red-600 hover:text-red-700 transition-colors">Delete</button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors" @click="editing = null">Cancel</button>
+            class="min-h-11 px-3 text-sm font-semibold text-danger transition-colors">Delete</button>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
             {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
           </button>
@@ -65,72 +65,72 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="space-y-4">
           <div class="athar-card space-y-3">
-            <div v-if="form.slug" class="flex items-center gap-2 bg-blue-50 border border-blue-100 text-blue-700 text-xs px-3 py-2 rounded-xl">
+            <div v-if="form.slug" class="flex items-center gap-2 bg-panel border border-divider text-heading text-xs px-3 py-2 rounded-xl">
               <span class="font-semibold uppercase tracking-wide">System template</span>
               <code class="font-mono">{{ form.slug }}</code>
-              <span class="text-blue-500">— used automatically for this system email. Deactivate below to fall back to the built-in copy.</span>
+              <span class="text-heading">— used automatically for this system email. Deactivate below to fall back to the built-in copy.</span>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text" placeholder="e.g. Monthly newsletter"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="emailtemplates-name" class="block text-sm font-medium text-body mb-1.5">Name <span class="text-danger">*</span></label>
+              <input id="emailtemplates-name" v-model="form.name" type="text" placeholder="e.g. Monthly newsletter"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Subject</label>
-              <input v-model="form.subject" type="text" placeholder="Email subject line"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="emailtemplates-subject" class="block text-sm font-medium text-body mb-1.5">Subject</label>
+              <input id="emailtemplates-subject" v-model="form.subject" type="text" placeholder="Email subject line"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div v-if="form.slug" class="flex items-center gap-2">
               <input id="is_active" v-model="form.is_active" type="checkbox" class="accent-navy" />
-              <label for="is_active" class="text-sm text-gray-600">Active (unchecking forces the hardcoded fallback copy for this email)</label>
+              <label for="is_active" class="text-sm text-body">Active (unchecking forces the hardcoded fallback copy for this email)</label>
             </div>
 
             <!-- Merge-tag palette — copy to clipboard, scoped to this template's slug -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Personalization tags</label>
+              <label class="block text-sm font-medium text-body mb-1.5">Personalization tags</label>
               <div class="flex flex-wrap gap-1.5">
                 <button v-for="tag in availableTags" :key="tag" type="button" @click="copyTag(tag)"
-                  class="px-2 py-1 rounded-full bg-gray-100 hover:bg-navy/10 hover:text-navy font-mono text-xs transition-colors">
+                  class="px-2 py-1 rounded-full bg-panel hover:bg-navy/10 hover:text-navy font-mono text-xs transition-colors">
                   {{ tagLabel(tag) }}
                 </button>
               </div>
-              <p v-if="copiedTag" class="text-xs text-emerald-600 mt-1">Copied {{ tagLabel(copiedTag) }} — paste it into a block field.</p>
-              <p v-else class="text-xs text-gray-400 mt-1">Click a tag to copy it, then paste into a text/header/button field above.</p>
+              <p v-if="copiedTag" class="text-xs text-heading mt-1">Copied {{ tagLabel(copiedTag) }} — paste it into a block field.</p>
+              <p v-else class="text-xs text-quiet mt-1">Click a tag to copy it, then paste into a text/header/button field above.</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Content</label>
+              <label for="emailtemplates-html-body" class="block text-sm font-medium text-body mb-1.5">Content</label>
               <EmailBlockEditor v-if="features.isEnabled('email_template_editor')" v-model="form.content_blocks" @error="formError = $event" />
               <template v-else>
-                <textarea v-model="form.html_body" rows="16" spellcheck="false"
+                <textarea id="emailtemplates-html-body" v-model="form.html_body" rows="16" spellcheck="false"
                   placeholder="<h1>Hello!</h1><p>Your message…</p>"
-                  class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y" />
-                <p class="text-xs text-gray-400 mt-1">Raw HTML. An unsubscribe footer is appended automatically when sent.</p>
+                  class="w-full border border-divider rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y" />
+                <p class="text-xs text-quiet mt-1">Raw HTML. An unsubscribe footer is appended automatically when sent.</p>
               </template>
             </div>
           </div>
 
           <!-- Send a single test email of the current content -->
-          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-            <p class="text-sm font-medium text-gray-700 mb-2">Send a test</p>
+          <div class="bg-white border border-divider rounded-2xl p-4 shadow-sm">
+            <p class="text-sm font-medium text-body mb-2">Send a test</p>
             <div class="flex gap-2">
-              <input v-model="testEmail" type="email" placeholder="you@example.com"
-                class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <input aria-label="Send a test to" v-model="testEmail" type="email" placeholder="Enter your email"
+                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               <button :disabled="testing || !testEmail" @click="doTest"
-                class="bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-gray-700 text-sm font-medium px-3 py-2 rounded-xl transition-colors whitespace-nowrap min-h-11">
+                class="bg-panel hover:bg-divider disabled:opacity-50 text-body text-sm font-medium px-3 py-2 rounded-xl transition-colors whitespace-nowrap min-h-11">
                 {{ testing ? 'Sending…' : 'Send test' }}
               </button>
             </div>
-            <p v-if="testMsg" class="text-xs mt-1.5" :class="testOk ? 'text-emerald-600' : 'text-red-600'">{{ testMsg }}</p>
-            <p class="text-xs text-gray-400 mt-1">Sends the current subject + body (with sample personalization data) to one address. Configure SMTP in Email Settings first (in dev it prints to the server log).</p>
+            <p v-if="testMsg" class="text-xs mt-1.5" :class="testOk ? 'text-heading' : 'text-danger'">{{ testMsg }}</p>
+            <p class="text-xs text-quiet mt-1">Sends the current subject + body (with sample personalization data) to one address. Configure SMTP in Email Settings first (in dev it prints to the server log).</p>
           </div>
         </div>
 
         <!-- Preview — rendered in a sandboxed iframe (scripts disabled, isolated
              origin) so authored HTML can never run JS in the admin's session. -->
         <div class="space-y-2">
-          <p class="text-sm font-medium text-gray-700">Preview <span class="text-gray-400 font-normal">(sample data)</span></p>
-          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+          <p class="text-sm font-medium text-body">Preview <span class="text-quiet font-normal">(sample data)</span></p>
+          <div class="bg-white border border-divider rounded-2xl shadow-sm overflow-hidden">
             <iframe :srcdoc="previewDoc" sandbox="" title="Email preview"
               class="w-full h-[28rem] border-0 bg-white" />
           </div>
@@ -141,11 +141,11 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-1">Delete template?</h3>
-        <p class="text-sm text-gray-500 mb-5"><strong>{{ deleteTarget.name }}</strong> will be removed.</p>
+        <h3 class="font-semibold text-heading mb-1">Delete template?</h3>
+        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.name }}</strong> will be removed.</p>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>
         </div>

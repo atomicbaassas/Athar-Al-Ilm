@@ -10,7 +10,7 @@ Binding for every screen, alongside `.ux-profile.md` and `.agents/skills/`.
 6. **One progress component:** `ProgressBar` with a single "n of N" label. At zero, show text only.
 7. **Controls:** one toolbar line: `SearchBox` plus one filter control, 52px high, 8px corners. Hide controls that cannot change anything.
 8. **Targets 44px**, body text 17px, never below 14px, no page overflow at 360px or 1440px.
-9. **Colour by role, never by hex.** `bg-card`, `text-heading`, `border-divider` and the rest live in `frontend/src/assets/theme.css` with a light and a dark value each. Do not write `dark:` variants. Admin is light only.
+9. **Colour by role, never by hex.** `bg-card`, `text-heading`, `border-divider` and the rest live in `frontend/src/assets/theme.css` with a light and a dark value each. Do not write `dark:` variants. Admin is light only and uses the same roles (no Tailwind palette colours such as `gray-400`).
 10. **One pop-up** (`AppDialog`) and **one loading sign** (`AtharLoader`, blank for the first half second, says what is loading).
 11. **Patterns** come from `src/assets/pattern` through the `.pattern-*` classes. Never behind Quran text.
 12. **Movement:** `v-dock` on lists of covers, books, arches and prayer times. Off on touch screens and with reduced motion.
@@ -43,10 +43,27 @@ the name must also be real text next to it unless the banner shows it as `title`
 (then give the link an accessible name). Hadith books have fixed colours in `views/hadith/bookColours.js`, the same on the
 homepage shelf and the Hadith page.
 
+## No flicker, no jumps
+
+- **A loader is as tall as what replaces it.** Give `AtharLoader` a `min-h-[…]` when anything sits below it.
+- **Keep the old content while new content loads** (filters, search, paging). Show a loader only when there is nothing to show yet.
+- **Start in the loading state.** A page that fetches on mount starts with `loading = true`, never with an empty message.
+- **`PageHeader` without a title** holds the band's place while a record loads.
+- **Prerendered pages:** the server sends the home page for addresses without their own file. The script in `index.html` sets `data-waiting` on `<html>` until the app has drawn the right page and language, and `data-signed-in` hides anything marked `data-guest` (log in, register). `App.vue` removes both. Mark new signed-out-only links with `data-guest`.
+- **Fonts:** Readex Pro is preloaded, with a fallback of the same width in `main.css`. Pages that open on Arabic text are listed in `ARABIC_FIRST` in `App.vue`.
+- **`public/sw.js`** stores only successful answers. Raise `CACHE_VERSION` when its rules change.
+
 ## Hadith and Quran cards
 
-- `views/hadith/HadithCard.vue` is the model for long text cards: header (reference + unambiguous grade tag), Arabic (`font-arabic`, `dir="rtl"`, generous line height), translation, folded `<details>` for Benefits/Explanation, footer facts `dl` (label column + value column), action row (A−/A+ Arabic size, Copy, Share, Save) and HadeethEnc.com link for credit.
+- `views/hadith/HadithCard.vue` is the model for long text cards: reference and grade, Arabic (`font-arabic`, `dir="rtl"`), translation, folded `<details>` for benefits, explanation and word meanings, then one action row.
 - Topic cards show only `HadeethEnc no. …` in the header; each book's name, hadith number and volume/page go in **Also in** (never another book's number in the header, and never invent chapter or page when the source lacks them).
-- One narration per screen (`HadithTopicPane`, `HadithBookPane`) with sticky `HadithPager` (Previous / n of N / Next; arrow keys, swipe). No "Open narration" buttons. Paging updates the URL with `router.replace` so Back returns to the list.
-- Quran `/quran` Reading uses `Ayah cards` in this style plus **Mushaf** book-page mode (`MushafPage.vue`). Quran text is rendered verbatim — never strip marks or inject text (C-SRC).
-- `AppHeader` mobile menu has no X/Close state and closes on outside click or `Escape`.
+- One narration per screen (`HadithTopicPane`, `HadithBookPane`) with `HadithPager` at the end of the action row (previous, next, arrow keys, swipe). Paging updates the URL with `router.replace` so Back returns to the list.
+- Quran `/quran` Reading uses ayah cards plus **Mushaf** book-page mode (`MushafPage.vue`). Quran text is rendered verbatim: never strip marks or inject text (C-SRC).
+- `AppHeader` phone menu closes on outside click or `Escape`.
+
+## Sign-in pages and password boxes
+
+- Log in, sign up, forgot password and reset password all use `components/auth/AuthCard.vue`. The card starts at a fixed height from the top, so it does not move when something inside it appears or goes.
+- Order: fields, main button, "or", Google's button, then the link strip. `GoogleSignInButton` hides itself and the "or" when Google sign-in is off or blocked. Google draws the button; do not replace it with our own.
+- Every password or key box uses `components/common/PasswordField.vue` (eye button to show or hide).
+- Placeholders say what to do ("Enter your email"). The label always stays above the box, and rules such as "At least 8 characters" sit below it.

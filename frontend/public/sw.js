@@ -1,7 +1,7 @@
 // Hand-rolled service worker (no Workbox/vite-plugin-pwa — see CLAUDE.md on
 // keeping infra dependency-free). Bump CACHE_VERSION whenever this file's
 // caching logic changes; activate() below wipes any cache that doesn't match.
-const CACHE_VERSION = 'athar-v2'
+const CACHE_VERSION = 'athar-v3'
 const STATIC_CACHE = `${CACHE_VERSION}-static`
 const PAGE_CACHE = `${CACHE_VERSION}-pages`
 
@@ -30,17 +30,19 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  // Never intercept the API: responses can carry authenticated/personalized
+  // Never intercept the API or the recitation check: responses can carry authenticated/personalized
   // data, and caching them risks serving one user's data to the next session
   // on a shared device.
-  if (url.pathname.startsWith('/api/')) return
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/athar/v1/muaalem')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy))
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy))
+          }
           return response
         })
         .catch(
@@ -56,8 +58,10 @@ self.addEventListener('fetch', (event) => {
         (cached) =>
           cached ||
           fetch(request).then((response) => {
-            const copy = response.clone()
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+            if (response.status === 200) {
+              const copy = response.clone()
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+            }
             return response
           }),
       ),
@@ -70,8 +74,10 @@ self.addEventListener('fetch', (event) => {
       (cached) =>
         cached ||
         fetch(request).then((response) => {
-          const copy = response.clone()
-          caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+          if (response.status === 200) {
+            const copy = response.clone()
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+          }
           return response
         }),
     ),

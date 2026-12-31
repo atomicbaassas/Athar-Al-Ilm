@@ -62,7 +62,8 @@
         <div v-if="progress.failed || trackList.failed" class="mt-10">
           <PanelError @retry="loadAll" />
         </div>
-        <AtharLoader v-else-if="!trackList.data" :label="t('dashboard.loading')" class="mt-10" />
+        <!-- Each loader is as tall as what replaces it, so nothing below moves. -->
+        <AtharLoader v-else-if="!trackList.data" :label="t('dashboard.loading')" class="mt-10 min-h-[310px]" />
         <template v-else>
           <p v-if="!trackList.data.length" class="mt-10">{{ t('dashboard.noTracks') }}</p>
           <section v-for="track in trackList.data" :key="track.slug" class="mt-10">
@@ -92,7 +93,7 @@
         <div class="mt-[42px] flex flex-wrap gap-x-12 gap-y-[38px]">
           <section class="min-w-0 flex-[1_1_320px]">
             <h2 class="panel-title mb-3.5">{{ t('nav.quran') }}</h2>
-            <AtharLoader v-if="quran.loading" :label="t('dashboard.loading')" />
+            <AtharLoader v-if="quran.loading" :label="t('dashboard.loading')" class="min-h-[228px] !py-2" />
             <PanelError v-else-if="quran.failed" @retry="quran.run" />
             <template v-else>
               <RouterLink :to="position ? { path: '/quran', query: { surah: position.chapter, ayah: position.verse } } : '/quran'" class="flex min-h-16 items-center justify-between gap-4 rounded-full bg-highlight px-[26px] py-1.5 font-medium text-on-highlight">
@@ -112,7 +113,7 @@
 
           <section class="min-w-0 flex-[1_1_320px]">
             <h2 class="panel-title mb-3.5">{{ t('dashboard.memorising') }}</h2>
-            <AtharLoader v-if="memorise.loading" :label="t('dashboard.loading')" />
+            <AtharLoader v-if="memorise.loading" inline :label="t('dashboard.loading')" class="min-h-[94px]" />
             <PanelError v-else-if="memorise.failed" @retry="memorise.run" />
             <template v-else>
               <div v-if="plan.length" class="flex flex-col gap-5">
@@ -150,7 +151,7 @@
 
       <aside :aria-label="t('dashboard.today')" class="box-border flex min-w-0 flex-[1_1_356px] flex-col gap-10 bg-panel px-[clamp(20px,1.8vw,26px)] pb-11 pt-[30px]">
         <section>
-          <AtharLoader v-if="!prayerReady" :label="t('dashboard.loading')" />
+          <AtharLoader v-if="!prayerReady" :label="t('dashboard.loading')" class="min-h-[232px] !py-2" />
           <template v-else>
             <h2 class="panel-title">{{ t('dashboard.prayerIn', { name: t(`home.prayer.${schedule.nextId}`), time: countdown }) }}</h2>
             <p class="mb-6 mt-0.5">{{ t(locationLabelKey) }}</p>
@@ -164,7 +165,7 @@
         </section>
 
         <section>
-          <AtharLoader v-if="progress.loading && !progress.data" :label="t('dashboard.loading')" />
+          <AtharLoader v-if="progress.loading && !progress.data" inline :label="t('dashboard.loading')" class="min-h-[136px]" />
           <PanelError v-else-if="progress.failed" @retry="loadAll" />
           <template v-else-if="progress.data">
             <h2 class="panel-title">{{ streak ? t('dashboard.daysInRow', streak) : t('dashboard.streakInvite') }}</h2>
@@ -182,7 +183,7 @@
 
         <section>
           <h2 class="panel-title mb-2">{{ t('dashboard.savedHadith') }}</h2>
-          <AtharLoader v-if="savedLoading" :label="t('dashboard.loading')" />
+          <AtharLoader v-if="savedLoading" inline :label="t('dashboard.loading')" class="min-h-[74px]" />
           <PanelError v-else-if="savedError && !savedList.length" @retry="loadSaved" />
           <ul v-else-if="savedList.length">
             <li v-for="row in savedList.slice(0, 3)" :key="row.id" class="hadith-row">
@@ -436,9 +437,10 @@ onMounted(() => {
 .phone-brand { font-size: 18px; }
 .phone-brand :deep(svg) { width: 32px; height: 32px; }
 .panel-title { font-size: 24px; font-weight: 500; line-height: 1.3; color: rgb(var(--heading)); }
-.hero { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 34px; margin-top: 26px; overflow: hidden; border-radius: 16px; padding: clamp(22px, 2.4vw, 34px); background: rgb(var(--band)); color: rgb(var(--on-band)); }
+.hero { position: relative; min-height: 190px; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 34px; margin-top: 26px; overflow: hidden; border-radius: 16px; padding: clamp(22px, 2.4vw, 34px); background: rgb(var(--band)); color: rgb(var(--on-band)); }
 .hero-motif { position: absolute; z-index: -1; right: 0; top: 0; width: 126px; height: 124px; transform: scaleY(-1); }
 [dir='rtl'] .hero-motif { right: auto; left: 0; transform: scale(-1); }
+@media (min-width: 800px) { .hero { min-height: 216px; } }
 @media (max-width: 1100px) { .hero-motif { display: none; } }
 .play { display: flex; flex: 0 0 60px; height: 60px; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #061238; }
 .subjects { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px clamp(12px, 1.6vw, 22px); }

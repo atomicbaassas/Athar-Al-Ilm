@@ -13,10 +13,10 @@
         </template>
       </AdminPageHeader>
 
-      <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
       <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 4" :key="n" class="bg-gray-100 rounded-xl h-16" />
+        <div v-for="n in 4" :key="n" class="bg-panel rounded-xl h-16" />
       </div>
 
       <EmptyState
@@ -31,10 +31,10 @@
         </template>
       </EmptyState>
 
-      <div v-else class="bg-white border border-gray-200 rounded-2xl overflow-x-auto shadow-sm">
+      <div v-else class="bg-white border border-divider rounded-2xl overflow-x-auto shadow-sm">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
+            <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
               <th class="px-5 py-3 text-start font-medium">Title</th>
               <th class="px-4 py-3 text-start font-medium">Status</th>
               <th class="px-4 py-3 text-start font-medium hidden sm:table-cell">Schedule</th>
@@ -44,20 +44,20 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="a in items" :key="a.id" class="border-b border-gray-50 last:border-0 hover:bg-gray-50/60 transition-colors cursor-pointer" @click="startEdit(a)">
-              <td class="px-5 py-3 font-medium text-gray-800">
+            <tr v-for="a in items" :key="a.id" class="border-b border-divider last:border-0 hover:bg-page transition-colors cursor-pointer" @click="startEdit(a)">
+              <td class="px-5 py-3 font-medium text-heading">
                 {{ a.title }}
-                <span class="text-gray-300 ms-1">· {{ a.block_count }} block{{ a.block_count === 1 ? '' : 's' }}</span>
+                <span class="text-quiet ms-1">· {{ a.block_count }} block{{ a.block_count === 1 ? '' : 's' }}</span>
               </td>
               <td class="px-4 py-3">
-                <span v-if="a.is_active" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">Active</span>
-                <span v-else class="text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">Off</span>
+                <span v-if="a.is_active" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-navy text-on-navy">Active</span>
+                <span v-else class="text-xs font-semibold px-2 py-0.5 rounded-md bg-panel text-quiet">Off</span>
               </td>
-              <td class="px-4 py-3 text-gray-500 text-xs hidden sm:table-cell">{{ scheduleLabel(a) }}</td>
-              <td class="px-4 py-3 text-end font-semibold text-gray-700">{{ a.views }}</td>
-              <td class="px-4 py-3 text-end text-gray-500 hidden sm:table-cell">{{ a.dismissed }}</td>
+              <td class="px-4 py-3 text-quiet text-xs hidden sm:table-cell">{{ scheduleLabel(a) }}</td>
+              <td class="px-4 py-3 text-end font-semibold text-body">{{ a.views }}</td>
+              <td class="px-4 py-3 text-end text-quiet hidden sm:table-cell">{{ a.dismissed }}</td>
               <td class="px-4 py-3 text-end">
-                <button v-tooltip.top="'Delete'" @click.stop="deleteTarget = a" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+                <button v-tooltip.top="'Delete'" @click.stop="deleteTarget = a" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
               </td>
@@ -71,9 +71,9 @@
     <template v-else>
       <AdminPageHeader :title="form.id ? 'Edit announcement' : 'New announcement'">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-emerald-600">Saved ✓</span>
-          <span v-if="formError" class="text-sm text-red-600">{{ formError }}</span>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors" @click="editing = null">Cancel</button>
+          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
             {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
           </button>
@@ -84,9 +84,9 @@
         <!-- Content -->
         <div class="lg:col-span-2 space-y-4">
           <div class="athar-card">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-            <input v-model="form.title" type="text" placeholder="e.g. We've gone live! 🎉"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            <label for="announcements-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+            <input id="announcements-title" v-model="form.title" type="text" placeholder="e.g. We've gone live! 🎉"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <BlockEditor v-model="form.content_blocks" @error="formError = $event" />
         </div>
@@ -96,43 +96,43 @@
           <div class="athar-card space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-700">Active</p>
-                <p class="text-xs text-gray-400 mt-0.5">Show to users when on.</p>
+                <p class="text-sm font-medium text-body">Active</p>
+                <p class="text-xs text-quiet mt-0.5">Show to users when on.</p>
               </div>
-              <button type="button" @click="form.is_active = !form.is_active"
+              <button type="button" role="switch" :aria-checked="form.is_active" aria-label="Active" @click="form.is_active = !form.is_active"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                :class="form.is_active ? 'bg-navy' : 'bg-gray-300'">
+                :class="form.is_active ? 'bg-navy' : 'bg-field'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
                   :class="form.is_active ? 'translate-x-5' : 'translate-x-1.5'" />
               </button>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Priority</label>
-              <input v-model.number="form.priority" type="number"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              <p class="text-xs text-gray-400 mt-1">Higher shows first when several are queued.</p>
+              <label for="announcements-priority" class="block text-sm font-medium text-body mb-1.5">Priority</label>
+              <input id="announcements-priority" v-model.number="form.priority" type="number"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <p class="text-xs text-quiet mt-1">Higher shows first when several are queued.</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Show from</label>
-              <input v-model="form.starts_at" type="datetime-local"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="announcements-starts-at" class="block text-sm font-medium text-body mb-1.5">Show from</label>
+              <input id="announcements-starts-at" v-model="form.starts_at" type="datetime-local"
+                class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Show until</label>
-              <input v-model="form.ends_at" type="datetime-local"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              <p class="text-xs text-gray-400 mt-1">Leave both blank to show indefinitely. Times are UTC.</p>
+              <label for="announcements-ends-at" class="block text-sm font-medium text-body mb-1.5">Show until</label>
+              <input id="announcements-ends-at" v-model="form.ends_at" type="datetime-local"
+                class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <p class="text-xs text-quiet mt-1">Leave both blank to show indefinitely. Times are UTC.</p>
             </div>
 
-            <div v-if="form.id" class="pt-3 border-t border-gray-100 text-xs text-gray-400 space-y-1">
-              <p>Views: <span class="text-gray-700 font-semibold">{{ form.views }}</span></p>
-              <p>Dismissed: <span class="text-gray-700 font-semibold">{{ form.dismissed }}</span></p>
+            <div v-if="form.id" class="pt-3 border-t border-divider text-xs text-quiet space-y-1">
+              <p>Views: <span class="text-body font-semibold">{{ form.views }}</span></p>
+              <p>Dismissed: <span class="text-body font-semibold">{{ form.dismissed }}</span></p>
             </div>
 
             <button v-if="form.id" @click="deleteTarget = { id: form.id, title: form.title }"
-              class="w-full text-sm text-red-500 hover:text-red-600 border border-red-200 hover:bg-red-50 rounded-xl py-2 transition-colors min-h-11">
+              class="w-full text-sm text-danger border border-danger/40 hover:bg-danger-bg rounded-xl py-2 transition-colors min-h-11">
               Delete announcement
             </button>
           </div>
@@ -143,11 +143,11 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-1">Delete announcement?</h3>
-        <p class="text-sm text-gray-500 mb-5"><strong>{{ deleteTarget.title }}</strong> will be removed. Its view records go too.</p>
+        <h3 class="font-semibold text-heading mb-1">Delete announcement?</h3>
+        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.title }}</strong> will be removed. Its view records go too.</p>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>
         </div>

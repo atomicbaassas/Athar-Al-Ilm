@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSsrDataStore } from '@/stores/ssrData'
+import { createI18n } from 'vue-i18n'
+import en from '@/i18n/en.json'
 import LibraryView from './LibraryView.vue'
 
 const { mockLibrary } = vi.hoisted(() => ({
@@ -25,6 +27,7 @@ const mounted = []
 function mountView() {
   const wrapper = mount(LibraryView, {
     global: {
+      plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })],
       directives: { dock: {} },
       stubs: {
         PageShell: { template: '<div><slot /></div>' },

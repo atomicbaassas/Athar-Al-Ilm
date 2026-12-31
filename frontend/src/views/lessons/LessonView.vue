@@ -56,6 +56,7 @@
         </label>
       </template>
     </PageHeader>
+    <PageHeader v-else-if="loading" />
 
     <PageShell width="reading" :dir="contentDir">
       <AtharLoader v-if="loading" :label="t('lesson.opening')" />

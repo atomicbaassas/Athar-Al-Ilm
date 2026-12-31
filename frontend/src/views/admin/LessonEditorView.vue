@@ -4,16 +4,16 @@
 
     <AdminPageHeader :title="isEdit ? 'Edit lesson' : 'New lesson'">
       <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-emerald-600">Saved</p>
+        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">Saved</p>
       </template>
       <template #actions>
         <span
           class="text-xs font-semibold px-2.5 py-1 rounded-full"
-          :class="form.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+          :class="form.status === 'published' ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
         >
           {{ form.status === 'published' ? 'Published' : 'Draft' }}
         </span>
-        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors">
+        <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
           Cancel
         </RouterLink>
         <button
@@ -30,11 +30,11 @@
     <!-- Skeleton -->
     <div v-if="loadingLesson" class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
       <div class="lg:col-span-2 space-y-4">
-        <div class="bg-gray-100 rounded-2xl h-48" />
-        <div class="bg-gray-100 rounded-2xl h-64" />
-        <div class="bg-gray-100 rounded-2xl h-40" />
+        <div class="bg-panel rounded-2xl h-48" />
+        <div class="bg-panel rounded-2xl h-64" />
+        <div class="bg-panel rounded-2xl h-40" />
       </div>
-      <div class="bg-gray-100 rounded-2xl h-64" />
+      <div class="bg-panel rounded-2xl h-64" />
     </div>
 
     <EmptyState
@@ -49,19 +49,19 @@
       <div class="lg:col-span-2 space-y-4">
 
         <!-- Language tabs (Original | translations | generate) -->
-        <div v-if="isEdit" class="bg-white border border-gray-200 rounded-2xl p-3 shadow-sm">
+        <div v-if="isEdit" class="bg-white border border-divider rounded-2xl p-3 shadow-sm">
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" @click="activeLang = ''"
               class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-              :class="!activeLang ? 'bg-navy text-white' : 'text-gray-500 hover:bg-gray-100'">
+              :class="!activeLang ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
               Original
             </button>
             <button v-for="code in translatedCodes" :key="code" type="button" @click="activeLang = code"
               class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-              :class="activeLang === code ? 'bg-navy text-white' : 'text-gray-500 hover:bg-gray-100'">
+              :class="activeLang === code ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
               {{ langName(code) }}
               <span v-if="translations[code]?.is_outdated"
-                :class="activeLang === code ? 'text-amber-200' : 'text-amber-500'" title="Original changed since this was translated">●</span>
+                :class="activeLang === code ? 'text-warn' : 'text-warn'" title="Original changed since this was translated">●</span>
               <span @click.stop="askDeleteTranslation(code)"
                 class="opacity-50 hover:opacity-100" title="Delete translation">×</span>
             </button>
@@ -70,13 +70,13 @@
 
             <!-- Generate -->
             <template v-if="availableLangs.length">
-              <select v-model="genLang"
-                class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40">
+              <select aria-label="Language to add" v-model="genLang"
+                class="border border-divider rounded-lg px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40">
                 <option value="">Add language…</option>
                 <option v-for="l in availableLangs" :key="l.code" :value="l.code">{{ l.name }}</option>
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition-colors">
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
                 {{ generating ? 'Translating…' : 'Translate' }}
               </button>
@@ -88,7 +88,7 @@
 
           <!-- Outdated / translation banner -->
           <div v-if="activeLang" class="mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs"
-            :class="translations[activeLang]?.is_outdated ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700'">
+            :class="translations[activeLang]?.is_outdated ? 'bg-warn-bg text-warn' : 'bg-panel text-heading'">
             <span v-if="translations[activeLang]?.is_outdated">
               The original lesson changed after this translation was generated — review or re-translate.
             </span>
@@ -103,37 +103,37 @@
         <!-- Metadata card -->
         <div class="athar-card space-y-3">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
+            <label class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
             <input
-              v-model="doc.title"
+              aria-label="Title" v-model="doc.title"
               type="text"
               required
               :dir="editDir"
               placeholder="e.g. The Five Pillars of Islam"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-              :class="{ 'border-red-400': fieldErrors.title }"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
             />
-            <p v-if="fieldErrors.title" class="text-red-600 text-xs mt-1">{{ fieldErrors.title }}</p>
+            <p v-if="fieldErrors.title" class="text-danger text-xs mt-1">{{ fieldErrors.title }}</p>
           </div>
 
           <div v-if="!activeLang">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Slug</label>
+            <label for="lesson-slug" class="block text-sm font-medium text-body mb-1.5">Slug</label>
             <div class="flex gap-2">
-              <input
+              <input id="lesson-slug"
                 v-model="form.slug"
                 type="text"
                 placeholder="auto-generated"
-                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
-                :class="{ 'border-red-400': fieldErrors.slug }"
+                class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
               />
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
+                class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
                 Regenerate
               </button>
@@ -141,13 +141,13 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Summary</label>
+            <label class="block text-sm font-medium text-body mb-1.5">Summary</label>
             <textarea
-              v-model="doc.summary"
+              aria-label="Summary" v-model="doc.summary"
               rows="2"
               :dir="editDir"
               placeholder="Brief description shown in lesson lists…"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
         </div>
@@ -160,7 +160,7 @@
           @error="apiError = $event"
         />
 
-        <div v-if="apiError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+        <div v-if="apiError" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
           {{ apiError }}
         </div>
       </div>
@@ -170,12 +170,12 @@
         <div class="athar-card space-y-3">
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Subject <span class="text-red-500">*</span></label>
-            <select
+            <label for="lesson-subject-slug" class="block text-sm font-medium text-body mb-1.5">Subject <span class="text-danger">*</span></label>
+            <select id="lesson-subject-slug"
               v-model="form.subject_slug"
               required
               :disabled="isEdit"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-gray-50 disabled:text-gray-500 min-h-11"
+              class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
             >
               <option value="" disabled>Select a subject…</option>
               <optgroup v-for="track in tracks" :key="track.slug" :label="track.title">
@@ -188,33 +188,33 @@
 
           <div class="flex gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Order</label>
-              <input
+              <label for="lesson-order" class="block text-sm font-medium text-body mb-1.5">Order</label>
+              <input id="lesson-order"
                 v-model.number="form.order"
                 type="number" min="0"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Est. Minutes</label>
-              <input
+              <label for="lesson-estimated-minutes" class="block text-sm font-medium text-body mb-1.5">Est. Minutes</label>
+              <input id="lesson-estimated-minutes"
                 v-model.number="form.estimated_minutes"
                 type="number" min="0"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>
 
           <div class="flex items-center justify-between py-1">
             <div>
-              <p class="text-sm font-medium text-gray-700">Published</p>
-              <p class="text-xs text-gray-400 mt-0.5">Visible to learners when on.</p>
+              <p class="text-sm font-medium text-body">Published</p>
+              <p class="text-xs text-quiet mt-0.5">Visible to learners when on.</p>
             </div>
             <button
               type="button"
-              @click="toggleStatus"
+              role="switch" :aria-checked="form.status === 'published'" aria-label="Published" @click="toggleStatus"
               class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-              :class="form.status === 'published' ? 'bg-navy' : 'bg-gray-300'"
+              :class="form.status === 'published' ? 'bg-navy' : 'bg-field'"
             >
               <span
                 class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -223,9 +223,9 @@
             </button>
           </div>
 
-          <div class="pt-1 border-t border-gray-100 space-y-1">
-            <p class="text-xs text-gray-400">{{ form.content_blocks.length }} content block{{ form.content_blocks.length !== 1 ? 's' : '' }}</p>
-            <p v-if="isEdit" class="text-xs text-gray-400">
+          <div class="pt-1 border-t border-divider space-y-1">
+            <p class="text-xs text-quiet">{{ form.content_blocks.length }} content block{{ form.content_blocks.length !== 1 ? 's' : '' }}</p>
+            <p v-if="isEdit" class="text-xs text-quiet">
               <RouterLink
                 :to="{ name: 'lesson', params: { lessonSlug: form.slug } }"
                 target="_blank"
@@ -239,47 +239,47 @@
 
         <!-- SEO card -->
         <div class="athar-card space-y-3">
-          <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+          <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
             Search & Social (SEO)
           </h3>
-          <p class="text-xs text-gray-400 -mt-1">Optional. Left blank, Google uses the title &amp; summary.</p>
+          <p class="text-xs text-quiet -mt-1">Optional. Left blank, Google uses the title &amp; summary.</p>
 
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1.5">Meta Title</label>
-            <input
+            <label for="lesson-meta-title" class="block text-xs font-medium text-body mb-1.5">Meta Title</label>
+            <input id="lesson-meta-title"
               v-model="form.meta_title"
               type="text"
               maxlength="70"
               :placeholder="form.title || 'Defaults to lesson title'"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
-            <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-amber-500' : 'text-gray-400'">
+            <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
               {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
             </p>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1.5">Meta Description</label>
-            <textarea
+            <label for="lesson-meta-description" class="block text-xs font-medium text-body mb-1.5">Meta Description</label>
+            <textarea id="lesson-meta-description"
               v-model="form.meta_description"
               rows="3"
               maxlength="200"
               :placeholder="form.summary || 'Defaults to lesson summary'"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
-            <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-amber-500' : 'text-gray-400'">
+            <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
               {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
             </p>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1.5">Social Image URL</label>
-            <input
+            <label for="lesson-og-image" class="block text-xs font-medium text-body mb-1.5">Social Image URL</label>
+            <input id="lesson-og-image"
               v-model="form.og_image"
               type="url"
               placeholder="https://… (1200×630 recommended)"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
           </div>
         </div>
@@ -290,11 +290,11 @@
     <!-- Delete translation modal -->
     <div v-if="deleteLangTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteLangTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-1">Delete translation?</h3>
-        <p class="text-sm text-gray-500 mb-5">The <strong>{{ langName(deleteLangTarget) }}</strong> translation of this lesson will be removed. The original is untouched.</p>
+        <h3 class="font-semibold text-heading mb-1">Delete translation?</h3>
+        <p class="text-sm text-quiet mb-5">The <strong>{{ langName(deleteLangTarget) }}</strong> translation of this lesson will be removed. The original is untouched.</p>
         <div class="flex gap-3">
-          <button @click="deleteLangTarget = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
-          <button :disabled="deletingLang" @click="confirmDeleteTranslation" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+          <button @click="deleteLangTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button :disabled="deletingLang" @click="confirmDeleteTranslation" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ deletingLang ? 'Deleting…' : 'Delete' }}
           </button>
         </div>

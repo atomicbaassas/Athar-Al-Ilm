@@ -27,7 +27,7 @@
     >
       <h2 class="mb-3 text-[22px] font-medium text-heading">{{ t('quran.surahs') }}</h2>
 
-      <AtharLoader v-if="infoLoading" :label="t('quran.loadingSurahs')" />
+      <AtharLoader v-if="infoLoading" class="min-h-[55vh] lg:min-h-[calc(100vh-220px)]" :label="t('quran.loadingSurahs')" />
       <p v-else-if="infoError" role="alert" class="text-danger">{{ infoError }}</p>
       <ol v-else class="surahs max-h-[55vh] overflow-y-auto overscroll-contain lg:max-h-[calc(100vh-220px)]">
         <li v-for="s in filteredSurahs" :key="s.chapter" class="border-b border-divider">

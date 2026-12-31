@@ -47,5 +47,7 @@ export default defineConfig({
     // render in parallel so we don't fire a burst of concurrent requests that
     // the API (or build network) drops — which would silently ship empty pages.
     concurrency: 4,
+    // Lets index.html notice when nginx serves the home file for a page that is not prerendered.
+    onPageRendered: (route, html) => html.replace('<html', `<html data-page="${route}"`),
   },
 })

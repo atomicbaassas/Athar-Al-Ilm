@@ -1,59 +1,51 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="flex min-h-screen items-center justify-center px-5 py-12">
-    <div class="w-full max-w-md">
-      <div class="text-center mb-6">
-        <h1 class="text-[32px] font-medium leading-tight text-heading">{{ t('auth.forgotPassword.title') }}</h1>
-        <p class="mt-2 text-body">{{ t('auth.forgotPassword.subtitle') }}</p>
-      </div>
-
-      <div class="athar-card sm:p-8">
-        <div v-if="sent" class="text-center">
-          <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
-            {{ t('auth.forgotPassword.success') }}
-          </p>
-        </div>
-
-        <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-          <div v-if="error" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
-            {{ error }}
-          </div>
-
-          <div>
-            <label for="forgotpassword-email" class="mb-1.5 block font-medium text-heading">{{ t('auth.forgotPassword.email') }}</label>
-            <input
-              id="forgotpassword-email"
-              v-model="email"
-              type="email"
-              required
-              autocomplete="email"
-              class="athar-control"
-              :placeholder="t('auth.forgotPassword.emailPlaceholder')"
-            />
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="athar-btn-main w-full"
-          >
-            {{ loading ? t('auth.forgotPassword.sending') : t('auth.forgotPassword.send') }}
-          </button>
-        </form>
-
-        <p class="mt-6 text-center text-body">
-          <RouterLink to="/login" class="inline-flex min-h-11 items-center font-medium text-heading hover:underline">
-            {{ t('auth.forgotPassword.backToLogin') }}
-          </RouterLink>
-        </p>
-      </div>
+  <AuthCard :title="t('auth.forgotPassword.title')" :subtitle="t('auth.forgotPassword.subtitle')">
+    <div v-if="sent" class="text-center">
+      <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+        {{ t('auth.forgotPassword.success') }}
+      </p>
     </div>
-  </div>
+
+    <form v-else @submit.prevent="handleSubmit" class="space-y-5">
+      <div v-if="error" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+        {{ error }}
+      </div>
+
+      <div>
+        <label for="forgotpassword-email" class="mb-1.5 block font-medium text-heading">{{ t('auth.forgotPassword.email') }}</label>
+        <input
+          id="forgotpassword-email"
+          v-model="email"
+          type="email"
+          required
+          autocomplete="email"
+          class="athar-control"
+          :placeholder="t('auth.forgotPassword.emailPlaceholder')"
+        />
+      </div>
+
+      <button
+        type="submit"
+        :disabled="loading"
+        class="athar-btn-main w-full"
+      >
+        {{ loading ? t('auth.forgotPassword.sending') : t('auth.forgotPassword.send') }}
+      </button>
+    </form>
+
+    <template #footer>
+      <RouterLink to="/login" class="inline-flex min-h-11 items-center font-medium text-heading hover:underline">
+        {{ t('auth.forgotPassword.backToLogin') }}
+      </RouterLink>
+    </template>
+  </AuthCard>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AuthCard from '@/components/auth/AuthCard.vue'
 import { authApi } from '@/api/auth'
 
 const { t } = useI18n()

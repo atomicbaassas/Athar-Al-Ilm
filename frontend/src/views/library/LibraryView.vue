@@ -1,20 +1,20 @@
 <template>
   <!-- Pattern: List / Index -->
   <PageHeader
-    title="Books for the Ummah"
-    description="Scholar-reviewed Islamic books to read online, listen to or download."
+    :title="t('library.title')"
+    :description="t('library.description')"
   />
   <PageShell>
     <!-- Search + filters -->
     <div class="flex flex-wrap gap-3">
-      <SearchBox v-model="searchQuery" label="Search books" @input="debouncedSearch" />
+      <SearchBox v-model="searchQuery" :label="t('library.search')" @input="debouncedSearch" />
       <select
         v-model="langFilter"
         @change="fetchBooks"
-        aria-label="Book language"
+        :aria-label="t('library.language')"
         class="athar-control !w-auto flex-[0_1_220px]"
       >
-        <option value="">All languages</option>
+        <option value="">{{ t('library.allLanguages') }}</option>
         <option value="en">English</option>
         <option value="ar">العربية</option>
         <option value="ur">اردو</option>
@@ -23,7 +23,7 @@
       </select>
     </div>
 
-    <div v-if="categories.length" role="group" aria-label="Subject" class="mt-4 flex flex-wrap gap-2.5">
+    <div v-if="categories.length" role="group" :aria-label="t('library.subject')" class="mt-4 flex flex-wrap gap-2.5">
       <button
         v-for="cat in ['', ...categories]"
         :key="cat"
@@ -33,12 +33,13 @@
         :class="categoryFilter === cat ? 'border-navy bg-navy text-on-navy' : ''"
         @click="categoryFilter = cat; fetchBooks()"
       >
-        {{ cat || 'All' }}
+        {{ cat || t('library.all') }}
       </button>
     </div>
 
     <div class="mt-8">
-      <AtharLoader v-if="loading" label="Loading books" />
+      <!-- While filtering, the books on screen stay until the new ones arrive. -->
+      <AtharLoader v-if="loading && !books.length" :label="t('library.loading')" />
 
       <!-- Error -->
       <div
@@ -51,18 +52,18 @@
 
       <EmptyState
         v-else-if="books.length === 0 && (searchQuery || categoryFilter || langFilter)"
-        title="No books match these filters"
-        description="Try a broader search or reset filters."
-        clear-label="Clear all filters"
+        :title="t('library.noMatchTitle')"
+        :description="t('library.noMatchText')"
+        :clear-label="t('library.clear')"
         @clear="resetFilters"
       />
       <EmptyState
         v-else-if="books.length === 0"
-        title="No books yet"
-        description="Scholar-reviewed books will appear here when published."
+        :title="t('library.emptyTitle')"
+        :description="t('library.emptyText')"
       >
         <template #action>
-          <RouterLink to="/learn" class="athar-btn-main">Start learning</RouterLink>
+          <RouterLink to="/learn" class="athar-btn-main">{{ t('library.startLearning') }}</RouterLink>
         </template>
       </EmptyState>
 
@@ -70,6 +71,7 @@
       <div
         v-else
         v-dock="'libraryCovers'"
+        :aria-busy="loading ? 'true' : undefined"
         class="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-x-8 gap-y-9"
       >
         <RouterLink
@@ -102,10 +104,10 @@
             <span
               v-if="book.has_audio"
               class="absolute end-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-field bg-card text-heading"
-              title="Audiobook available"
+              :title="t('library.audiobook')"
             >
               <i class="pi pi-headphones" aria-hidden="true" />
-              <span class="sr-only">Audiobook available</span>
+              <span class="sr-only">{{ t('library.audiobook') }}</span>
             </span>
           </div>
 
@@ -117,7 +119,7 @@
           >
             {{ book.title }}
           </h3>
-          <p class="text-body" :class="hasCover(book) ? '' : 'mt-3.5'" dir="auto">{{ book.author || 'Unknown' }}</p>
+          <p class="text-body" :class="hasCover(book) ? '' : 'mt-3.5'" dir="auto">{{ book.author || t('library.unknownAuthor') }}</p>
           <p v-if="metaLine(book)" class="text-[15px] text-quiet">{{ metaLine(book) }}</p>
         </RouterLink>
       </div>
@@ -127,6 +129,7 @@
 
 <script setup>
 import { ref, onMounted, onServerPrefetch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { libraryApi } from '@/api/library'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
@@ -137,6 +140,7 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 
+const { t }          = useI18n()
 const ssr            = useSsrDataStore()
 const books          = ref(ssr.get('library:books') ?? [])
 
@@ -162,12 +166,18 @@ useSeo(() => {
       : undefined,
   }
 })
-const categories     = ref([])
+const categories     = ref(ssr.get('library:categories') ?? [])
 const loading        = ref(ssr.get('library:books') == null)
 const error          = ref('')
 
-// Prerender the default (unfiltered) book grid into the static HTML.
+// Prerender the default (unfiltered) book grid and its subjects into the static HTML.
 onServerPrefetch(async () => {
+  try {
+    categories.value = await libraryApi.getCategories()
+    ssr.set('library:categories', categories.value)
+  } catch {
+    /* the client loads them */
+  }
   try {
     books.value = await libraryApi.getBooks()
     ssr.set('library:books', books.value)
@@ -195,8 +205,8 @@ function hasCover(book) {
 
 function metaLine(book) {
   const parts = []
-  if (book.page_count) parts.push(`${book.page_count} pages`)
-  if (book.volume_count > 1) parts.push(`${book.volume_count} volumes`)
+  if (book.page_count) parts.push(t('library.pages', { n: book.page_count }))
+  if (book.volume_count > 1) parts.push(t('library.volumes', { n: book.volume_count }))
   if (book.language && book.language !== 'en') parts.push(book.language.toUpperCase())
   return parts.join(' · ')
 }
@@ -216,7 +226,7 @@ async function fetchBooks() {
     if (langFilter.value)     params.language  = langFilter.value
     books.value = await libraryApi.getBooks(params)
   } catch {
-    error.value = 'Failed to load books. Please try again.'
+    error.value = t('library.loadError')
   } finally {
     loading.value = false
   }
@@ -230,8 +240,7 @@ function resetFilters() {
 }
 
 onMounted(async () => {
-  // Books are prerendered/hydrated; only fetch if we have none (avoids the
-  // skeleton flash). Categories (filter chips) aren't prerendered — load them.
+  // Prerendered books and subjects are already on screen; fetch the books only if there are none.
   if (!books.value.length) fetchBooks()
   try {
     categories.value = await libraryApi.getCategories()

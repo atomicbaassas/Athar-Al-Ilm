@@ -27,6 +27,7 @@
       </template>
       <RouterLink
         v-else
+        data-guest
         :to="{ name: 'login', query: { redirect: $route.fullPath } }"
         class="athar-btn-main"
       >
@@ -34,6 +35,7 @@
       </RouterLink>
     </template>
   </PageHeader>
+  <PageHeader v-else-if="loading" />
 
   <PageShell width="list">
     <AtharLoader v-if="loading" :label="t('track.opening')" />
@@ -48,7 +50,7 @@
         <p v-if="enrollError" role="alert" class="text-danger">{{ enrollError }}</p>
 
         <!-- Track progress (logged-in learners): one bar and one "n of N" line; text only at zero -->
-        <div v-if="auth.isLoggedIn && trackTotal > 0" class="max-w-2xl">
+        <div v-if="auth.isLoggedIn && (trackTotal > 0 || !trackProgressData)" class="max-w-2xl">
           <ProgressBar
             v-if="trackCompleted > 0"
             class="mb-2"
@@ -56,7 +58,7 @@
             :value="trackPercent"
             :label="t('curriculum.progressLabel')"
           />
-          <p class="tabular-nums">{{ trackProgressLabel }}</p>
+          <p class="tabular-nums">{{ trackTotal ? trackProgressLabel : '\u00a0' }}</p>
         </div>
 
         <ResumeCard />

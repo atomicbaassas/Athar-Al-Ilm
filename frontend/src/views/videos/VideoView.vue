@@ -19,6 +19,7 @@
       </a>
     </template>
   </PageHeader>
+  <PageHeader v-else-if="loading" />
   <PageShell width="detail">
 
     <AtharLoader v-if="loading" label="Loading video" />

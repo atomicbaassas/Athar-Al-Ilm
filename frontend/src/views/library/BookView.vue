@@ -1,9 +1,10 @@
 <template>
   <!-- Pattern: Detail / Record -->
-  <PageHeader v-if="!loading && !error && book" :title="book.title" :description="book.author || 'Unknown Author'" />
+  <PageHeader v-if="!loading && !error && book" :title="book.title" :description="book.author || t('library.unknownAuthor')" />
+  <PageHeader v-else-if="loading" />
   <PageShell width="detail">
 
-    <AtharLoader v-if="loading" label="Loading book" />
+    <AtharLoader v-if="loading" :label="t('library.opening')" />
 
     <!-- ── Error ─────────────────────────────────────────────────────── -->
     <div
@@ -36,7 +37,7 @@
 
             <!-- Volume selector (multi-volume books) -->
             <div v-if="isMultiVolume" class="mb-4">
-              <p class="mb-2 font-medium text-heading">{{ volumes.length }} Volumes</p>
+              <p class="mb-2 font-medium text-heading">{{ t('library.volumes', { n: volumes.length }) }}</p>
               <div class="space-y-2 max-h-72 overflow-y-auto">
                 <button
                   v-for="(vol, i) in volumes"
@@ -54,9 +55,9 @@
                   </span>
                   <span class="min-w-0 flex-1">
                     <span class="block truncate font-medium">
-                      {{ vol.title || `Volume ${vol.number}` }}
+                      {{ vol.title || t('library.volume', { n: vol.number }) }}
                     </span>
-                    <span v-if="vol.page_count" class="block text-sm">{{ vol.page_count }} pages</span>
+                    <span v-if="vol.page_count" class="block text-sm">{{ t('library.pages', { n: vol.page_count }) }}</span>
                   </span>
                 </button>
               </div>
@@ -70,7 +71,7 @@
                  rel="noopener noreferrer"
                  class="athar-btn-main w-full"
               >
-                {{ isMultiVolume ? `Download Vol ${currentVolume?.number}` : 'Download PDF' }}
+                {{ isMultiVolume ? t('library.downloadVolume', { n: currentVolume?.number }) : t('library.download') }}
               </a>
               <a v-if="currentPdfUrl"
                  :href="currentPdfUrl"
@@ -78,14 +79,14 @@
                  rel="noopener noreferrer"
                  class="athar-btn-secondary w-full"
               >
-                Open in new tab
+                {{ t('library.newTab') }}
               </a>
             </div>
           </div>
 
           <!-- Description -->
           <div v-if="book.description" class="athar-card">
-            <h2 class="mb-3 text-[20px] font-medium text-heading">About this book</h2>
+            <h2 class="mb-3 text-[20px] font-medium text-heading">{{ t('library.about') }}</h2>
             <p class="leading-relaxed text-body"
                :class="descExpanded ? '' : 'line-clamp-4'">
               {{ book.description }}
@@ -94,7 +95,7 @@
                     type="button"
                     @click="descExpanded = !descExpanded"
                     class="inline-flex min-h-11 items-center font-medium text-heading hover:underline">
-              {{ descExpanded ? 'Show less' : 'Read more' }}
+              {{ descExpanded ? t('library.less') : t('library.more') }}
             </button>
           </div>
 
@@ -113,7 +114,7 @@
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight" aria-hidden="true">
                 <i class="pi pi-headphones" />
               </span>
-              <p class="font-medium text-white">Audiobook available</p>
+              <p class="font-medium text-white">{{ t('library.audiobook') }}</p>
             </div>
             <audio
               controls
@@ -121,7 +122,7 @@
               class="w-full"
               style="accent-color:rgb(var(--highlight));"
             >
-              Your browser does not support the audio element.
+              {{ t('library.noAudio') }}
             </audio>
           </div>
 
@@ -129,7 +130,7 @@
           <div v-if="currentPdfUrl" class="athar-card p-0 overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-divider">
               <span class="truncate font-medium text-heading">
-                {{ isMultiVolume ? (currentVolume?.title || `Volume ${currentVolume?.number}`) : 'PDF Preview' }}
+                {{ isMultiVolume ? (currentVolume?.title || t('library.volume', { n: currentVolume?.number })) : t('library.preview') }}
               </span>
             </div>
 
@@ -141,22 +142,22 @@
               class="hidden sm:block w-full bg-panel"
               style="height:80vh;"
               frameborder="0"
-              title="PDF Preview"
+              :title="t('library.preview')"
             ></iframe>
 
             <!-- Mobile: open-in-browser button instead of iframe -->
             <div class="sm:hidden py-12 text-center px-6">
-              <p class="mb-4 text-body">PDF preview works best on desktop.<br>Tap below to open on your phone.</p>
+              <p class="mb-4 text-body">{{ t('library.phoneHint') }}</p>
               <a :href="currentPdfUrl" target="_blank" rel="noopener noreferrer"
                  class="athar-btn-secondary">
-                Open PDF
+                {{ t('library.openPdf') }}
               </a>
             </div>
           </div>
 
           <!-- No PDF state -->
           <div v-else class="athar-card py-12 text-center">
-            <p class="text-body">No PDF available for this book yet.</p>
+            <p class="text-body">{{ t('library.noPdf') }}</p>
           </div>
 
         </div>
@@ -169,6 +170,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onServerPrefetch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { libraryApi } from '@/api/library'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
@@ -180,6 +182,7 @@ import AtharLoader from '@/components/common/AtharLoader.vue'
 const route = useRoute()
 const router = useRouter()
 const ssr = useSsrDataStore()
+const { t } = useI18n()
 
 const ssrKey = `book:${route.params.slug}`
 const book        = ref(ssr.get(ssrKey))
@@ -204,8 +207,8 @@ const displayPageCount = computed(() => currentVolume.value?.page_count || book.
 const displaySizeMb    = computed(() => currentVolume.value?.file_size_mb || book.value?.file_size_mb || 0)
 const infoLine = computed(() => {
   const parts = []
-  if (displayPageCount.value) parts.push(`${displayPageCount.value} pages`)
-  if (displaySizeMb.value) parts.push(`${displaySizeMb.value.toFixed(1)} MB`)
+  if (displayPageCount.value) parts.push(t('library.pages', { n: displayPageCount.value }))
+  if (displaySizeMb.value) parts.push(t('library.megabytes', { n: displaySizeMb.value.toFixed(1) }))
   if (book.value?.language) parts.push(book.value.language.toUpperCase())
   return parts.join(' · ')
 })
@@ -267,7 +270,7 @@ onMounted(async () => {
   try {
     book.value = await libraryApi.getBook(route.params.slug)
   } catch (e) {
-    error.value = e.response?.status === 404 ? 'Book not found.' : 'Failed to load book.'
+    error.value = e.response?.status === 404 ? t('library.notFound') : t('library.bookError')
   } finally {
     loading.value = false
   }

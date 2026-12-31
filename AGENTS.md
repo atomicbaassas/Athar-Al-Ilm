@@ -25,7 +25,7 @@ Islamic educational platform on a **Tadabbur MIT fork** (Vue + Django), branded 
 
 - Read `.ux-profile.md` before layout, copy, or interaction changes.
 - New page → name a `page-patterns` pattern before markup; finish with `ux-audit`.
-- Shared UI helpers: `EmptyState.vue`, `IconButton.vue` (PrimeVue `v-tooltip`), `useFieldErrors.js`.
+- Shared UI helpers: `EmptyState.vue`, `AtharLoader.vue`, `AppDialog.vue`, `useFieldErrors.js`.
 - Learner + admin strings: EN / AR / SW (`frontend/src/i18n/`) — EN/AR/SW key parity is tested.
 - **`docs/UI_RULES.md` is binding for layout:** navy `PageHeader` band beside `PageShell`, no back buttons or breadcrumbs, colour roles instead of hex or `dark:`, three pill buttons, 44px targets, `AppDialog`, `AtharLoader`, `BrandCover.vue` for generated covers.
 - Hadith page: Books open first. Wide screens (`lg`) = list panel + reader panel (Topics/Books sections inside the panel, no mode dropdown). Phones = list then its own screen driven by URL query (back gesture returns). One narration per screen with `HadithPager` (prev/next, arrow keys, swipe), `HadeethEnc no. …` header and `Also in` book citations (no chapter: sources lack it). Reference data: regenerate `frontend/src/views/hadith/topicBooks.json` with `node frontend/scripts/hadithBookIndex.mjs` (never hand-edit).

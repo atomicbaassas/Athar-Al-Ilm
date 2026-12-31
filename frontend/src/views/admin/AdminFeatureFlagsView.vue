@@ -3,10 +3,10 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader title="Feature Flags" description="Turn features on or off, or roll them out to selected users." />
 
-    <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-gray-100 rounded-2xl h-28" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-2xl h-28" />
     </div>
 
     <div v-else class="space-y-4">
@@ -16,34 +16,34 @@
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm font-semibold text-gray-900">{{ row.label }}</h2>
-              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">{{ row.owner_section }}</span>
-              <code class="text-xs text-gray-400">{{ row.key }}</code>
+              <h2 class="text-sm font-semibold text-heading">{{ row.label }}</h2>
+              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-panel text-quiet">{{ row.owner_section }}</span>
+              <code class="text-xs text-quiet">{{ row.key }}</code>
             </div>
-            <p class="text-xs text-gray-400 mt-1">{{ row.description }}</p>
+            <p class="text-xs text-quiet mt-1">{{ row.description }}</p>
           </div>
 
           <!-- Enabled toggle -->
-          <button type="button" @click="row.enabled = !row.enabled"
+          <button type="button" role="switch" :aria-checked="row.enabled" :aria-label="row.name || row.key" @click="row.enabled = !row.enabled"
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5"
-            :class="row.enabled ? 'bg-navy' : 'bg-gray-300'">
+            :class="row.enabled ? 'bg-navy' : 'bg-field'">
             <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
               :class="row.enabled ? 'translate-x-5' : 'translate-x-1.5'" />
           </button>
         </div>
 
         <!-- Audience -->
-        <div v-if="row.enabled" class="mt-4 pt-4 border-t border-gray-100">
-          <p class="text-xs font-medium text-gray-500 mb-2">Who can use it</p>
+        <div v-if="row.enabled" class="mt-4 pt-4 border-t border-divider">
+          <p class="text-xs font-medium text-quiet mb-2">Who can use it</p>
           <div class="flex gap-2">
             <button type="button" @click="row.audience = 'all'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+              :class="row.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
               All users
             </button>
             <button type="button" @click="row.audience = 'selected'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+              :class="row.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
               Selected users
             </button>
           </div>
@@ -52,40 +52,40 @@
           <div v-if="row.audience === 'selected'" class="mt-3">
             <div v-if="row.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
               <span v-for="uid in row.allowed_user_ids" :key="uid"
-                class="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 rounded-full ps-2.5 pe-1 py-1">
+                class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-2.5 pe-1 py-1">
                 {{ userLabel(uid) }}
-                <button @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
+                <button aria-label="Remove user" @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
               </span>
             </div>
             <div class="relative">
-              <input v-model="search[row.key]" @input="onSearch(row.key)" type="text"
+              <input aria-label="Search users" v-model="search[row.key]" @input="onSearch(row.key)" type="text"
                 placeholder="Search users by email or name…"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="w-full border border-divider rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               <div v-if="results[row.key]?.length"
-                class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
-                  class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center justify-between gap-2"
+                  class="w-full text-left px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                   :class="row.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">
                   <span class="truncate">
-                    <span class="text-gray-800">{{ u.full_name || u.username }}</span>
-                    <span class="text-gray-400 ms-1.5">{{ u.email }}</span>
+                    <span class="text-heading">{{ u.full_name || u.username }}</span>
+                    <span class="text-quiet ms-1.5">{{ u.email }}</span>
                   </span>
-                  <span v-if="row.allowed_user_ids.includes(u.id)" class="text-xs text-emerald-600">added</span>
+                  <span v-if="row.allowed_user_ids.includes(u.id)" class="text-xs text-heading">added</span>
                 </button>
               </div>
             </div>
-            <p class="text-xs text-gray-400 mt-1.5">Only these users will see the feature while it's in pre-testing.</p>
+            <p class="text-xs text-quiet mt-1.5">Only these users will see the feature while it's in pre-testing.</p>
           </div>
         </div>
 
         <!-- Save -->
         <div class="mt-4 flex items-center justify-end gap-3">
-          <span v-if="savedKey === row.key" class="text-xs text-emerald-600 font-medium">Saved ✓</span>
+          <span v-if="savedKey === row.key" class="text-xs text-heading font-medium">Saved ✓</span>
           <button :disabled="!isDirty(row) || savingKey === row.key" @click="saveFlag(row)"
             class="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-            :class="isDirty(row) ? 'bg-navy hover:bg-navy/90 text-white' : 'bg-gray-100 text-gray-400 cursor-default'">
+            :class="isDirty(row) ? 'bg-navy hover:bg-navy/90 text-white' : 'bg-panel text-quiet cursor-default'">
             {{ savingKey === row.key ? 'Saving…' : 'Save' }}
           </button>
         </div>

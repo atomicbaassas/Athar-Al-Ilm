@@ -37,8 +37,8 @@
         <LanguageSelect />
         <RouterLink v-if="auth.isLoggedIn" to="/dashboard" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.myDashboard') }}</RouterLink>
         <template v-else>
-          <RouterLink id="login-btn" to="/login" class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover">{{ t('nav.login') }}</RouterLink>
-          <RouterLink id="get-started-btn" to="/register" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.getStarted') }}</RouterLink>
+          <RouterLink id="login-btn" data-guest to="/login" class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover">{{ t('nav.login') }}</RouterLink>
+          <RouterLink id="get-started-btn" data-guest to="/register" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.getStarted') }}</RouterLink>
         </template>
       </div>
     </div>

@@ -1,8 +1,8 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="flex min-h-screen items-center justify-center px-5 py-12">
-    <div class="w-full max-w-md text-center">
-      <div class="athar-card p-8">
+  <div class="flex min-h-[calc(100vh-80px)] items-start justify-center px-5 py-12">
+    <div class="w-full max-w-[460px] text-center">
+      <div class="athar-card !rounded-[20px] !p-8">
         <AtharLoader v-if="state === 'pending'" :label="t('auth.verifyEmail.verifying')" />
 
         <template v-else-if="state === 'success'">

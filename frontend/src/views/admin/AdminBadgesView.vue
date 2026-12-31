@@ -13,10 +13,10 @@
         </template>
       </AdminPageHeader>
 
-      <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+      <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
       <div v-if="loading" class="space-y-2 animate-pulse">
-        <div v-for="n in 4" :key="n" class="bg-gray-100 rounded-xl h-16" />
+        <div v-for="n in 4" :key="n" class="bg-panel rounded-xl h-16" />
       </div>
 
       <EmptyState
@@ -33,17 +33,17 @@
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button v-for="b in items" :key="b.id" @click="startEdit(b)"
-          class="text-start bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-navy/40 transition-colors flex items-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+          class="text-start bg-white border border-divider rounded-2xl p-4 shadow-sm hover:border-navy/40 transition-colors flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-panel flex items-center justify-center overflow-hidden shrink-0">
             <img v-if="b.icon_url" :src="b.icon_url" class="w-full h-full object-cover" />
-            <svg v-else class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+            <svg v-else class="w-6 h-6 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <p class="font-semibold text-gray-800 truncate">{{ b.name }}</p>
-              <span v-if="!b.is_active" class="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500">Off</span>
+              <p class="font-semibold text-heading truncate">{{ b.name }}</p>
+              <span v-if="!b.is_active" class="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-panel text-quiet">Off</span>
             </div>
-            <p class="text-xs text-gray-400 mt-0.5">{{ criteriaLabel(b) }} · {{ b.awarded_count }} earned</p>
+            <p class="text-xs text-quiet mt-0.5">{{ criteriaLabel(b) }} · {{ b.awarded_count }} earned</p>
           </div>
         </button>
       </div>
@@ -53,9 +53,9 @@
     <template v-else>
       <AdminPageHeader :title="form.id ? 'Edit badge' : 'New badge'">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-emerald-600">Saved ✓</span>
-          <span v-if="formError" class="text-sm text-red-600">{{ formError }}</span>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors" @click="editing = null">Cancel</button>
+          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
             {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
           </button>
@@ -67,19 +67,19 @@
         <div class="lg:col-span-2 space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text" placeholder="e.g. First Steps"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="badges-name" class="block text-sm font-medium text-body mb-1.5">Name <span class="text-danger">*</span></label>
+              <input id="badges-name" v-model="form.name" type="text" placeholder="e.g. First Steps"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
-              <textarea v-model="form.description" rows="2" placeholder="What this badge celebrates."
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11" />
+              <label for="badges-description" class="block text-sm font-medium text-body mb-1.5">Description</label>
+              <textarea id="badges-description" v-model="form.description" rows="2" placeholder="What this badge celebrates."
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Reward text</label>
-              <input v-model="form.reward" type="text" placeholder="e.g. You earned a gold star!"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="badges-reward" class="block text-sm font-medium text-body mb-1.5">Reward text</label>
+              <input id="badges-reward" v-model="form.reward" type="text" placeholder="e.g. You earned a gold star!"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
           </div>
         </div>
@@ -89,11 +89,11 @@
           <div class="athar-card space-y-3">
             <!-- Icon -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Icon</label>
+              <label class="block text-sm font-medium text-body mb-1.5">Icon</label>
               <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                <div class="w-14 h-14 rounded-full bg-panel flex items-center justify-center overflow-hidden shrink-0">
                   <img v-if="form.icon_url" :src="form.icon_url" class="w-full h-full object-cover" />
-                  <svg v-else class="w-7 h-7 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+                  <svg v-else class="w-7 h-7 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
                 </div>
                 <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
                   {{ uploading ? 'Uploading…' : 'Upload image' }}
@@ -105,12 +105,12 @@
             <!-- Active -->
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-700">Active</p>
-                <p class="text-xs text-gray-400 mt-0.5">Eligible to be awarded.</p>
+                <p class="text-sm font-medium text-body">Active</p>
+                <p class="text-xs text-quiet mt-0.5">Eligible to be awarded.</p>
               </div>
-              <button type="button" @click="form.is_active = !form.is_active"
+              <button type="button" role="switch" :aria-checked="form.is_active" aria-label="Active" @click="form.is_active = !form.is_active"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                :class="form.is_active ? 'bg-navy' : 'bg-gray-300'">
+                :class="form.is_active ? 'bg-navy' : 'bg-field'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
                   :class="form.is_active ? 'translate-x-5' : 'translate-x-1.5'" />
               </button>
@@ -118,9 +118,9 @@
 
             <!-- Criteria -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Awarded when</label>
-              <select v-model="form.criteria_type"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
+              <label for="badges-criteria-type" class="block text-sm font-medium text-body mb-1.5">Awarded when</label>
+              <select id="badges-criteria-type" v-model="form.criteria_type"
+                class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
                 <option value="manual">Granted manually</option>
                 <option value="track_complete">A track is completed</option>
                 <option value="lessons_count">N lessons completed</option>
@@ -129,40 +129,40 @@
             </div>
 
             <div v-if="form.criteria_type === 'track_complete'">
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Track slug</label>
-              <input v-model="form.criteria_value" type="text" placeholder="e.g. seerah-foundations"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <label for="badges-criteria-value" class="block text-sm font-medium text-body mb-1.5">Track slug</label>
+              <input id="badges-criteria-value" v-model="form.criteria_value" type="text" placeholder="e.g. seerah-foundations"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div v-else-if="form.criteria_type === 'lessons_count' || form.criteria_type === 'streak'">
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">
+              <label for="badges-criteria-value-2" class="block text-sm font-medium text-body mb-1.5">
                 {{ form.criteria_type === 'streak' ? 'Streak days' : 'Lessons' }}
               </label>
-              <input v-model="form.criteria_value" type="number" min="1"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              <input id="badges-criteria-value-2" v-model="form.criteria_value" type="number" min="1"
+                class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
 
-            <div v-if="form.id" class="pt-3 border-t border-gray-100 text-xs text-gray-400">
-              <p>Earned by: <span class="text-gray-700 font-semibold">{{ form.awarded_count }}</span> learners</p>
+            <div v-if="form.id" class="pt-3 border-t border-divider text-xs text-quiet">
+              <p>Earned by: <span class="text-body font-semibold">{{ form.awarded_count }}</span> learners</p>
             </div>
 
             <button v-if="form.id" @click="deleteTarget = { id: form.id, name: form.name }"
-              class="w-full text-sm text-red-500 hover:text-red-600 border border-red-200 hover:bg-red-50 rounded-xl py-2 transition-colors min-h-11">
+              class="w-full text-sm text-danger border border-danger/40 hover:bg-danger-bg rounded-xl py-2 transition-colors min-h-11">
               Delete badge
             </button>
           </div>
 
           <!-- Grant to a learner -->
           <div v-if="form.id" class="athar-card space-y-3">
-            <p class="text-sm font-medium text-gray-700">Grant to a learner</p>
-            <input v-model="grantQuery" type="text" placeholder="Search by name, email or username…"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-            <p v-if="grantMessage" class="text-xs text-emerald-600">{{ grantMessage }}</p>
+            <p class="text-sm font-medium text-body">Grant to a learner</p>
+            <input aria-label="Search users" v-model="grantQuery" type="text" placeholder="Search by name, email or username…"
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+            <p v-if="grantMessage" class="text-xs text-heading">{{ grantMessage }}</p>
             <div v-if="grantQuery.trim()" class="max-h-48 overflow-y-auto space-y-1">
-              <p v-if="grantResults.length === 0" class="text-xs text-gray-400 py-2">No matching users.</p>
-              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50">
+              <p v-if="grantResults.length === 0" class="text-xs text-quiet py-2">No matching users.</p>
+              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-page">
                 <div class="min-w-0">
-                  <p class="text-xs font-medium text-gray-800 truncate">{{ u.full_name || u.username }}</p>
-                  <p class="text-xs text-gray-400 truncate">{{ u.email }}</p>
+                  <p class="text-xs font-medium text-heading truncate">{{ u.full_name || u.username }}</p>
+                  <p class="text-xs text-quiet truncate">{{ u.email }}</p>
                 </div>
                 <button @click="grant(u)" :disabled="granting === u.id"
                   class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-navy/10 text-navy hover:bg-navy/20 disabled:opacity-60 transition-colors">
@@ -178,11 +178,11 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-gray-900 mb-1">Delete badge?</h3>
-        <p class="text-sm text-gray-500 mb-5"><strong>{{ deleteTarget.name }}</strong> will be removed, along with every learner's award of it.</p>
+        <h3 class="font-semibold text-heading mb-1">Delete badge?</h3>
+        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.name }}</strong> will be removed, along with every learner's award of it.</p>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
-          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ deleting ? 'Deleting…' : 'Delete' }}
           </button>
         </div>

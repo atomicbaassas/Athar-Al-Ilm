@@ -1,18 +1,18 @@
 <template>
-  <div class="admin-area flex h-[100dvh] overflow-hidden bg-gray-50">
+  <div class="admin-area flex h-[100dvh] overflow-hidden bg-page">
 
     <!-- Mobile top bar -->
-    <div class="fixed top-0 left-0 right-0 z-30 flex items-center h-14 px-4 bg-[#0c0c0e] md:hidden">
+    <div class="fixed top-0 left-0 right-0 z-30 flex items-center h-14 px-4 bg-side-menu md:hidden">
       <button v-tooltip.top="'Open admin menu'"
         @click="sidebarOpen = true"
         aria-label="Open admin menu"
-        class="min-h-11 min-w-11 w-11 h-11 -ml-2 inline-flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+        class="min-h-11 min-w-11 w-11 h-11 -ml-2 inline-flex items-center justify-center rounded-lg text-on-band hover:text-white hover:bg-white/10 transition-colors"
       >
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 12h18M3 6h18M3 18h18"/>
         </svg>
       </button>
-      <RouterLink to="/admin" class="ms-3 py-3 text-white font-semibold text-sm tracking-wide">أثر العلم <span class="text-white/40 font-normal">Admin</span></RouterLink>
+      <RouterLink to="/admin" class="ms-3 py-3 text-white font-semibold text-sm tracking-wide">أثر العلم <span class="text-on-band font-normal">Admin</span></RouterLink>
     </div>
 
     <!-- Mobile backdrop -->
@@ -24,14 +24,14 @@
     <Transition name="slide">
       <aside
         v-show="sidebarOpen || !isMobile"
-        class="fixed md:static z-50 flex flex-col h-full w-60 shrink-0 bg-[#0c0c0e]"
+        class="fixed md:static z-50 flex flex-col h-full w-60 shrink-0 bg-side-menu"
         :class="{ 'hidden md:flex': !sidebarOpen && isMobile }"
       >
         <!-- Logo -->
-        <div class="flex items-center h-16 px-5 border-b border-white/5 shrink-0">
+        <div class="flex items-center h-16 px-5 border-b border-white/15 shrink-0">
           <RouterLink to="/admin" class="flex items-center gap-2" @click="sidebarOpen = false">
             <span class="text-white font-semibold text-lg tracking-tight">أثر العلم</span>
-            <span class="text-white/30 text-sm font-normal">Admin</span>
+            <span class="text-on-band text-sm font-normal">Admin</span>
           </RouterLink>
         </div>
 
@@ -41,7 +41,7 @@
           <RouterLink
             to="/admin"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('overview') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('overview') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -55,7 +55,7 @@
             v-if="auth.can('curriculum')"
             :to="{ name: 'admin-curriculum' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('curriculum') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('curriculum') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -69,7 +69,7 @@
             v-if="auth.can('curriculum')"
             :to="{ name: 'admin-categories' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('categories') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('categories') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +83,7 @@
             v-if="auth.can('library')"
             :to="{ name: 'admin-library' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('library') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('library') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -97,7 +97,7 @@
             v-if="auth.can('users')"
             :to="{ name: 'admin-users' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('users') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('users') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -111,7 +111,7 @@
             v-if="auth.can('registrations')"
             :to="{ name: 'admin-registrations' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('registrations') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('registrations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -125,7 +125,7 @@
             v-if="auth.can('analytics')"
             :to="{ name: 'admin-analytics' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('analytics') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('analytics') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -139,7 +139,7 @@
             v-if="auth.can('translations')"
             :to="{ name: 'admin-translations' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('translations') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('translations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -153,7 +153,7 @@
             v-if="auth.can('announcements')"
             :to="{ name: 'admin-announcements' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('announcements') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('announcements') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -167,7 +167,7 @@
             v-if="auth.can('feedback')"
             :to="{ name: 'admin-feedback' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('feedback') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('feedback') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -181,7 +181,7 @@
             v-if="auth.can('badges')"
             :to="{ name: 'admin-badges' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('badges') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('badges') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -195,7 +195,7 @@
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-campaigns' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('email-campaigns') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('email-campaigns') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -207,7 +207,7 @@
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-templates' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('email-templates') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('email-templates') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -219,7 +219,7 @@
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-settings' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('email-settings') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('email-settings') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -233,7 +233,7 @@
             v-if="auth.can('automations') && features.isEnabled('email_automation')"
             :to="{ name: 'admin-automations' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('automations') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('automations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -247,7 +247,7 @@
             v-if="auth.can('features')"
             :to="{ name: 'admin-features' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('features') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('features') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -261,7 +261,7 @@
             v-if="auth.can('roles')"
             :to="{ name: 'admin-roles' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('roles') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('roles') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -275,7 +275,7 @@
             v-if="auth.user?.role === 'admin'"
             :to="{ name: 'admin-integrations' }"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
-            :class="isActive('integrations') ? 'bg-navy text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/5'"
+            :class="isActive('integrations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -286,23 +286,23 @@
         </nav>
 
         <!-- Divider -->
-        <div class="mx-3 border-t border-white/5" />
+        <div class="mx-3 border-t border-white/15" />
 
         <!-- Bottom -->
         <div class="p-4 space-y-3 shrink-0">
-          <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-xs text-white/30 hover:text-white/60 transition-colors">
+          <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-xs text-on-band hover:text-white transition-colors">
             Visit site
           </RouterLink>
           <div v-if="auth.user" class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-full bg-navy/30 flex items-center justify-center text-navy text-xs font-semibold shrink-0">
+            <div class="w-7 h-7 rounded-full bg-highlight flex items-center justify-center text-on-highlight text-xs font-semibold shrink-0">
               {{ auth.user.full_name?.charAt(0)?.toUpperCase() || auth.user.email?.charAt(0)?.toUpperCase() }}
             </div>
             <div class="min-w-0">
-              <p class="text-white/50 text-xs truncate">{{ auth.user.email }}</p>
-              <p class="text-white/25 text-xs capitalize">{{ auth.user.role }}</p>
+              <p class="text-on-band text-xs truncate">{{ auth.user.email }}</p>
+              <p class="text-on-band text-xs capitalize">{{ auth.user.role }}</p>
             </div>
           </div>
-          <button @click="handleLogout" class="flex min-h-11 items-center gap-2 text-xs text-white/25 hover:text-red-400 transition-colors w-full">
+          <button @click="handleLogout" class="flex min-h-11 items-center gap-2 text-xs text-on-band hover:text-white transition-colors w-full">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
@@ -313,7 +313,7 @@
     </Transition>
 
     <!-- Main content -->
-    <main class="flex-1 overflow-y-auto bg-gray-50 pt-14 md:pt-0">
+    <main class="flex-1 overflow-y-auto bg-page pt-14 md:pt-0">
       <RouterView />
     </main>
 
