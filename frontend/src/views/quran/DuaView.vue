@@ -1,36 +1,32 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageShell width="reading" class="overflow-x-hidden">
-    <PageHeader :title="t('quran.dua.title')" :description="t('quran.dua.subtitle')" />
+  <PageHeader :title="t('quran.dua.title')" :description="t('quran.dua.subtitle')" />
+  <PageShell width="reading" class="overflow-x-clip">
 
     <div class="space-y-8">
       <!-- Hisn Al-Muslim (IslamHouse) — primary full collection -->
       <a
         :href="hisnHref"
-        class="athar-card block transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        class="athar-card block no-underline transition-colors hover:border-field"
       >
-        <p class="text-xs font-semibold uppercase tracking-wider text-heading mb-2">
+        <p class="mb-2 text-[15px] font-medium text-body">
           {{ t('quran.dua.hisnBadge') }}
         </p>
-        <h2 class="text-lg font-semibold text-heading">{{ t('quran.dua.hisnTitle') }}</h2>
-        <p class="mt-1 text-sm text-body">{{ t('quran.dua.hisnAuthor') }}</p>
-        <p class="mt-3 text-sm text-body leading-relaxed">{{ t('quran.dua.hisnDesc') }}</p>
-        <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-heading">
+        <h2 class="text-[22px] font-medium text-heading">{{ t('quran.dua.hisnTitle') }}</h2>
+        <p class="mt-1 text-[15px] text-body">{{ t('quran.dua.hisnAuthor') }}</p>
+        <p class="mt-3">{{ t('quran.dua.hisnDesc') }}</p>
+        <span class="mt-3 inline-flex items-center gap-2 font-medium text-heading underline underline-offset-4">
           {{ t('quran.dua.openHisn') }}
-          <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <i class="pi pi-arrow-right text-sm rtl:rotate-180" aria-hidden="true" />
         </span>
       </a>
 
       <section>
-        <h2 class="text-lg font-semibold text-heading mb-1">{{ t('quran.dua.fromQuran') }}</h2>
-        <p class="text-xs text-body mb-3">{{ t('quran.dua.fromQuranNote') }}</p>
+        <h2 class="mb-1 text-[22px] font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
+        <p class="mb-3 text-[15px]">{{ t('quran.dua.fromQuranNote') }}</p>
 
-        <div v-if="loading" class="space-y-4">
-          <div v-for="n in 4" :key="n" class="h-28 rounded-2xl bg-panel animate-pulse" />
-        </div>
-        <div v-else-if="error" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
+        <AtharLoader v-if="loading" :label="t('quran.dua.loading')" />
+        <div v-else-if="error" class="rounded-lg bg-danger-bg px-4 py-3 text-danger">
           {{ error }}
         </div>
         <ul v-else class="space-y-4">
@@ -41,16 +37,16 @@
         >
           <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-heading mb-1">
+              <p class="mb-1 text-[15px] font-medium text-body">
                 {{ t(`quran.dua.cat.${item.category}`) }}
               </p>
-              <h3 class="text-base font-semibold text-heading">
+              <h3 class="text-lg font-medium text-heading">
                 {{ locale === 'ar' ? item.titleAr : item.titleEn }}
               </h3>
             </div>
             <RouterLink
               :to="{ name: 'quran', query: { surah: item.chapter, ayah: item.verse } }"
-              class="text-xs font-semibold text-heading hover:underline shrink-0 min-h-11 inline-flex items-center"
+              class="inline-flex min-h-11 shrink-0 items-center text-base font-medium text-heading underline underline-offset-4"
             >
               {{ t('quran.dua.openInReader') }}
             </RouterLink>
@@ -58,7 +54,7 @@
           <p
             v-if="item.missing"
             role="alert"
-            class="text-sm text-danger bg-danger-bg border border-danger/40 rounded-xl px-3 py-2"
+            class="rounded-lg bg-danger-bg px-3 py-2 text-danger"
           >
             {{ t('quran.dua.verseMissing') }}
           </p>
@@ -66,15 +62,15 @@
             <p
               v-for="(line, i) in item.lines"
               :key="i"
-              class="font-arabic text-xl sm:text-2xl leading-[1.9] text-heading text-start"
+              class="font-arabic text-[clamp(28px,3vw,36px)] leading-loose text-heading text-start"
             >
               {{ line.arabic }}
-              <span class="text-heading text-sm font-sans ms-2" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
+              <span class="ms-2 font-sans text-[15px] text-body" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
             </p>
           </div>
           <p
             v-if="item.lines[0]?.translation"
-            class="mt-4 text-sm text-body leading-relaxed"
+            class="mt-4 text-[18px]"
             dir="ltr"
             lang="en"
           >
@@ -94,6 +90,7 @@ import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import { RouterLink } from 'vue-router'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import { quranApi, QURAN_EDITIONS } from '@/api/quran'
 import duaCatalog from '@/data/quran-duas.json'
 

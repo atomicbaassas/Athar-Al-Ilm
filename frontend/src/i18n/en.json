@@ -104,8 +104,10 @@
     "optionsLess": "Hide options",
     "translation": "Translation",
     "arabicOnly": "Arabic only",
+    "loadingSurah": "Opening {name}",
+    "loadingSurahs": "Loading surahs…",
     "surahs": "Surahs",
-    "ayahs": "ayahs",
+    "ayahs": "ayat",
     "juz": "Juz",
     "juzN": "Juz {n}",
     "page": "Page",
@@ -133,6 +135,7 @@
     "prevAyah": "Previous ayah",
     "nextAyah": "Next ayah",
     "dua": {
+      "loading": "Loading du'a…",
       "nav": "Du'a",
       "eyebrow": "Du'a & Adhkar",
       "title": "Du'a from the Quran",
@@ -159,6 +162,7 @@
       "read": "Reading",
       "learn": "Learning",
       "listen": "Listening",
+      "memorise": "Memorising",
       "practice": "Practice",
       "readHint": "Arabic mushaf with translation — quiet study.",
       "learnHint": "Translation, tafsir, and word-synced recitation together.",
@@ -212,7 +216,8 @@
     },
     "tafsir": {
       "label": "Tafsir",
-      "show": "Show Al-Sa'di",
+      "hide": "Hide tafsir",
+      "show": "Read tafsir",
       "loading": "Loading tafsir…",
       "error": "Could not load tafsir."
     },

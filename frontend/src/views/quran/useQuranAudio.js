@@ -63,10 +63,6 @@ export function useQuranPlayback(q) {
 export function useQuranAudio(q) {
   const { t, locale, modes, experience, reciterId, audioEl, playingVerse, activeWordIndex, isPlaying, queueMode, audioError, timingError, chapterTiming, usingChapterAudio, tafsirMap, tafsirLoadingKey, tafsirName, activeReciter, selectedChapter, activeSurah, ayahs, syncShareQuery, practicePhase, practiceError, practiceWrongWords, practiceHeardWords, practiceSpokenWord, practiceSpeaking, spanPauseAtMs, practiceBlocksNav, canAdvancePractice, canRecordPractice, practiceStatusText, clearPracticeTimers, onPracticeListenFinished, replayCurrentForPractice, togglePracticeRecord, stopPracticeLevelMeter, stopPracticeSpeechRec } = q
 
-  function onTafsirToggle(verse, event) {
-    if (event.target.open) loadTafsir(verse)
-  }
-
   const playbackSpeed = ref(loadSavedSpeed())
 
   const progressPct = ref(0)
@@ -126,7 +122,7 @@ export function useQuranAudio(q) {
 
   const stickyTitle = computed(() => {
     if (!activeSurah.value) return t('quran.pickSurah')
-    const name = activeSurah.value.englishname || activeSurah.value.name
+    const name = activeSurah.value.name || activeSurah.value.englishname
     if (playingVerse.value) {
       const wordBit = activeWordIndex.value ? ` · w${activeWordIndex.value}` : ''
       return `${name} · ${selectedChapter.value}:${playingVerse.value}${wordBit}`
@@ -572,7 +568,6 @@ export function useQuranAudio(q) {
     abLoop,
     tafsirText,
     tafsirIsLoading,
-    onTafsirToggle,
     liveStatus,
     dockPrimaryIsMic,
     dockPrimaryLabel,

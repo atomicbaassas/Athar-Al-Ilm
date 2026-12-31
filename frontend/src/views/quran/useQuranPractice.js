@@ -79,20 +79,6 @@ export function useQuranPractice(q) {
     && ['awaiting_repeat', 'clear', 'recording'].includes(practicePhase.value)
   ))
 
-  const practicePanelClass = computed(() => {
-    if (practicePhase.value === 'recording') {
-      return practiceSpeaking.value
-        ? 'bg-danger-bg practice-panel--live'
-        : 'bg-danger-bg'
-    }
-    if (practicePhase.value === 'clear') return 'bg-panel'
-    if (practicePhase.value === 'correcting' || practiceWrongWords.value.length) {
-      return 'bg-warn-bg'
-    }
-    if (practicePhase.value === 'checking') return 'bg-panel'
-    return 'bg-panel'
-  })
-
   const practiceStatusText = computed(() => {
     if (practiceError.value && (practicePhase.value === 'awaiting_repeat' || practicePhase.value === 'idle')) {
       return t('quran.practice.status.retry')
@@ -120,7 +106,7 @@ export function useQuranPractice(q) {
   function wordClass(verse, wordIndex) {
     if (experience.value === 'practice' && playingVerse.value === verse) {
       if (practiceWrongWords.value.includes(wordIndex)) {
-        return 'quran-word--wrong bg-highlight text-warn'
+        return 'quran-word--wrong bg-danger-bg text-danger'
       }
       if (practicePhase.value === 'recording' || practicePhase.value === 'checking') {
         if (practiceSpokenWord.value === wordIndex) {
@@ -135,7 +121,7 @@ export function useQuranPractice(q) {
       }
     }
     const active = playingVerse.value === verse && activeWordIndex.value === wordIndex
-    if (active) return 'quran-word--active bg-navy text-on-navy'
+    if (active) return 'quran-word--active bg-highlight text-on-highlight'
     if (playingVerse.value === verse) return 'text-heading'
     return ''
   }
@@ -494,7 +480,6 @@ export function useQuranPractice(q) {
     practiceBlocksNav,
     canAdvancePractice,
     canRecordPractice,
-    practicePanelClass,
     practiceStatusText,
     wordClass,
     resetPracticeState,

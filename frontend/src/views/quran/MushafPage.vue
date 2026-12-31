@@ -4,7 +4,7 @@
     ref="rootRef"
     class="space-y-4"
     :class="[
-      isFullscreen && cssFullscreen ? 'fixed inset-0 z-[100] overflow-y-auto bg-[#ece6d6] p-3 sm:p-6' : '',
+      isFullscreen && cssFullscreen ? 'mushaf-overlay fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6' : '',
       isFullscreen ? 'mushaf-fullscreen' : '',
     ]"
   >
@@ -21,7 +21,7 @@
         </button>
         <button
           type="button"
-          class="athar-btn-secondary !min-h-11 gap-2 text-xs"
+          class="athar-btn-secondary !min-h-11 text-[15px]"
           :aria-pressed="isFullscreen ? 'true' : 'false'"
           @click="toggleFullscreen"
         >
@@ -30,7 +30,7 @@
         </button>
       </div>
 
-      <label class="flex items-center gap-2 text-xs text-body">
+      <label class="flex items-center gap-2 font-medium text-heading">
         <span>{{ t('quran.page') }}</span>
         <input
           v-model.number="pageInput"
@@ -38,27 +38,25 @@
           min="1"
           max="604"
           inputmode="numeric"
-          class="athar-control !w-20 !min-h-11 text-center text-sm"
+          class="athar-control !w-24 text-center font-normal"
           @keydown.enter.prevent="jumpToPage"
           @change="jumpToPage"
         />
       </label>
     </div>
 
-    <div v-if="loading" class="rounded-2xl bg-[#e9e3d3] p-5 sm:p-8">
-      <div class="mx-auto h-[30rem] max-w-2xl rounded-xl bg-[#fdfbf4] animate-pulse" />
-    </div>
-    <p v-else-if="error" class="rounded-xl bg-danger-bg px-5 py-6 text-sm text-danger">{{ t('quran.loadError') }}</p>
+    <AtharLoader v-if="loading" :label="t('quran.pageN', { n: page })" />
+    <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
 
     <template v-else>
-      <div class="rounded-2xl bg-[#e8e1cf] p-2.5 sm:p-5">
+      <div class="mushaf-mat rounded-[14px] p-2.5 sm:p-5">
         <div
-          class="mushaf-sheet relative mx-auto max-w-2xl rounded-lg bg-[#fdfbf4] p-2.5 sm:p-3 shadow-sm touch-pan-y"
+          class="mushaf-sheet relative mx-auto max-w-2xl rounded-lg p-2.5 sm:p-3 shadow-sm touch-pan-y"
           @touchstart.passive="onTouchStart"
           @touchend.passive="onTouchEnd"
         >
           <div class="rounded border-2 border-field px-3 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-5">
-            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-xs sm:text-sm font-semibold text-heading">
+            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-[15px] font-medium text-heading">
               <span><bdi>{{ firstGroupSurahName }}</bdi></span>
               <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
               <span class="tabular-nums">{{ page }}</span>
@@ -73,7 +71,7 @@
                   <p class="font-arabic text-lg sm:text-xl font-semibold text-heading" dir="rtl" lang="ar">
                     {{ surahArabic(group.chapter) }}
                   </p>
-                  <p class="text-xs text-body">{{ surahName(group.chapter) }}</p>
+                  <p class="text-[15px] text-body">{{ surahName(group.chapter) }}</p>
                 </div>
 
                 <p
@@ -85,28 +83,28 @@
                 ><span v-for="v in group.verses" :key="v.verse" class="verse-run">{{ v.arabic + " " + "\u200F" + "(" + toArabicDigits(v.verse) + ")" + "\u200F" }} </span></p>
 
                 <div v-if="withTranslation" class="mt-4 space-y-2.5 border-t border-field pt-4">
-                  <p v-for="v in group.verses" :key="v.verse" class="text-sm leading-relaxed text-body" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang || 'en'">
-                    <span class="me-1.5 text-xs font-semibold tabular-nums text-heading">{{ group.chapter }}:{{ v.verse }}</span>
+                  <p v-for="v in group.verses" :key="v.verse" class="text-base leading-relaxed text-body" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang || 'en'">
+                    <span class="me-1.5 text-sm font-semibold tabular-nums text-heading">{{ group.chapter }}:{{ v.verse }}</span>
                     {{ v.translation }}
                   </p>
                 </div>
               </section>
             </div>
 
-            <footer class="mt-6 text-center text-xs font-semibold tabular-nums text-heading">
+            <footer class="mt-6 text-center text-[15px] font-semibold tabular-nums text-heading">
               {{ toArabicDigits(page) }}
             </footer>
           </div>
         </div>
       </div>
 
-      <nav class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-divider bg-card p-2 shadow-sm" :aria-label="t('quran.pagesNav')">
-        <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page <= 1" @click="emit('update:page', page - 1)">
+      <nav class="sticky z-10 flex items-center justify-between gap-2 rounded-lg border border-divider bg-card p-2 shadow-sm" :class="docked && !isFullscreen ? 'bottom-[92px]' : 'bottom-3'" :aria-label="t('quran.pagesNav')">
+        <button type="button" class="athar-btn-secondary !gap-1.5 !px-3 sm:!px-6" :disabled="page <= 1" @click="emit('update:page', page - 1)">
           <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
           {{ t('quran.prevPage') }}
         </button>
-        <span class="text-xs tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
-        <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page >= 604" @click="emit('update:page', page + 1)">
+        <span class="text-[15px] tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
+        <button type="button" class="athar-btn-secondary !gap-1.5 !px-3 sm:!px-6" :disabled="page >= 604" @click="emit('update:page', page + 1)">
           {{ t('quran.nextPage') }}
           <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
         </button>
@@ -118,6 +116,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import { QURAN_EDITIONS, groupMushafPage, juzForPosition, quranApi, toArabicDigits } from '@/api/quran'
 
 const props = defineProps({
@@ -127,6 +126,8 @@ const props = defineProps({
   surahs: { type: Array, default: () => [] },
   arabicSize: { type: Number, default: 1 },
   translationLang: { type: String, default: 'en' },
+  /** The player dock is showing, so the page bar sits above it. */
+  docked: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:page'])
@@ -279,10 +280,24 @@ onBeforeUnmount(() => {
 
 
 <style>
+.mushaf-overlay { background: #ece6d6; }
 .mushaf-fullscreen:fullscreen { background: #ece6d6; overflow-y: auto; padding: 1rem 1.25rem 1.5rem; }
+[data-theme='dark'] .mushaf-overlay,
+[data-theme='dark'] .mushaf-fullscreen:fullscreen { background: rgb(var(--page)); }
 .mushaf-fullscreen:fullscreen .mushaf-sheet { max-width: 56rem; }
 </style>
 <style scoped>
+/* The page stays warm paper with dark ink in both modes, so the roles are fixed on it. */
+.mushaf-mat { background: #e8e1cf; }
+.mushaf-sheet {
+  --heading: 6 18 56;
+  --body: 63 74 107;
+  --field: 191 176 138;
+  --panel: 243 237 222;
+  background: #fdfbf4;
+}
+:global([data-theme='dark'] .mushaf-mat) { background: #2b2718; }
+:global([data-theme='dark'] .mushaf-sheet) { background: #efe8d6; }
 .verse-run {
   display: inline;
   unicode-bidi: isolate;

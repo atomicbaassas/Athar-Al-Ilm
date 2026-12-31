@@ -1,106 +1,94 @@
 <template>
-  <aside class="relative lg:col-span-4 xl:col-span-3">
+  <aside class="relative w-full min-w-0 lg:w-auto lg:flex-[1_1_280px]">
     <button
       type="button"
-      class="lg:hidden w-full min-h-12 inline-flex items-center justify-between gap-3 rounded-xl
-             border border-divider bg-card px-4 text-sm font-semibold text-heading"
+      class="athar-btn-secondary w-full !justify-between lg:hidden"
       :aria-expanded="surahDrawerOpen"
       @click="surahDrawerOpen = !surahDrawerOpen"
     >
       <span class="truncate">
-        {{ activeSurah
-          ? `${selectedChapter}. ${activeSurah.englishname || activeSurah.name}`
-          : t('quran.surahs') }}
+        {{ activeSurah ? `${selectedChapter}. ${activeSurah.name || activeSurah.englishname}` : t('quran.surahs') }}
       </span>
-      <svg class="w-4 h-4 shrink-0 transition-transform" :class="surahDrawerOpen ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <i class="pi pi-chevron-down text-sm transition-transform" :class="surahDrawerOpen ? 'rotate-180' : ''" aria-hidden="true" />
     </button>
 
     <div
       v-if="surahDrawerOpen"
-      class="lg:hidden fixed inset-0 z-30 bg-black/20"
+      class="fixed inset-0 z-30 bg-black/20 lg:hidden"
       aria-hidden="true"
       @click="surahDrawerOpen = false"
     />
 
     <div
-      class="border border-divider rounded-2xl overflow-hidden bg-card lg:bg-panel lg:sticky lg:top-28"
+      class="lg:sticky lg:top-4"
       :class="surahDrawerOpen
-        ? 'absolute z-40 inset-x-0 top-full mt-1 max-h-[min(70vh,28rem)] shadow-xl block'
+        ? 'absolute inset-x-0 top-full z-50 mt-1 rounded-lg border border-divider bg-page p-3 shadow-xl lg:border-0 lg:p-0 lg:shadow-none'
         : 'hidden lg:block'"
     >
-      <div class="px-3 py-2.5 border-b border-divider bg-card">
-        <p class="text-xs font-semibold uppercase tracking-wide text-faint px-1">{{ t('quran.surahs') }}</p>
-        <details class="mt-2 group">
-          <summary class="cursor-pointer select-none text-xs font-medium text-body px-1 py-1 hover:text-body">
-            {{ t('quran.juz') }} / {{ t('quran.page') }}
-          </summary>
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <label class="min-w-0 flex flex-col gap-1">
-              <span class="sr-only">{{ t('quran.juz') }}</span>
-              <input
-                v-model.number="jumpJuz"
-                type="number"
-                min="1"
-                max="30"
-                inputmode="numeric"
-                :placeholder="t('quran.juz')"
-                class="athar-control text-sm min-h-11"
-                @keydown.enter.prevent="goJuz"
-              />
-            </label>
-            <label class="min-w-0 flex flex-col gap-1">
-              <span class="sr-only">{{ t('quran.page') }}</span>
-              <input
-                v-model.number="jumpPage"
-                type="number"
-                min="1"
-                max="604"
-                inputmode="numeric"
-                :placeholder="t('quran.page')"
-                class="athar-control text-sm min-h-11"
-                @keydown.enter.prevent="goPage"
-              />
-            </label>
-          </div>
-        </details>
-      </div>
-      <div v-if="infoLoading" class="p-4 space-y-2">
-        <div v-for="n in 8" :key="n" class="h-10 rounded-lg bg-track animate-pulse" />
-      </div>
-      <div v-else-if="infoError" class="p-4 text-sm text-danger">{{ infoError }}</div>
-      <ul v-else class="max-h-[55vh] lg:max-h-[70vh] overflow-y-auto overscroll-contain divide-y divide-divider">
-        <li v-for="s in filteredSurahs" :key="s.chapter">
+      <h2 class="mb-3 text-[22px] font-medium text-heading">{{ t('quran.surahs') }}</h2>
+
+      <AtharLoader v-if="infoLoading" :label="t('quran.loadingSurahs')" />
+      <p v-else-if="infoError" role="alert" class="text-danger">{{ infoError }}</p>
+      <ol v-else class="surahs max-h-[55vh] overflow-y-auto overscroll-contain lg:max-h-[calc(100vh-220px)]">
+        <li v-for="s in filteredSurahs" :key="s.chapter" class="border-b border-divider">
           <button
             type="button"
-            class="w-full text-start px-4 py-3 min-h-12 flex items-center gap-3 hover:bg-card transition-colors touch-manipulation"
-            :class="selectedChapter === s.chapter ? 'bg-highlight text-on-highlight' : 'text-body'"
+            class="flex w-full items-center gap-3.5 px-6 text-start"
+            :class="selectedChapter === s.chapter
+              ? 'my-1 min-h-[54px] rounded-full bg-highlight text-on-highlight'
+              : 'min-h-[62px] text-heading hover:text-link-hover'"
+            :aria-current="selectedChapter === s.chapter ? 'true' : undefined"
             @click="selectChapter(s.chapter)"
           >
-            <span
-              class="w-8 h-8 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0"
-              :class="selectedChapter === s.chapter ? 'bg-navy text-on-navy' : 'bg-card border border-divider text-body'"
-            >
-              {{ s.chapter }}
+            <span class="w-6 shrink-0 font-medium tabular-nums">{{ s.chapter }}</span>
+            <span class="min-w-0 flex-1 leading-[1.35]">
+              <span class="block truncate font-medium">{{ s.name || s.englishname }}</span>
+              <span class="block text-[15px]" :class="selectedChapter === s.chapter ? '' : 'text-body'">{{ verseCount(s) }} {{ t('quran.ayahs') }}</span>
             </span>
-            <span class="min-w-0 flex-1">
-              <span class="block text-sm font-semibold truncate">{{ s.englishname || s.name }}</span>
-              <span class="block text-xs text-faint truncate font-arabic" dir="rtl">{{ s.arabicname }}</span>
-            </span>
-            <span class="text-xs text-faint shrink-0 tabular-nums">{{ verseCount(s) }}</span>
+            <span class="shrink-0 font-arabic text-xl leading-[1.8]" dir="rtl" lang="ar">{{ s.arabicname }}</span>
           </button>
         </li>
-        <li v-if="!filteredSurahs.length" class="p-4 text-sm text-faint">
-          {{ t('quran.noSurahMatch') }}
-        </li>
-      </ul>
+        <li v-if="!filteredSurahs.length" class="py-4 text-faint">{{ t('quran.noSurahMatch') }}</li>
+      </ol>
+
+      <details class="mt-3">
+        <summary class="flex min-h-11 cursor-pointer select-none items-center font-medium text-heading">
+          {{ t('quran.juz') }} / {{ t('quran.page') }}
+        </summary>
+        <div class="mt-1 grid grid-cols-2 gap-2">
+          <label class="min-w-0 font-medium text-heading">
+            {{ t('quran.juz') }}
+            <input
+              v-model.number="jumpJuz"
+              type="number"
+              min="1"
+              max="30"
+              inputmode="numeric"
+              class="athar-control mt-1.5 block font-normal"
+              @keydown.enter.prevent="goJuz"
+            />
+          </label>
+          <label class="min-w-0 font-medium text-heading">
+            {{ t('quran.page') }}
+            <input
+              v-model.number="jumpPage"
+              type="number"
+              min="1"
+              max="604"
+              inputmode="numeric"
+              class="athar-control mt-1.5 block font-normal"
+              @keydown.enter.prevent="goPage"
+            />
+          </label>
+        </div>
+      </details>
     </div>
   </aside>
 </template>
 
 <script setup>
 import { inject } from 'vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 
 const {
   t,
@@ -118,3 +106,13 @@ const {
   selectChapter,
 } = inject('quranReader')
 </script>
+
+<style scoped>
+/* No line directly above the chosen pill. */
+.surahs li:has(+ li [aria-current]) {
+  border-bottom-color: transparent;
+}
+.surahs button {
+  outline-offset: -3px;
+}
+</style>
