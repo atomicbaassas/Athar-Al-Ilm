@@ -41,7 +41,7 @@
           class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90"
           :aria-label="auth.firstName ? `${auth.firstName}, ${t('nav.myDashboard')}` : undefined"
         >
-          <i class="pi pi-user text-[15px]" aria-hidden="true" />
+          <i class="pi pi-user text-sm" aria-hidden="true" />
           <span class="max-w-[10rem] truncate" dir="auto">{{ auth.firstName || t('nav.myDashboard') }}</span>
         </RouterLink>
         <RouterLink v-else id="login-btn" data-guest to="/login" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.login') }}</RouterLink>

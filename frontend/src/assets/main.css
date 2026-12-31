@@ -28,7 +28,7 @@
   .page-shell--detail > * { max-width: 60rem; margin-inline: auto; }
   .page-shell--reading > * { max-width: 48rem; margin-inline: auto; }
   /* Admin pages sit beside their own menu and keep the compact layout. */
-  .admin-area .page-shell { @apply max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pt-4; }
+  .admin-area .page-shell { @apply max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8; }
   .admin-area .page-shell--detail { @apply max-w-4xl; }
   .admin-area .page-shell--reading { @apply max-w-3xl; }
 
@@ -40,12 +40,14 @@
     @apply min-h-[52px] w-full rounded-lg border border-field bg-card px-4 text-heading;
   }
   /* Pills: main (marigold) for the one main action, primary (navy) for the second, secondary (outlined) for the rest. */
-  .athar-btn-main, .athar-btn-primary, .athar-btn-secondary {
+  .athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger {
     @apply inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 font-medium transition-colors touch-manipulation disabled:opacity-60;
   }
   .athar-btn-main { @apply bg-highlight text-on-highlight hover:bg-highlight/90; }
   .athar-btn-primary { @apply bg-navy text-on-navy hover:bg-navy/90; }
   .athar-btn-secondary { @apply border border-field bg-card text-heading hover:border-heading; }
+  .athar-btn-danger { @apply bg-danger text-white hover:bg-danger/90; }
+  .admin-area :is(.athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger) { @apply min-h-11 px-5 text-sm; }
   .athar-card {
     @apply rounded-[14px] border border-divider bg-card p-5 sm:p-7;
   }
@@ -131,6 +133,11 @@ select:disabled {
   cursor: default;
 }
 
+/* Below 16px, phones and tablets zoom the page when a box is tapped. */
+@media (max-width: 1023px), (pointer: coarse) {
+  :is(input, select, textarea):is(.text-xs, .text-sm) { font-size: 1rem; }
+}
+
 /* ── Base layer ───────────────────────────────────────────────────── */
 @layer base {
   html,
@@ -140,8 +147,7 @@ select:disabled {
   }
 
   body {
-    font-size: 17px;
-    line-height: 1.6;
+    @apply text-base;
   }
 
   #athar-app a:not([class]) { @apply text-heading; }
@@ -185,12 +191,12 @@ select:disabled {
 
 /* PrimeVue injects `.pi { font-size: var(--p-icon-size) }`, which silently beats
    Tailwind's size utilities. Restate them one class more specific. */
-.pi.text-xs   { font-size: 0.75rem; }
-.pi.text-sm   { font-size: 0.875rem; }
-.pi.text-base { font-size: 1rem; }
-.pi.text-lg   { font-size: 1.125rem; }
-.pi.text-xl   { font-size: 1.25rem; }
-.pi.text-2xl  { font-size: 1.5rem; }
-.pi.text-3xl  { font-size: 1.875rem; }
-.pi.text-4xl  { font-size: 2.25rem; }
-.pi.text-5xl  { font-size: 3rem; }
+.pi.text-xs { font-size: theme('fontSize.xs[0]'); }
+.pi.text-sm { font-size: theme('fontSize.sm[0]'); }
+.pi.text-base { font-size: theme('fontSize.base[0]'); }
+.pi.text-lg { font-size: theme('fontSize.lg[0]'); }
+.pi.text-xl { font-size: theme('fontSize.xl[0]'); }
+.pi.text-2xl { font-size: theme('fontSize.2xl[0]'); }
+.pi.text-3xl { font-size: theme('fontSize.3xl[0]'); }
+.pi.text-4xl { font-size: theme('fontSize.4xl[0]'); }
+.pi.text-5xl { font-size: theme('fontSize.5xl[0]'); }

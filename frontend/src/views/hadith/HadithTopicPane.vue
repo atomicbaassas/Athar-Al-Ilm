@@ -2,7 +2,7 @@
 <template>
   <div ref="root" class="scroll-mt-4 space-y-4">
     <header v-if="categoryId" class="hidden lg:block">
-      <h2 class="text-[22px] font-medium leading-snug text-heading" dir="auto">{{ title }}</h2>
+      <h2 class="text-2xl font-medium leading-snug text-heading" dir="auto">{{ title }}</h2>
       <p v-if="inScope.length" class="tabular-nums">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
     </header>
 

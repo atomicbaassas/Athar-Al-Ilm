@@ -21,7 +21,7 @@
         </button>
         <button
           type="button"
-          class="athar-btn-secondary !min-h-11 text-[15px]"
+          class="athar-btn-secondary !min-h-11 text-sm"
           :aria-pressed="isFullscreen ? 'true' : 'false'"
           @click="toggleFullscreen"
         >
@@ -55,7 +55,7 @@
           @touchend.passive="onTouchEnd"
         >
           <div class="rounded border-2 border-field px-3 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-5">
-            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-[15px] font-medium text-heading">
+            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-sm font-medium text-heading">
               <span><bdi>{{ firstGroupSurahName }}</bdi></span>
               <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
               <span class="tabular-nums">{{ page }}</span>
@@ -70,7 +70,7 @@
                   <p class="font-arabic text-lg sm:text-xl font-semibold text-heading" dir="rtl" lang="ar">
                     {{ surahArabic(group.chapter) }}
                   </p>
-                  <p class="text-[15px] text-body">{{ surahName(group.chapter) }}</p>
+                  <p class="text-sm text-body">{{ surahName(group.chapter) }}</p>
                 </div>
 
                 <p
@@ -90,7 +90,7 @@
               </section>
             </div>
 
-            <footer class="mt-6 text-center text-[15px] font-semibold tabular-nums text-heading">
+            <footer class="mt-6 text-center text-sm font-semibold tabular-nums text-heading">
               {{ toArabicDigits(page) }}
             </footer>
           </div>
@@ -102,7 +102,7 @@
           <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
           {{ t('quran.prevPage') }}
         </button>
-        <span class="text-[15px] tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
+        <span class="text-sm tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
         <button type="button" class="athar-btn-secondary !gap-1.5 !px-3 sm:!px-6" :disabled="page >= 604" @click="emit('update:page', page + 1)">
           {{ t('quran.nextPage') }}
           <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />

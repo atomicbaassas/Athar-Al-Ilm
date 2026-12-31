@@ -151,18 +151,38 @@ export const routes = [
     meta: { requiresAdminAccess: true, fullScreen: true, noindex: true },
     children: [
       { path: '',                     name: 'admin',              component: () => import('@/views/admin/AdminDashboardView.vue') },
-      { path: 'curriculum',          name: 'admin-curriculum',   meta: { section: 'curriculum' }, component: () => import('@/views/admin/AdminCurriculumView.vue') },
+      // Create and edit forms are child routes: they open as a pop-up over the page they belong to,
+      // so every form keeps its own address and the back button closes it.
+      {
+        path: 'curriculum', name: 'admin-curriculum', meta: { section: 'curriculum' },
+        component: () => import('@/views/admin/AdminCurriculumView.vue'),
+        children: [
+          { path: '/admin/tracks/new', name: 'admin-track-new', component: () => import('@/views/admin/TrackEditorView.vue') },
+          // Addresses from before forms opened over their track.
+          { path: '/admin/subjects/:subject', name: 'admin-subject-old', component: () => import('@/views/admin/SubjectEditorView.vue') },
+          { path: '/admin/lessons/:lesson', name: 'admin-lesson-old', component: () => import('@/views/admin/LessonEditorView.vue') },
+        ],
+      },
       { path: 'categories',          name: 'admin-categories',   meta: { section: 'curriculum' }, component: () => import('@/views/admin/AdminCategoriesView.vue') },
-      { path: 'tracks/new',          name: 'admin-track-new',    meta: { section: 'curriculum' }, component: () => import('@/views/admin/TrackEditorView.vue') },
-      { path: 'tracks/:slug/edit',   name: 'admin-track-edit',   meta: { section: 'curriculum' }, component: () => import('@/views/admin/TrackEditorView.vue') },
-      { path: 'tracks/:slug',        name: 'admin-track-detail', meta: { section: 'curriculum' }, component: () => import('@/views/admin/AdminTrackDetailView.vue') },
-      { path: 'subjects/new',    name: 'admin-subject-new',  meta: { section: 'curriculum' }, component: () => import('@/views/admin/SubjectEditorView.vue') },
-      { path: 'subjects/:slug',  name: 'admin-subject-edit', meta: { section: 'curriculum' }, component: () => import('@/views/admin/SubjectEditorView.vue') },
-      { path: 'lessons/new',   name: 'admin-lesson-new',  meta: { section: 'curriculum' }, component: () => import('@/views/admin/LessonEditorView.vue') },
-      { path: 'lessons/:slug', name: 'admin-lesson-edit', meta: { section: 'curriculum' }, component: () => import('@/views/admin/LessonEditorView.vue') },
-      { path: 'library',       name: 'admin-library',     meta: { section: 'library' },    component: () => import('@/views/admin/AdminLibraryView.vue') },
-      { path: 'library/new',   name: 'admin-book-new',    meta: { section: 'library' },    component: () => import('@/views/admin/AdminBookEditorView.vue') },
-      { path: 'library/:slug', name: 'admin-book-edit',   meta: { section: 'library' },    component: () => import('@/views/admin/AdminBookEditorView.vue') },
+      {
+        path: 'tracks/:slug', name: 'admin-track-detail', meta: { section: 'curriculum' },
+        component: () => import('@/views/admin/AdminTrackDetailView.vue'),
+        children: [
+          { path: 'edit', name: 'admin-track-edit', component: () => import('@/views/admin/TrackEditorView.vue') },
+          { path: 'subjects/new', name: 'admin-subject-new', component: () => import('@/views/admin/SubjectEditorView.vue') },
+          { path: 'subjects/:subject', name: 'admin-subject-edit', component: () => import('@/views/admin/SubjectEditorView.vue') },
+          { path: 'lessons/new', name: 'admin-lesson-new', component: () => import('@/views/admin/LessonEditorView.vue') },
+          { path: 'lessons/:lesson', name: 'admin-lesson-edit', component: () => import('@/views/admin/LessonEditorView.vue') },
+        ],
+      },
+      {
+        path: 'library', name: 'admin-library', meta: { section: 'library' },
+        component: () => import('@/views/admin/AdminLibraryView.vue'),
+        children: [
+          { path: 'new', name: 'admin-book-new', component: () => import('@/views/admin/AdminBookEditorView.vue') },
+          { path: ':slug', name: 'admin-book-edit', component: () => import('@/views/admin/AdminBookEditorView.vue') },
+        ],
+      },
       { path: 'analytics',     name: 'admin-analytics',   meta: { section: 'analytics' },  component: () => import('@/views/admin/AdminAnalyticsView.vue') },
       { path: 'users',         name: 'admin-users',       meta: { section: 'users' },      component: () => import('@/views/admin/AdminUsersView.vue') },
       { path: 'users/:id',     name: 'admin-user-detail', meta: { section: 'users' },      component: () => import('@/views/admin/AdminUserDetailView.vue') },

@@ -4,7 +4,7 @@
     <section class="w-full max-w-[460px] overflow-hidden rounded-[20px] border border-divider bg-card shadow-[0_18px_50px_-24px_rgb(6_18_56/0.35)]">
       <header class="relative isolate overflow-hidden bg-band px-6 py-7 text-on-band sm:px-9 sm:py-8">
         <div class="auth-motif pattern-corner" aria-hidden="true" />
-        <h1 class="text-balance text-[28px] font-medium leading-tight tracking-[-0.015em] text-white sm:text-[30px]">{{ title }}</h1>
+        <h1 class="text-balance text-3xl font-medium leading-tight tracking-[-0.015em] text-white">{{ title }}</h1>
         <p v-if="subtitle" class="mt-2 max-w-[32ch]">{{ subtitle }}</p>
       </header>
       <div class="px-6 py-7 sm:px-9 sm:py-8">

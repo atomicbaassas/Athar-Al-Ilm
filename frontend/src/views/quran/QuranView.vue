@@ -63,7 +63,7 @@
             {{ m.label }}
           </button>
         </div>
-        <p v-if="modes.wordSync && modes.player" class="mt-2 text-[15px] text-faint text-pretty">
+        <p v-if="modes.wordSync && modes.player" class="mt-2 text-sm text-faint text-pretty">
           {{ t('quran.modes.wordSyncHint') }}
         </p>
       </div>
@@ -79,7 +79,7 @@
           </p>
           <div v-else>
             <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 class="min-w-0 text-[30px] font-medium leading-tight text-heading" >
+              <h2 class="min-w-0 text-3xl font-medium leading-tight text-heading" >
                 <bdi>{{ [activeSurah?.name, activeSurah?.englishname].filter(Boolean).join(', ') }}</bdi>
               </h2>
               <div class="-my-2 flex items-center gap-2">

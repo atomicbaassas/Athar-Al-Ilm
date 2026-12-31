@@ -24,7 +24,7 @@
     </div>
 
     <div class="dock-row mx-auto max-w-[1440px]">
-      <div v-if="experience === 'practice'" class="mb-2 space-y-0.5 text-[15px] leading-snug text-on-band">
+      <div v-if="experience === 'practice'" class="mb-2 space-y-0.5 text-sm leading-snug text-on-band">
         <p>{{ t('quran.practice.advisory') }}</p>
         <p v-if="practiceServerAdvisory" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
       </div>
@@ -54,7 +54,7 @@
         >
           <p class="truncate font-medium">{{ stickyTitle }}</p>
           <p
-            class="truncate text-[15px]"
+            class="truncate text-sm"
             :class="practiceError && experience === 'practice' ? 'text-highlight' : 'text-on-band'"
           >
             {{ dockSubtitle }}

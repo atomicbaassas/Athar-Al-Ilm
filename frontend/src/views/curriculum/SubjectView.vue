@@ -56,7 +56,7 @@
         </div>
 
         <section>
-          <h2 class="mb-5 text-[24px] font-medium text-heading">{{ t('subject.lessons') }}</h2>
+          <h2 class="mb-5 text-2xl font-medium text-heading">{{ t('subject.lessons') }}</h2>
 
           <p v-if="totalLessons === 0" class="text-body">{{ t('subject.noLessons') }}</p>
 

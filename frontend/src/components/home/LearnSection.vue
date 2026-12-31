@@ -1,7 +1,7 @@
 <template>
-  <section id="learn" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-12 px-[clamp(20px,7vw,100px)] py-[clamp(64px,8vw,120px)]">
+  <section id="learn" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-12 px-[clamp(20px,7vw,100px)] py-section">
     <div class="min-w-0 flex-[1_1_340px]">
-      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.learn.title') }}</h2>
+      <h2 class="m-0 text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.learn.title') }}</h2>
       <template v-if="main">
         <p class="mb-0 mt-5">{{ main.speaker ? t('home.learn.lead', { track: main.name, speaker: main.speaker, n: main.subjects.length }) : main.description }}</p>
         <RouterLink :to="`/learn/${main.slug}`" class="athar-btn-primary mt-7 min-h-[56px] whitespace-normal px-7 text-lg">{{ t('home.learn.start', { track: main.name }) }}</RouterLink>

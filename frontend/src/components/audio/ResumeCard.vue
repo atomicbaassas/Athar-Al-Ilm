@@ -16,7 +16,7 @@
 
     <div class="min-w-0 flex-[1_1_180px]">
       <p class="text-sm">{{ t('player.continueListening') }}</p>
-      <p class="line-clamp-2 text-[20px] font-medium leading-snug text-heading">{{ last.title }}</p>
+      <p class="line-clamp-2 text-xl font-medium leading-snug text-heading">{{ last.title }}</p>
       <p class="text-sm tabular-nums">
         {{ t('player.stoppedAt', { time: formatAudioTime(last.position) }) }}
       </p>

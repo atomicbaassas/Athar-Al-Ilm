@@ -152,11 +152,11 @@
           <!-- File type badges -->
           <div class="absolute bottom-2 start-2 flex gap-1">
             <span v-if="book.has_pdf"
-                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy/80 text-white">
+                  class="text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy/80 text-white">
               PDF
             </span>
             <span v-if="book.has_audio"
-                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy text-white">
+                  class="text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy text-white">
               {{ t('admin.library.audio') }}
             </span>
           </div>

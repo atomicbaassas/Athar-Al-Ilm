@@ -26,7 +26,7 @@
 
         <div v-else class="flex flex-wrap items-start gap-x-16 gap-y-11">
           <section class="min-w-0 flex-[1_1_290px]">
-            <h2 class="mb-4 text-[22px] font-medium text-heading">{{ t('memorise.yourSurahs') }}</h2>
+            <h2 class="mb-4 text-2xl font-medium text-heading">{{ t('memorise.yourSurahs') }}</h2>
             <ul>
               <li v-for="s in rows" :key="s.surah">
                 <button
@@ -63,7 +63,7 @@
             <template v-else>
               <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                 <div>
-                  <h2 class="text-[30px] font-medium leading-tight text-heading"><bdi>{{ name }}</bdi></h2>
+                  <h2 class="text-3xl font-medium leading-tight text-heading"><bdi>{{ name }}</bdi></h2>
                   <p class="mt-1">{{ t('memorise.progress', { done: current.memorised, total: current.total, review: current.review }) }}</p>
                 </div>
                 <RouterLink :to="practiceTo" class="athar-btn-primary no-underline">
@@ -106,7 +106,7 @@
 
               <div class="mt-[34px] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[10px] bg-panel px-[26px] py-6">
                 <div>
-                  <h3 class="text-[20px] font-medium text-heading">{{ t('memorise.goal') }}</h3>
+                  <h3 class="text-xl font-medium text-heading">{{ t('memorise.goal') }}</h3>
                   <p class="mt-0.5">{{ finish }}</p>
                 </div>
                 <div role="group" :aria-label="t('memorise.goalGroup')" class="flex gap-2">
@@ -368,7 +368,7 @@ onMounted(() => {
   background: #061238;
 }
 .ayah {
-  @apply h-[82px] w-full rounded-t-full pt-3.5 text-[18px] font-medium;
+  @apply h-[82px] w-full rounded-t-full pt-3.5 text-lg font-medium;
   position: relative;
   border-width: 1px;
   border-style: solid;

@@ -39,7 +39,7 @@
           <template v-if="block.type === 'text'">
             <div class="bg-white px-5 py-4">
               <textarea :aria-label="t('admin.blocks.text')" v-model="block.body.text" :placeholder="t('admin.blocks.paragraphPlaceholder')" rows="4"
-                class="w-full text-body leading-relaxed text-[1.05rem] resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
+                class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
             </div>
           </template>
 

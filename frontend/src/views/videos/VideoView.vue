@@ -50,7 +50,7 @@
 
         <!-- Description -->
         <div v-if="video.description" class="athar-card">
-          <h2 class="mb-3 text-[20px] font-medium text-heading">{{ t('descriptionTitle') }}</h2>
+          <h2 class="mb-3 text-xl font-medium text-heading">{{ t('descriptionTitle') }}</h2>
           <p
             class="whitespace-pre-line leading-relaxed text-body" dir="auto"
             :class="descExpanded ? '' : 'line-clamp-6'"

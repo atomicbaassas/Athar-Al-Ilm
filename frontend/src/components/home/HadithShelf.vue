@@ -1,8 +1,8 @@
 <template>
   <section id="hadith" class="bg-panel">
-    <div class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] py-[clamp(64px,7vw,104px)]">
+    <div class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] py-section">
       <div class="flex flex-wrap items-end justify-between gap-x-14 gap-y-4">
-        <h2 class="m-0 max-w-[560px] flex-[1_1_420px] text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ total ? t('home.hadith.titleCount', { n: number(total) }) : t('home.hadith.title') }}</h2>
+        <h2 class="m-0 max-w-[560px] flex-[1_1_420px] text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ total ? t('home.hadith.titleCount', { n: number(total) }) : t('home.hadith.title') }}</h2>
         <p class="m-0 max-w-[440px] flex-[1_1_340px]">{{ t('home.hadith.lead') }}</p>
       </div>
       <div v-dock="'hadithShelf'" class="shelf">

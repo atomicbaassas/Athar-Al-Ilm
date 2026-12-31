@@ -2,7 +2,7 @@
      main button. Takes no room when Google sign-in is off or blocked. -->
 <template>
   <div v-if="!off">
-    <div class="my-5 flex items-center gap-4 text-[15px] text-quiet">
+    <div class="my-5 flex items-center gap-4 text-sm text-quiet">
       <span class="h-px flex-1 bg-divider" />
       <span>{{ t('auth.google.or') }}</span>
       <span class="h-px flex-1 bg-divider" />
@@ -11,7 +11,7 @@
     <div ref="slot" class="relative h-[52px] overflow-hidden rounded-full" :class="ready ? '' : 'border border-divider bg-panel'">
       <div ref="host" class="gsi-host absolute left-0 top-0" />
     </div>
-    <p v-if="error" role="alert" class="mt-2 text-center text-[15px] text-danger">{{ error }}</p>
+    <p v-if="error" role="alert" class="mt-2 text-center text-sm text-danger">{{ error }}</p>
   </div>
 </template>
 

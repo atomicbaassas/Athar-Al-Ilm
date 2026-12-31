@@ -29,7 +29,7 @@
 
     <p
       v-if="showTranslation && ayah.translation"
-      class="break-words text-[18px]"
+      class="break-words text-lg"
       :class="small ? 'mt-2' : 'mt-5'"
       :dir="translationLang === 'ar' ? 'rtl' : 'ltr'"
       :lang="translationLang"

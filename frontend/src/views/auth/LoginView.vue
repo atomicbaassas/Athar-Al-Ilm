@@ -20,7 +20,7 @@
           @blur="validateEmail"
           @input="clearFieldError('email')"
         />
-        <p v-if="fieldErrors.email" role="alert" class="mt-1.5 text-[15px] text-danger">{{ fieldErrors.email }}</p>
+        <p v-if="fieldErrors.email" role="alert" class="mt-1.5 text-sm text-danger">{{ fieldErrors.email }}</p>
       </div>
 
       <div>
@@ -41,7 +41,7 @@
           @blur="validatePassword"
           @input="clearFieldError('password')"
         />
-        <p v-if="fieldErrors.password" role="alert" class="mt-1.5 text-[15px] text-danger">{{ fieldErrors.password }}</p>
+        <p v-if="fieldErrors.password" role="alert" class="mt-1.5 text-sm text-danger">{{ fieldErrors.password }}</p>
       </div>
 
       <button

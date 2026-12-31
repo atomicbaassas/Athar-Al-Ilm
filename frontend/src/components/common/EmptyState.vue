@@ -3,7 +3,7 @@
     class="empty-state rounded-[14px] border border-divider bg-card px-5 py-16 text-center"
     :aria-labelledby="titleId"
   >
-    <h2 :id="titleId" class="mb-1.5 text-[22px] font-medium leading-snug text-heading">
+    <h2 :id="titleId" class="mb-1.5 text-2xl font-medium leading-snug text-heading">
       {{ title }}
     </h2>
     <p class="mx-auto mb-6 max-w-md">

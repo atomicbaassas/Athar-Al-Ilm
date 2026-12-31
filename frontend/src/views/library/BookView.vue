@@ -86,7 +86,7 @@
 
           <!-- Description -->
           <div v-if="book.description" class="athar-card">
-            <h2 class="mb-3 text-[20px] font-medium text-heading">{{ t('library.about') }}</h2>
+            <h2 class="mb-3 text-xl font-medium text-heading">{{ t('library.about') }}</h2>
             <p class="leading-relaxed text-body"
                :class="descExpanded ? '' : 'line-clamp-4'">
               {{ book.description }}

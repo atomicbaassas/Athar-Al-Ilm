@@ -1,7 +1,7 @@
 <template>
   <RouterLink
-    to="/"
-    class="inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 text-[19px] font-semibold"
+    :to="to"
+    class="inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 text-lg font-semibold"
     :class="onBand ? 'text-white' : 'text-heading hover:text-link-hover'"
     :aria-label="t('brand.lockup')"
   >
@@ -14,6 +14,7 @@
 import { useI18n } from 'vue-i18n'
 
 defineProps({
+  to: { type: String, default: '/' },
   /** White name and marigold mark, for navy backgrounds. */
   onBand: { type: Boolean, default: false },
 })

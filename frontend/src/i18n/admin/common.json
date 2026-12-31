@@ -44,7 +44,8 @@
     "subjects": "Subjects",
     "lesson": "Lesson",
     "lessons": "Lessons",
-    "unsavedChanges": "You have unsaved changes. Leave this page and discard them?"
+    "unsavedChanges": "You have unsaved changes. Leave this page and discard them?",
+    "actionsFor": "Actions for {name}"
   },
   "ar": {
     "save": "حفظ",
@@ -91,7 +92,8 @@
     "subjects": "الموضوعات",
     "lesson": "الدرس",
     "lessons": "الدروس",
-    "unsavedChanges": "لديك تغييرات غير محفوظة. هل تريد مغادرة الصفحة وتجاهلها؟"
+    "unsavedChanges": "لديك تغييرات غير محفوظة. هل تريد مغادرة الصفحة وتجاهلها؟",
+    "actionsFor": "إجراءات {name}"
   },
   "sw": {
     "save": "Hifadhi",
@@ -138,6 +140,7 @@
     "subjects": "Mada",
     "lesson": "Somo",
     "lessons": "Masomo",
-    "unsavedChanges": "Una mabadiliko ambayo hayajahifadhiwa. Ungependa kuondoka na kuyaacha?"
+    "unsavedChanges": "Una mabadiliko ambayo hayajahifadhiwa. Ungependa kuondoka na kuyaacha?",
+    "actionsFor": "Vitendo vya {name}"
   }
 }

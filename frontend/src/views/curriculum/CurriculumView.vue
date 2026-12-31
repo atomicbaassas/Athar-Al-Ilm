@@ -150,7 +150,7 @@
 
         <div class="flex flex-1 flex-col items-start gap-1.5 px-7 pb-[30px] pt-[26px]">
           <p v-if="track.is_beta" class="text-sm font-medium text-warn">{{ t('curriculum.beta') }}</p>
-          <h2 class="text-[28px] font-medium leading-[1.25] text-heading" dir="auto">{{ titleParts(track)[0] }}</h2>
+          <h2 class="text-3xl font-medium leading-[1.25] text-heading" dir="auto">{{ titleParts(track)[0] }}</h2>
           <p v-if="titleParts(track)[1]" class="font-medium text-heading" dir="auto">{{ titleParts(track)[1] }}</p>
           <p v-if="stripSiteBrand(track.description)" class="mt-1" dir="auto">{{ stripSiteBrand(track.description) }}</p>
           <p v-if="countsLabel(track)" class="mt-1">{{ countsLabel(track) }}</p>

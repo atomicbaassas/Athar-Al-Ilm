@@ -64,7 +64,7 @@
         <ResumeCard />
 
         <section>
-          <h2 class="mb-5 text-[24px] font-medium text-heading">{{ t('track.subjects') }}</h2>
+          <h2 class="mb-5 text-2xl font-medium text-heading">{{ t('track.subjects') }}</h2>
 
           <p v-if="track.subjects?.length === 0" class="text-body">
             {{ t('track.noSubjects') }}
@@ -86,7 +86,7 @@
                   :icon="iconForCurriculum(subject.slug, subject.title)"
                 />
                 <div class="min-w-0 flex-1">
-                  <h3 class="line-clamp-2 text-[20px] font-medium leading-snug text-heading" dir="auto">
+                  <h3 class="line-clamp-2 text-xl font-medium leading-snug text-heading" dir="auto">
                     {{ subject.title }}
                   </h3>
                   <p v-if="subject.description" class="mt-1 line-clamp-2 text-body" dir="auto">{{ subject.description }}</p>

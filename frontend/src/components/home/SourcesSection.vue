@@ -1,7 +1,7 @@
 <template>
-  <section id="sources" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-10 px-[clamp(20px,7vw,100px)] py-[clamp(64px,8vw,120px)]">
+  <section id="sources" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-10 px-[clamp(20px,7vw,100px)] py-section">
     <div class="min-w-0 flex-[1_1_340px]">
-      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.sources.title') }}</h2>
+      <h2 class="m-0 text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.sources.title') }}</h2>
       <p class="mb-3 mt-5">{{ t('home.sources.lead') }}</p>
       <RouterLink to="/contributors" class="inline-flex min-h-11 items-center font-medium text-heading underline underline-offset-4 hover:text-link-hover">{{ t('home.sources.all') }}</RouterLink>
     </div>

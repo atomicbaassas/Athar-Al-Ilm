@@ -11,7 +11,7 @@
       @mousedown.prevent
       @click="shown = !shown"
     >
-      <i class="pi text-[18px]" :class="shown ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true" />
+      <i class="pi text-lg" :class="shown ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true" />
     </button>
   </div>
 </template>

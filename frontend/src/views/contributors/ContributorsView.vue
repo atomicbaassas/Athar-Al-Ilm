@@ -4,7 +4,7 @@
   <PageShell width="detail">
     <div class="space-y-8">
       <section class="athar-card" aria-labelledby="dua-heading">
-        <h2 id="dua-heading" class="mb-3 text-[20px] font-medium text-heading">
+        <h2 id="dua-heading" class="mb-3 text-xl font-medium text-heading">
           {{ t('contributors.duaTitle') }}
         </h2>
         <p class="mb-3 font-arabic text-[26px] leading-loose text-heading sm:text-[30px]" dir="rtl" lang="ar">
@@ -28,7 +28,7 @@
             <i class="pi pi-user" />
           </span>
           <div class="min-w-0">
-            <h3 class="text-[19px] font-medium text-heading">{{ item.name }}</h3>
+            <h3 class="text-lg font-medium text-heading">{{ item.name }}</h3>
             <p class="mt-1 leading-relaxed text-body">{{ item.taken }}</p>
             <a
               v-if="item.href"

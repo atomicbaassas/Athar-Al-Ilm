@@ -12,7 +12,7 @@
                 <template v-if="ready">{{ clock(row.at).time }}<span class="sr-only"> {{ clock(row.at).period }}</span></template>
                 <template v-else>–:––</template>
               </time>
-              <span class="rak block text-[15px] font-normal leading-[1.4] text-body">{{ t('home.times.rakahs', { n: RAKAHS[row.id] }) }}</span>
+              <span class="rak block text-sm font-normal leading-[1.4] text-body">{{ t('home.times.rakahs', { n: RAKAHS[row.id] }) }}</span>
             </span>
           </span>
         </button>

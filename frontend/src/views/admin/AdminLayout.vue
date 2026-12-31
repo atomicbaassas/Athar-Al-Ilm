@@ -1,20 +1,6 @@
 <template>
   <div class="admin-area flex h-[100dvh] overflow-hidden bg-page">
 
-    <!-- Mobile top bar -->
-    <div class="fixed top-0 start-0 end-0 z-30 flex items-center h-14 px-4 bg-side-menu md:hidden">
-      <button v-tooltip.top="t('admin.layout.openMenu')"
-        @click="sidebarOpen = true"
-        :aria-label="t('admin.layout.openMenu')"
-        class="min-h-11 min-w-11 w-11 h-11 -ms-2 inline-flex items-center justify-center rounded-lg text-on-band hover:text-white hover:bg-white/10 transition-colors"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 12h18M3 6h18M3 18h18"/>
-        </svg>
-      </button>
-      <RouterLink to="/admin" class="ms-3 py-3 text-white font-semibold text-sm tracking-wide">أثر العلم <span class="text-on-band font-normal">{{ t('admin.layout.admin') }}</span></RouterLink>
-    </div>
-
     <!-- Mobile backdrop -->
     <Transition name="fade">
       <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-black/60 md:hidden" @click="sidebarOpen = false" />
@@ -27,12 +13,9 @@
         class="fixed md:static top-0 start-0 z-50 flex flex-col h-full w-60 shrink-0 bg-side-menu"
         :class="{ 'hidden md:flex': !sidebarOpen && isMobile }"
       >
-        <!-- Logo -->
-        <div class="flex items-center h-16 px-5 border-b border-white/15 shrink-0">
-          <RouterLink to="/admin" class="flex items-center gap-2" @click="sidebarOpen = false">
-            <span class="text-white font-semibold text-lg tracking-tight">أثر العلم</span>
-            <span class="text-on-band text-sm font-normal">{{ t('admin.layout.admin') }}</span>
-          </RouterLink>
+        <!-- Same height, colour and line as the bar beside it. -->
+        <div class="flex h-16 shrink-0 items-center border-b border-white/15 px-5">
+          <BrandLockup on-band to="/admin" @click="sidebarOpen = false" />
         </div>
 
         <!-- Nav -->
@@ -284,39 +267,45 @@
             {{ t('admin.layout.integrations') }}
           </RouterLink>
         </nav>
-
-        <!-- Divider -->
-        <div class="mx-3 border-t border-white/15" />
-
-        <!-- Bottom -->
-        <div class="p-4 space-y-3 shrink-0">
-          <LanguageSelect on-band />
-          <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-xs text-on-band hover:text-white transition-colors">
-            {{ t('admin.layout.visitSite') }}
-          </RouterLink>
-          <div v-if="auth.user" class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-full bg-highlight flex items-center justify-center text-on-highlight text-xs font-semibold shrink-0">
-              {{ auth.user.full_name?.charAt(0)?.toUpperCase() || auth.user.email?.charAt(0)?.toUpperCase() }}
-            </div>
-            <div class="min-w-0">
-              <p class="text-on-band text-xs truncate">{{ auth.user.email }}</p>
-              <p class="text-on-band text-xs capitalize">{{ auth.user.role }}</p>
-            </div>
-          </div>
-          <button @click="handleLogout" class="flex min-h-11 items-center gap-2 text-xs text-on-band hover:text-white transition-colors w-full">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-            {{ t('admin.layout.signOut') }}
-          </button>
-        </div>
       </aside>
     </Transition>
 
-    <!-- Main content -->
-    <main class="flex-1 overflow-y-auto bg-page pt-14 md:pt-0">
-      <RouterView />
-    </main>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="flex h-16 shrink-0 items-center gap-2 border-b border-white/15 bg-side-menu px-4 sm:px-6">
+        <button
+          type="button"
+          class="-ms-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-band hover:bg-white/10 hover:text-white md:hidden"
+          :aria-label="t('admin.layout.openMenu')"
+          :aria-expanded="sidebarOpen"
+          @click="sidebarOpen = true"
+        >
+          <i class="pi pi-bars text-xl" aria-hidden="true" />
+        </button>
+        <!-- Filled by AdminPageHeader. -->
+        <div id="admin-title" class="min-w-0 flex-1" />
+        <AdminMenu
+          v-if="auth.user"
+          :label="t('admin.layout.account')"
+          trigger-class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1.5 text-sm font-medium text-white hover:bg-white/10"
+        >
+          <template #trigger>
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-highlight font-semibold text-on-highlight" aria-hidden="true">{{ initial }}</span>
+            <span class="hidden max-w-40 truncate sm:block">{{ firstName }}</span>
+            <i class="pi pi-chevron-down hidden text-xs sm:block" aria-hidden="true" />
+          </template>
+          <div class="border-b border-divider px-3 pb-3 pt-2" @click.stop>
+            <p class="truncate text-sm font-medium text-heading">{{ auth.user.full_name || auth.user.email }}</p>
+            <p class="truncate text-xs">{{ auth.user.email }}</p>
+            <LanguageSelect class="mt-3 w-full" />
+          </div>
+          <AdminMenuItem class="mt-1.5" to="/" icon="pi-external-link">{{ t('admin.layout.visitSite') }}</AdminMenuItem>
+          <AdminMenuItem icon="pi-sign-out" @click="handleLogout">{{ t('admin.layout.signOut') }}</AdminMenuItem>
+        </AdminMenu>
+      </header>
+      <main class="min-h-0 flex-1 overflow-y-auto bg-page">
+        <RouterView />
+      </main>
+    </div>
 
   </div>
 </template>
@@ -324,17 +313,26 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import '@/i18n/admin'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useFeaturesStore } from '@/stores/features'
 import LanguageSelect from '@/components/common/LanguageSelect.vue'
+import BrandLockup from '@/components/common/BrandLockup.vue'
+import AdminMenu from '@/components/admin/AdminMenu.vue'
+import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
 
 const route    = useRoute()
 const router   = useRouter()
 const auth     = useAuthStore()
 const features = useFeaturesStore()
 const { t } = useI18n()
+
+provide('adminTitleBar', true)
+
+const displayName = computed(() => auth.user?.full_name || auth.user?.email || '')
+const firstName = computed(() => displayName.value.split(' ')[0])
+const initial = computed(() => displayName.value.charAt(0).toUpperCase())
 
 const sidebarOpen = ref(false)
 const isMobile    = ref(false)

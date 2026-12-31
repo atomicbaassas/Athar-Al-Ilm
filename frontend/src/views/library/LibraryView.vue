@@ -120,7 +120,7 @@
             {{ book.title }}
           </h3>
           <p class="text-body" :class="hasCover(book) ? '' : 'mt-3.5'" dir="auto">{{ book.author || t('library.unknownAuthor') }}</p>
-          <p v-if="metaLine(book)" class="text-[15px] text-quiet">{{ metaLine(book) }}</p>
+          <p v-if="metaLine(book)" class="text-sm text-quiet">{{ metaLine(book) }}</p>
         </RouterLink>
       </div>
     </div>

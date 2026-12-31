@@ -7,7 +7,7 @@
           <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="flex min-h-11 items-center text-white hover:text-highlight">{{ t(link.label) }}</RouterLink>
         </nav>
       </div>
-      <div class="mt-8 flex flex-col gap-x-10 gap-y-4 border-t border-white/15 pt-7 text-[15px] leading-relaxed min-[1141px]:flex-row min-[1141px]:justify-between">
+      <div class="mt-8 flex flex-col gap-x-10 gap-y-4 border-t border-white/15 pt-7 text-sm leading-relaxed min-[1141px]:flex-row min-[1141px]:justify-between">
         <p class="whitespace-nowrap">© {{ new Date().getFullYear() }} {{ t('brand.lockup') }}</p>
         <p>
           {{ t('home.footer.madeBy') }}

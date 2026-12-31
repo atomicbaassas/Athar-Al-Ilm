@@ -21,7 +21,8 @@
     "roles": "Roles",
     "integrations": "Integrations",
     "visitSite": "Visit site",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Your account"
   },
   "ar": {
     "openMenu": "فتح قائمة الإدارة",
@@ -45,7 +46,8 @@
     "roles": "الأدوار",
     "integrations": "عمليات الربط",
     "visitSite": "زيارة الموقع",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "account": "حسابك"
   },
   "sw": {
     "openMenu": "Fungua menyu ya usimamizi",
@@ -69,6 +71,7 @@
     "roles": "Majukumu",
     "integrations": "Miunganisho",
     "visitSite": "Tembelea tovuti",
-    "signOut": "Ondoka"
+    "signOut": "Ondoka",
+    "account": "Akaunti yako"
   }
 }

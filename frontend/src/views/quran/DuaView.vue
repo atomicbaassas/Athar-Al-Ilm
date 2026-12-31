@@ -9,11 +9,11 @@
         :href="hisnHref"
         class="athar-card block no-underline transition-colors hover:border-field"
       >
-        <p class="mb-2 text-[15px] font-medium text-body">
+        <p class="mb-2 text-sm font-medium text-body">
           {{ t('quran.dua.hisnBadge') }}
         </p>
-        <h2 class="text-[22px] font-medium text-heading">{{ t('quran.dua.hisnTitle') }}</h2>
-        <p class="mt-1 text-[15px] text-body">{{ t('quran.dua.hisnAuthor') }}</p>
+        <h2 class="text-2xl font-medium text-heading">{{ t('quran.dua.hisnTitle') }}</h2>
+        <p class="mt-1 text-sm text-body">{{ t('quran.dua.hisnAuthor') }}</p>
         <p class="mt-3">{{ t('quran.dua.hisnDesc') }}</p>
         <span class="mt-3 inline-flex items-center gap-2 font-medium text-heading underline underline-offset-4">
           {{ t('quran.dua.openHisn') }}
@@ -22,8 +22,8 @@
       </a>
 
       <section>
-        <h2 class="mb-1 text-[22px] font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
-        <p class="mb-3 text-[15px]">{{ t('quran.dua.fromQuranNote') }}</p>
+        <h2 class="mb-1 text-2xl font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
+        <p class="mb-3 text-sm">{{ t('quran.dua.fromQuranNote') }}</p>
 
         <AtharLoader v-if="loading" :label="t('quran.dua.loading')" />
         <div v-else-if="error" class="rounded-lg bg-danger-bg px-4 py-3 text-danger">
@@ -37,7 +37,7 @@
         >
           <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <p class="mb-1 text-[15px] font-medium text-body">
+              <p class="mb-1 text-sm font-medium text-body">
                 {{ t(`quran.dua.cat.${item.category}`) }}
               </p>
               <h3 class="text-lg font-medium text-heading">
@@ -65,12 +65,12 @@
               class="font-arabic text-[clamp(28px,3vw,36px)] leading-loose text-heading text-start"
             >
               {{ line.arabic }}
-              <span class="ms-2 font-sans text-[15px] text-body" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
+              <span class="ms-2 font-sans text-sm text-body" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
             </p>
           </div>
           <p
             v-if="item.lines[0]?.translation"
-            class="mt-4 text-[18px]"
+            class="mt-4 text-lg"
             dir="ltr"
             lang="en"
           >

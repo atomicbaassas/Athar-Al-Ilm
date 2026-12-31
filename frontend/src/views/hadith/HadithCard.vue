@@ -7,7 +7,7 @@
     @touchend.passive="touchEnd"
   >
     <header v-if="reference" class="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <h2 class="text-[30px] font-medium leading-tight text-heading"><bdi>{{ reference }}</bdi></h2>
+      <h2 class="text-3xl font-medium leading-tight text-heading"><bdi>{{ reference }}</bdi></h2>
       <div class="flex flex-wrap items-center gap-3">
         <span
           v-if="gradePill"
@@ -34,7 +34,7 @@
         <section v-if="translation || translationNote" class="mt-[18px] border-t border-divider pt-[18px]">
           <template v-if="translation">
             <h3 class="sr-only">{{ t('hadith.translationLabel') }}</h3>
-            <p class="whitespace-pre-wrap text-pretty text-[19px]">{{ translation }}</p>
+            <p class="whitespace-pre-wrap text-pretty text-lg">{{ translation }}</p>
           </template>
           <p v-else>{{ translationNote }}</p>
         </section>

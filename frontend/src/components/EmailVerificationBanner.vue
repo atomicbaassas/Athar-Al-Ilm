@@ -1,5 +1,5 @@
 <template>
-  <div v-if="visible" class="flex items-center justify-center gap-x-2 border-b border-highlight bg-warn-bg px-4 py-1.5 text-[15px] text-warn">
+  <div v-if="visible" class="flex items-center justify-center gap-x-2 border-b border-highlight bg-warn-bg px-4 py-1.5 text-sm text-warn">
     <div class="flex min-w-0 flex-wrap items-center justify-center gap-x-4">
       <span>{{ t('auth.verifyBanner.message') }}</span>
       <span v-if="sent" class="font-medium">{{ t('auth.verifyBanner.sent') }}</span>

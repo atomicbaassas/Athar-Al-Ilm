@@ -47,7 +47,7 @@
           class="athar-control"
           :placeholder="t('auth.resetPassword.confirmPlaceholder')"
         />
-        <p v-if="mismatch" role="alert" class="mt-1.5 text-[15px] text-danger">{{ t('auth.resetPassword.mismatch') }}</p>
+        <p v-if="mismatch" role="alert" class="mt-1.5 text-sm text-danger">{{ t('auth.resetPassword.mismatch') }}</p>
       </div>
 
       <button

@@ -89,7 +89,7 @@
               <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-highlight text-on-highlight">
                 <i class="pi pi-lock text-xl" aria-hidden="true" />
               </div>
-              <h3 class="mb-1 text-[24px] font-medium text-white">{{ t('lesson.enrollRequired') }}</h3>
+              <h3 class="mb-1 text-2xl font-medium text-white">{{ t('lesson.enrollRequired') }}</h3>
               <p>{{ lesson.track_title }}</p>
             </div>
             <div class="bg-card px-6 py-7 text-center sm:px-8">
@@ -126,7 +126,7 @@
           <div class="overflow-hidden rounded-[14px] border border-divider">
             <div class="bg-band px-6 py-6 text-center text-on-band sm:px-8">
               <p class="mb-1">{{ t('lesson.previewNote') }}</p>
-              <h3 class="text-[24px] font-medium text-white">{{ t('lesson.continueReading') }}</h3>
+              <h3 class="text-2xl font-medium text-white">{{ t('lesson.continueReading') }}</h3>
             </div>
             <div class="bg-card px-6 py-6 text-center sm:px-8">
               <p class="mb-6">{{ t('lesson.gateDesc') }}</p>
@@ -180,7 +180,7 @@
           class="athar-card"
           aria-labelledby="end-of-subject-title"
         >
-          <h2 id="end-of-subject-title" class="mb-1 text-[20px] font-medium text-heading">{{ t('lesson.endOfSubjectTitle') }}</h2>
+          <h2 id="end-of-subject-title" class="mb-1 text-xl font-medium text-heading">{{ t('lesson.endOfSubjectTitle') }}</h2>
           <p class="mb-4">{{ t('lesson.endOfSubjectDesc') }}</p>
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <RouterLink

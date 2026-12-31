@@ -43,7 +43,7 @@
         <template v-if="block.type === 'text'">
           <div class="bg-white px-5 py-4 space-y-2">
             <textarea :aria-label="t('admin.blocks.text')" v-model="block.body.text" :placeholder="t('admin.blocks.paragraphPlaceholder')" rows="5" :dir="dir"
-              class="w-full text-body leading-relaxed text-[1.05rem] resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
+              class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
             <div class="flex items-center gap-2 text-xs pt-2 border-t border-divider">
               <span class="text-quiet">{{ t('admin.blocks.sourceLabel') }}</span>
               <input :aria-label="t('admin.blocks.source')" v-model="block.body.source" :placeholder="t('admin.blocks.sourcePlaceholder')"

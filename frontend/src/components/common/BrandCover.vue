@@ -19,7 +19,7 @@
     </template>
     <template v-else>
       <span class="cover-pattern" />
-      <span v-if="title" class="line-clamp-5 text-[24px] font-medium leading-tight" dir="auto">{{ title }}</span>
+      <span v-if="title" class="line-clamp-5 text-2xl font-medium leading-tight" dir="auto">{{ title }}</span>
       <i v-else :class="['pi', icon, 'text-3xl']" />
     </template>
   </div>

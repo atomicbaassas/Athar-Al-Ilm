@@ -8,8 +8,8 @@
           <p lang="ar" dir="rtl" class="m-0 w-fit font-arabic text-[clamp(30px,3.1vw,44px)] leading-[1.9] text-[#FFE3A3]">وَقُل رَّبِّ زِدْنِي عِلْمًا</p>
           <figcaption class="mt-1 text-base">{{ t('home.hero.gloss') }} <span class="whitespace-nowrap">{{ t('home.hero.ref') }}</span></figcaption>
         </figure>
-        <h1 class="mb-0 mt-7 text-[clamp(38px,5vw,72px)] font-medium leading-[1.08] tracking-[-0.025em]">{{ t('home.hero.title1') }} <br />{{ t('home.hero.title2') }}</h1>
-        <p class="mb-0 mt-5 max-w-[540px] text-pretty text-[clamp(17px,1.4vw,20px)]">{{ t('home.hero.lead') }}</p>
+        <h1 class="mb-0 mt-7 text-7xl font-medium leading-[1.08] tracking-[-0.025em]">{{ t('home.hero.title1') }} <br />{{ t('home.hero.title2') }}</h1>
+        <p class="mb-0 mt-5 max-w-[540px] text-pretty text-lg">{{ t('home.hero.lead') }}</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <RouterLink to="/learn" class="flex min-h-[56px] items-center rounded-full bg-highlight px-7 text-lg font-medium text-on-highlight">{{ t('home.startLearning') }}</RouterLink>
           <RouterLink to="/quran" class="flex min-h-[54px] items-center rounded-full border border-white bg-[rgba(4,12,34,.42)] px-[26px] text-lg font-medium text-white">{{ t('home.hero.openQuran') }}</RouterLink>

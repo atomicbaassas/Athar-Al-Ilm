@@ -53,11 +53,11 @@
 
         <!-- Info -->
         <div class="flex flex-1 flex-col gap-2 p-4">
-          <h3 class="line-clamp-2 text-[19px] font-medium leading-snug text-heading" dir="auto">
+          <h3 class="line-clamp-2 text-lg font-medium leading-snug text-heading" dir="auto">
             {{ video.title }}
           </h3>
           <p v-if="video.description"
-             class="line-clamp-2 text-[15px] leading-relaxed text-body" dir="auto">
+             class="line-clamp-2 text-sm leading-relaxed text-body" dir="auto">
             {{ video.description }}
           </p>
           <p class="mt-auto pt-1 text-sm text-quiet">{{ formatDate(video.published_at) }}</p>

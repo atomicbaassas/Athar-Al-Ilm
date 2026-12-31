@@ -14,7 +14,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-        <h1 class="flex min-h-12 items-center text-[clamp(26px,2.4vw,34px)] font-medium leading-[1.2] tracking-[-0.015em] text-heading">
+        <h1 class="flex min-h-12 items-center text-4xl font-medium leading-[1.2] tracking-[-0.015em] text-heading">
           {{ auth.displayName ? t('dashboard.greetingName', { name: auth.displayName }) : t('dashboard.greeting') }}
         </h1>
         <DashboardSearch :chapters="Object.values(chapters)" :tracks="trackList.data || []" />
@@ -27,7 +27,7 @@
             <div v-if="featured.number" class="flex h-[148px] flex-[0_0_112px] items-center justify-center rounded-t-full bg-highlight text-[52px] font-medium text-on-highlight max-[799px]:hidden" aria-hidden="true">{{ featured.number }}</div>
             <div class="min-w-0 flex-[1_1_320px]">
               <p v-if="featured.context">{{ featured.context }}</p>
-              <h2 class="mb-[18px] mt-1.5 text-balance text-[clamp(21px,2vw,28px)] font-medium leading-[1.25] text-white">
+              <h2 class="mb-[18px] mt-1.5 text-balance text-3xl font-medium leading-[1.25] text-white">
                 <RouterLink :to="featured.to" class="inline-block min-h-11" dir="auto">{{ featured.title }}</RouterLink>
               </h2>
               <RouterLink v-if="featured.isStart" :to="featured.to" class="athar-btn-main">{{ t('dashboard.startFirst') }}</RouterLink>

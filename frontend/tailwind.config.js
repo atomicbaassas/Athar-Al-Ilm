@@ -2,6 +2,12 @@ import defaultTheme from 'tailwindcss/defaultTheme'
 
 const role = (name) => `rgb(var(--${name}) / <alpha-value>)`
 
+/** Grows evenly from a 360px phone to a 1440px screen. Sizes in px, written in rem so browser text settings still work. */
+const fluid = (min, max, lineHeight) => {
+  const slope = (max - min) / 1080
+  return [`clamp(${min / 16}rem, ${((min - slope * 360) / 16).toFixed(4)}rem + ${(slope * 100).toFixed(4)}vw, ${max / 16}rem)`, { lineHeight }]
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -17,6 +23,24 @@ export default {
       fontFamily: {
         sans:   ['Readex Pro', 'Readex Fallback', ...defaultTheme.fontFamily.sans],
         arabic: ['Amiri Quran', 'Traditional Arabic', 'serif'],
+      },
+      // The only text sizes (docs/UI_RULES.md, "Text sizes"). Reading sizes stay put, headings follow the screen.
+      fontSize: {
+        xs: ['0.875rem', { lineHeight: '1.45' }],
+        sm: ['0.9375rem', { lineHeight: '1.5' }],
+        base: ['1.0625rem', { lineHeight: '1.6' }],
+        lg: fluid(17, 19, '1.5'),
+        xl: fluid(19, 21, '1.4'),
+        '2xl': fluid(21, 24, '1.3'),
+        '3xl': fluid(25, 30, '1.25'),
+        '4xl': fluid(27, 36, '1.2'),
+        '5xl': fluid(30, 46, '1.15'),
+        '6xl': fluid(32, 50, '1.15'),
+        '7xl': fluid(38, 72, '1.05'),
+      },
+      // Space above and below a full-width section on the home page.
+      spacing: {
+        section: 'clamp(3.5rem, 7vw, 6.5rem)',
       },
       transitionDuration: {
         '400': '400ms',

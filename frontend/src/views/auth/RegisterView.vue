@@ -50,7 +50,7 @@
             @blur="validateUsername"
             @input="clearFieldError('username')"
           />
-          <p v-if="errors.username" role="alert" class="mt-1.5 text-[15px] text-danger">{{ errors.username }}</p>
+          <p v-if="errors.username" role="alert" class="mt-1.5 text-sm text-danger">{{ errors.username }}</p>
         </div>
 
         <div>
@@ -67,7 +67,7 @@
             @blur="validateEmail"
             @input="clearFieldError('email')"
           />
-          <p v-if="errors.email" role="alert" class="mt-1.5 text-[15px] text-danger">{{ errors.email }}</p>
+          <p v-if="errors.email" role="alert" class="mt-1.5 text-sm text-danger">{{ errors.email }}</p>
         </div>
 
         <div>
@@ -84,7 +84,7 @@
             @blur="validatePassword"
             @input="clearFieldError('password')"
           />
-          <p class="mt-1.5 text-[15px]" :class="errors.password ? 'text-danger' : 'text-quiet'">{{ t('auth.register.passwordHint') }}</p>
+          <p class="mt-1.5 text-sm" :class="errors.password ? 'text-danger' : 'text-quiet'">{{ t('auth.register.passwordHint') }}</p>
         </div>
 
         <button

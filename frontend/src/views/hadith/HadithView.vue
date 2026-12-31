@@ -30,7 +30,7 @@
         :aria-label="mode === 'topics' ? t('hadith.categories') : t('hadith.books')"
       >
         <h2 :class="mode === 'books' ? 'mb-3' : 'hidden lg:block'">
-          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-[22px] font-medium text-heading" :aria-expanded="mode === 'books'" @click="go({ mode: 'books' })">
+          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-2xl font-medium text-heading" :aria-expanded="mode === 'books'" @click="go({ mode: 'books' })">
             {{ t('hadith.modeBooks') }}
             <i v-if="mode !== 'books'" class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
           </button>
@@ -59,7 +59,7 @@
         </template>
 
         <h2 :class="mode === 'topics' ? 'mb-3 lg:mt-3' : 'mt-3 hidden lg:block'">
-          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-[22px] font-medium text-heading" :aria-expanded="mode === 'topics'" @click="go({ mode: 'topics' })">
+          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-2xl font-medium text-heading" :aria-expanded="mode === 'topics'" @click="go({ mode: 'topics' })">
             {{ t('hadith.modeTopics') }}
             <i v-if="mode !== 'topics'" class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
           </button>
