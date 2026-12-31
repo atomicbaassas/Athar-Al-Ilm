@@ -114,7 +114,15 @@ def transcribe_one(item: dict, model_name: str = "large-v3-turbo") -> dict:
             check=True,
             capture_output=True,
         )
-        audio = np.frombuffer(decoded.stdout, dtype=np.float32)
+        audio = np.frombuffer(decoded.stdout, dtype=np.float32).copy()
+        # Some Opus files decode with out-of-range spikes (>1.0); Whisper's
+        # feature extractor can then collapse into repeated-token loops.
+        if audio.size and not np.isfinite(audio).all():
+            audio = np.nan_to_num(audio, nan=0.0, posinf=1.0, neginf=-1.0)
+        peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+        if peak > 1.0:
+            print(f"[{datetime.now(timezone.utc).isoformat()}] clipping audio peak={peak:.2f}", flush=True)
+            audio = np.clip(audio, -1.0, 1.0)
         segments, info = model.transcribe(
             audio,
             language=item.get("language", "sw"),
