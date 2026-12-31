@@ -7,7 +7,7 @@
       <AdminPageHeader title="Badges &amp; Rewards" description="Achievements awarded to learners, with a celebration popup.">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New badge
           </button>
         </template>
@@ -36,7 +36,7 @@
           class="text-start bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-[#0B3D2E]/40 transition-colors flex items-center gap-4">
           <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
             <img v-if="b.icon_url" :src="b.icon_url" class="w-full h-full object-cover" />
-            <svg v-else class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+            <Award v-else class="w-6 h-6 text-amber-400" aria-hidden="true" />
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
@@ -93,7 +93,7 @@
               <div class="flex items-center gap-3">
                 <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
                   <img v-if="form.icon_url" :src="form.icon_url" class="w-full h-full object-cover" />
-                  <svg v-else class="w-7 h-7 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+                  <Award v-else class="w-7 h-7 text-amber-400" aria-hidden="true" />
                 </div>
                 <label class="text-xs font-medium text-[#0B3D2E] hover:underline cursor-pointer">
                   {{ uploading ? 'Uploading…' : 'Upload image' }}
@@ -196,6 +196,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
+import { Award, Plus } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
 

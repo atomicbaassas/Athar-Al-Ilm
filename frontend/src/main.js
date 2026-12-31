@@ -3,7 +3,6 @@ import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import Aura from '@primevue/themes/aura'
 import Tooltip from 'primevue/tooltip'
-import 'primeicons/primeicons.css'
 
 import App from './App.vue'
 import { routes, scrollBehavior, setupRouterGuards } from './router'

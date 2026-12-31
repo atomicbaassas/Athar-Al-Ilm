@@ -53,7 +53,7 @@ describe('LibraryView covers', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    const icons = wrapper.findAll('.pi-book')
+    const icons = wrapper.findAll('.lucide-book')
     expect(icons).toHaveLength(1)
     expect(icons[0].element.parentElement.textContent).toContain('Kitab at-Tawhid')
   })

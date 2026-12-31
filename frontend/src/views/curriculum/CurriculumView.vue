@@ -36,7 +36,7 @@
     <div class="mb-4 flex min-w-0 items-center gap-2">
       <div class="relative min-w-0 flex-1">
         <span class="absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <i class="pi pi-search text-sm text-gray-500" aria-hidden="true" />
+          <Search class="w-4 h-4 text-gray-500 shrink-0" aria-hidden="true" />
         </span>
         <input
           v-model="searchQuery"
@@ -56,7 +56,7 @@
           class="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center
                  text-gray-500 hover:text-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-xl"
         >
-          <i class="pi pi-times text-xs" aria-hidden="true" />
+          <X class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
@@ -70,7 +70,7 @@
           :class="activeFilterCount ? 'border-brand/40 text-brand' : 'border-gray-200 text-gray-700'"
           class="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl border bg-white text-sm font-semibold hover:border-brand/30 hover:text-brand transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         >
-          <i class="pi pi-filter text-sm" aria-hidden="true" />
+          <Filter class="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{{ t('curriculum.filters') }}</span>
           <span v-if="activeFilterCount" class="tabular-nums">{{ activeFilterCount }}</span>
         </button>
@@ -200,6 +200,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, onServerPrefetch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Filter, Search, X } from '@lucide/vue'
 import { curriculumApi } from '@/api/curriculum'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'

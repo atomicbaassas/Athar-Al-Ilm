@@ -14,7 +14,7 @@
       <!-- Header -->
       <div class="px-6 pt-6 pb-2 text-center">
         <div class="mx-auto w-12 h-12 rounded-full bg-[#0B3D2E]/10 flex items-center justify-center mb-3">
-          <svg class="w-6 h-6 text-[#0B3D2E]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+          <CircleCheck class="w-6 h-6 text-[#0B3D2E]" aria-hidden="true" />
         </div>
         <h2 class="text-lg font-semibold text-gray-900">{{ t('feedback.trackCompleted') }}</h2>
         <p class="text-sm text-gray-500 mt-1">{{ t('feedback.leaveReview') }}</p>
@@ -32,10 +32,7 @@
             @mouseleave="hover = 0"
             class="transition-transform hover:scale-110"
           >
-            <svg class="w-9 h-9" :class="(hover || rating) >= n ? 'text-amber-400' : 'text-gray-200'"
-              fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
+            <Star class="w-8 h-8" :class="(hover || rating) >= n ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'" aria-hidden="true" />
           </button>
         </div>
 
@@ -58,7 +55,7 @@
         <button
           :disabled="!rating || submitting"
           @click="submit"
-          class="bg-[#0B3D2E] hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+          class="bg-[#0B3D2E] hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
         >
           {{ submitting ? t('feedback.sending') : t('feedback.submit') }}
         </button>
@@ -69,6 +66,7 @@
 
 <script setup>
 import { ref, watch, toRef } from 'vue'
+import { CircleCheck, Star } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { feedbackApi } from '@/api/feedback'
 import { useModalA11y } from '@/composables/useModalA11y'

@@ -13,13 +13,11 @@
       class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden text-center focus:outline-none"
     >
       <!-- Celebration header band -->
-      <div class="bg-gradient-to-br from-[#0B3D2E] to-[#1f6b52] px-6 pt-7 pb-10 relative">
+      <div class="bg-brand px-6 pt-7 pb-10 relative">
         <p class="text-white/80 text-xs font-semibold tracking-wider uppercase">{{ t('badges.unlocked') }}</p>
         <div ref="medal" class="mx-auto mt-4 w-24 h-24 rounded-full bg-white shadow-lg flex items-center justify-center overflow-hidden">
           <img v-if="current.icon_url" :src="current.icon_url" :alt="current.name" class="w-full h-full object-cover" />
-          <svg v-else class="w-12 h-12 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/>
-          </svg>
+          <Award v-else class="w-12 h-12 text-amber-500" aria-hidden="true" />
         </div>
       </div>
 
@@ -28,13 +26,13 @@
         <h2 class="text-xl font-semibold text-gray-900">{{ current.name }}</h2>
         <p v-if="current.description" class="text-sm text-gray-500 mt-1.5">{{ current.description }}</p>
         <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl px-4 py-2 text-sm font-medium">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <Gift class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ current.reward }}
         </div>
 
         <button
           @click="close"
-          class="mt-6 w-full bg-[#0B3D2E] hover:bg-brand-dark text-white font-semibold py-3 rounded-xl transition-colors"
+          class="mt-6 w-full bg-[#0B3D2E] hover:bg-brand-dark text-white font-semibold py-2 text-sm rounded-lg transition-colors"
         >
           {{ queue.length > 1 ? t('badges.next') : t('badges.close') }}
         </button>
@@ -45,6 +43,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
+import { Award, Gift } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'

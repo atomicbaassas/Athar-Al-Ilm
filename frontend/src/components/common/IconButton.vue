@@ -1,7 +1,7 @@
 <template>
   <button
     :type="type"
-    class="icon-btn inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-lg transition-colors touch-manipulation"
+    class="icon-btn inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors touch-manipulation"
     :class="toneClass"
     :aria-label="label"
     :disabled="disabled"

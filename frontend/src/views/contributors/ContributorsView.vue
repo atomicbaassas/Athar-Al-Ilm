@@ -26,7 +26,7 @@
           class="flex gap-4 p-4 sm:p-5"
         >
           <span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-brand/10 text-brand items-center justify-center" aria-hidden="true">
-            <i class="pi pi-user" />
+            <User class="w-5 h-5 shrink-0" aria-hidden="true" />
           </span>
           <div class="min-w-0">
             <h3 class="text-base font-semibold text-gray-900">{{ item.name }}</h3>
@@ -54,6 +54,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { User } from '@lucide/vue'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'

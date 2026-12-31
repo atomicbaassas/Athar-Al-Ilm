@@ -19,7 +19,7 @@
           :aria-label="t('announce.close')"
           class="shrink-0 -me-1 -mt-1 w-8 h-8 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          <X class="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -32,7 +32,7 @@
       <div class="px-6 py-3 border-t border-gray-100 flex justify-end shrink-0">
         <button
           @click="close"
-          class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition-colors"
+          class="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-lg transition-colors"
         >
           {{ queue.length > 1 ? t('announce.next') : t('announce.close') }}
         </button>
@@ -43,6 +43,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { X } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

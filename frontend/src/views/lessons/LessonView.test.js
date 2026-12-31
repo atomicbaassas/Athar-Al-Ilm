@@ -300,7 +300,7 @@ describe('LessonView has no back control', () => {
     const wrapper = mountLesson('lesson-a')
     await flushPromises()
 
-    expect(wrapper.find('.pi-arrow-left').exists()).toBe(false)
+    expect(wrapper.find('.lucide-arrow-left').exists()).toBe(false)
     expect(wrapper.findAllComponents({ name: 'RouterLinkStub' }).some(c => c.attributes('aria-label') === 'Back to subject')).toBe(false)
   })
 })

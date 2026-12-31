@@ -31,7 +31,7 @@
             <div class="aspect-[3/4] max-w-[160px] mx-auto rounded-xl overflow-hidden mb-4 bg-gray-100">
               <img v-if="book.cover_url && !coverBroken" :src="book.cover_url" :alt="book.title"
                    class="w-full h-full object-cover" @error="brokenCoverUrl = book.cover_url" />
-              <BrandCover v-else :seed="book.slug || String(book.id)" :title="book.title" icon="pi-book" />
+              <BrandCover v-else :seed="book.slug || String(book.id)" :title="book.title" icon="book" />
             </div>
 
             <p v-if="book.category" class="text-xs font-semibold uppercase tracking-wider text-brand mb-2">
@@ -117,14 +117,7 @@
           <div v-if="book.audio_url" class="athar-card">
             <div class="flex items-center gap-3 mb-3">
               <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-brand-muted">
-                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-                </svg>
+                <Headphones class="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
               </div>
               <p class="text-gray-900 font-semibold text-sm">Audiobook available</p>
             </div>
@@ -182,6 +175,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onServerPrefetch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Headphones } from '@lucide/vue'
 import { libraryApi } from '@/api/library'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'

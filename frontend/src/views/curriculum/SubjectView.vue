@@ -28,7 +28,7 @@
               :to="loginTo"
               class="athar-btn-primary"
             >
-              <i class="pi pi-sign-in" aria-hidden="true" />
+              <LogIn class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('subject.signInToListen') }}
             </RouterLink>
             <button
@@ -38,7 +38,7 @@
               :disabled="enrolling"
               @click="enroll"
             >
-              <i class="pi pi-user-plus" aria-hidden="true" />
+              <UserPlus class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ enrolling ? t('subject.enrolling') : t('subject.enrollToListen') }}
             </button>
             <button
@@ -47,7 +47,8 @@
               class="athar-btn-primary"
               @click="hasProgress ? resume() : playAll()"
             >
-              <i :class="hasProgress ? 'pi pi-history' : 'pi pi-play'" aria-hidden="true" />
+              <History v-if="hasProgress" class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Play v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ hasProgress ? t('subject.resume') : t('subject.playAll') }}
             </button>
           </template>
@@ -82,7 +83,7 @@
                 :seed="subject.slug"
                 :step="lessonCoverStep(lesson, idx)"
                 :label="isCompleted(lesson.slug) ? '' : idx + 1"
-                icon="pi-check"
+                :icon="Check"
               />
 
               <div class="min-w-0 flex-1">
@@ -116,7 +117,8 @@
               :aria-label="isPlaying(lesson) ? t('subject.pauseLesson', { title: lesson.title }) : t('subject.playLesson', { title: lesson.title })"
               @click="toggleLesson(lesson)"
             >
-              <i :class="isPlaying(lesson) ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
+              <Pause v-if="isPlaying(lesson)" class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Play v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -131,6 +133,7 @@
 import { ref, computed, watch, onMounted, onServerPrefetch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Check, History, LogIn, Pause, Play, UserPlus } from '@lucide/vue'
 import { curriculumApi } from '@/api/curriculum'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'

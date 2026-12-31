@@ -25,7 +25,8 @@
           :aria-pressed="isFullscreen ? 'true' : 'false'"
           @click="toggleFullscreen"
         >
-          <i :class="['pi text-xs', isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize']" aria-hidden="true" />
+          <Minimize2 v-if="isFullscreen" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <Maximize2 v-else class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           {{ t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen') }}
         </button>
       </div>
@@ -102,13 +103,13 @@
 
       <nav class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm" :aria-label="t('quran.pagesNav')">
         <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page <= 1" @click="emit('update:page', page - 1)">
-          <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
+          <ChevronRight class="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
           {{ t('quran.prevPage') }}
         </button>
         <span class="text-xs tabular-nums text-gray-600" aria-live="polite">{{ page }} / 604</span>
         <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page >= 604" @click="emit('update:page', page + 1)">
           {{ t('quran.nextPage') }}
-          <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
+          <ChevronLeft class="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </button>
       </nav>
     </template>
@@ -118,6 +119,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from '@lucide/vue'
 import { QURAN_EDITIONS, groupMushafPage, juzForPosition, quranApi, toArabicDigits } from '@/api/quran'
 
 const props = defineProps({

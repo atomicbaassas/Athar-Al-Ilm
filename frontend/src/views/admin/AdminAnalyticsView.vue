@@ -59,14 +59,12 @@
             >
               <td class="px-5 py-3 font-medium text-gray-800 font-mono text-xs">{{ row.lesson_slug }}</td>
               <td class="px-5 py-3 text-end">
-                <span class="inline-flex items-center justify-center bg-[#0B3D2E]/10 text-[#0B3D2E] text-xs font-semibold rounded-full px-2.5 py-0.5 min-w-[2rem]">
+                <span class="inline-flex items-center justify-center bg-[#0B3D2E]/10 text-[#0B3D2E] text-xs font-semibold rounded-md px-2 py-0.5 min-w-[2rem]">
                   {{ row.completion_count }}
                 </span>
               </td>
               <td class="px-5 py-3 text-end text-gray-300 hover:text-[#0B3D2E] transition-colors">
-                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
+                <ChevronRight class="w-4 h-4 inline" aria-hidden="true" />
               </td>
             </tr>
           </tbody>
@@ -159,6 +157,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, onMounted } from 'vue'
+import { ChevronRight } from '@lucide/vue'
 import { progressApi } from '@/api/progress'
 import { percentOf, fillWidth } from '@/utils/chartData'
 

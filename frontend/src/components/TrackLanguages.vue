@@ -1,6 +1,6 @@
 <template>
   <div v-if="languages?.length" class="flex flex-wrap items-center gap-1.5 min-w-0" :title="title">
-    <i class="pi pi-language text-xs text-brand shrink-0" aria-hidden="true" />
+    <Languages class="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
     <span
       v-for="l in shown"
       :key="l.code"
@@ -15,6 +15,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { Languages } from '@lucide/vue'
 
 const props = defineProps({
   languages: { type: Array, default: () => [] },

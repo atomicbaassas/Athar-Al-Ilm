@@ -10,8 +10,8 @@
       <h3 class="text-sm font-semibold tabular-nums text-gray-900"><bdi>{{ reference }}</bdi></h3>
       <span
         v-if="gradePill"
-        class="rounded-full px-2.5 py-1 text-xs font-semibold"
-        :class="gradePill.tone === 'sahih' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'"
+        class="rounded-md border px-2 py-0.5 text-xs font-semibold"
+        :class="gradePill.tone === 'sahih' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'"
       >{{ gradePill.label }}</span>
     </header>
 
@@ -44,7 +44,7 @@
       <details v-if="benefits.length" class="group border-t border-gray-100">
         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-brand hover:bg-gray-50 sm:px-6 [&::-webkit-details-marker]:hidden">
           {{ t('hadith.benefits') }}
-          <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <ul class="max-w-[75ch] list-disc space-y-2 px-4 pb-5 ps-9 text-sm sm:text-base leading-relaxed text-gray-700 sm:px-6 sm:ps-11">
           <li v-for="(benefit, i) in benefits" :key="i">{{ benefit }}</li>
@@ -54,7 +54,7 @@
       <details v-if="showExplanation && explanation" class="group border-t border-gray-100">
         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-brand hover:bg-gray-50 sm:px-6 [&::-webkit-details-marker]:hidden">
           {{ t('hadith.explanation') }}
-          <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <p class="max-w-[75ch] px-4 pb-5 pt-1 text-sm sm:text-base leading-relaxed text-gray-700 whitespace-pre-wrap text-pretty sm:px-6">{{ explanation }}</p>
       </details>
@@ -63,7 +63,7 @@
       <details v-if="words.length" class="group border-t border-gray-100" dir="rtl" lang="ar">
         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-brand sm:px-6 [&::-webkit-details-marker]:hidden">
           {{ t('hadith.wordsMeanings', {}, { locale: 'ar' }) }}
-          <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <dl class="space-y-2 px-4 pb-5 text-sm leading-relaxed sm:px-6">
           <div v-for="(item, i) in words" :key="i">
@@ -83,11 +83,12 @@
 
           <div class="flex items-center gap-1">
             <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-gray-700 hover:bg-white hover:text-brand" @click="copy">
-              <i :class="['pi', copied ? 'pi-check text-brand' : 'pi-copy']" aria-hidden="true" />
+              <Check v-if="copied" class="w-3.5 h-3.5 shrink-0 text-brand" aria-hidden="true" />
+              <Copy v-else class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {{ copied ? t('hadith.copied') : t('hadith.copy') }}
             </button>
             <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-gray-700 hover:bg-white hover:text-brand" @click="share">
-              <i class="pi pi-share-alt" aria-hidden="true" />
+              <Share2 class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {{ t('hadith.share') }}
             </button>
             <button
@@ -100,7 +101,7 @@
               :title="t(saved ? 'hadith.unsave' : 'hadith.save')"
               @click="toggleSaved({ id: narrationId, title: saveTitle })"
             >
-              <i :class="['pi', saved ? 'pi-bookmark-fill' : 'pi-bookmark']" aria-hidden="true" />
+              <Bookmark class="w-5 h-5 shrink-0" :class="saved ? 'fill-current' : ''" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -122,7 +123,7 @@
           <p v-if="note">{{ note }}</p>
           <a v-if="creditUrl" :href="creditUrl" target="_blank" rel="noopener noreferrer" class="min-h-11 inline-flex items-center gap-1 font-semibold text-brand hover:underline">
             HadeethEnc.com
-            <i class="pi pi-external-link text-[10px]" aria-hidden="true" />
+            <ExternalLink class="w-3 h-3 shrink-0" aria-hidden="true" />
           </a>
         </div>
       </footer>
@@ -133,6 +134,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Bookmark, Check, ChevronDown, Copy, ExternalLink, Share2 } from '@lucide/vue'
 import { gradeTone } from './citations.js'
 import { arabicSize, isSaved, stepArabicSize, toggleSaved } from './savedHadith.js'
 

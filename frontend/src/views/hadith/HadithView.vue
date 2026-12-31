@@ -14,7 +14,7 @@
           <span class="block text-xs font-semibold text-brand">{{ t('hadith.continueReading') }}</span>
           <span class="line-clamp-1 text-sm font-semibold text-gray-900" dir="auto">{{ lastViewed.title || t('hadith.encyclopediaNumber', { n: lastViewed.id }) }}</span>
         </span>
-        <i class="pi pi-arrow-right shrink-0 text-sm text-brand rtl:rotate-180" aria-hidden="true" />
+        <ArrowRight class="w-4 h-4 shrink-0 text-brand rtl:rotate-180" aria-hidden="true" />
       </button>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -47,7 +47,7 @@
               :aria-pressed="query.saved ? 'true' : 'false'"
               @click="go(query.saved ? { mode: mode === 'books' ? 'books' : 'topics' } : { saved: '1' }, { replace: true })"
             >
-              <span class="inline-flex items-center gap-2"><i class="pi pi-bookmark" aria-hidden="true" />{{ t('hadith.savedTitle') }}</span>
+              <span class="inline-flex items-center gap-2"><Bookmark class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{{ t('hadith.savedTitle') }}</span>
               <span class="tabular-nums text-gray-500">{{ savedList.length }}</span>
             </button>
 
@@ -60,7 +60,8 @@
                 @click="go({ mode: 'books' })"
               >
                 {{ t('hadith.modeBooks') }}
-                <i class="pi text-xs" :class="mode === 'books' ? 'pi-chevron-down' : 'pi-chevron-right rtl:rotate-180'" aria-hidden="true" />
+                <ChevronDown v-if="mode === 'books'" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ChevronRight v-else class="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </button>
 
               <template v-if="mode === 'books'">
@@ -104,7 +105,8 @@
                 @click="go({ mode: 'topics' })"
               >
                 {{ t('hadith.modeTopics') }}
-                <i class="pi text-xs" :class="mode === 'topics' ? 'pi-chevron-down' : 'pi-chevron-right rtl:rotate-180'" aria-hidden="true" />
+                <ChevronDown v-if="mode === 'topics'" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ChevronRight v-else class="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </button>
 
               <template v-if="mode === 'topics'">
@@ -171,7 +173,7 @@
                 @click="go({ id: row.id })"
               >
                 <span class="line-clamp-2" dir="auto">{{ row.title || t('hadith.encyclopediaNumber', { n: row.id }) }}</span>
-                <i class="pi pi-chevron-right shrink-0 text-xs text-gray-400 rtl:rotate-180" aria-hidden="true" />
+                <ChevronRight class="w-3.5 h-3.5 shrink-0 text-gray-400 rtl:rotate-180" aria-hidden="true" />
               </button>
           </div>
           <HadithTopicPane
@@ -232,6 +234,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { ArrowRight, Bookmark, ChevronDown, ChevronRight } from '@lucide/vue'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'

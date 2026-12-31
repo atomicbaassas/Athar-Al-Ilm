@@ -30,12 +30,9 @@
           to="/learn"
           :class="navLinkClass"
           active-class="!text-brand bg-brand-muted"
-          class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          </svg>
+          <Book class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ t('nav.learn') }}
         </RouterLink>
 
@@ -43,13 +40,9 @@
           to="/quran"
           :class="navLinkClass"
           active-class="!text-brand bg-brand-muted"
-          class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            <path d="M8 7h8M8 11h6"/>
-          </svg>
+          <BookOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ t('nav.quran') }}
         </RouterLink>
 
@@ -57,11 +50,9 @@
           to="/hadith"
           :class="navLinkClass"
           active-class="!text-brand bg-brand-muted"
-          class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-          </svg>
+          <ScrollText class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ t('nav.hadith') }}
         </RouterLink>
 
@@ -69,11 +60,9 @@
           to="/library"
           :class="navLinkClass"
           active-class="!text-brand bg-brand-muted"
-          class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-          </svg>
+          <Library class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ t('nav.library') }}
         </RouterLink>
 
@@ -82,11 +71,9 @@
           to="/videos"
           :class="navLinkClass"
           active-class="!text-brand bg-brand-muted"
-          class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-          </svg>
+          <Video class="w-4 h-4 shrink-0" aria-hidden="true" />
           {{ t('nav.videos') }}
         </RouterLink>
 
@@ -95,14 +82,9 @@
             to="/dashboard"
             :class="navLinkClass"
             active-class="!text-brand bg-brand-muted"
-            class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+            class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1"/>
-              <rect x="14" y="3" width="7" height="7" rx="1"/>
-              <rect x="3" y="14" width="7" height="7" rx="1"/>
-              <rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
+            <LayoutGrid class="w-4 h-4 shrink-0" aria-hidden="true" />
             {{ t('nav.dashboard') }}
           </RouterLink>
 
@@ -111,11 +93,9 @@
             to="/admin"
             :class="navLinkClass"
             active-class="!text-brand bg-brand-muted"
-            class="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+            class="flex h-9 items-center gap-1.5 whitespace-nowrap px-2.5 rounded-lg text-sm font-medium transition-all duration-200"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
+            <Shield class="w-4 h-4 shrink-0" aria-hidden="true" />
             {{ t('nav.admin') }}
           </RouterLink>
         </template>
@@ -134,17 +114,10 @@
               ? 'text-white/70 hover:text-white border-white/20 hover:border-white/50 hover:bg-white/10'
               : 'text-gray-700 hover:text-gray-900 border-gray-300 hover:border-gray-400 hover:bg-gray-100'
             : 'text-gray-500 hover:text-gray-800 border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
-          class="hidden sm:flex items-center justify-center w-11 h-11 border rounded-lg transition-all duration-200"
+          class="hidden sm:flex items-center justify-center w-9 h-9 border rounded-lg transition-all duration-200"
         >
-          <!-- Sun: currently dark → click to go light -->
-          <svg v-if="homeTheme.theme.value === 'dark'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
-          <!-- Moon: currently light → click to go dark -->
-          <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
+          <Sun v-if="homeTheme.theme.value === 'dark'" class="w-4 h-4" aria-hidden="true" />
+          <Moon v-else class="w-4 h-4" aria-hidden="true" />
         </button>
 
         <!-- Language cycle EN → SW → AR (desktop) -->
@@ -157,12 +130,9 @@
               ? 'text-white/70 hover:text-white border-white/20 hover:border-white/50 hover:bg-white/10'
               : 'text-gray-700 hover:text-gray-900 border-gray-300 hover:border-gray-400 hover:bg-gray-100'
             : 'text-gray-500 hover:text-gray-800 border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
-          class="hidden sm:flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold border rounded-lg px-3 py-2 transition-all duration-200"
+          class="hidden sm:flex h-9 items-center gap-1.5 whitespace-nowrap text-xs font-semibold border rounded-lg px-2.5 transition-all duration-200"
         >
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
+          <Globe class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           {{ localeLabel(locale) }}
         </button>
 
@@ -174,14 +144,10 @@
             :class="isHomePage && !isScrolled
               ? homeTheme.theme.value === 'dark' ? 'text-white/60 hover:text-red-400' : 'text-gray-500 hover:text-red-500'
               : 'text-gray-400 hover:text-red-500'"
-            class="hidden sm:flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors duration-200 px-2"
+            class="hidden sm:flex h-9 items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors duration-200 px-2"
             :aria-label="t('nav.logout')"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+            <LogOut class="w-4 h-4 shrink-0" aria-hidden="true" />
             {{ t('nav.logout') }}
           </button>
         </template>
@@ -192,23 +158,24 @@
             id="login-btn"
             to="/login"
             :class="isHomePage && !isScrolled
-              ? homeTheme.theme.value === 'dark' ? 'text-white/70 hover:text-white' : 'text-gray-700 hover:text-gray-900'
-              : 'text-gray-600 hover:text-gray-900'"
-            class="hidden sm:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium transition-colors duration-200 px-2"
+              ? homeTheme.theme.value === 'dark'
+                ? 'text-white/85 hover:text-white border-white/25 hover:border-white/55 hover:bg-white/10'
+                : 'text-brand hover:text-brand-dark border-brand/35 hover:border-brand hover:bg-brand/5'
+              : 'text-gray-700 hover:text-brand border-gray-300 hover:border-brand/40 hover:bg-brand/5'"
+            class="hidden sm:inline-flex h-9 items-center gap-1.5 whitespace-nowrap text-sm font-semibold border rounded-lg px-3 transition-all duration-200"
           >
+            <LogIn class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {{ t('nav.login') }}
           </RouterLink>
 
           <RouterLink
             id="get-started-btn"
             to="/register"
-            class="hidden sm:flex min-h-11 items-center gap-1.5 whitespace-nowrap bg-brand hover:bg-brand-dark text-white
-                   text-sm font-semibold px-4 py-2 rounded-xl transition-all duration-200
-                   shadow-sm hover:shadow-brand/30 hover:shadow-md hover:-translate-y-px"
+            class="hidden sm:flex h-9 items-center gap-1.5 whitespace-nowrap bg-brand hover:bg-brand-dark text-white
+                   text-sm font-semibold px-3.5 rounded-lg transition-all duration-200
+                   shadow-sm hover:shadow-md hover:-translate-y-px"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
+            <UserPlus class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {{ t('nav.getStarted') }}
           </RouterLink>
         </template>
@@ -222,14 +189,12 @@
               ? 'text-white/80 hover:text-white hover:bg-white/10'
               : 'text-gray-800 hover:text-gray-900 hover:bg-black/[0.06]'
             : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
-          class="md:hidden flex items-center justify-center w-11 h-11 -me-2 rounded-lg transition-all duration-200"
+          class="md:hidden flex items-center justify-center w-10 h-10 -me-1 rounded-lg transition-all duration-200"
           :aria-label="t('nav.openMenu')"
           :aria-expanded="mobileMenuOpen"
         >
           <!-- Menu icon stays a menu; clicking outside or Esc closes it -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
+          <Menu class="w-5 h-5" aria-hidden="true" />
         </button>
 
       </div>
@@ -258,51 +223,40 @@
             <RouterLink
               to="/learn"
               active-class="bg-brand-muted text-brand"
-              class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               @click="mobileMenuOpen = false"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-              </svg>
+              <Book class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('nav.learn') }}
             </RouterLink>
 
             <RouterLink
               to="/quran"
               active-class="bg-brand-muted text-brand"
-              class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               @click="mobileMenuOpen = false"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                <path d="M8 7h8M8 11h6"/>
-              </svg>
+              <BookOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('nav.quran') }}
             </RouterLink>
 
             <RouterLink
               to="/hadith"
               active-class="bg-brand-muted text-brand"
-              class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               @click="mobileMenuOpen = false"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-              </svg>
+              <ScrollText class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('nav.hadith') }}
             </RouterLink>
 
             <RouterLink
               to="/library"
               active-class="bg-brand-muted text-brand"
-              class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               @click="mobileMenuOpen = false"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
+              <Library class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('nav.library') }}
             </RouterLink>
 
@@ -310,12 +264,10 @@
               v-if="auth.can('videos')"
               to="/videos"
               active-class="bg-brand-muted text-brand"
-              class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               @click="mobileMenuOpen = false"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-              </svg>
+              <Video class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('nav.videos') }}
             </RouterLink>
 
@@ -323,15 +275,10 @@
               <RouterLink
                 to="/dashboard"
                 active-class="bg-brand-muted text-brand"
-                class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
                 @click="mobileMenuOpen = false"
               >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1"/>
-                  <rect x="14" y="3" width="7" height="7" rx="1"/>
-                  <rect x="3" y="14" width="7" height="7" rx="1"/>
-                  <rect x="14" y="14" width="7" height="7" rx="1"/>
-                </svg>
+                <LayoutGrid class="w-4 h-4 shrink-0" aria-hidden="true" />
                 {{ t('nav.dashboard') }}
               </RouterLink>
 
@@ -339,12 +286,10 @@
                 v-if="auth.hasAdminAccess"
                 to="/admin"
                 active-class="bg-brand-muted text-brand"
-                class="flex min-h-11 items-center gap-3 whitespace-nowrap px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                class="flex min-h-10 items-center gap-3 whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
                 @click="mobileMenuOpen = false"
               >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
+                <Shield class="w-4 h-4 shrink-0" aria-hidden="true" />
                 {{ t('nav.admin') }}
               </RouterLink>
             </template>
@@ -356,12 +301,9 @@
             <!-- Language toggle -->
             <button
               @click="toggleLocale"
-              class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold border border-gray-200 text-gray-500 hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50 rounded-lg px-3 py-2 transition-all duration-200"
+              class="flex h-9 items-center gap-1.5 whitespace-nowrap text-xs font-semibold border border-gray-200 text-gray-500 hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50 rounded-lg px-2.5 transition-all duration-200"
             >
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
+              <Globe class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {{ localeLabel(locale) }}
             </button>
 
@@ -370,17 +312,12 @@
               v-if="isHomePage"
               @click="homeTheme.toggle()"
               :aria-label="themeToggleLabel"
-              class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold border border-gray-200 text-gray-500
-                     hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50 rounded-lg px-3 py-2
+              class="flex h-9 items-center gap-1.5 whitespace-nowrap text-xs font-semibold border border-gray-200 text-gray-500
+                     hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50 rounded-lg px-2.5
                      transition-all duration-200"
             >
-              <svg v-if="homeTheme.theme.value === 'dark'" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="4"/>
-                <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-              </svg>
-              <svg v-else class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
+              <Sun v-if="homeTheme.theme.value === 'dark'" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Moon v-else class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {{ homeTheme.theme.value === 'dark' ? t('nav.lightMode') : t('nav.darkMode') }}
             </button>
 
@@ -389,29 +326,27 @@
               <template v-if="auth.isLoggedIn">
                 <button
                   @click="handleLogout"
-                  class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-gray-400 hover:text-red-500 px-3 py-2 rounded-xl transition-colors"
+                  class="flex h-9 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-gray-400 hover:text-red-500 px-2.5 rounded-lg transition-colors"
                 >
-                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                    <polyline points="16 17 21 12 16 7"/>
-                    <line x1="21" y1="12" x2="9" y2="12"/>
-                  </svg>
+                  <LogOut class="w-4 h-4 shrink-0" aria-hidden="true" />
                   {{ t('nav.logout') }}
                 </button>
               </template>
               <template v-else>
                 <RouterLink
                   to="/login"
-                  class="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-gray-600 hover:text-gray-900 px-3 py-2 rounded-xl transition-colors"
+                  class="inline-flex h-9 items-center gap-1.5 whitespace-nowrap text-sm font-semibold border border-gray-300 text-gray-700 hover:text-brand hover:border-brand/40 hover:bg-brand/5 px-3 rounded-lg transition-all duration-200"
                   @click="mobileMenuOpen = false"
                 >
+                  <LogIn class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   {{ t('nav.login') }}
                 </RouterLink>
                 <RouterLink
                   to="/register"
-                  class="flex min-h-11 items-center gap-1.5 whitespace-nowrap bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all duration-200"
+                  class="flex h-9 items-center gap-1.5 whitespace-nowrap bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-3.5 rounded-lg transition-all duration-200"
                   @click="mobileMenuOpen = false"
                 >
+                  <UserPlus class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   {{ t('nav.getStarted') }}
                 </RouterLink>
               </template>
@@ -433,6 +368,22 @@ import { useAuthStore } from '@/stores/auth'
 import { cycleLocale, localeLabel, LOCALES } from '@/i18n'
 import { useHomeTheme } from '@/composables/useHomeTheme'
 import BrandLockup from '@/components/common/BrandLockup.vue'
+import {
+  Book,
+  BookOpen,
+  Globe,
+  LayoutGrid,
+  Library,
+  LogIn,
+  LogOut,
+  Menu,
+  Moon,
+  ScrollText,
+  Shield,
+  Sun,
+  UserPlus,
+  Video,
+} from '@lucide/vue'
 
 const auth      = useAuthStore()
 const route     = useRoute()

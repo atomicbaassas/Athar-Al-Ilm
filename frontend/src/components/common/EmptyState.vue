@@ -14,7 +14,7 @@
       <button
         v-if="clearLabel"
         type="button"
-        class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:border-brand/30 hover:text-brand transition-colors"
+        class="inline-flex items-center justify-center min-h-9 px-3.5 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-700 hover:border-brand/30 hover:text-brand transition-colors"
         @click="$emit('clear')"
       >
         {{ clearLabel }}

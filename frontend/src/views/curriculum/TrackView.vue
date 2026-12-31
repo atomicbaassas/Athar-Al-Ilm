@@ -34,11 +34,11 @@
               class="athar-btn-primary"
               @click="handleEnroll"
             >
-              <i class="pi pi-plus text-xs" aria-hidden="true" />
+              <Plus class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {{ progress.enrolling ? t('track.enrolling') : (enrollError ? t('track.retry') : t('track.enroll')) }}
             </button>
             <span v-else class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand">
-              <i class="pi pi-check-circle" aria-hidden="true" />
+              <CircleCheck class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ t('track.enrolled') }}
             </span>
           </template>
@@ -110,7 +110,7 @@
                   <span class="min-w-0 truncate tabular-nums text-gray-600">{{ subjectCountLabel(subject) }}</span>
                   <span class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand">
                     {{ t(auth.isLoggedIn ? STATE_META[subjectState(subject.slug)].action : 'curriculum.actionStart') }}
-                    <i class="pi pi-arrow-right icon-dir text-xs" aria-hidden="true" />
+                    <ArrowRight class="w-3.5 h-3.5 shrink-0 icon-dir" aria-hidden="true" />
                   </span>
                 </div>
               </div>
@@ -137,6 +137,7 @@
 import { ref, computed, watch, onMounted, onServerPrefetch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { ArrowRight, CircleCheck, Plus } from '@lucide/vue'
 import { curriculumApi } from '@/api/curriculum'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'

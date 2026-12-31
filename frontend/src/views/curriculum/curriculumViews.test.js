@@ -266,9 +266,9 @@ describe('CurriculumView', () => {
 })
 
 describe('curriculum icons', () => {
-  it('maps tracks and subjects to a PrimeIcon by keyword with a fallback', () => {
-    expect(iconForCurriculum('prayer-basics', 'Prayer basics')).toBe('pi-clock')
-    expect(iconForCurriculum('x', 'زكاة')).toBe('pi-wallet')
-    expect(iconForCurriculum('unknown', 'Something else')).toBe('pi-book')
+  it('maps tracks and subjects to a Lucide icon key by keyword with a fallback', () => {
+    expect(iconForCurriculum('prayer-basics', 'Prayer basics')).toBe('clock')
+    expect(iconForCurriculum('x', 'زكاة')).toBe('wallet')
+    expect(iconForCurriculum('unknown', 'Something else')).toBe('book')
   })
 })

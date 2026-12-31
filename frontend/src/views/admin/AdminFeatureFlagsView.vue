@@ -52,10 +52,10 @@
           <div v-if="row.audience === 'selected'" class="mt-3">
             <div v-if="row.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
               <span v-for="uid in row.allowed_user_ids" :key="uid"
-                class="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 rounded-full ps-2.5 pe-1 py-1">
+                class="inline-flex items-center gap-1.5 text-xs bg-gray-100 border border-gray-200 text-gray-700 rounded-md ps-2 pe-1 py-0.5">
                 {{ userLabel(uid) }}
-                <button @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <button @click="removeUser(row, uid)" class="w-4 h-4 rounded inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
+                  <X class="w-3 h-3" :stroke-width="2.5" aria-hidden="true" />
                 </button>
               </span>
             </div>
@@ -98,6 +98,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted } from 'vue'
+import { X } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 
 const rows = ref([])

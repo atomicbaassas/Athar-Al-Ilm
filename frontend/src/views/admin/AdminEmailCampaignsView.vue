@@ -7,7 +7,7 @@
       <AdminPageHeader title="Email Campaigns" description="Send an email to a segment of your audience.">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New campaign
           </button>
         </template>
@@ -207,6 +207,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { Plus } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
 

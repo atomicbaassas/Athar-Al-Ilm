@@ -50,31 +50,32 @@
         <div class="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-1">
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.previous')"
             @click="player.prev"
           >
-            <i class="pi pi-step-backward" aria-hidden="true" />
+            <SkipBack class="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white touch-manipulation"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white touch-manipulation"
             :aria-label="player.playing ? t('player.pause') : t('player.play')"
             @click="player.toggle"
           >
-            <i :class="player.playing ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
+            <Pause v-if="player.playing" class="w-4 h-4" aria-hidden="true" />
+            <Play v-else class="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.next')" :disabled="!player.hasNext"
             @click="player.next"
           >
-            <i class="pi pi-step-forward" aria-hidden="true" />
+            <SkipForward class="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
-            class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-2 text-sm font-semibold tabular-nums text-brand touch-manipulation"
+            class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg px-2 text-xs font-semibold tabular-nums text-brand touch-manipulation"
             :aria-label="t('player.speed')"
             @click="player.cycleSpeed"
           >
@@ -82,11 +83,11 @@
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.close')"
             @click="player.close"
           >
-            <i class="pi pi-times" aria-hidden="true" />
+            <X class="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -96,6 +97,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { Pause, Play, SkipBack, SkipForward, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { usePlayerStore } from '@/stores/player'
 import { formatAudioTime } from '@/utils/lessonAudio'

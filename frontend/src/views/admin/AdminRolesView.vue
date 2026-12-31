@@ -6,7 +6,7 @@
     <AdminPageHeader title="Roles &amp; Permissions" description="Create roles and grant access to admin sections.">
       <template #actions>
         <button type="button" class="athar-btn-primary" @click="openCreate">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m8-8H4"/></svg>
+          <Plus class="w-4 h-4" aria-hidden="true" />
           New role
         </button>
       </template>
@@ -41,15 +41,15 @@
             </div>
           </div>
           <div v-if="!r.is_system" class="flex items-center gap-1 shrink-0">
-            <button v-tooltip.top="'Edit'" @click="openEdit(r)" aria-label="Edit" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#0B3D2E] hover:bg-[#0B3D2E]/8 transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <button v-tooltip.top="'Edit'" @click="openEdit(r)" aria-label="Edit" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#0B3D2E] hover:bg-[#0B3D2E]/8 transition-colors">
+              <SquarePen class="w-4 h-4" aria-hidden="true" />
             </button>
-            <button v-tooltip.top="'Delete'" @click="deleteTarget = r" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <button v-tooltip.top="'Delete'" @click="deleteTarget = r" aria-label="Delete" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+              <Trash2 class="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <span v-else class="text-gray-300 shrink-0" title="Built-in roles are managed by the system">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <Lock class="w-4 h-4" aria-hidden="true" />
           </span>
         </div>
       </div>
@@ -118,6 +118,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, onMounted } from 'vue'
+import { Lock, Plus, SquarePen, Trash2 } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 
 const roles = ref([])

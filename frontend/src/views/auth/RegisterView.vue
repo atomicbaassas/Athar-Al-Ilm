@@ -14,7 +14,7 @@
           </p>
           <button
             type="button"
-            class="mt-4 w-full border border-emerald-200 text-emerald-800 py-2.5 rounded-lg text-sm font-medium hover:bg-emerald-50 disabled:opacity-60"
+            class="mt-4 w-full border border-emerald-200 text-emerald-800 py-2 rounded-lg text-sm font-medium hover:bg-emerald-50 disabled:opacity-60"
             :disabled="resending || resent"
             @click="resend"
           >
@@ -100,7 +100,7 @@
             <button
               type="submit"
               :disabled="loading"
-              class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-2.5 px-4 rounded-lg font-medium transition-colors"
+              class="w-full bg-brand hover:bg-brand-dark disabled:opacity-60 text-white py-2 px-4 text-sm rounded-lg font-semibold transition-colors"
             >
               {{ loading ? t('auth.register.creating') : t('auth.register.create') }}
             </button>

@@ -7,7 +7,7 @@
       <AdminPageHeader title="Categories" description="Group tracks into categories, each with its own levels (e.g. Beginner/Intermediate/Advanced).">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New category
           </button>
         </template>
@@ -141,7 +141,7 @@
               {{ c.levels.length ? c.levels.map(l => l.name).join(', ') : 'No levels yet' }}
             </p>
           </div>
-          <svg class="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <ChevronRight class="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </template>
@@ -173,7 +173,7 @@
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
               <img v-if="form.icon_url" :src="form.icon_url" class="w-full h-full object-cover" />
-              <svg v-else class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h16M4 4h16v16H4V4z"/></svg>
+              <Image v-else class="w-5 h-5 text-gray-300" aria-hidden="true" />
             </div>
             <label class="text-xs font-medium text-[#0B3D2E] hover:underline cursor-pointer">
               {{ iconUploading ? 'Uploading…' : 'Upload image' }}
@@ -203,7 +203,7 @@
               class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
             <button type="button" @click="form.levels.splice(i, 1)"
               class="w-9 h-9 shrink-0 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <X class="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -231,6 +231,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted } from 'vue'
+import { ChevronRight, Image, Plus, X } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import { useFeaturesStore } from '@/stores/features'
 import EmptyState from '@/components/common/EmptyState.vue'

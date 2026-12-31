@@ -47,15 +47,15 @@
           <template #meta>
             <ul class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-500">
               <li v-if="lesson.estimated_minutes" class="flex items-center gap-1.5">
-                <i class="pi pi-clock text-xs" aria-hidden="true" />
+                <Clock class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 {{ lesson.estimated_minutes }} {{ t(hasAudio ? 'lesson.minListen' : 'lesson.minRead') }}
               </li>
               <li v-if="activeLangObj" class="flex items-center gap-1.5">
-                <i class="pi pi-globe text-xs" aria-hidden="true" />
+                <Globe class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 {{ activeLangObj.name }}
               </li>
               <li v-if="progress.isCompleted(lesson.slug)" class="flex items-center gap-1.5 font-medium text-brand">
-                <i class="pi pi-check-circle text-xs" aria-hidden="true" />
+                <CircleCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 {{ t('lesson.completed') }}
               </li>
             </ul>
@@ -63,7 +63,7 @@
               v-if="lesson.available_languages?.length && features.isEnabled('ai_translation')"
               class="mt-3 inline-flex items-center gap-2 text-xs text-gray-500"
             >
-              <i class="pi pi-globe text-sm" aria-hidden="true" />
+              <Globe class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="sr-only">{{ t('lesson.language') }}</span>
               <select
                 :value="currentLang"
@@ -87,7 +87,7 @@
           <div class="border border-gray-200 rounded-2xl overflow-hidden">
             <div class="bg-brand px-6 sm:px-8 py-8 text-center text-white">
               <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center mx-auto mb-4">
-                <i class="pi pi-lock text-xl" aria-hidden="true" />
+                <Lock class="w-5 h-5 shrink-0" aria-hidden="true" />
               </div>
               <h3 class="text-xl font-semibold mb-1">{{ t('lesson.enrollRequired') }}</h3>
               <p class="text-white/80 text-sm">{{ lesson.track_title }}</p>
@@ -101,7 +101,7 @@
                 class="inline-flex items-center justify-center gap-2 min-h-11 bg-brand hover:bg-brand/90 disabled:opacity-60
                        text-white px-8 py-3 rounded-xl font-semibold transition-colors"
               >
-                <i v-if="!progress.enrolling && !enrolling" class="pi pi-plus text-sm" aria-hidden="true" />
+                <Plus v-if="!progress.enrolling && !enrolling" class="w-4 h-4 shrink-0" aria-hidden="true" />
                 {{ (progress.enrolling || enrolling) ? t('lesson.enrolling') : (enrollError ? t('lesson.retry') : t('lesson.enrollBtn')) }}
               </button>
             </div>
@@ -158,7 +158,8 @@
               @click="handleMarkComplete"
               class="athar-btn-primary"
             >
-              <i class="pi text-sm" :class="progress.marking ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true" />
+              <LoaderCircle v-if="progress.marking" class="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+              <Check v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
               {{ progress.marking ? t('lesson.saving') : (completeError ? t('lesson.retry') : t('lesson.markComplete')) }}
             </button>
             <p v-if="completeError" role="alert" class="text-sm text-red-700">{{ completeError }}</p>
@@ -190,7 +191,7 @@
               class="athar-btn-secondary"
             >
               {{ t('lesson.nextSubject') }}: {{ nextSubject.title }}
-              <i class="pi pi-arrow-right text-xs icon-dir" aria-hidden="true" />
+              <ArrowRight class="w-3.5 h-3.5 shrink-0 icon-dir" aria-hidden="true" />
             </RouterLink>
             <RouterLink
               v-if="auth.isLoggedIn"
@@ -213,7 +214,7 @@
             class="athar-card group flex min-h-11 flex-col gap-2 transition-colors hover:border-brand/40"
           >
             <span class="text-xs font-medium text-gray-500 flex items-center gap-1.5">
-              <i class="pi pi-chevron-left text-[10px] icon-dir" aria-hidden="true" />
+              <ChevronLeft class="w-3.5 h-3.5 shrink-0 icon-dir" aria-hidden="true" />
               {{ t('lesson.previous') }}
             </span>
             <span class="text-sm font-semibold text-gray-800 group-hover:text-brand transition-colors line-clamp-2">
@@ -229,7 +230,7 @@
           >
             <span class="text-xs font-medium text-gray-500 flex items-center gap-1.5 justify-end">
               {{ t('lesson.next') }}
-              <i class="pi pi-chevron-right text-[10px] icon-dir" aria-hidden="true" />
+              <ChevronRight class="w-3.5 h-3.5 shrink-0 icon-dir" aria-hidden="true" />
             </span>
             <span class="text-sm font-semibold text-gray-800 group-hover:text-brand transition-colors line-clamp-2">
               {{ lesson.next_lesson.title }}
@@ -256,6 +257,18 @@
 import { ref, reactive, computed, nextTick, onMounted, onServerPrefetch, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Clock,
+  Globe,
+  LoaderCircle,
+  Lock,
+  Plus,
+} from '@lucide/vue'
 import { curriculumApi } from '@/api/curriculum'
 import { progressApi } from '@/api/progress'
 import BlockRenderer from '@/components/blocks/BlockRenderer.vue'

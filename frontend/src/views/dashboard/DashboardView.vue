@@ -30,7 +30,7 @@
           class="athar-btn-primary w-full sm:w-auto sm:shrink-0"
         >
           {{ t('dashboard.resume') }}
-          <i class="pi pi-arrow-right text-xs icon-dir" aria-hidden="true" />
+          <ArrowRight class="w-3.5 h-3.5 shrink-0 icon-dir" aria-hidden="true" />
         </RouterLink>
       </section>
 
@@ -118,7 +118,7 @@
           <li v-for="b in badges.earned" :key="b.id" :title="b.name" class="flex min-w-0 flex-col items-center gap-1">
             <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gray-100">
               <img v-if="b.icon_url" :src="b.icon_url" :alt="b.name" class="h-full w-full object-cover" />
-              <i v-else class="pi pi-trophy text-amber-600" aria-hidden="true" />
+              <Trophy v-else class="w-5 h-5 shrink-0 text-amber-600" aria-hidden="true" />
             </div>
             <span class="line-clamp-2 text-center text-xs leading-tight text-gray-600">{{ b.name }}</span>
           </li>
@@ -132,6 +132,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ArrowRight, Trophy } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'
 import { usePlayerStore } from '@/stores/player'

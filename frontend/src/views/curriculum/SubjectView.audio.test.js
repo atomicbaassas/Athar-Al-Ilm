@@ -201,7 +201,7 @@ describe('SubjectView listen controls', () => {
     await flushPromises()
 
     const row = wrapper.findAll('.divide-y > div').find(el => el.text().includes('Lesson Two'))
-    expect(row.find('.pi-check').exists()).toBe(true)
+    expect(row.find('.lucide-check').exists()).toBe(true)
     expect(row.find('.h-11').text()).toBe('')
     expect(row.text()).not.toContain('Completed')
     expect(wrapper.text()).toContain('1 of 2 lessons')

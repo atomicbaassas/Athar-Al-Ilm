@@ -93,9 +93,7 @@
           :aria-label="t('quran.optionsMore')"
           @click="optionsOpen = !optionsOpen"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-            <path d="M4 7h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM4 17h6M10 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM20 17h-6M20 7h-2" stroke-linecap="round" />
-          </svg>
+          <SlidersHorizontal class="w-5 h-5 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
@@ -139,9 +137,7 @@
               ? `${selectedChapter}. ${activeSurah.englishname || activeSurah.name}`
               : t('quran.surahs') }}
           </span>
-          <svg class="w-4 h-4 shrink-0 transition-transform" :class="surahDrawerOpen ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <ChevronDown class="w-4 h-4 shrink-0 transition-transform" :class="surahDrawerOpen ? 'rotate-180' : ''" aria-hidden="true" />
         </button>
 
         <div
@@ -256,9 +252,7 @@
                 :disabled="selectedChapter <= 1"
                 @click="goSurah(-1)"
               >
-                <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <ChevronLeft class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -269,9 +263,7 @@
                 :disabled="selectedChapter >= 114"
                 @click="goSurah(1)"
               >
-                <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <ChevronRight class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </button>
             </div>
           </header>
@@ -320,7 +312,7 @@
                 <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5 sm:px-6">
                   <span class="text-sm font-semibold tabular-nums text-gray-900">{{ selectedChapter }}:{{ ayah.verse }}</span>
                   <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-gray-500 hover:text-brand" @click="copyShare(ayah.verse)">
-                    <i class="pi pi-share-alt" aria-hidden="true" />
+                    <Share2 class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {{ t('quran.share') }}
                   </button>
                 </header>
@@ -340,7 +332,7 @@
                 <details v-if="modes.tafsir" class="group border-t border-gray-100" @toggle="onTafsirToggle(ayah.verse, $event)">
                   <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-brand hover:bg-gray-50 sm:px-6 [&::-webkit-details-marker]:hidden">
                     {{ t('quran.tafsir.label') }}
-                    <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
                   <div class="px-4 pb-5 pt-1 sm:px-6">
                     <p v-if="tafsirIsLoading(ayah.verse)" class="text-sm text-gray-500">{{ t('quran.tafsir.loading') }}</p>
@@ -350,7 +342,8 @@
 
                 <footer v-if="modes.player" class="mt-auto border-t border-gray-100 bg-gray-50 px-4 py-3 sm:px-6">
                   <button type="button" class="athar-btn-secondary gap-2" @click="toggleAyah(ayah.verse)">
-                    <i :class="['pi text-xs', playingVerse === ayah.verse && isPlaying ? 'pi-pause' : 'pi-play']" aria-hidden="true" />
+                    <Pause v-if="playingVerse === ayah.verse && isPlaying" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <Play v-else class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {{ playingVerse === ayah.verse && isPlaying ? t('quran.pauseAyah') : t('quran.playAyah') }}
                   </button>
                 </footer>
@@ -407,10 +400,8 @@
                     :aria-label="playingVerse === ayah.verse && isPlaying ? t('quran.pauseAyah') : t('quran.playAyah')"
                     @click="toggleAyah(ayah.verse)"
                   >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path v-if="playingVerse === ayah.verse && isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-                      <path v-else d="M8 5v14l11-7L8 5z" />
-                    </svg>
+                    <Pause v-if="playingVerse === ayah.verse && isPlaying" class="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <Play v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -509,9 +500,7 @@
           :disabled="!playingVerse || playingVerse <= 1 || practiceBlocksNav"
           @click="stepAyah(-1)"
         >
-          <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <ChevronLeft class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </button>
 
         <button
@@ -527,13 +516,9 @@
           :disabled="!dockPrimaryEnabled"
           @click="onDockPrimary"
         >
-          <svg v-if="dockPrimaryIsMic" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
-          </svg>
-          <svg v-else class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-            <path v-else d="M8 5v14l11-7L8 5z" />
-          </svg>
+          <Mic v-if="dockPrimaryIsMic" class="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Pause v-else-if="isPlaying" class="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Play v-else class="w-5 h-5 shrink-0" aria-hidden="true" />
         </button>
 
         <button
@@ -544,9 +529,7 @@
           :disabled="!playingVerse || playingVerse >= ayahs.length || !canAdvancePractice"
           @click="stepAyah(1)"
         >
-          <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <ChevronRight class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </button>
 
         <div
@@ -585,11 +568,7 @@
           :aria-label="t('quran.optionsMore')"
           @click="dockToolsOpen = !dockToolsOpen"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="6" cy="12" r="1.6" />
-            <circle cx="12" cy="12" r="1.6" />
-            <circle cx="18" cy="12" r="1.6" />
-          </svg>
+          <Ellipsis class="w-5 h-5 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
@@ -638,7 +617,7 @@
 }
 
 .quran-page--read {
-  background: linear-gradient(180deg, #f3f7f4 0%, #eef4f0 100%);
+  background: #f3f7f4;
 }
 
 .quran-page--listen .quran-dock {
@@ -650,8 +629,7 @@
 }
 
 .ayah-card--learn {
-  border-inline-start-width: 3px;
-  border-inline-start-color: rgba(11, 61, 46, 0.25);
+  border-color: rgba(11, 61, 46, 0.3);
 }
 
 .ayah-card--listen {
@@ -693,6 +671,17 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  Mic,
+  Pause,
+  Play,
+  Share2,
+  SlidersHorizontal,
+} from '@lucide/vue'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import MushafPage from './MushafPage.vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'

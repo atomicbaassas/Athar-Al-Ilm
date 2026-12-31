@@ -10,12 +10,10 @@
     <div class="mb-6 space-y-3">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div class="relative flex-1">
-          <svg
-            class="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          >
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
+          <Search
+            class="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none shrink-0"
+            aria-hidden="true"
+          />
           <input
             v-model="searchQuery"
             type="search"
@@ -132,7 +130,7 @@
             v-else
             :seed="book.slug || String(book.id)"
             :title="book.title"
-            icon="pi-book"
+            icon="book"
           />
 
 
@@ -142,10 +140,7 @@
             class="absolute top-2.5 end-2.5 w-6 h-6 rounded-full flex items-center justify-center bg-brand shadow-md"
             title="Audiobook available"
           >
-            <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-            </svg>
+            <Headphones class="w-3 h-3 text-white shrink-0" aria-hidden="true" />
           </div>
         </div>
 
@@ -165,6 +160,7 @@
 
 <script setup>
 import { ref, onMounted, onServerPrefetch } from 'vue'
+import { Headphones, Search } from '@lucide/vue'
 import { libraryApi } from '@/api/library'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'

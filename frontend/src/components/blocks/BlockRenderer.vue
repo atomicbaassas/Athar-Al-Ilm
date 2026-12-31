@@ -15,7 +15,7 @@
       <!-- Verse -->
       <div
         v-else-if="block.type === 'verse'"
-        class="bg-emerald-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-emerald-500 rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-2xl text-right arabic-text text-gray-900 leading-loose mb-3 font-medium">
           {{ block.body.arabic }}
@@ -29,7 +29,7 @@
       <!-- Hadith -->
       <div
         v-else-if="block.type === 'hadith'"
-        class="bg-amber-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-amber-400 rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-gray-700 italic mb-3 leading-relaxed">"{{ block.body.text }}"</p>
         <p class="text-xs text-amber-700 font-medium">— {{ block.body.source }}</p>
@@ -107,8 +107,14 @@
           <template v-if="quiz.pending[block.order]">{{ t('lesson.quizSaving') }}</template>
           <template v-else-if="quiz.errors[block.order]">{{ t('lesson.quizSaveError') }}</template>
           <template v-else-if="quiz.answers[block.order]">
-            <i
-              :class="quiz.answers[block.order].is_correct ? 'pi pi-check-circle' : 'pi pi-times-circle'"
+            <CircleCheck
+              v-if="quiz.answers[block.order].is_correct"
+              class="inline-block w-4 h-4 align-text-bottom me-1"
+              aria-hidden="true"
+            />
+            <CircleX
+              v-else
+              class="inline-block w-4 h-4 align-text-bottom me-1"
               aria-hidden="true"
             />
             {{ quiz.answers[block.order].is_correct ? t('lesson.quizCorrect') : t('lesson.quizIncorrect') }}
@@ -129,6 +135,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { CircleCheck, CircleX } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import LessonAudioPlayer from '@/components/blocks/LessonAudioPlayer.vue'
 import { lessonSpeaker, isSpeakerPlaceholder } from '@/components/blocks/speakerRepeat'

@@ -11,9 +11,32 @@
 
 **Built by Muslims. For Muslims. For the entire world.**
 
-[🌐 Website](#) · [📢 Discuss](https://github.com/discussions) · [💰 Donate](https://buymeacoffee.com/muhammadfarman) · [🤝 Contribute](#contributing)
+[🌐 Website](#) · [🎬 Demo](#-demo) · [📸 Screenshots](#-screenshots) · [📢 Discuss](https://github.com/discussions) · [💰 Donate](https://buymeacoffee.com/muhammadfarman) · [🤝 Contribute](#contributing)
 
 </div>
+
+---
+
+## 🎬 Demo
+
+<p align="center">
+  <img src="docs/media/demo.webp" alt="Athar Al 'Ilm platform walkthrough — Home, Dark mode, Quran reader, Mushaf, Hadith explorer, and multilingual UI" width="100%" />
+</p>
+
+<p align="center">
+  <em>Live walkthrough: Home (Light &amp; Dark modes), Quran Learning &amp; Mushaf, Hadith Explorer, and multilingual UI.</em><br />
+  <a href="docs/media/demo.mp4">Watch / download HD demo video (MP4, 1280×720)</a>
+</p>
+
+## 📸 Screenshots
+
+| Home — Light Mode | Home — Dark Mode |
+| :---: | :---: |
+| ![Home Light Mode](docs/media/home-light.png) | ![Home Dark Mode](docs/media/home-dark.png) |
+| **Quran — Learning, Tafsir & Audio** | **Quran — Printed Mushaf View** |
+| ![Quran Learning and Tafsir](docs/media/quran.png) | ![Quran Printed Mushaf View](docs/media/quran-mushaf.png) |
+| **Hadith — Classical Books & Reader** | **Multilingual UI (EN / SW / AR)** |
+| ![Hadith Classical Books and Reader](docs/media/hadith.png) | ![Swahili Localized Interface](docs/media/home-swahili.png) |
 
 ---
 

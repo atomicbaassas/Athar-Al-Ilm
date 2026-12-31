@@ -7,7 +7,7 @@
       <AdminPageHeader title="Announcements" description="Pop-up modals shown to logged-in users (once each).">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New announcement
           </button>
         </template>
@@ -57,8 +57,8 @@
               <td class="px-4 py-3 text-end font-semibold text-gray-700">{{ a.views }}</td>
               <td class="px-4 py-3 text-end text-gray-500 hidden sm:table-cell">{{ a.dismissed }}</td>
               <td class="px-4 py-3 text-end">
-                <button v-tooltip.top="'Delete'" @click.stop="deleteTarget = a" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <button v-tooltip.top="'Delete'" @click.stop="deleteTarget = a" aria-label="Delete" class="w-9 h-9 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+                  <Trash2 class="w-4 h-4" aria-hidden="true" />
                 </button>
               </td>
             </tr>
@@ -161,6 +161,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted } from 'vue'
+import { Plus, Trash2 } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import BlockEditor from '@/components/blocks/BlockEditor.vue'
 import EmptyState from '@/components/common/EmptyState.vue'

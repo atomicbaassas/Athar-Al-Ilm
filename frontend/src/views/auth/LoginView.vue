@@ -54,7 +54,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-2.5 px-4 rounded-lg font-medium transition-colors"
+            class="w-full bg-brand hover:bg-brand-dark disabled:opacity-60 text-white py-2 px-4 text-sm rounded-lg font-semibold transition-colors"
           >
             {{ loading ? t('auth.login.signingIn') : t('auth.login.signIn') }}
           </button>

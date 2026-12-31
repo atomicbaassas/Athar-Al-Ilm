@@ -12,25 +12,25 @@
           <!-- Block header -->
           <div class="flex items-center gap-3 px-4 py-2.5 border-b" :class="EMAIL_BLOCK_HEADER_CLASSES[block.type]">
             <span class="drag-handle cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500" title="Drag to reorder">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M7 4a1 1 0 100 2 1 1 0 000-2zM7 9a1 1 0 100 2 1 1 0 000-2zM7 14a1 1 0 100 2 1 1 0 000-2zM13 4a1 1 0 100 2 1 1 0 000-2zM13 9a1 1 0 100 2 1 1 0 000-2zM13 14a1 1 0 100 2 1 1 0 000-2z"/></svg>
+              <GripVertical class="w-4 h-4" aria-hidden="true" />
             </span>
-            <span class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full" :class="EMAIL_BLOCK_BADGE_CLASSES[block.type]">
+            <span class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md" :class="EMAIL_BLOCK_BADGE_CLASSES[block.type]">
               {{ block.type }}
             </span>
             <span class="text-xs text-gray-400">#{{ idx + 1 }}</span>
             <div class="flex-1" />
             <div class="flex items-center gap-1">
               <button type="button" @click="moveBlock(idx, -1)" :disabled="idx === 0"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white/60 disabled:opacity-30 transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white/60 disabled:opacity-30 transition-colors">
+                <ChevronUp class="w-4 h-4" aria-hidden="true" />
               </button>
               <button type="button" @click="moveBlock(idx, 1)" :disabled="idx === blocks.length - 1"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white/60 disabled:opacity-30 transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white/60 disabled:opacity-30 transition-colors">
+                <ChevronDown class="w-4 h-4" aria-hidden="true" />
               </button>
               <button type="button" @click="removeBlock(idx)"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-red-300 hover:text-red-500 hover:bg-red-50 transition-colors ml-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                class="w-8 h-8 flex items-center justify-center rounded-lg text-red-300 hover:text-red-500 hover:bg-red-50 transition-colors ml-1">
+                <X class="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -65,7 +65,7 @@
                 <img :src="block.body.url" :alt="block.body.alt || ''" class="w-full object-cover max-h-72" />
               </div>
               <div v-else class="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 h-36 flex flex-col items-center justify-center gap-2 text-gray-400 text-sm">
-                <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <ImageIcon class="w-8 h-8 text-gray-300" aria-hidden="true" />
                 <span>Paste a URL or upload an image</span>
               </div>
               <div class="flex gap-2">
@@ -121,7 +121,7 @@
     <div class="flex flex-wrap gap-2 pt-3">
       <button v-for="type in EMAIL_BLOCK_TYPES" :key="type.value" type="button" @click="addBlock(type.value)"
         class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#0B3D2E]/30 hover:bg-[#0B3D2E]/5 hover:text-[#0B3D2E] text-xs font-medium text-gray-500 transition-colors">
-        <svg class="w-3.5 h-3.5 shrink-0" :class="type.iconColor" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="type.icon" /></svg>
+        <component :is="type.icon" class="w-3.5 h-3.5 shrink-0" :class="type.iconColor" aria-hidden="true" />
         + {{ type.label }}
       </button>
     </div>
@@ -130,6 +130,7 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import { ChevronDown, ChevronUp, GripVertical, Image as ImageIcon, X } from '@lucide/vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { adminApi } from '@/api/admin'
 import {

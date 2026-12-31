@@ -1,14 +1,22 @@
 // Email-specific block constants + helpers used by EmailBlockEditor.vue.
 // Mirrors blockKit.js but with email's own layout-block vocabulary (text,
 // header, image, button, divider, spacer) — no verse/hadith/quiz.
+import {
+  ArrowUpDown,
+  FileText,
+  Hash,
+  Image,
+  Link,
+  SlidersHorizontal,
+} from '@lucide/vue'
 
 export const EMAIL_BLOCK_TYPES = [
-  { value: 'text',    label: 'Text',    icon: 'M4 6h16M4 12h16M4 18h7',                                                                                       iconColor: 'text-gray-500' },
-  { value: 'header',  label: 'Header',  icon: 'M4 6h16M4 12h10M4 18h6',                                                                                       iconColor: 'text-blue-600' },
-  { value: 'image',   label: 'Image',   icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z', iconColor: 'text-orange-500' },
-  { value: 'button',  label: 'Button',  icon: 'M9 12h6m-6 4h6M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2z',                               iconColor: 'text-[#0B3D2E]' },
-  { value: 'divider', label: 'Divider', icon: 'M4 12h16',                                                                                                      iconColor: 'text-gray-400' },
-  { value: 'spacer',  label: 'Spacer',  icon: 'M12 4v4m0 8v4M4 12h1m14 0h1',                                                                                   iconColor: 'text-gray-300' },
+  { value: 'text',    label: 'Text',    icon: FileText,          iconColor: 'text-gray-500' },
+  { value: 'header',  label: 'Header',  icon: Hash,              iconColor: 'text-blue-600' },
+  { value: 'image',   label: 'Image',   icon: Image,             iconColor: 'text-orange-500' },
+  { value: 'button',  label: 'Button',  icon: Link,              iconColor: 'text-[#0B3D2E]' },
+  { value: 'divider', label: 'Divider', icon: SlidersHorizontal, iconColor: 'text-gray-400' },
+  { value: 'spacer',  label: 'Spacer',  icon: ArrowUpDown,       iconColor: 'text-gray-400' },
 ]
 
 export const EMAIL_BLOCK_DEFAULTS = {

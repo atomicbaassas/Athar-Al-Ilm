@@ -1,23 +1,59 @@
-// PrimeIcons class per track or subject, matched on slug/title keywords (EN + AR).
+import {
+  Book,
+  Bookmark,
+  Clock,
+  Compass,
+  FilePenLine,
+  Heart,
+  Languages,
+  MessageCircle,
+  Moon,
+  Shield,
+  Users,
+  Wallet,
+} from '@lucide/vue'
+
+// Lucide icon key per track or subject, matched on slug/title keywords (EN + AR).
 const RULES = [
-  { icon: 'pi-clock', words: ['prayer', 'swala', 'salah', 'salat', 'صلاة'] },
-  { icon: 'pi-wallet', words: ['zakat', 'zaka', 'zakah', 'زكاة'] },
-  { icon: 'pi-heart', words: ['janaza', 'janazah', 'funeral', 'جنازة'] },
-  { icon: 'pi-comment', words: ['dua', 'supplication', 'دعاء', 'أدعية'] },
-  { icon: 'pi-users', words: ['manners', 'adab', 'etiquette', 'آداب', 'أدب'] },
-  { icon: 'pi-moon', words: ['fasting', 'saum', 'swaum', 'sawm', 'siyam', 'ramadan', 'صيام', 'رمضان'] },
-  { icon: 'pi-compass', words: ['seerah', 'sirah', 'سيرة'] },
-  { icon: 'pi-shield', words: ['aqeedah', 'aqidah', 'creed', 'عقيدة'] },
-  { icon: 'pi-bookmark', words: ['hadith', 'hadeeth', 'حديث'] },
-  { icon: 'pi-book', words: ['quran', 'tafsir', 'قرآن'] },
-  { icon: 'pi-file-edit', words: ['fiqh', 'فقه'] },
-  { icon: 'pi-language', words: ['arabic', 'grammar', 'nahw', 'عربية', 'نحو'] },
+  { icon: 'clock', words: ['prayer', 'swala', 'salah', 'salat', 'صلاة'] },
+  { icon: 'wallet', words: ['zakat', 'zaka', 'zakah', 'زكاة'] },
+  { icon: 'heart', words: ['janaza', 'janazah', 'funeral', 'جنازة'] },
+  { icon: 'message-circle', words: ['dua', 'supplication', 'دعاء', 'أدعية'] },
+  { icon: 'users', words: ['manners', 'adab', 'etiquette', 'آداب', 'أدب'] },
+  { icon: 'moon', words: ['fasting', 'saum', 'swaum', 'sawm', 'siyam', 'ramadan', 'صيام', 'رمضان'] },
+  { icon: 'compass', words: ['seerah', 'sirah', 'سيرة'] },
+  { icon: 'shield', words: ['aqeedah', 'aqidah', 'creed', 'عقيدة'] },
+  { icon: 'bookmark', words: ['hadith', 'hadeeth', 'حديث'] },
+  { icon: 'book', words: ['quran', 'tafsir', 'قرآن'] },
+  { icon: 'file-pen', words: ['fiqh', 'فقه'] },
+  { icon: 'languages', words: ['arabic', 'grammar', 'nahw', 'عربية', 'نحو'] },
 ]
 
-const FALLBACK_ICON = 'pi-book'
+export const CURRICULUM_ICON_MAP = {
+  clock: Clock,
+  wallet: Wallet,
+  heart: Heart,
+  'message-circle': MessageCircle,
+  users: Users,
+  moon: Moon,
+  compass: Compass,
+  shield: Shield,
+  bookmark: Bookmark,
+  book: Book,
+  'file-pen': FilePenLine,
+  languages: Languages,
+}
+
+const FALLBACK_ICON = 'book'
 
 export function iconForCurriculum(slug = '', title = '') {
   const haystack = `${slug} ${title}`.toLowerCase()
   const rule = RULES.find(r => r.words.some(w => haystack.includes(w)))
   return rule ? rule.icon : FALLBACK_ICON
+}
+
+export function resolveCurriculumIcon(icon = FALLBACK_ICON) {
+  if (icon && typeof icon !== 'string') return icon
+  const key = String(icon || FALLBACK_ICON).replace(/^pi-/, '')
+  return CURRICULUM_ICON_MAP[key] || Book
 }

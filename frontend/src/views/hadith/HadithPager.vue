@@ -5,13 +5,13 @@
     :aria-label="t('hadith.pages')"
   >
     <button type="button" class="athar-btn-secondary gap-2" :disabled="!hasPrev" @click="emit('prev')">
-      <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
+      <ChevronLeft class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
       {{ t('hadith.prev') }}
     </button>
     <p class="text-xs tabular-nums text-gray-600" aria-live="polite">{{ position }}</p>
     <button type="button" class="athar-btn-secondary gap-2" :disabled="!hasNext" @click="emit('next')">
       {{ t('hadith.next') }}
-      <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
+      <ChevronRight class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
     </button>
   </nav>
 </template>
@@ -19,6 +19,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
 const props = defineProps({
   position: { type: String, default: '' },

@@ -8,8 +8,8 @@
       </template>
       <template #actions>
         <span
-          class="text-xs font-semibold px-2.5 py-1 rounded-full"
-          :class="form.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+          class="text-xs font-semibold px-2.5 py-1 rounded-md border"
+          :class="form.status === 'published' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-100 text-gray-500'"
         >
           {{ form.status === 'published' ? 'Published' : 'Draft' }}
         </span>
@@ -77,7 +77,7 @@
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
+                <Languages class="w-3.5 h-3.5" aria-hidden="true" />
                 {{ generating ? 'Translating…' : 'Translate' }}
               </button>
             </template>
@@ -240,7 +240,7 @@
         <!-- SEO card -->
         <div class="athar-card space-y-3">
           <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+            <Search class="w-4 h-4 text-gray-400" aria-hidden="true" />
             Search & Social (SEO)
           </h3>
           <p class="text-xs text-gray-400 -mt-1">Optional. Left blank, Google uses the title &amp; summary.</p>
@@ -308,6 +308,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted, computed } from 'vue'
+import { Languages, Search } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
 import { curriculumApi } from '@/api/curriculum'

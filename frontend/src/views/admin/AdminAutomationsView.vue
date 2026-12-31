@@ -7,7 +7,7 @@
       <AdminPageHeader title="Email Automation" description="Condition-based transactional emails triggered by learner activity — separate from marketing campaigns.">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New workflow
           </button>
         </template>
@@ -47,7 +47,7 @@
               <template v-else> · immediately</template>
             </p>
           </div>
-          <svg class="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <ChevronRight class="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </template>
@@ -161,10 +161,10 @@
             <div v-if="form.audience === 'selected'" class="mt-3">
               <div v-if="form.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
                 <span v-for="uid in form.allowed_user_ids" :key="uid"
-                  class="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 rounded-full ps-2.5 pe-1 py-1">
+                  class="inline-flex items-center gap-1.5 text-xs bg-gray-100 border border-gray-200 text-gray-700 rounded-md ps-2 pe-1 py-0.5">
                   {{ userLabel(uid) }}
-                  <button @click="removeUser(uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <button @click="removeUser(uid)" class="w-4 h-4 rounded inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
+                    <X class="w-3 h-3" :stroke-width="2.5" aria-hidden="true" />
                   </button>
                 </span>
               </div>
@@ -232,6 +232,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
+import { ChevronRight, Plus, X } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import { formatDateTime } from '@/utils/datetime'
 import EmptyState from '@/components/common/EmptyState.vue'

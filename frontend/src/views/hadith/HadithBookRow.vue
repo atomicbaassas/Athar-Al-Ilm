@@ -20,7 +20,7 @@
       class="h-[66px] w-11 shrink-0 rounded-md border border-gray-200 object-cover"
       @error="failed = true"
     />
-    <BrandCover v-else variant="thumb" icon="pi-book" :seed="book.key" :step="step" />
+    <BrandCover v-else variant="thumb" icon="book" :seed="book.key" :step="step" />
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span class="block truncate leading-6" :lang="language === 'ar' ? 'ar' : undefined"><bdi>{{ bookName(book, language) }}</bdi></span>
       <span v-if="count ?? book.total_hadiths" class="block text-xs font-normal leading-5 tabular-nums text-gray-500">

@@ -139,7 +139,7 @@
           <!-- SEO -->
           <div class="athar-card space-y-3">
             <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+              <Search class="w-4 h-4 text-gray-400" aria-hidden="true" />
               Search & Social (SEO)
             </h3>
             <p class="text-xs text-gray-400 -mt-1">Optional. Left blank, Google uses the title &amp; description.</p>
@@ -194,6 +194,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, onMounted } from 'vue'
+import { Search } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
 import { useFieldErrors } from '@/composables/useFieldErrors'

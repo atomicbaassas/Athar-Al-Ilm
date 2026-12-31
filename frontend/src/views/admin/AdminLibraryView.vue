@@ -5,9 +5,7 @@
     <AdminPageHeader title="Library" description="Manage books, PDFs and audio files.">
       <template #actions>
         <RouterLink :to="{ name: 'admin-book-new' }" class="athar-btn-primary">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-          </svg>
+          <Plus class="w-4 h-4" aria-hidden="true" />
           Add book
         </RouterLink>
       </template>
@@ -23,10 +21,7 @@
       <div class="flex flex-col lg:flex-row gap-3">
         <!-- Search -->
         <div class="relative flex-1">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-               fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
-          </svg>
+          <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
           <input
             v-model="searchQuery"
             type="search"
@@ -142,10 +137,7 @@
             class="w-full h-full flex flex-col items-center justify-center"
             :style="placeholderStyle(book.title)"
           >
-            <svg class="w-10 h-10 text-white/40 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                    d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
+            <Book class="w-10 h-10 text-white/40 mb-2" :stroke-width="1.5" aria-hidden="true" />
             <span class="text-white/60 text-xs font-medium px-3 text-center line-clamp-2 leading-tight">{{ book.title }}</span>
           </div>
 
@@ -178,10 +170,7 @@
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-700 hover:text-[#0B3D2E] transition-colors shadow-sm"
               aria-label="Edit"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-              </svg>
+              <SquarePen class="w-4 h-4" aria-hidden="true" />
             </RouterLink>
             <button v-tooltip.top="book.is_published ? 'Unpublish' : 'Publish'"
               @click="togglePublish(book)"
@@ -189,23 +178,15 @@
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center transition-colors shadow-sm"
               :class="book.is_published ? 'text-emerald-600 hover:text-gray-600' : 'text-gray-400 hover:text-emerald-600'"
             >
-              <svg v-if="book.is_published" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-              </svg>
-              <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-              </svg>
+              <Eye v-if="book.is_published" class="w-4 h-4" aria-hidden="true" />
+              <EyeOff v-else class="w-4 h-4" aria-hidden="true" />
             </button>
             <button v-tooltip.top="'Delete'"
               @click="confirmDelete(book)"
               aria-label="Delete"
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shadow-sm"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
+              <Trash2 class="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -260,10 +241,7 @@
     >
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
         <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-4">
-          <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
+          <Trash2 class="w-6 h-6 text-red-500" aria-hidden="true" />
         </div>
         <h3 class="font-semibold text-gray-900 mb-1">Delete Book?</h3>
         <p class="text-sm text-gray-500 mb-5">
@@ -294,8 +272,10 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, watch, onMounted } from 'vue'
+import { Book, Eye, EyeOff, Plus, Search, SquarePen, Trash2 } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { coverColor } from '@/utils/coverColor'
 
 const books = ref([])
 const loading = ref(true)
@@ -393,20 +373,8 @@ function goToPage(p) {
   currentPage.value = Math.min(Math.max(1, p), totalPages.value)
 }
 
-const COVER_GRADIENTS = [
-  'linear-gradient(135deg, #1e3a5f, #0B3D2E)',
-  'linear-gradient(135deg, #2d1b69, #7c3aed)',
-  'linear-gradient(135deg, #1a3a2a, #16a34a)',
-  'linear-gradient(135deg, #3d1515, #dc2626)',
-  'linear-gradient(135deg, #1a2a3d, #0891b2)',
-  'linear-gradient(135deg, #3d2a00, #d97706)',
-  'linear-gradient(135deg, #1a1a2e, #e11d48)',
-  'linear-gradient(135deg, #0f2027, #203a43)',
-]
-
 function placeholderStyle(title) {
-  const index = (title?.charCodeAt(0) || 0) % COVER_GRADIENTS.length
-  return { background: COVER_GRADIENTS[index] }
+  return { backgroundColor: coverColor(title) }
 }
 
 async function togglePublish(book) {

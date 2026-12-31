@@ -18,9 +18,7 @@
     <!-- Toolbar -->
     <div v-if="!loading && users.length > 0" class="mb-6 flex flex-col lg:flex-row gap-3">
       <div class="relative flex-1">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
-        </svg>
+        <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
         <input
           v-model="searchQuery"
           type="search"
@@ -106,11 +104,10 @@
             <td class="px-4 py-3 text-center">
               <button v-tooltip.top="u.is_active ? 'Click to deactivate' : 'Click to activate'"
                 @click="toggleActive(u)"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 min-h-11 rounded-full transition-colors"
-                :class="u.is_active ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+                class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors"
+                :class="u.is_active ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-gray-200 bg-gray-100 text-gray-500 hover:bg-gray-200'"
                 :aria-label="u.is_active ? 'Click to deactivate' : 'Click to activate'"
               >
-                <span class="w-1.5 h-1.5 rounded-full" :class="u.is_active ? 'bg-emerald-500' : 'bg-gray-400'" />
                 {{ u.is_active ? 'Active' : 'Off' }}
               </button>
             </td>
@@ -120,11 +117,11 @@
             <!-- Actions -->
             <td class="px-4 py-3">
               <div class="flex items-center justify-end gap-1">
-                <button v-tooltip.top="'Reset password'" @click="passwordTarget = u" aria-label="Reset password" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#0B3D2E] hover:bg-[#0B3D2E]/8 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <button v-tooltip.top="'Reset password'" @click="passwordTarget = u" aria-label="Reset password" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#0B3D2E] hover:bg-[#0B3D2E]/8 transition-colors">
+                  <Lock class="w-4 h-4" aria-hidden="true" />
                 </button>
-                <button v-tooltip.top="'Delete user'" @click="deleteTarget = u" aria-label="Delete user" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <button v-tooltip.top="'Delete user'" @click="deleteTarget = u" aria-label="Delete user" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+                  <Trash2 class="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </td>
@@ -180,6 +177,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, watch, onMounted } from 'vue'
+import { Lock, Search, Trash2 } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import { formatDate } from '@/utils/datetime'
 import EmptyState from '@/components/common/EmptyState.vue'

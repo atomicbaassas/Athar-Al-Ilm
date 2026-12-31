@@ -12,11 +12,11 @@
     <template v-else>
       <!-- Status -->
       <div class="mb-6 flex items-center gap-2 text-sm">
-        <span v-if="form.configured" class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1 font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" /> SMTP configured
+        <span v-if="form.configured" class="inline-flex items-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-2.5 py-1 font-medium">
+          SMTP configured
         </span>
-        <span v-else class="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-3 py-1 font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500" /> Not configured — sends use the dev console backend
+        <span v-else class="inline-flex items-center text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 font-medium">
+          Not configured — sends use the dev console backend
         </span>
       </div>
 

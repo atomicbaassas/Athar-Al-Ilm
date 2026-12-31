@@ -22,7 +22,7 @@
             <span class="block text-sm font-semibold text-gray-800">{{ t('enroll.original') }}</span>
             <span class="block text-xs text-gray-400">{{ t('enroll.originalHint') }}</span>
           </span>
-          <span v-if="selected === ''" class="text-emerald-600">✓</span>
+          <Check v-if="selected === ''" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
         </button>
 
         <!-- Languages -->
@@ -38,16 +38,16 @@
             <span class="block text-sm font-semibold text-gray-800">{{ lang.name }}</span>
             <span v-if="lang.native_name" class="block text-xs text-gray-400" :dir="lang.rtl ? 'rtl' : 'ltr'">{{ lang.native_name }}</span>
           </span>
-          <span v-if="selected === lang.code" class="text-emerald-600">✓</span>
+          <Check v-if="selected === lang.code" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
-      <div class="flex gap-3 mt-6">
-        <button @click="$emit('cancel')" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors">
+      <div class="flex gap-2.5 mt-6">
+        <button @click="$emit('cancel')" class="flex-1 px-3.5 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:text-gray-900 transition-colors">
           {{ t('enroll.cancel') }}
         </button>
         <button :disabled="enrolling" @click="$emit('confirm', selected)"
-          class="flex-1 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors">
+          class="flex-1 px-3.5 py-2 bg-brand hover:bg-brand-dark disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors">
           {{ enrolling ? t('enroll.enrolling') : t('enroll.confirm') }}
         </button>
       </div>
@@ -57,6 +57,7 @@
 
 <script setup>
 import { ref, toRef } from 'vue'
+import { Check } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useModalA11y } from '@/composables/useModalA11y'
 

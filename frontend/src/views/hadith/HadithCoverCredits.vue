@@ -5,7 +5,7 @@
       class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-brand [&::-webkit-details-marker]:hidden"
     >
       {{ t('hadith.coverCreditsTitle') }}
-      <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
+      <ChevronDown class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
     </summary>
     <ul class="mt-2 flex flex-col gap-2">
       <li v-for="book in credited" :key="book.key" class="leading-relaxed">
@@ -27,6 +27,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ChevronDown } from '@lucide/vue'
 import { BOOK_COVER_CREDITS } from './bookCovers.js'
 
 const { t } = useI18n({ useScope: 'global' })

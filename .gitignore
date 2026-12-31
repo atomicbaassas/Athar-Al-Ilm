@@ -115,6 +115,8 @@ docs/*
 !docs/ENGINEERING_CONTRACTS.md
 !docs/SOURCES_SALAFI.md
 !docs/AUDIO_LESSON_PIPELINE.md
+!docs/media/
+!docs/media/*
 
 # Local audit plans
 plans/

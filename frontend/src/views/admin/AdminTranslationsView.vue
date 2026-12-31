@@ -61,7 +61,7 @@
           </div>
           <button @click="addLanguage" type="button"
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B3D2E] hover:text-[#1f6b52] transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             Add
           </button>
         </div>
@@ -95,8 +95,8 @@
                 <input v-model="lang.enabled" type="checkbox" class="rounded border-gray-300 text-[#0B3D2E] focus:ring-[#0B3D2E]/40" /> On
               </label>
               <button v-tooltip.top="'Remove'" @click="languages.splice(i, 1)" type="button" aria-label="Remove"
-                class="min-h-11 min-w-11 w-11 h-11 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                class="w-9 h-9 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors shrink-0">
+                <X class="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -121,6 +121,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted } from 'vue'
+import { Plus, X } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 
 const loading = ref(true)

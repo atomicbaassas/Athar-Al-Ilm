@@ -24,24 +24,28 @@
 
     <template v-if="variant === 'thumb'">
       <span v-if="label" class="text-sm font-semibold tabular-nums">{{ label }}</span>
-      <i v-else :class="['pi', icon]" />
+      <component :is="iconComponent" v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
     </template>
     <template v-else>
-      <i :class="['pi', icon, 'absolute start-4 top-4 text-xl']" />
+      <component :is="iconComponent" class="absolute start-4 top-4 w-5 h-5" aria-hidden="true" />
       <span v-if="title" class="line-clamp-3 text-base font-semibold leading-snug" dir="auto">{{ title }}</span>
     </template>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { coverColor } from '@/utils/coverColor'
+import { resolveCurriculumIcon } from '@/views/curriculum/curriculumIcons'
 
-defineProps({
+const props = defineProps({
   seed: { type: String, required: true },
   step: { type: Number, default: 0 },
   variant: { type: String, default: 'banner' },
-  icon: { type: String, default: 'pi-book' },
+  icon: { type: [String, Object, Function], default: 'book' },
   label: { type: [String, Number], default: '' },
   title: { type: String, default: '' },
 })
+
+const iconComponent = computed(() => resolveCurriculumIcon(props.icon))
 </script>

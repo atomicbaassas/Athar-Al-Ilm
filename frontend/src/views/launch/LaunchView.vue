@@ -1,9 +1,6 @@
 <template>
   <!-- Pattern: Marketing — event + Form -->
   <div class="launch">
-    <div class="launch__glow" aria-hidden="true"></div>
-    <div class="launch__grid" aria-hidden="true"></div>
-
     <!-- Minimal top bar -->
     <header class="launch__bar">
       <BrandLockup class="launch__brand" invert-mark wordmark-class="text-white" />
@@ -17,7 +14,7 @@
         <p class="launch__lead">{{ intro }}</p>
 
         <div class="launch__when">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <Calendar class="w-[1.15rem] h-[1.15rem] shrink-0" aria-hidden="true" />
           <span>{{ eventDateLabel }}</span>
         </div>
 
@@ -30,9 +27,18 @@
         <p v-else class="launch__live">The event is live — check the inbox for the join link.</p>
 
         <ul class="launch__points">
-          <li>A guided tour of the curriculum, library and progress tracking</li>
-          <li>The vision: free Islamic learning for the global Ummah</li>
-          <li>Live Q&amp;A — bring your questions</li>
+          <li>
+            <Check class="launch__point-icon shrink-0" aria-hidden="true" />
+            <span>A guided tour of the curriculum, library and progress tracking</span>
+          </li>
+          <li>
+            <Check class="launch__point-icon shrink-0" aria-hidden="true" />
+            <span>The vision: free Islamic learning for the global Ummah</span>
+          </li>
+          <li>
+            <Check class="launch__point-icon shrink-0" aria-hidden="true" />
+            <span>Live Q&amp;A — bring your questions</span>
+          </li>
         </ul>
       </section>
 
@@ -93,7 +99,7 @@
         <!-- Thank-you -->
         <div class="launch__card launch__thanks" v-else>
           <div class="launch__check" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <Check class="w-7 h-7 shrink-0" :stroke-width="2.5" aria-hidden="true" />
           </div>
           <h2 class="launch__card-title">{{ alreadyRegistered ? "You're already in!" : "You're registered!" }}</h2>
           <p class="launch__card-sub">{{ successMessage }}</p>
@@ -107,6 +113,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, onServerPrefetch } from 'vue'
+import { Calendar, Check } from '@lucide/vue'
 import { eventsApi } from '@/api/events'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
@@ -236,20 +243,6 @@ async function submit() {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-.launch__glow {
-  position: absolute; top: -10%; left: 50%; width: min(90vw, 720px); aspect-ratio: 1;
-  transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(11,61,46,0.22), transparent 70%);
-  pointer-events: none;
-}
-.launch__grid {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 30%, transparent 75%);
-}
 
 .launch__bar {
   position: relative; z-index: 2;
@@ -295,11 +288,8 @@ async function submit() {
 .launch__live { margin-top: 1.5rem; font-weight: 600; color: #fca5a5; }
 
 .launch__points { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
-.launch__points li { position: relative; padding-left: 1.6rem; font-size: 0.95rem; color: rgba(255,255,255,0.7); }
-.launch__points li::before {
-  content: ""; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem;
-  border-radius: 999px; background: #0B3D2E;
-}
+.launch__points li { display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.95rem; color: rgba(255,255,255,0.7); }
+.launch__point-icon { width: 1rem; height: 1rem; margin-top: 0.25rem; color: #34d399; }
 
 /* Form card */
 .launch__card {
@@ -320,7 +310,7 @@ async function submit() {
 .launch__err { color: #dc2626; font-size: 0.78rem; margin-top: 0.3rem; }
 .launch__error-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.85rem; padding: 0.7rem 0.9rem; border-radius: 0.6rem; }
 .launch__submit {
-  width: 100%; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 600; color: #fff;
+  width: 100%; padding: 0.6rem 1rem; font-size: 0.875rem; font-weight: 600; color: #fff;
   background: #0B3D2E; border: none; border-radius: 0.8rem; cursor: pointer; transition: background 0.2s, transform 0.15s;
 }
 .launch__submit:hover:not(:disabled) { background: #1f6b52; transform: translateY(-1px); }

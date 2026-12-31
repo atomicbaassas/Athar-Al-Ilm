@@ -7,7 +7,7 @@
       <AdminPageHeader title="Email Templates" description="Reusable subject + layout for your campaigns and system emails.">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <Plus class="w-4 h-4" aria-hidden="true" />
             New template
           </button>
         </template>
@@ -42,7 +42,7 @@
             <span v-if="t.slug" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">System</span>
             <span v-if="t.slug && !t.is_active" class="shrink-0 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">Inactive (fallback in use)</span>
           </div>
-          <svg class="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <ChevronRight class="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </template>
@@ -90,7 +90,7 @@
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Personalization tags</label>
               <div class="flex flex-wrap gap-1.5">
                 <button v-for="tag in availableTags" :key="tag" type="button" @click="copyTag(tag)"
-                  class="px-2 py-1 rounded-full bg-gray-100 hover:bg-[#0B3D2E]/10 hover:text-[#0B3D2E] font-mono text-xs transition-colors">
+                  class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:border-[#0B3D2E]/30 hover:bg-[#0B3D2E]/10 hover:text-[#0B3D2E] font-mono text-xs transition-colors">
                   {{ tagLabel(tag) }}
                 </button>
               </div>
@@ -159,6 +159,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ChevronRight, Plus } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import { useFeaturesStore } from '@/stores/features'
 import EmailBlockEditor from '@/components/blocks/EmailBlockEditor.vue'

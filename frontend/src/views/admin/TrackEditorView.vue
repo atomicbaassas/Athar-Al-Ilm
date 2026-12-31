@@ -200,10 +200,10 @@
             <div v-if="form.audience === 'selected'" class="mt-3">
               <div v-if="form.allowed_user_ids.length" class="flex flex-wrap gap-1.5 mb-2">
                 <span v-for="uid in form.allowed_user_ids" :key="uid"
-                  class="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 rounded-full ps-2.5 pe-1 py-1">
+                  class="inline-flex items-center gap-1.5 text-xs bg-gray-100 border border-gray-200 text-gray-700 rounded-md ps-2 pe-1 py-0.5">
                   {{ userLabel(uid) }}
-                  <button @click="removeUser(uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <button @click="removeUser(uid)" class="w-4 h-4 rounded inline-flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50">
+                    <X class="w-3 h-3" :stroke-width="2.5" aria-hidden="true" />
                   </button>
                 </span>
               </div>
@@ -231,7 +231,7 @@
           <div class="athar-card space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+                <Search class="w-4 h-4 text-gray-400" aria-hidden="true" />
                 Search & Social (SEO)
               </h3>
             </div>
@@ -288,6 +288,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
+import { Search, X } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi } from '@/api/admin'
 import { useFeaturesStore } from '@/stores/features'

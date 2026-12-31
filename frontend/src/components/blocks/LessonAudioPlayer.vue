@@ -3,15 +3,13 @@
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0B3D2E] text-white shadow-sm touch-manipulation disabled:opacity-40"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B3D2E] text-white shadow-sm touch-manipulation disabled:opacity-40"
         :aria-label="playing ? t('lesson.pause') : t('lesson.play')"
         :disabled="!url"
         @click="toggle"
       >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path v-if="playing" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-          <path v-else d="M8 5v14l11-7L8 5z" />
-        </svg>
+        <Pause v-if="playing" class="h-4 w-4 fill-current" aria-hidden="true" />
+        <Play v-else class="h-4 w-4 fill-current" aria-hidden="true" />
       </button>
 
       <div class="min-w-0 flex-1">
@@ -56,6 +54,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { Pause, Play } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { stripSiteBrand } from '@/utils/stripSiteBrand'
 import { formatAudioTime, loadAudioDuration } from '@/utils/lessonAudio'

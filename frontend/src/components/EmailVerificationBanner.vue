@@ -6,13 +6,14 @@
       {{ t('auth.verifyBanner.resend') }}
     </button>
     <button @click="dismiss" class="-me-2 flex items-center justify-center w-8 h-8 rounded-lg text-amber-500 hover:text-amber-700 hover:bg-amber-100/60 transition-colors" aria-label="Dismiss">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      <X class="w-4 h-4" aria-hidden="true" />
     </button>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 

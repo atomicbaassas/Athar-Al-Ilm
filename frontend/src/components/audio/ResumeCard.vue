@@ -6,12 +6,13 @@
   >
     <button
       type="button"
-      class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-40 touch-manipulation"
+      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-40 touch-manipulation"
       :aria-label="isPlaying ? t('player.pause') : t('player.play')"
       :disabled="!last.url"
       @click="toggle"
     >
-      <i :class="isPlaying ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
+      <Pause v-if="isPlaying" class="w-4 h-4" aria-hidden="true" />
+      <Play v-else class="w-4 h-4" aria-hidden="true" />
     </button>
 
     <div class="min-w-0 flex-1">
@@ -33,6 +34,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { Pause, Play } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePlayerStore } from '@/stores/player'

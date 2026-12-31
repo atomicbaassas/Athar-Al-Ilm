@@ -17,9 +17,7 @@
         <p class="mt-3 text-sm text-gray-600 leading-relaxed">{{ t('quran.dua.hisnDesc') }}</p>
         <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand">
           {{ t('quran.dua.openHisn') }}
-          <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <ArrowRight class="w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </span>
       </a>
 
@@ -90,6 +88,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ArrowRight } from '@lucide/vue'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import { RouterLink } from 'vue-router'
 import PageShell from '@/components/common/PageShell.vue'

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <!-- Pattern: Marketing — home -->
   <div class="home-page overflow-hidden">
 
@@ -7,102 +7,89 @@
     <!-- ══════════════════════════════════════════════════════════════ -->
     <section
       data-hero-section
-      class="relative min-h-[100dvh] flex flex-col justify-center bg-[#020205] overflow-hidden pt-28 pb-20 px-4"
+      class="relative bg-[#020205] overflow-hidden pt-24 pb-10 sm:pt-28 sm:pb-12 lg:pt-28 lg:pb-14 px-4 sm:px-6"
     >
-      <!-- Background grid -->
-      <div
-        class="absolute inset-0 pointer-events-none"
-        style="background-image: linear-gradient(rgba(31,107,82,0.04) 1px, transparent 1px),
-                                  linear-gradient(90deg, rgba(31,107,82,0.04) 1px, transparent 1px);
-               background-size: 64px 64px;"
-        aria-hidden="true"
-      ></div>
+      <!-- Hero content container -->
+      <div class="relative z-10 max-w-7xl mx-auto w-full">
 
-      <!-- Radial glow behind mockup -->
-      <div
-        data-hero-glow
-        class="absolute end-[-5%] top-[10%] w-[700px] h-[700px] pointer-events-none"
-        style="background: radial-gradient(ellipse at center, rgba(31,107,82,0.18) 0%, transparent 65%); border-radius: 50%;"
-        aria-hidden="true"
-      ></div>
+        <!-- Row 1: balanced 2-column hero copy + interactive app mockup -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-      <!-- Secondary glow left (Quiet Mihrab green near prayer card) -->
-      <div
-        class="absolute start-[-10%] bottom-0 w-[400px] h-[400px] pointer-events-none"
-        style="background: radial-gradient(ellipse at center, rgba(11,61,46,0.35) 0%, transparent 70%); border-radius: 50%;"
-        aria-hidden="true"
-      ></div>
+          <!-- ── Left: copy ───────────────────────────────────────── -->
+          <div class="lg:col-span-6">
 
-      <!-- Content grid -->
-      <div class="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+            <!-- Quranic epigraph (outline only — transparent fill) -->
+            <div
+              data-h-badge
+              class="hero-epigraph inline-flex flex-wrap items-baseline gap-x-2.5 gap-y-1 rounded-md px-3.5 py-1.5 mb-5"
+            >
+              <p class="arabic-text hero-epigraph__ayah text-lg sm:text-xl" lang="ar" dir="rtl">
+                وَقُل رَّبِّ زِدْنِي عِلْمًا
+              </p>
+              <span class="hero-epigraph__ref text-xs font-medium tracking-wide">
+                — {{ t('home.heroVerseRef') }}
+              </span>
+            </div>
 
-        <!-- ── Left: copy ───────────────────────────────────────── -->
-        <div class="max-w-xl">
+            <!-- Headline -->
+            <h1 class="font-semibold tracking-tight leading-[0.98] text-white mb-4" style="font-size: clamp(2.5rem, 5.2vw, 4.4rem);">
+              <span data-h-line class="block">{{ t('home.heroLine1') }}</span>
+              <span data-h-line class="block hero-headline-accent">{{ t('home.heroLine2') }}</span>
+              <span data-h-line class="block">{{ t('home.heroLine3') }}</span>
+            </h1>
 
-          <!-- Arabic badge -->
-          <div
-            data-h-badge
-            class="inline-flex items-center gap-2.5 bg-white/[0.04] border border-white/[0.1] rounded-full px-4 py-2 mb-8"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-brand-light"></span>
-            <p class="arabic-text text-base text-brand-light leading-none" style="line-height:1.2;">
-              وَقُل رَّبِّ زِدْنِي عِلْمًا
+            <!-- Sub -->
+            <p
+              data-h-sub
+              class="text-white/55 leading-relaxed mb-6 max-w-lg"
+              style="font-size: clamp(0.95rem, 1.5vw, 1.125rem);"
+            >
+              {{ t('home.heroSub') }}
             </p>
-            <span class="text-white/50 text-xs font-medium hidden sm:inline">{{ t('home.heroVerseRef') }}</span>
+
+            <!-- CTAs -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <RouterLink
+                data-h-cta
+                to="/learn"
+                class="hero-cta-primary inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white
+                       px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200
+                       shadow-sm hover:shadow-md hover:-translate-y-0.5"
+              >
+                <Book class="w-4 h-4 shrink-0" aria-hidden="true" />
+                {{ t('home.heroCta1') }}
+              </RouterLink>
+              <RouterLink
+                data-h-cta
+                to="/quran"
+                class="hero-cta-secondary inline-flex items-center justify-center gap-2 border border-white/30 hover:border-white/60 hover:bg-white/10
+                       text-white/85 hover:text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200"
+              >
+                <BookOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
+                {{ t('home.heroCta2') }}
+              </RouterLink>
+            </div>
+
+            <!-- Compact value strip -->
+            <div data-h-sub class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/50">
+              <span class="inline-flex items-center gap-1.5">
+                <Check class="w-3.5 h-3.5 text-brand-light shrink-0" aria-hidden="true" />
+                {{ t('home.badgeFree') }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <Check class="w-3.5 h-3.5 text-brand-light shrink-0" aria-hidden="true" />
+                {{ t('home.badgeNoPaywalls') }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <Check class="w-3.5 h-3.5 text-brand-light shrink-0" aria-hidden="true" />
+                {{ t('home.badgeNoAds') }}
+              </span>
+            </div>
+
           </div>
 
-          <!-- Headline -->
-          <h1 class="font-semibold tracking-tight leading-[0.95] text-white mb-6" style="font-size: clamp(2.8rem, 6vw, 5rem);">
-            <span data-h-line class="block">{{ t('home.heroLine1') }}</span>
-            <span data-h-line class="block" style="background: linear-gradient(135deg, #ffffff 30%, #3f9c7a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">{{ t('home.heroLine2') }}</span>
-            <span data-h-line class="block">{{ t('home.heroLine3') }}</span>
-          </h1>
-
-          <!-- Sub -->
-          <p
-            data-h-sub
-            class="text-white/50 leading-relaxed mb-10 max-w-md"
-            style="font-size: clamp(1rem, 1.8vw, 1.2rem);"
-          >
-            {{ t('home.heroSub') }}
-          </p>
-
-          <!-- CTAs -->
-          <div class="flex flex-col sm:flex-row gap-3">
-            <RouterLink
-              data-h-cta
-              to="/learn"
-              class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white
-                     px-6 py-3.5 rounded-xl font-semibold text-base transition-all duration-200
-                     shadow-lg shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              {{ t('home.heroCta1') }}
-            </RouterLink>
-            <RouterLink
-              data-h-cta
-              to="/quran"
-              class="inline-flex items-center self-center sm:self-auto underline-offset-4 hover:underline
-                     text-white/70 hover:text-white px-2 py-3.5 font-semibold text-base transition-colors duration-200"
-            >
-              {{ t('home.heroCta2') }}
-            </RouterLink>
-          </div>
-
-          <!-- Prayer times — timing UX only (C-SRC unchanged) -->
-          <div class="mt-8">
-            <PrayerTimesCard />
-          </div>
-
-        </div>
-
-        <!-- ── Right: app mockup ────────────────────────────────── -->
-        <div data-h-mockup class="relative">
-          <!-- Glow behind frame -->
-          <div class="absolute -inset-4 sm:-inset-8 rounded-3xl pointer-events-none"
-               style="background: radial-gradient(ellipse at 60% 40%, rgba(31,107,82,0.2) 0%, transparent 70%);"
-               aria-hidden="true"></div>
-
+          <!-- ── Right: app mockup ────────────────────────────────── -->
+          <div data-h-mockup class="lg:col-span-6 relative sm:px-3 sm:py-2">
           <!-- Browser frame -->
           <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/60"
                style="border: 1px solid rgba(255,255,255,0.08); background: #0d0d12;">
@@ -150,7 +137,7 @@
 
                 <div data-hero-track-card class="rounded-xl p-3" style="background:rgba(31,107,82,0.1); border:1px solid rgba(31,107,82,0.25);">
                   <div class="mb-1.5">
-                    <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <BookOpen class="w-4 h-4 text-brand-light" aria-hidden="true" />
                   </div>
                   <p class="text-xs font-semibold leading-tight mb-0.5" style="color:rgba(255,255,255,0.9);">{{ t('home.trackQuran') }}</p>
                   <p class="text-xs mb-2" style="color:rgba(255,255,255,0.3);">{{ t('home.subjectsCount', { n: 12 }) }}</p>
@@ -161,7 +148,7 @@
 
                 <div data-hero-track-card class="rounded-xl p-3" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
                   <div class="mb-1.5">
-                    <svg class="w-4 h-4 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z"/></svg>
+                    <Scale class="w-4 h-4 text-yellow-400" aria-hidden="true" />
                   </div>
                   <p class="text-xs font-semibold leading-tight mb-0.5" style="color:rgba(255,255,255,0.9);">{{ t('home.trackFiqh') }}</p>
                   <p class="text-xs mb-2" style="color:rgba(255,255,255,0.3);">{{ t('home.subjectsCount', { n: 8 }) }}</p>
@@ -170,7 +157,7 @@
 
                 <div data-hero-track-card class="rounded-xl p-3" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
                   <div class="mb-1.5">
-                    <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                    <Moon class="w-4 h-4 text-purple-400" aria-hidden="true" />
                   </div>
                   <p class="text-xs font-semibold leading-tight mb-0.5" style="color:rgba(255,255,255,0.9);">{{ t('home.trackAqeedah') }}</p>
                   <p class="text-xs mb-2" style="color:rgba(255,255,255,0.3);">{{ t('home.subjectsCount', { n: 6 }) }}</p>
@@ -193,9 +180,7 @@
                   </div>
                   <div class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center"
                        style="background:rgba(31,107,82,0.2);">
-                    <svg class="w-2.5 h-2.5" style="color:#3f9c7a;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
+                    <ChevronRight class="w-3 h-3 icon-dir" style="color:#3f9c7a;" aria-hidden="true" />
                   </div>
                 </div>
               </div>
@@ -203,36 +188,40 @@
             </div>
           </div>
 
-          <!-- Floating badge -->
-          <div data-hero-badge-success class="absolute -bottom-4 -start-4 sm:-bottom-5 sm:-start-6 bg-emerald-900/80 backdrop-blur-sm border border-emerald-500/30 rounded-xl px-3 py-2 shadow-xl hidden sm:block">
-            <div class="flex items-center gap-2">
-              <div class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></div>
-              <p class="text-emerald-300 text-xs font-medium">{{ t('home.lessonCompleted') }}</p>
+          <!-- Floating completion toast card -->
+          <div data-hero-badge-success class="absolute -bottom-3 start-0 bg-[#14141a] border border-white/10 rounded-lg px-3 py-2 shadow-2xl shadow-black/50 hidden sm:block">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0" style="background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.28);">
+                <CircleCheck class="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-white text-xs font-semibold leading-tight">{{ t('home.lessonCompleted') }}</p>
+                <p class="text-white/45 text-xs leading-tight mt-0.5 truncate max-w-[11.5rem]">{{ t('home.lessonTitle') }}</p>
+              </div>
             </div>
           </div>
 
-          <!-- Floating streak badge -->
-          <div data-hero-badge-streak class="absolute -top-3 -end-3 sm:-top-4 sm:-end-4 bg-[#1a1a20] border border-white/10 rounded-xl px-3 py-2 shadow-xl hidden sm:block">
-            <div class="flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248ZM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1A5.99 5.99 0 0112 12.75a.75.75 0 01.75.75v.008l-.001.008a3.75 3.75 0 013.001 2.734Z" clip-rule="evenodd"/>
-              </svg>
+          <!-- Floating streak card -->
+          <div data-hero-badge-streak class="absolute -top-2 end-0 bg-[#14141a] border border-white/10 rounded-lg px-3 py-2 shadow-2xl shadow-black/50 hidden sm:block">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0" style="background:rgba(249,115,22,0.12); border:1px solid rgba(249,115,22,0.25);">
+                <Flame class="w-4 h-4 text-orange-400 shrink-0" aria-hidden="true" />
+              </div>
               <div>
-                <p class="text-white text-xs font-semibold leading-none">{{ t('home.streakValue', { n: 12 }) }}</p>
-                <p class="text-white/40 text-xs mt-0.5">{{ t('home.streakLabel') }}</p>
+                <p class="text-white text-xs font-semibold leading-tight">{{ t('home.streakValue', { n: 12 }) }}</p>
+                <p class="text-white/45 text-xs leading-tight mt-0.5">{{ t('home.streakLabel') }}</p>
               </div>
             </div>
           </div>
 
         </div>
-      </div>
+        </div>
 
-      <!-- Scroll hint -->
-      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
-        <span class="text-xs tracking-[0.2em] uppercase text-white font-medium">{{ t('home.heroScrollHint') }}</span>
-        <svg class="w-4 h-4 text-white bounce-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-        </svg>
+        <!-- Row 2: full-width prayer times strip (timing UX only; C-SRC unchanged) -->
+        <div class="mt-8 lg:mt-10">
+          <PrayerTimesCard />
+        </div>
+
       </div>
     </section>
 
@@ -290,26 +279,26 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(31,107,82,0.15);">
-              <svg class="w-6 h-6" style="color:#3f9c7a;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <Book class="w-6 h-6" style="color:#3f9c7a;" aria-hidden="true" />
             </div>
             <h3 class="text-white text-xl font-semibold mb-2">{{ t('home.diff1Title') }}</h3>
             <p class="text-white/40 text-sm leading-relaxed mb-6">{{ t('home.diff1Desc') }}</p>
             <!-- Hierarchy tree visual -->
             <div class="mt-auto rounded-xl p-4 space-y-2" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.05);">
               <div class="flex items-center gap-2">
-                <div class="w-5 h-5 rounded flex items-center justify-center shrink-0" style="background:rgba(31,107,82,0.3);"><svg class="w-3 h-3 text-brand-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20"/></svg></div>
+                <div class="w-5 h-5 rounded flex items-center justify-center shrink-0" style="background:rgba(31,107,82,0.3);"><Book class="w-3 h-3 text-brand-light" aria-hidden="true" /></div>
                 <span class="text-xs text-white/60 font-medium">{{ t('home.bentoTrack', { name: t('home.trackQuran') }) }}</span>
               </div>
               <div class="flex items-center gap-2 ms-5">
-                <div class="w-1 h-1 rounded-full shrink-0" style="background:rgba(255,255,255,0.2);"></div>
+                <ChevronRight class="w-3 h-3 shrink-0 text-white/30 icon-dir" aria-hidden="true" />
                 <span class="text-xs text-white/35">{{ t('home.bentoSubject') }}</span>
               </div>
               <div class="flex items-center gap-2 ms-10">
-                <div class="w-4 h-4 rounded flex items-center justify-center shrink-0" style="background:rgba(31,107,82,0.2);"><svg class="w-2.5 h-2.5 text-brand-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
+                <div class="w-4 h-4 rounded flex items-center justify-center shrink-0" style="background:rgba(31,107,82,0.2);"><ChevronRight class="w-2.5 h-2.5 text-brand-light icon-dir" aria-hidden="true" /></div>
                 <span class="text-xs text-white/25">{{ t('home.bentoLesson1') }}</span>
               </div>
               <div class="flex items-center gap-2 ms-10">
-                <div class="w-4 h-4 rounded flex items-center justify-center shrink-0" style="background:rgba(255,255,255,0.04);"><svg class="w-2.5 h-2.5 text-white/20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
+                <div class="w-4 h-4 rounded flex items-center justify-center shrink-0" style="background:rgba(255,255,255,0.04);"><ChevronRight class="w-2.5 h-2.5 text-white/20 icon-dir" aria-hidden="true" /></div>
                 <span class="text-xs text-white/20">{{ t('home.bentoLesson2') }}</span>
               </div>
             </div>
@@ -322,22 +311,22 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(5,150,105,0.15);">
-              <svg class="w-6 h-6" style="color:#10b981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              <ShieldCheck class="w-6 h-6" style="color:#10b981;" aria-hidden="true" />
             </div>
             <h3 class="text-white text-xl font-semibold mb-2">{{ t('home.diff2Title') }}</h3>
             <p class="text-white/40 text-sm leading-relaxed mb-6">{{ t('home.diff2Desc') }}</p>
             <!-- Trust badges -->
             <div class="mt-auto space-y-2">
               <div class="flex items-center gap-2.5 rounded-lg px-3 py-2.5" style="background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.15);">
-                <div class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></div>
+                <Check class="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                 <span class="text-xs text-emerald-300/80 font-medium">{{ t('home.trustReviewed') }}</span>
               </div>
               <div class="flex items-center gap-2.5 rounded-lg px-3 py-2.5" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
-                <div class="w-2 h-2 rounded-full shrink-0" style="background:rgba(255,255,255,0.2);"></div>
+                <Check class="w-3.5 h-3.5 text-white/30 shrink-0" aria-hidden="true" />
                 <span class="text-xs text-white/30 font-medium">{{ t('home.trustCitations') }}</span>
               </div>
               <div class="flex items-center gap-2.5 rounded-lg px-3 py-2.5" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
-                <div class="w-2 h-2 rounded-full shrink-0" style="background:rgba(255,255,255,0.2);"></div>
+                <Check class="w-3.5 h-3.5 text-white/30 shrink-0" aria-hidden="true" />
                 <span class="text-xs text-white/30 font-medium">{{ t('home.trustNoOpinions') }}</span>
               </div>
             </div>
@@ -350,7 +339,7 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(124,58,237,0.15);">
-              <svg class="w-6 h-6" style="color:#a78bfa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+              <BookOpenCheck class="w-6 h-6" style="color:#a78bfa;" aria-hidden="true" />
             </div>
             <h3 class="text-white text-xl font-semibold mb-2">{{ t('home.diff3Title') }}</h3>
             <p class="text-white/40 text-sm leading-relaxed mb-6">{{ t('home.diff3Desc') }}</p>
@@ -364,7 +353,7 @@
                 <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:rgba(5,150,105,0.12); border:1px solid rgba(5,150,105,0.3);">
                   <span class="text-xs font-semibold text-emerald-400">A.</span>
                   <span class="text-xs text-emerald-300">{{ t('home.quizOptionA') }}</span>
-                  <svg class="w-3 h-3 text-emerald-400 ms-auto shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  <CircleCheck class="w-3.5 h-3.5 text-emerald-400 ms-auto shrink-0" aria-hidden="true" />
                 </div>
                 <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);">
                   <span class="text-xs font-semibold text-white/25">B.</span>
@@ -381,13 +370,13 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(31,107,82,0.15);">
-              <svg class="w-6 h-6" style="color:#3f9c7a;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <Globe class="w-6 h-6" style="color:#3f9c7a;" aria-hidden="true" />
             </div>
             <div class="flex items-start justify-between gap-4 mb-2">
               <h3 class="text-white text-xl font-semibold">{{ t('home.archTitle') }}</h3>
               <div class="flex gap-1.5 shrink-0">
-                <span class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(31,107,82,0.15); color:#3f9c7a; border:1px solid rgba(31,107,82,0.25);">EN</span>
-                <span class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(31,107,82,0.25); color:#ffffff; border:1px solid rgba(31,107,82,0.4);">AR</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded-md" style="background:rgba(31,107,82,0.12); color:#3f9c7a; border:1px solid rgba(31,107,82,0.3);">EN</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-brand text-white border border-brand">AR</span>
               </div>
             </div>
             <p class="text-white/40 text-sm leading-relaxed mb-6">
@@ -410,7 +399,7 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(31,107,82,0.15);">
-              <svg class="w-6 h-6" style="color:#3f9c7a;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              <ChartColumn class="w-6 h-6" style="color:#3f9c7a;" aria-hidden="true" />
             </div>
             <h3 class="text-white text-xl font-semibold mb-2">{{ t('home.progressTitle') }}</h3>
             <p class="text-white/40 text-sm leading-relaxed mb-6">
@@ -424,7 +413,7 @@
                   <span class="text-xs font-semibold" style="color:#3f9c7a;">34%</span>
                 </div>
                 <div class="w-full rounded-full h-1.5" style="background:rgba(255,255,255,0.06);">
-                  <div class="h-1.5 rounded-full" style="width:34%; background:linear-gradient(90deg, #0B3D2E, #3f9c7a);"></div>
+                  <div class="h-1.5 rounded-full" style="width:34%; background:#3f9c7a;"></div>
                 </div>
               </div>
               <div>
@@ -453,18 +442,18 @@
             style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);"
           >
             <div class="icon-circle mb-5" style="background:rgba(11,61,46,0.2);">
-              <svg class="w-6 h-6 text-brand-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <Shield class="w-6 h-6 text-brand-light" aria-hidden="true" />
             </div>
             <h3 class="text-white text-xl font-semibold mb-2">{{ t('home.diff4Title') }}</h3>
             <p class="text-white/40 text-sm leading-relaxed mb-6">{{ t('home.diff4Desc') }}</p>
             <div class="mt-auto flex flex-wrap gap-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full" style="background:rgba(11,61,46,0.25); color:#a7f3d0; border:1px solid rgba(11,61,46,0.45);">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-brand text-white border border-brand">
                 {{ t('home.badgeFree') }}
               </span>
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full text-white/40" style="border:1px solid rgba(255,255,255,0.08);">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md text-white/40" style="border:1px solid rgba(255,255,255,0.1);">
                 {{ t('home.badgeNoPaywalls') }}
               </span>
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full text-white/40" style="border:1px solid rgba(255,255,255,0.08);">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md text-white/40" style="border:1px solid rgba(255,255,255,0.1);">
                 {{ t('home.badgeNoAds') }}
               </span>
             </div>
@@ -497,16 +486,12 @@
 
         <!-- Lesson reader mockup -->
         <div data-reveal class="relative mx-auto max-w-2xl">
-          <div class="absolute -inset-6 sm:-inset-10 rounded-3xl pointer-events-none"
-               style="background: radial-gradient(ellipse at center, rgba(31,107,82,0.12) 0%, transparent 65%);"
-               aria-hidden="true"></div>
-
           <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/70"
                style="border:1px solid rgba(255,255,255,0.08); background:#0a0a0f;">
 
             <!-- Progress bar -->
             <div class="h-1" style="background:rgba(255,255,255,0.04);">
-              <div data-reader-progress class="h-full" style="width:0%; background:linear-gradient(90deg,#0B3D2E,#3f9c7a);"></div>
+              <div data-reader-progress class="h-full" style="width:0%; background:#3f9c7a;"></div>
             </div>
 
             <!-- Lesson header -->
@@ -519,7 +504,7 @@
                 <span>{{ t('home.readerReadTime') }}</span>
                 <span>·</span>
                 <span style="color:#10b981;" class="inline-flex items-center gap-1">
-                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  <Check class="w-3 h-3 shrink-0" aria-hidden="true" />
                   {{ t('home.verifiedByScholar') }}
                 </span>
               </p>
@@ -536,7 +521,7 @@
               </div>
 
               <!-- Verse block -->
-              <div data-reader-verse class="rounded-e-2xl ps-5 py-4 pe-4" style="border-inline-start: 4px solid #10b981; background:rgba(5,150,105,0.08);">
+              <div data-reader-verse class="rounded-xl p-4" style="border: 1px solid rgba(16,185,129,0.28); background:rgba(5,150,105,0.08);">
                 <p class="arabic-text text-xl sm:text-2xl leading-loose mb-2" style="color:rgba(255,255,255,0.8);">
                   وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ
                 </p>
@@ -565,7 +550,7 @@
                       : 'border:1px solid rgba(255,255,255,0.05);'"
                   >
                     {{ t('home.optSunnah') }}
-                    <svg v-if="quizAnswered" class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    <Check v-if="quizAnswered" class="w-3 h-3 shrink-0" aria-hidden="true" />
                   </div>
                   <div class="text-xs px-2.5 py-2 rounded-lg text-white/25" style="border:1px solid rgba(255,255,255,0.05);">{{ t('home.optQiyas') }}</div>
                   <div class="text-xs px-2.5 py-2 rounded-lg text-white/25" style="border:1px solid rgba(255,255,255,0.05);">{{ t('home.optIstihsan') }}</div>
@@ -633,15 +618,12 @@
             :style="{ transitionDelay: (i * 0.05) + 's' }"
           >
             <div class="icon-circle shrink-0" style="background:rgba(239,68,68,0.1);">
-              <svg class="w-5 h-5 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="pain.iconPath"></svg>
+              <component :is="pain.icon" class="w-5 h-5 text-red-400" aria-hidden="true" />
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="font-semibold text-white text-base sm:text-lg mb-1">{{ t(`home.${pain.key}Title`) }}</h3>
               <p class="text-white/40 leading-relaxed text-sm sm:text-base">{{ t(`home.${pain.key}Desc`) }}</p>
             </div>
-            <span class="shrink-0 font-semibold text-2xl sm:text-4xl xl:text-5xl select-none" style="color:rgba(239,68,68,0.12);">
-              {{ String(i + 1).padStart(2, '0') }}
-            </span>
           </div>
         </div>
 
@@ -679,20 +661,19 @@
           >
             <div class="flex items-center justify-between mb-5">
               <span
-                class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full"
+                class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest px-2.5 py-1 rounded-md"
                 :style="phase.done
                   ? 'background:#059669; color:#fff;'
                   : phase.current
                     ? 'background:#0B3D2E; color:#fff;'
-                    : 'background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3);'"
+                    : 'background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.08);'"
               >
-                <svg v-if="phase.done" class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
+                <Check v-if="phase.done" class="w-3 h-3 shrink-0" aria-hidden="true" />
                 {{ phase.done ? t('home.roadmapCompleteBadge') : phase.current ? t('home.roadmapCurrentBadge') : t('home.roadmapPlannedBadge') }}
               </span>
-              <span class="text-2xl font-semibold select-none" data-ghost-num style="color:rgba(255,255,255,0.06);">{{ String(i + 1).padStart(2, '0') }}</span>
             </div>
             <div class="icon-circle mb-4" :style="phase.current ? 'background:rgba(31,107,82,0.2);' : phase.done ? 'background:rgba(5,150,105,0.18);' : 'background:rgba(255,255,255,0.04);'">
-              <svg class="w-5 h-5" :style="phase.current ? 'color:#3f9c7a;' : phase.done ? 'color:#10b981;' : 'color:rgba(255,255,255,0.2);'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="phase.iconPath"></svg>
+              <component :is="phase.icon" class="w-5 h-5" :style="phase.current ? 'color:#3f9c7a;' : phase.done ? 'color:#10b981;' : 'color:rgba(255,255,255,0.2);'" aria-hidden="true" />
             </div>
             <h3 class="font-semibold text-lg mb-2" :style="phase.current ? 'color:#3f9c7a;' : phase.done ? 'color:#10b981;' : 'color:rgba(255,255,255,0.7);'">
               {{ t(`home.${phase.key}Title`) }}
@@ -728,17 +709,13 @@
             class="group relative rounded-2xl p-6 sm:p-7 overflow-hidden transition-all duration-300 hover:-translate-y-1"
             style="background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.07);"
           >
-            <div
-              class="absolute start-0 top-0 bottom-0 w-0.5 rounded-full transition-all duration-300"
-              :style="`background:${item.accent};`"
-            ></div>
-            <div class="icon-circle mb-5 ms-2" :style="`background:${item.bgColor};`">
-              <svg class="w-5 h-5" :style="`color:${item.accent};`" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="item.iconPath"></svg>
+            <div class="icon-circle mb-5" :style="`background:${item.bgColor};`">
+              <component :is="item.icon" class="w-5 h-5" :style="`color:${item.accent};`" aria-hidden="true" />
             </div>
-            <h3 class="font-semibold text-base sm:text-lg mb-2 ms-2 transition-colors duration-200" :style="`color:${item.accent};`">
+            <h3 class="font-semibold text-base sm:text-lg mb-2 transition-colors duration-200" :style="`color:${item.accent};`">
               {{ t(`home.${item.key}Title`) }}
             </h3>
-            <p class="text-sm leading-relaxed ms-2" style="color:rgba(255,255,255,0.35);">{{ t(`home.${item.key}Desc`) }}</p>
+            <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.35);">{{ t(`home.${item.key}Desc`) }}</p>
           </div>
         </div>
 
@@ -749,44 +726,38 @@
     <!-- SECTION 8 — FINAL CTA                                         -->
     <!-- ══════════════════════════════════════════════════════════════ -->
     <section
-      class="relative py-20 sm:py-28 px-4 overflow-hidden text-white"
-      style="background: linear-gradient(135deg, #0a0f2e 0%, #162060 40%, #1f6b52 70%, #0B3D2E 100%);"
+      class="home-final-cta relative py-20 sm:py-28 px-4 overflow-hidden bg-brand text-white"
     >
-      <!-- Grid pattern -->
-      <div class="absolute inset-0 pointer-events-none" style="background-image:linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size:40px 40px;" aria-hidden="true"></div>
-      <!-- Glow -->
-      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] pointer-events-none blur-3xl" style="background:radial-gradient(ellipse, rgba(63,156,122,0.5) 0%, transparent 70%);" aria-hidden="true"></div>
-
       <div class="relative z-10 max-w-2xl mx-auto text-center">
 
         <div data-reveal class="mb-8">
-          <p class="arabic-center text-3xl sm:text-4xl text-white/70 mb-2">{{ t('home.finalDecorVerse') }}</p>
-          <p class="text-white/30 text-sm">{{ t('home.finalVerseRef') }}</p>
+          <p class="arabic-center text-3xl sm:text-4xl text-white/80 mb-2">{{ t('home.finalDecorVerse') }}</p>
+          <p class="text-white/70 text-sm">{{ t('home.finalVerseRef') }}</p>
         </div>
 
         <h2 data-reveal class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight mb-4 tracking-tight">
           {{ t('home.finalTitle') }}
-          <span class="text-white/85 italic">{{ t('home.finalTitleAccent') }}</span>
+          <span class="text-white/90 italic">{{ t('home.finalTitleAccent') }}</span>
         </h2>
 
-        <p data-reveal class="text-white/55 text-lg leading-relaxed max-w-lg mx-auto mb-12">
+        <p data-reveal class="text-white/80 text-lg leading-relaxed max-w-lg mx-auto mb-12">
           {{ t('home.finalSub') }}
         </p>
 
-        <div data-reveal class="flex flex-col sm:flex-row gap-4 justify-center">
+        <div data-reveal class="flex flex-wrap gap-3 justify-center">
           <RouterLink
             v-if="!auth.isLoggedIn"
             to="/register"
-            class="bg-white hover:bg-gray-50 text-brand px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
+            class="bg-white hover:bg-gray-50 text-brand px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 shadow-sm hover:-translate-y-0.5 hover:shadow-md"
           >
             {{ t('home.finalCta1') }}
           </RouterLink>
           <RouterLink
             to="/learn"
             :class="auth.isLoggedIn
-              ? 'bg-white hover:bg-gray-50 text-brand shadow-lg hover:shadow-xl'
-              : 'border border-white/25 hover:border-white/50 hover:bg-white/8 text-white/80 hover:text-white'"
-            class="px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 hover:-translate-y-0.5"
+              ? 'bg-white hover:bg-gray-50 text-brand shadow-sm hover:shadow-md'
+              : 'border border-white/30 hover:border-white/60 hover:bg-white/10 text-white/85 hover:text-white'"
+            class="px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5"
           >
             {{ t('home.finalCta2') }}
           </RouterLink>
@@ -799,74 +770,56 @@
     <!-- FOOTER                                                        -->
     <!-- ══════════════════════════════════════════════════════════════ -->
     <footer style="background:#020205; border-top:1px solid rgba(255,255,255,0.06);">
-      <div class="max-w-7xl mx-auto px-4 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6 sm:pt-12 sm:pb-8">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <!-- Balanced top navigation row -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8">
 
-          <!-- Brand column -->
-          <div class="sm:col-span-2 lg:col-span-1">
-            <div class="flex items-center mb-4">
-              <BrandLockup invert-mark wordmark-class="text-white" />
-            </div>
-            <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,0.3);">
+          <!-- About column -->
+          <div class="md:col-span-4 space-y-3">
+            <p class="text-xs font-semibold uppercase tracking-widest" style="color:rgba(255,255,255,0.35);">
+              {{ t('brand.lockup') }}
+            </p>
+            <p class="text-sm leading-relaxed max-w-xs" style="color:rgba(255,255,255,0.5);">
               {{ t('home.footerTagline') }}
+            </p>
+            <p class="text-xs" style="color:rgba(255,255,255,0.35);">
+              {{ t('home.badgeFree') }} · {{ t('home.badgeNoPaywalls') }} · {{ t('home.badgeNoAds') }}
             </p>
           </div>
 
-          <!-- Platform links -->
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:rgba(255,255,255,0.25);">{{ t('home.footerPlatform') }}</p>
-            <ul class="space-y-3">
+          <!-- Platform links (compact 2-column grid so row height stays balanced) -->
+          <div class="md:col-span-5">
+            <p class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:rgba(255,255,255,0.35);">
+              {{ t('home.footerPlatform') }}
+            </p>
+            <ul class="grid grid-cols-2 gap-x-6 gap-y-2">
               <li v-for="link in footerPlatform" :key="link.label">
-                <RouterLink :to="link.to" class="text-sm transition-colors duration-200" style="color:rgba(255,255,255,0.4);" @mouseover="$event.target.style.color='rgba(255,255,255,0.8)'" @mouseleave="$event.target.style.color='rgba(255,255,255,0.4)'">
+                <RouterLink :to="link.to" class="footer-link text-sm transition-colors duration-200">
                   {{ link.label }}
                 </RouterLink>
               </li>
             </ul>
           </div>
 
-          <!-- Community links -->
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:rgba(255,255,255,0.25);">{{ t('home.footerCommunity') }}</p>
-            <ul class="space-y-3">
-              <li v-for="link in footerCommunity" :key="link.label">
+          <!-- Community & Legal links -->
+          <div class="md:col-span-3">
+            <p class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:rgba(255,255,255,0.35);">
+              {{ t('home.footerCommunity') }} &amp; {{ t('home.footerLegal') }}
+            </p>
+            <ul class="space-y-2">
+              <li v-for="link in footerCommunityAndLegal" :key="link.label">
                 <RouterLink
                   v-if="link.to"
                   :to="link.to"
-                  class="text-sm transition-colors duration-200"
-                  style="color:rgba(255,255,255,0.4);"
+                  class="footer-link text-sm transition-colors duration-200"
                 >{{ link.label }}</RouterLink>
                 <a
                   v-else
                   :href="link.href"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-sm transition-colors duration-200"
-                  style="color:rgba(255,255,255,0.4);"
-                >{{ link.label }}</a>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Legal links -->
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:rgba(255,255,255,0.25);">{{ t('home.footerLegal') }}</p>
-            <ul class="space-y-3">
-              <li v-for="link in footerLegal" :key="link.label">
-                <RouterLink
-                  v-if="link.to"
-                  :to="link.to"
-                  class="text-sm transition-colors duration-200"
-                  style="color:rgba(255,255,255,0.4);"
-                  @mouseover="$event.target.style.color='rgba(255,255,255,0.8)'"
-                  @mouseleave="$event.target.style.color='rgba(255,255,255,0.4)'"
-                >{{ link.label }}</RouterLink>
-                <a
-                  v-else
-                  :href="link.href"
-                  target="_blank" rel="noopener noreferrer"
-                  class="text-sm transition-colors duration-200"
-                  style="color:rgba(255,255,255,0.4);"
+                  class="footer-link text-sm transition-colors duration-200"
                 >{{ link.label }}</a>
               </li>
             </ul>
@@ -874,12 +827,35 @@
 
         </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8" style="border-top:1px solid rgba(255,255,255,0.06);">
-          <p class="text-xs max-w-xl text-center sm:text-start" style="color:rgba(255,255,255,0.35);">
+        <!-- Large-type brand display with logo (scales fluidly to full container width) -->
+        <div class="footer-brand-wrap w-full overflow-hidden py-5 sm:py-7" style="border-top:1px solid rgba(255,255,255,0.06);">
+          <RouterLink
+            to="/"
+            class="footer-brand-display group flex w-full items-center justify-center whitespace-nowrap"
+            :class="locale === 'ar' ? 'footer-brand-display--ar' : ''"
+            :aria-label="t('brand.lockup')"
+          >
+            <img
+              src="/logo-mark.svg?v=quiet-mihrab"
+              :alt="t('brand.lockup')"
+              class="footer-brand-mark shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
+            />
+            <span
+              class="footer-brand-wordmark block font-semibold select-none"
+              :class="locale === 'ar' ? 'font-arabic tracking-normal' : 'tracking-[-0.04em]'"
+              :lang="locale === 'ar' ? 'ar' : locale === 'sw' ? 'sw' : 'en'"
+            >
+              {{ t('brand.lockup') }}
+            </span>
+          </RouterLink>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5" style="border-top:1px solid rgba(255,255,255,0.06);">
+          <p class="text-xs max-w-xl text-center sm:text-start" style="color:rgba(255,255,255,0.4);">
             © {{ new Date().getFullYear() }} Athar Al 'Ilm.
             {{ t('home.madeWithLove') }}
           </p>
-          <p class="text-xs text-center sm:text-end" style="color:rgba(255,255,255,0.35); line-height:1.4;">
+          <p class="text-xs text-center sm:text-end" style="color:rgba(255,255,255,0.4); line-height:1.4;">
             {{ t('home.developedBy') }}
             <a href="https://aionexus.co.tz" target="_blank" rel="noopener noreferrer" class="underline decoration-white/20 hover:decoration-white/50">AIO Nexus Solutions</a>
           </p>
@@ -896,12 +872,37 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
-import BrandLockup from '@/components/common/BrandLockup.vue'
 import PrayerTimesCard from '@/components/home/PrayerTimesCard.vue'
+import {
+  Book,
+  BookOpen,
+  BookOpenCheck,
+  Brain,
+  ChartColumn,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CirclePause,
+  Clock,
+  Code,
+  Flame,
+  Globe,
+  GraduationCap,
+  LayoutGrid,
+  MessageSquare,
+  Monitor,
+  Moon,
+  Pencil,
+  Scale,
+  Shield,
+  ShieldCheck,
+  ShieldOff,
+  Smartphone,
+} from '@lucide/vue'
 
 const quizAnswered = ref(false)
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const auth = useAuthStore()
 
 useSeo(() => ({
@@ -923,35 +924,26 @@ const heroStats = computed(() => [
 ])
 
 const painPoints = [
-  {
-    key: 'pain1',
-    iconPath: `<rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/>`,
-  },
-  {
-    key: 'pain2',
-    iconPath: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>`,
-  },
-  {
-    key: 'pain3',
-    iconPath: `<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`,
-  },
+  { key: 'pain1', icon: LayoutGrid },
+  { key: 'pain2', icon: ShieldOff },
+  { key: 'pain3', icon: CirclePause },
 ]
 
 const phases = [
-  { key: 'phase1', done: true,  current: false, iconPath: `<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>` },
-  { key: 'phase2', done: false, current: true,  iconPath: `<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>` },
-  { key: 'phase3', done: false, current: false, iconPath: `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>` },
-  { key: 'phase4', done: false, current: false, iconPath: `<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>` },
-  { key: 'phase5', done: false, current: false, iconPath: `<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>` },
-  { key: 'phase6', done: false, current: false, iconPath: `<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>` },
+  { key: 'phase1', done: true,  current: false, icon: Monitor },
+  { key: 'phase2', done: false, current: true,  icon: Brain },
+  { key: 'phase3', done: false, current: false, icon: MessageSquare },
+  { key: 'phase4', done: false, current: false, icon: Smartphone },
+  { key: 'phase5', done: false, current: false, icon: Pencil },
+  { key: 'phase6', done: false, current: false, icon: Globe },
 ]
 
 const audience = [
-  { key: 'audience1', accent: '#059669', bgColor: 'rgba(5,150,105,0.1)',  iconPath: `<path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 2c-2.76 4-2.76 16 0 20"/><path d="M2 12h20"/>` },
-  { key: 'audience2', accent: '#2563eb', bgColor: 'rgba(37,99,235,0.1)',  iconPath: `<circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>` },
-  { key: 'audience3', accent: '#7c3aed', bgColor: 'rgba(124,58,237,0.1)', iconPath: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>` },
-  { key: 'audience4', accent: '#b45309', bgColor: 'rgba(180,83,9,0.1)',   iconPath: `<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>` },
-  { key: 'audience5', accent: '#475569', bgColor: 'rgba(71,85,105,0.1)',  iconPath: `<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>` },
+  { key: 'audience1', accent: '#059669', bgColor: 'rgba(5,150,105,0.1)',  icon: Globe },
+  { key: 'audience2', accent: '#2563eb', bgColor: 'rgba(37,99,235,0.1)',  icon: Clock },
+  { key: 'audience3', accent: '#7c3aed', bgColor: 'rgba(124,58,237,0.1)', icon: BookOpen },
+  { key: 'audience4', accent: '#b45309', bgColor: 'rgba(180,83,9,0.1)',   icon: GraduationCap },
+  { key: 'audience5', accent: '#475569', bgColor: 'rgba(71,85,105,0.1)',  icon: Code },
 ]
 
 // Videos is gated to the 'videos' section (admins/content roles), so it only
@@ -959,20 +951,18 @@ const audience = [
 const footerPlatform = computed(() => [
   { label: t('home.linkStartLearning'), to: '/learn' },
   { label: t('home.linkQuran'),         to: '/quran' },
+  { label: t('nav.hadith'),             to: '/hadith' },
   { label: t('home.linkLibrary'),       to: '/library' },
   ...(auth.can('videos') ? [{ label: t('home.linkVideos'), to: '/videos' }] : []),
   { label: t('home.navDashboard'),      to: '/dashboard' },
-  { label: t('home.linkRegister'),      to: '/register' },
+  { label: t('nav.getStarted'),         to: '/register' },
   { label: t('home.linkLogin'),         to: '/login' },
 ])
 
-const footerCommunity = computed(() => [
+const footerCommunityAndLegal = computed(() => [
   { label: t('home.linkContributors'), to: '/contributors' },
-])
-
-const footerLegal = computed(() => [
-  { label: t('home.linkPrivacy'), to: '/privacy' },
-  { label: t('home.linkTerms'),   to: '/terms' },
+  { label: t('home.linkPrivacy'),      to: '/privacy' },
+  { label: t('home.linkTerms'),        to: '/terms' },
 ])
 
 // ── Lifecycle ──────────────────────────────────────────────────────
@@ -1042,17 +1032,6 @@ onMounted(async () => {
       .fromTo('[data-hero-badge-success]', {
         y: 20, opacity: 0, scale: 0.8,
       }, { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: 'back.out(1.8)' }, '-=0.8')
-
-    // Hero glow parallax
-    gsap.to('[data-hero-glow]', {
-      y: -120,
-      scrollTrigger: {
-        trigger: '[data-hero-section]',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 2,
-      },
-    })
 
     // Stats bar
     ScrollTrigger.create({

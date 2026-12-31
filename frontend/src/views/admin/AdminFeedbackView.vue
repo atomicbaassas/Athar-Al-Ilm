@@ -34,7 +34,7 @@
           <div class="text-end shrink-0">
             <div class="flex items-center gap-1.5">
               <span class="text-2xl font-semibold text-gray-900">{{ row.average.toFixed(1) }}</span>
-              <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <Star class="w-5 h-5 text-amber-400 fill-current" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -43,7 +43,7 @@
         <div class="space-y-1.5 mb-4">
           <div v-for="n in [5,4,3,2,1]" :key="n" class="flex items-center gap-2 text-xs">
             <span class="w-3 text-gray-400">{{ n }}</span>
-            <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <Star class="w-3 h-3 text-amber-400 fill-current" aria-hidden="true" />
             <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
               <div class="h-full bg-amber-400 rounded-full" :style="{ width: fillWidth(pct(row, n)) }" />
             </div>
@@ -66,7 +66,7 @@
               <span v-if="c.user?.joined_at" class="text-xs text-gray-400 shrink-0">joined {{ formatDate(c.user.joined_at) }}</span>
             </div>
             <div class="flex items-center gap-1 mb-0.5">
-              <svg v-for="s in c.rating" :key="s" class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <Star v-for="s in c.rating" :key="s" class="w-3 h-3 text-amber-400 fill-current" aria-hidden="true" />
             </div>
             <p class="text-gray-700">{{ c.comment }}</p>
           </div>
@@ -80,6 +80,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, onMounted } from 'vue'
+import { Star } from '@lucide/vue'
 import { adminApi } from '@/api/admin'
 import { formatDate } from '@/utils/datetime'
 import { percentOf, fillWidth } from '@/utils/chartData'
