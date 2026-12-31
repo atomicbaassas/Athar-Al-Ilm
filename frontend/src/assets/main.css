@@ -22,7 +22,7 @@
 /* Shared learner parts. Sizes follow the approved design. */
 @layer components {
   .page-shell {
-    @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-20;
+    @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-14 sm:pb-20;
     padding-inline: clamp(20px, 7vw, 100px);
   }
   .page-shell--detail > * { max-width: 60rem; margin-inline: auto; }
@@ -75,7 +75,7 @@
   @media (max-width: 1360px) { [dir='rtl'] .pattern-band { left: -192px; } }
 
   .title-band {
-    @apply mx-auto box-border max-w-[1440px] py-12;
+    @apply mx-auto box-border max-w-[1440px] py-8 sm:py-12;
     padding-inline: clamp(20px, 7vw, 100px);
   }
   .title-band--tabs { padding-bottom: 0; }

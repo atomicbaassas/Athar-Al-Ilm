@@ -323,7 +323,7 @@ async function submit() {
   background: rgb(var(--card)); color: rgb(var(--body)); border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.25rem);
   box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
 }
-.launch__card-title { font-size: 1.5rem; font-weight: 500; color: rgb(var(--heading)); }
+.launch__card-title { font-size: theme('fontSize.2xl[0]'); font-weight: 500; color: rgb(var(--heading)); }
 .launch__card-sub { margin-top: 0.25rem; }
 .launch__fields { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
 .launch__fields label { display: block; font-weight: 500; color: rgb(var(--heading)); margin-bottom: 0.35rem; }

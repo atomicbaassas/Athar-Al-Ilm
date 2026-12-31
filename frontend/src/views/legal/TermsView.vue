@@ -80,7 +80,7 @@ useSeo(() => ({
 .legal { color: rgb(var(--body)); }
 .legal :deep(p) { line-height: 1.75; margin-bottom: 1rem; color: rgb(var(--body)); }
 .legal :deep(h2) {
-  font-size: 1.5rem;
+  font-size: theme('fontSize.2xl[0]');
   font-weight: 500;
   line-height: 1.3;
   color: rgb(var(--heading));

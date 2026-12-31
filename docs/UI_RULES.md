@@ -9,9 +9,9 @@ Binding for every screen, alongside `.ux-profile.md` and `.agents/skills/`.
 5. **One card** (`athar-card`, 14px corners); rows in a list share one frame with hairline dividers. No nested boxes or decorative gradients (the sunrise arches and prayer sky are the exceptions).
 6. **One progress component:** `ProgressBar` with a single "n of N" label. At zero, show text only.
 7. **Controls:** one toolbar line: `SearchBox` plus one filter control, 52px high, 8px corners. Hide controls that cannot change anything.
-8. **Targets 44px**, body text 17px, never below 14px, no page overflow at 360px or 1440px.
+8. **Targets 44px**, body text 17px, never below 14px (see "Text sizes"), no page overflow at 360px or 1440px.
 9. **Colour by role, never by hex.** `bg-card`, `text-heading`, `border-divider` and the rest live in `frontend/src/assets/theme.css` with a light and a dark value each. Do not write `dark:` variants. Admin is light only and uses the same roles (no Tailwind palette colours such as `gray-400`).
-10. **One pop-up** (`AppDialog`) and **one loading sign** (`AtharLoader`, blank for the first half second, says what is loading).
+10. **One pop-up** (`AppDialog`, see "Forms open in a pop-up") and **one loading sign** (`AtharLoader`, blank for the first half second, says what is loading).
 11. **Patterns** come from `src/assets/pattern` through the `.pattern-*` classes. Never behind Quran text.
 12. **Movement:** `v-dock` on lists of covers, books, arches and prayer times. Off on touch screens and with reduced motion.
 
@@ -23,7 +23,9 @@ One scale, the same on every screen. No other margins, paddings or gaps between 
 
 | Where | Class |
 |---|---|
-| Page padding | from `PageShell` only; pages add none |
+| Page padding | from `PageShell` only (bottom 56px on phones, 80px above); pages add none |
+| Title band | 32px above and below on phones, 48px on tablets, set by `.title-band` |
+| Above and below a home page section | `py-section` (56px on a phone to 104px on a wide screen); a section that continues the one before it uses only `pb-section` |
 | Band to content | from `PageShell` only (32px) |
 | Between page sections | `space-y-8` |
 | Section heading to its content | `mb-3` |
@@ -32,6 +34,50 @@ One scale, the same on every screen. No other margins, paddings or gaps between 
 | Empty or loading blocks | `py-12` |
 
 Say the speaker's name once per screen.
+
+## Text sizes
+
+Only these, set in `frontend/tailwind.config.js`. No `text-[…px]` and no `sm:text-…` pairs: headings grow
+evenly from a 360px phone to a 1440px screen by themselves. Reading sizes do not change with the screen.
+
+| Class | Phone → wide screen | Use |
+|---|---|---|
+| `text-xs` | 14 | pills, hints, small figures (the smallest text allowed) |
+| `text-sm` | 15 | labels, secondary lines, admin text |
+| `text-base` | 17 | body |
+| `text-lg` | 17 → 19 | lead line |
+| `text-xl` | 19 → 21 | card title |
+| `text-2xl` | 21 → 24 | section heading, pop-up title |
+| `text-3xl` | 25 → 30 | large section heading |
+| `text-4xl` | 27 → 36 | dashboard greeting, home page sub-section |
+| `text-5xl` | 30 → 46 | home page section |
+| `text-6xl` | 32 → 50 | page title |
+| `text-7xl` | 38 → 72 | home page headline only |
+
+Quran and hadith text in Arabic keeps its own sizes, because the reader chooses them. Boxes you type in
+show at least 16px on phones and tablets (`main.css`), or the phone zooms the page.
+
+## Admin area
+
+- **Bar:** one 64px bar on every screen width, same colour and bottom line as the logo row of the side menu, so
+  the two read as one. It holds the page title (`AdminPageHeader` sends it there) and one account button
+  (name, language, visit site, sign out). Phones add the menu button.
+- **Lists:** `AdminPageHeader` with one main button, one toolbar line, then `AdminList` with `AdminRow`. The
+  row opens the record. Every other action is in the row's menu with a text label. Nothing appears on hover only.
+  State is an `AdminPill`. Figures go in `side`, which phones leave out.
+- **Delete questions:** `ConfirmDelete`.
+
+## Forms open in a pop-up
+
+Create and edit forms open in `AppDialog` over the page they belong to. Settings pages stay pages.
+
+- `md` for a question or up to four short boxes, `lg` for one column, `xl` for two columns or a content editor.
+  `lg` and `xl` fill the screen on phones. The title and the buttons stay in view while the middle scrolls.
+- No cards inside. Group with `space-y-5`; a second column gets a thin line before it.
+- Save closes the form and refreshes the list. Lessons, email campaigns and email templates stay open, because
+  translating, previewing or sending follows a save.
+- Closing with unsaved text asks first: pass the form as `guard`. Forms with their own address (tracks, subjects,
+  lessons, books) are child routes and use `useUnsavedChanges` instead, never both.
 
 ## Covers
 
