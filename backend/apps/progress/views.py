@@ -159,11 +159,20 @@ def _week(user, tz):
     return days
 
 
+def _body(request):
+    return request.data if isinstance(request.data, dict) else {}
+
+
+def _clean_text(value, limit):
+    """Plain text the database can store; lone surrogates cannot be encoded."""
+    return str(value or '').encode('utf-8', 'ignore').decode()[:limit]
+
+
 class QuranPositionView(APIView):
     permission_classes = [IsAuthenticated]
 
     def put(self, request):
-        chapter, verse = request.data.get('chapter'), request.data.get('verse')
+        chapter, verse = _body(request).get('chapter'), _body(request).get('verse')
         if not all(isinstance(n, int) and not isinstance(n, bool) for n in (chapter, verse)) \
                 or not 1 <= chapter <= 114 or not 1 <= verse <= AYAH_COUNTS[chapter - 1]:
             return Response({'detail': 'Unknown ayah.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -181,17 +190,18 @@ class SavedHadithView(APIView):
         return Response([{'id': r.ref, 'title': r.title} for r in rows])
 
     def post(self, request):
-        items = request.data.get('items')
+        items = _body(request).get('items')
         if not isinstance(items, list) or not 1 <= len(items) <= self.MAX_SAVED:
             return Response({'detail': 'items must be a list.'}, status=status.HTTP_400_BAD_REQUEST)
         clean = []
         for item in items:
-            ref = str(item.get('id') or '') if isinstance(item, dict) else ''
+            ref = _clean_text(item.get('id'), 81) if isinstance(item, dict) else ''
             if not ref or len(ref) > 80:
                 return Response({'detail': 'Every item needs an id.'}, status=status.HTTP_400_BAD_REQUEST)
-            clean.append((ref, str(item.get('title') or '')[:500]))
+            clean.append((ref, _clean_text(item.get('title'), 500)))
         known = set(SavedHadith.objects(user=request.user).scalar('ref'))
-        if len(known | {ref for ref, _ in clean}) > self.MAX_SAVED:
+        new = {ref for ref, _ in clean} - known
+        if new and len(known) + len(new) > self.MAX_SAVED:
             return Response({'detail': f'You can save up to {self.MAX_SAVED} hadith.'},
                             status=status.HTTP_400_BAD_REQUEST)
         now = datetime.now(timezone.utc)

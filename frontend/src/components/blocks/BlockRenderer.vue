@@ -4,10 +4,10 @@
 
       <!-- Text -->
       <div v-if="block.type === 'text'">
-        <p class="text-body leading-relaxed text-[1.05rem] whitespace-pre-line">
+        <p class="text-body leading-relaxed whitespace-pre-line">
           {{ stripSiteBrand(block.body.text) }}
         </p>
-        <p v-if="stripSiteBrand(block.body.source)" class="text-xs text-body mt-1.5">
+        <p v-if="stripSiteBrand(block.body.source)" class="text-sm text-body mt-1.5">
           — {{ stripSiteBrand(block.body.source) }}
         </p>
       </div>
@@ -15,13 +15,13 @@
       <!-- Verse -->
       <div
         v-else-if="block.type === 'verse'"
-        class="bg-panel border-l-4 rtl:border-l-0 rtl:border-r-4 border-heading rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-panel border-s-4 border-heading rounded-e-[14px] px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-2xl text-right arabic-text text-heading leading-loose mb-3 font-medium">
           {{ block.body.arabic }}
         </p>
-        <p class="text-body italic text-sm mb-2">"{{ block.body.translation }}"</p>
-        <p class="text-xs text-heading font-medium">
+        <p class="text-body italic mb-2">"{{ block.body.translation }}"</p>
+        <p class="text-sm text-heading font-medium">
           {{ t('lesson.surah') }} {{ block.body.surah }}, {{ t('lesson.ayah') }} {{ block.body.ayah }}
         </p>
       </div>
@@ -29,25 +29,25 @@
       <!-- Hadith -->
       <div
         v-else-if="block.type === 'hadith'"
-        class="bg-warn-bg border-l-4 rtl:border-l-0 rtl:border-r-4 border-highlight rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-warn-bg border-s-4 border-highlight rounded-e-[14px] px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-body italic mb-3 leading-relaxed">"{{ block.body.text }}"</p>
-        <p class="text-xs text-warn font-medium">— {{ block.body.source }}</p>
-        <p v-if="block.body.narrator" class="text-xs text-warn mt-0.5">
+        <p class="text-sm text-warn font-medium">— {{ block.body.source }}</p>
+        <p v-if="block.body.narrator" class="text-sm text-warn mt-0.5">
           {{ t('lesson.narratedBy') }} {{ block.body.narrator }}
         </p>
       </div>
 
       <!-- Image -->
-      <figure v-else-if="block.type === 'image'" class="rounded-2xl overflow-hidden">
+      <figure v-else-if="block.type === 'image'" class="rounded-[14px] overflow-hidden">
         <img :src="block.body.url" :alt="block.body.caption || ''" class="w-full object-cover" />
-        <figcaption v-if="block.body.caption" class="text-xs text-center text-body mt-2 px-2">
+        <figcaption v-if="block.body.caption" class="text-sm text-center text-body mt-2 px-2">
           {{ block.body.caption }}
         </figcaption>
       </figure>
 
       <!-- Video -->
-      <div v-else-if="block.type === 'video'" class="rounded-2xl overflow-hidden bg-band">
+      <div v-else-if="block.type === 'video'" class="rounded-[14px] overflow-hidden bg-band">
         <div v-if="youtubeId(block.body.url)" class="aspect-video">
           <iframe
             :src="`https://www.youtube.com/embed/${youtubeId(block.body.url)}`"
@@ -60,7 +60,7 @@
         <video v-else controls class="w-full aspect-video">
           <source :src="block.body.url" />
         </video>
-        <p v-if="block.body.caption" class="text-xs text-center text-body py-2 px-4">
+        <p v-if="block.body.caption" class="text-sm text-center text-on-band py-2 px-4">
           {{ block.body.caption }}
         </p>
       </div>
@@ -78,9 +78,9 @@
       />
 
       <!-- Quiz -->
-      <div v-else-if="block.type === 'quiz'" class="border border-divider rounded-2xl overflow-hidden">
+      <div v-else-if="block.type === 'quiz'" class="border border-divider rounded-[14px] overflow-hidden">
         <div class="bg-panel px-5 py-4 border-b border-divider">
-          <p class="text-xs font-semibold text-body uppercase tracking-wide mb-1">{{ t('lesson.quickCheck') }}</p>
+          <p class="text-sm font-medium text-body mb-1">{{ t('lesson.quickCheck') }}</p>
           <p :id="`quiz-question-${block.order}`" class="font-medium text-heading">{{ block.body.question }}</p>
         </div>
         <div class="p-4 space-y-2" role="group" :aria-labelledby="`quiz-question-${block.order}`">
@@ -91,7 +91,7 @@
             :disabled="quizLocked(block.order)"
             :aria-pressed="quiz.answers[block.order]?.selected_index === idx ? 'true' : 'false'"
             @click="chooseQuiz(block.order, idx)"
-            class="w-full text-start px-4 py-3 rounded-xl border text-sm transition-all min-h-11"
+            class="w-full text-start px-4 py-3 rounded-lg border transition-all min-h-11"
             :class="quizOptionClass(block.order, idx)"
           >
             <span class="font-medium me-2">{{ ['A', 'B', 'C', 'D'][idx] }}.</span>
@@ -99,7 +99,7 @@
           </button>
         </div>
         <p
-          class="px-5 pb-3 text-sm font-medium"
+          class="px-5 pb-3 font-medium"
           :class="quizStatusClass(block.order)"
           role="status"
           aria-live="polite"
@@ -117,7 +117,7 @@
         </p>
         <div
           v-if="quiz.answers[block.order] && block.body.explanation"
-          class="px-5 py-3 bg-panel border-t border-divider text-sm text-heading"
+          class="px-5 py-3 bg-panel border-t border-divider text-heading"
         >
           <span class="font-semibold">{{ t('lesson.explanation') }}: </span>{{ block.body.explanation }}
         </div>
@@ -180,7 +180,7 @@ function quizOptionClass(blockOrder, idx) {
   if (!result) {
     if (!props.canAnswer) return 'border-divider text-body cursor-default'
     if (props.quiz.pending[blockOrder]) return 'border-divider text-body cursor-wait'
-    return 'border-divider hover:border-divider hover:bg-panel text-body cursor-pointer'
+    return 'border-divider hover:border-field hover:bg-panel text-body cursor-pointer'
   }
   if (idx === result.correct_index) return 'border-heading bg-panel text-heading cursor-default'
   if (idx === result.selected_index) return 'border-danger bg-danger-bg text-danger cursor-default'

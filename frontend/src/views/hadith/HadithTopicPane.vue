@@ -1,40 +1,39 @@
 <!-- Right panel (own screen on phones) for a topic: one narration per screen, paged. -->
 <template>
   <div ref="root" class="scroll-mt-4 space-y-4">
-    <header v-if="categoryId" class="hidden lg:flex items-center gap-3">
-      <BrandCover variant="thumb" :seed="String(categoryId)" :step="step" />
-      <div class="min-w-0">
-        <h2 class="text-lg font-semibold leading-snug text-heading" dir="auto">{{ title }}</h2>
-        <p v-if="inScope.length" class="text-xs tabular-nums text-body">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
-      </div>
+    <header v-if="categoryId" class="hidden lg:block">
+      <h2 class="text-[22px] font-medium leading-snug text-heading" dir="auto">{{ title }}</h2>
+      <p v-if="inScope.length" class="tabular-nums">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
     </header>
 
-    <div class="flex justify-end gap-2" :class="!categoryId && !only ? 'lg:hidden' : ''">
-      <HadithSearchInput v-if="categoryId" v-model="filter" class="min-w-0 flex-1" :label="t('hadith.filterNarrations')" />
-      <slot name="tools" />
+    <div v-if="categoryId" class="flex">
+      <SearchBox v-model="filter" :label="t('hadith.filterNarrations')" autocomplete="off" />
     </div>
 
-    <div v-if="loading" class="athar-card h-96 animate-pulse bg-panel" />
-    <p v-else-if="error" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!current" class="athar-card border-dashed py-12 text-center text-sm text-body">
+    <AtharLoader v-if="loading" :label="t('hadith.loadingHadith')" />
+    <p v-else-if="error" class="text-danger">{{ t('hadith.loadError') }}</p>
+    <p v-else-if="!current" class="athar-card border-dashed py-12 text-center">
       {{ filter ? t('hadith.noResults') : t('hadith.empty') }}
     </p>
-    <template v-else>
-      <HadithCard
-        :key="`${language}:${current}`"
-        :loading="isLoading(current)"
-        :error="errorFor(current)"
-        v-bind="cardProps(current)"
-      />
-      <HadithPager
-        v-if="position >= 0"
-        :position="t('hadith.position', { n: position + 1, total: filtered.length })"
-        :has-prev="position > 0"
-        :has-next="position < filtered.length - 1"
-        @prev="show(filtered[position - 1].id)"
-        @next="show(filtered[position + 1].id)"
-      />
-    </template>
+    <HadithCard
+      v-else
+      :loading="isLoading(current)"
+      :error="errorFor(current)"
+      v-bind="cardProps(current)"
+      :position="position >= 0 ? t('hadith.position', { n: position + 1, total: filtered.length }) : ''"
+      @next="position >= 0 && position < filtered.length - 1 && show(filtered[position + 1].id)"
+      @prev="position > 0 && show(filtered[position - 1].id)"
+    >
+      <template #nav>
+        <HadithPager
+          v-if="position >= 0"
+          :has-prev="position > 0"
+          :has-next="position < filtered.length - 1"
+          @prev="show(filtered[position - 1].id)"
+          @next="show(filtered[position + 1].id)"
+        />
+      </template>
+    </HadithCard>
   </div>
 </template>
 
@@ -42,10 +41,10 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hadeethApi } from '@/api/hadeeth'
-import BrandCover from '@/components/common/BrandCover.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
 import HadithCard from './HadithCard.vue'
 import HadithPager from './HadithPager.vue'
-import HadithSearchInput from './HadithSearchInput.vue'
 import { citationParts } from './citations.js'
 import { topicContent } from './hadithContent.js'
 import { createHadithDetails } from './hadithDetails.js'
@@ -59,7 +58,6 @@ const props = defineProps({
   categoryId: { type: [String, Number], default: null },
   narrationId: { type: [String, Number], default: null },
   title: { type: String, default: '' },
-  step: { type: Number, default: 0 },
   titles: { type: Object, required: true },
   // Narration ids to keep, when the topic is narrowed to one book.
   only: { type: Set, default: null },

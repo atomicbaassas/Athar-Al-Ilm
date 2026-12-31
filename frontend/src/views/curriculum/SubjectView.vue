@@ -1,71 +1,63 @@
 <template>
   <!-- Pattern: Detail / Record (one subject, its lesson list) -->
-  <PageShell width="detail">
+  <PageHeader v-if="!loading && !error && subject" :title="subject.title" :description="subject.description">
+    <template v-if="speaker" #meta>
+      <p class="mt-2 font-medium text-white">{{ speaker }}</p>
+    </template>
+    <template #actions>
+      <template v-if="totalLessons > 0">
+        <RouterLink
+          v-if="audioAccess === 'login'"
+          :to="loginTo"
+          class="athar-btn-main"
+        >
+          <i class="pi pi-sign-in" aria-hidden="true" />
+          {{ t('subject.signInToListen') }}
+        </RouterLink>
+        <button
+          v-else-if="audioAccess !== 'ok'"
+          type="button"
+          class="athar-btn-main"
+          :disabled="enrolling"
+          @click="enroll"
+        >
+          <i class="pi pi-user-plus" aria-hidden="true" />
+          {{ enrolling ? t('subject.enrolling') : t('subject.enrollToListen') }}
+        </button>
+        <button
+          v-else-if="audioQueue.length"
+          type="button"
+          class="athar-btn-main"
+          @click="hasProgress ? resume() : playAll()"
+        >
+          <i :class="hasProgress ? 'pi pi-history' : 'pi pi-play'" aria-hidden="true" />
+          {{ hasProgress ? t('subject.resume') : t('subject.playAll') }}
+        </button>
+      </template>
+    </template>
+  </PageHeader>
 
-    <!-- Loading -->
-    <div v-if="loading" aria-hidden="true">
-      <div class="mb-3 h-8 w-2/3 animate-pulse rounded-lg bg-panel" />
-      <div class="mb-8 h-4 w-1/2 animate-pulse rounded bg-panel" />
-      <div class="athar-card divide-y divide-divider overflow-hidden p-0">
-        <div v-for="n in 4" :key="n" class="h-16 animate-pulse bg-panel" />
-      </div>
-    </div>
+  <PageShell width="detail">
+    <AtharLoader v-if="loading" :label="t('subject.opening')" />
 
     <!-- Error -->
-    <div v-else-if="error" class="rounded-xl border border-danger/40 bg-danger-bg px-6 py-4 text-sm text-danger">
+    <div v-else-if="error" class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
       {{ error }}
     </div>
 
     <template v-else-if="subject">
-      <PageHeader :title="subject.title" :description="subject.description">
-        <template v-if="speaker" #meta>
-          <p class="mt-1 text-sm font-medium text-body">{{ speaker }}</p>
-        </template>
-        <template #actions>
-          <template v-if="totalLessons > 0">
-            <RouterLink
-              v-if="audioAccess === 'login'"
-              :to="loginTo"
-              class="athar-btn-primary"
-            >
-              <i class="pi pi-sign-in" aria-hidden="true" />
-              {{ t('subject.signInToListen') }}
-            </RouterLink>
-            <button
-              v-else-if="audioAccess !== 'ok'"
-              type="button"
-              class="athar-btn-primary"
-              :disabled="enrolling"
-              @click="enroll"
-            >
-              <i class="pi pi-user-plus" aria-hidden="true" />
-              {{ enrolling ? t('subject.enrolling') : t('subject.enrollToListen') }}
-            </button>
-            <button
-              v-else-if="audioQueue.length"
-              type="button"
-              class="athar-btn-primary"
-              @click="hasProgress ? resume() : playAll()"
-            >
-              <i :class="hasProgress ? 'pi pi-history' : 'pi pi-play'" aria-hidden="true" />
-              {{ hasProgress ? t('subject.resume') : t('subject.playAll') }}
-            </button>
-          </template>
-        </template>
-      </PageHeader>
-
       <div class="space-y-8">
-        <p v-if="enrollFailed" role="alert" class="text-sm text-danger">{{ t('subject.enrollError') }}</p>
+        <p v-if="enrollFailed" role="alert" class="text-danger">{{ t('subject.enrollError') }}</p>
 
         <div v-if="auth.isLoggedIn && totalLessons > 0">
           <ProgressBar v-if="completedCount > 0" class="mb-2" :value="progressPercent" :label="progressLabel" />
-          <p class="text-sm tabular-nums text-body">{{ progressLabel }}</p>
+          <p class="tabular-nums">{{ progressLabel }}</p>
         </div>
 
         <section>
-          <h2 class="mb-3 text-base font-semibold text-heading">{{ t('subject.lessons') }}</h2>
+          <h2 class="mb-5 text-[24px] font-medium text-heading">{{ t('subject.lessons') }}</h2>
 
-          <p v-if="totalLessons === 0" class="text-sm text-body">{{ t('subject.noLessons') }}</p>
+          <p v-if="totalLessons === 0" class="text-body">{{ t('subject.noLessons') }}</p>
 
           <div v-else class="athar-card divide-y divide-divider overflow-hidden p-0">
           <div
@@ -86,10 +78,7 @@
               />
 
               <div class="min-w-0 flex-1">
-                <p
-                  class="font-medium leading-snug group-hover:text-heading"
-                  :class="isCurrent(lesson) ? 'text-heading' : 'text-heading'"
-                >
+                <p class="font-medium leading-snug text-heading" dir="auto">
                   {{ lesson.title }}
                 </p>
                 <p v-if="rowSummary(lesson)" class="mt-0.5 line-clamp-1 text-sm text-body">{{ rowSummary(lesson) }}</p>
@@ -111,7 +100,7 @@
               type="button"
               class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border touch-manipulation"
               :class="isPlaying(lesson)
-                ? 'border-heading bg-navy text-on-navy'
+                ? 'border-highlight bg-highlight text-on-highlight'
                 : 'border-field text-heading hover:bg-panel'"
               :aria-label="isPlaying(lesson) ? t('subject.pauseLesson', { title: lesson.title }) : t('subject.playLesson', { title: lesson.title })"
               @click="toggleLesson(lesson)"
@@ -135,6 +124,7 @@ import { curriculumApi } from '@/api/curriculum'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import ProgressBar from '@/components/common/ProgressBar.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import BrandCover from '@/components/common/BrandCover.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePlayerStore } from '@/stores/player'

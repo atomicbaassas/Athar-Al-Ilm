@@ -1,9 +1,9 @@
 <template>
-  <div class="athar-card">
+  <div class="athar-card !border-transparent !bg-band text-on-band">
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-on-navy shadow-sm touch-manipulation disabled:opacity-40"
+        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight touch-manipulation disabled:opacity-40"
         :aria-label="playing ? t('lesson.pause') : t('lesson.play')"
         :disabled="!url"
         @click="toggle"
@@ -15,10 +15,10 @@
       </button>
 
       <div class="min-w-0 flex-1">
-        <p v-if="speaker" class="truncate text-xs font-semibold uppercase tracking-wide text-heading">
+        <p v-if="speaker" class="truncate font-medium text-white" dir="auto">
           {{ speaker }}
         </p>
-        <p v-if="caption" class="truncate text-sm text-heading">{{ caption }}</p>
+        <p v-if="caption" class="truncate text-sm" dir="auto">{{ caption }}</p>
         <input
           type="range"
           min="0"
@@ -27,11 +27,11 @@
           :value="rangeValue"
           :aria-label="t('lesson.seek')"
           :aria-valuetext="formatAudioTime(current)"
-          class="mt-2 h-11 w-full accent-heading touch-manipulation"
+          class="mt-2 h-11 w-full accent-highlight touch-manipulation"
           :disabled="!isCurrent || !duration"
           @input="onSeek"
         />
-        <div class="mt-1 flex justify-between text-xs tabular-nums text-body">
+        <div class="mt-1 flex justify-between text-sm tabular-nums">
           <span>{{ formatAudioTime(current) }}</span>
           <span>{{ formatAudioTime(duration) }}</span>
         </div>
@@ -39,7 +39,7 @@
 
       <button
         type="button"
-        class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-field px-2 text-sm font-semibold tabular-nums text-heading touch-manipulation"
+        class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-on-band/40 px-2 text-sm font-medium tabular-nums text-white touch-manipulation"
         :aria-label="t('lesson.playbackSpeed')"
         @click="player.cycleSpeed"
       >
@@ -47,10 +47,10 @@
       </button>
     </div>
 
-    <p v-if="showResume" class="mt-3 text-xs text-heading">
+    <p v-if="showResume" class="mt-3 text-sm text-white">
       {{ t('lesson.resumedAt', { time: formatAudioTime(player.resumedAt) }) }}
     </p>
-    <p v-if="attribution" class="mt-2 text-xs text-body">— {{ attribution }}</p>
+    <p v-if="attribution" class="mt-2 text-sm">— {{ attribution }}</p>
   </div>
 </template>
 

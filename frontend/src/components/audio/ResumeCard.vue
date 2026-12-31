@@ -1,7 +1,7 @@
 <template>
   <section
     v-if="last"
-    class="athar-card flex items-center gap-3"
+    class="athar-card flex flex-wrap items-center gap-3"
     :aria-label="t('player.continueListening')"
   >
     <button
@@ -14,17 +14,17 @@
       <i :class="isPlaying ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
     </button>
 
-    <div class="min-w-0 flex-1">
-      <p class="text-sm font-semibold text-heading">{{ t('player.continueListening') }}</p>
-      <p class="line-clamp-2 text-base font-semibold leading-snug text-heading">{{ last.title }}</p>
-      <p class="text-sm tabular-nums text-body">
+    <div class="min-w-0 flex-[1_1_180px]">
+      <p class="text-sm">{{ t('player.continueListening') }}</p>
+      <p class="line-clamp-2 text-[20px] font-medium leading-snug text-heading">{{ last.title }}</p>
+      <p class="text-sm tabular-nums">
         {{ t('player.stoppedAt', { time: formatAudioTime(last.position) }) }}
       </p>
     </div>
 
     <RouterLink
       :to="{ name: 'lesson', params: { lessonSlug: last.slug } }"
-      class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm font-semibold text-heading hover:underline touch-manipulation"
+      class="athar-btn-secondary shrink-0 !px-4"
     >
       {{ t('player.openLesson') }}
     </RouterLink>

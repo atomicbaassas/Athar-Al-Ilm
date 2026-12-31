@@ -155,3 +155,28 @@ def test_quran_position_checks_the_ayah(learners):
     body = client.get('/api/v1/progress/').json()
     assert body['quran_position'] == {'chapter': 2, 'verse': 286}
     assert body['week'] == [0] * 7
+
+
+def test_late_sync_counts_from_the_day_of_the_tap(learners):
+    user, client = learners[0]
+    now = datetime.now(timezone.utc)
+    _mark(client, 78, 7, 'memorised', now - timedelta(days=3))
+    row = AyahMemory.objects(user=user, surah=78, ayah=7).first()
+    assert (activity_today() - row.due_on).days == 2
+    # Tapped again two days ago, before any later sync: one review, scheduled from that day.
+    _mark(client, 78, 7, 'memorised', now - timedelta(days=2))
+    row.reload()
+    assert row.review_step == 1 and (row.due_on - activity_today()).days == 1
+
+
+def test_malformed_input_is_refused_not_an_error(learners):
+    _, client = learners[0]
+    saved, quran = '/api/v1/progress/saved-hadith/', '/api/v1/progress/quran-position/'
+    for method, url in ((client.patch, '/api/v1/memorise/'), (client.post, '/api/v1/memorise/78/'),
+                        (client.post, saved), (client.put, quran)):
+        assert method(url, [1], format='json').status_code == 400
+    for bad in ('0001-01-01T00:00:00+05:00', '2026-13-40T00:00:00Z'):
+        marks = [{'ayah': 1, 'state': 'new', 'changed_at': bad}]
+        assert client.post('/api/v1/memorise/78/', {'marks': marks}, format='json').status_code == 400
+    lone = client.post(saved, '{"items": [{"id": "9", "title": "\\ud800ok"}]}', content_type='application/json')
+    assert lone.json() == [{'id': '9', 'title': 'ok'}]

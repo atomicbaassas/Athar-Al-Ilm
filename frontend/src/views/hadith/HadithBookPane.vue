@@ -1,41 +1,28 @@
 <!-- Right panel (own screen on phones) for a book: its narrations, or one narration by number. -->
 <template>
-  <div ref="root" class="scroll-mt-4 space-y-4">
-    <header class="hidden lg:block space-y-1">
-      <h2 class="text-lg font-semibold leading-snug text-heading"><bdi>{{ bookName(book, language) }}</bdi></h2>
-      <p v-if="book.total_hadiths" class="text-xs tabular-nums text-body">{{ book.total_hadiths }} {{ t('hadith.narrations') }}</p>
-    </header>
-
-    <div class="flex gap-2">
-      <HadithSearchInput v-model="wanted" class="min-w-0 flex-1" :label="t('hadith.goToNumber')" />
-      <slot name="tools" />
-    </div>
-
-    <p v-if="number && oneError" class="athar-card border-dashed py-12 text-center text-sm text-body">
-      {{ t('hadith.noSuchNarration', { n: number }) }}
-    </p>
-    <p v-else-if="!number && error" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!number && !loading && !items.length" class="athar-card border-dashed py-12 text-center text-sm text-body">
-      {{ t('hadith.empty') }}
-    </p>
-    <div v-else-if="!shown" class="athar-card h-96 animate-pulse bg-panel" />
+  <div ref="root" class="scroll-mt-4">
     <HadithCard
-      v-else
-      :key="shown.hadithnumber"
       :show-explanation="false"
-      v-bind="cardProps(shown)"
+      v-bind="shown ? cardProps(shown) : { reference: heading, loading: !problem, error: problem }"
+      :position="position >= 0 && book.total_hadiths ? t('hadith.position', { n: (position + 1).toLocaleString('en-US'), total: book.total_hadiths.toLocaleString('en-US') }) : ''"
       @next="next"
       @prev="prevNumber && show(prevNumber)"
-    />
-
-    <HadithPager
-      v-if="shown || number"
-      :position="position >= 0 && book.total_hadiths ? t('hadith.position', { n: position + 1, total: book.total_hadiths }) : ''"
-      :has-prev="Boolean(prevNumber)"
-      :has-next="Boolean(nextNumber) || canLoadMore"
-      @prev="show(prevNumber)"
-      @next="next"
-    />
+    >
+      <template #nav>
+        <HadithPager
+          v-if="shown || number"
+          :has-prev="Boolean(prevNumber)"
+          :has-next="Boolean(nextNumber) || canLoadMore"
+          @prev="show(prevNumber)"
+          @next="next"
+        />
+      </template>
+      <template #extra>
+        <div class="flex w-40">
+          <SearchBox v-model="wanted" :label="t('hadith.goToNumber')" inputmode="numeric" autocomplete="off" />
+        </div>
+      </template>
+    </HadithCard>
   </div>
 </template>
 
@@ -45,9 +32,10 @@ import { useI18n } from 'vue-i18n'
 import { ummahHadithApi } from '@/api/ummahHadith'
 import HadithCard from './HadithCard.vue'
 import HadithPager from './HadithPager.vue'
-import HadithSearchInput from './HadithSearchInput.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
 import { bookContent } from './hadithContent.js'
 import { bookName } from './citations.js'
+import { bookSavedId } from './savedHadith.js'
 
 const props = defineProps({
   book: { type: Object, required: true },
@@ -79,6 +67,15 @@ const shown = computed(() => {
   return items.value[listed(props.number)] || one.value
 })
 const position = computed(() => (shown.value ? listed(shown.value.hadithnumber) : -1))
+// What the card says while there is no narration to show.
+const problem = computed(() => {
+  if (props.number) return oneError.value ? t('hadith.noSuchNarration', { n: props.number }) : ''
+  if (error.value) return t('hadith.loadError')
+  return loading.value ? '' : t('hadith.empty')
+})
+const heading = computed(() => (props.number
+  ? t('hadith.bookNumber', { book: bookName(props.book, props.language), n: props.number }, { locale: props.language })
+  : bookName(props.book, props.language)))
 
 function neighbour(step) {
   if (position.value >= 0) {
@@ -114,12 +111,16 @@ async function next() {
 function cardProps(item) {
   const c = bookContent(item)
   const arabicOnly = props.language === 'ar'
+  const reference = t(
+    'hadith.bookNumber',
+    { book: bookName(props.book, props.language), n: item.hadithnumber },
+    { locale: props.language },
+  )
   return {
-    reference: t(
-      'hadith.bookNumber',
-      { book: bookName(props.book, props.language), n: item.hadithnumber },
-      { locale: props.language },
-    ),
+    reference,
+    narrationId: bookSavedId(props.book.key, item.hadithnumber),
+    saveTitle: reference,
+    bookmarkable: true,
     shareUrl: `${window.location.origin}/hadith?mode=books&book=${props.book.key}&n=${item.hadithnumber}`,
     arabic: c.arabic,
     translation: arabicOnly ? '' : c.translation,

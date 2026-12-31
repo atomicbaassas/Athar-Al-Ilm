@@ -15,7 +15,7 @@
 
     <div
       v-if="showBar"
-      class="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-card"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-band text-on-band"
       style="padding-bottom: env(safe-area-inset-bottom)"
       role="region"
       :aria-label="t('player.label')"
@@ -29,7 +29,7 @@
           :value="rangeValue"
           :aria-label="t('player.seek')"
           :aria-valuetext="formatAudioTime(player.position)"
-          class="order-first block h-5 w-full basis-full accent-heading touch-manipulation"
+          class="order-first block h-5 w-full basis-full accent-highlight touch-manipulation"
           :disabled="!player.duration"
           @input="onSeek"
         />
@@ -37,11 +37,11 @@
         <div class="order-first min-w-0 basis-full px-1 sm:order-none sm:basis-auto sm:flex-1 sm:px-2">
           <RouterLink
             :to="{ name: 'lesson', params: { lessonSlug: player.current.slug } }"
-            class="block truncate text-sm font-semibold leading-5 text-heading hover:text-heading"
+            class="block truncate font-medium leading-6 !text-white"
           >
             {{ player.current.title }}
           </RouterLink>
-          <p class="truncate text-xs leading-4 text-body">
+          <p class="truncate text-sm leading-5">
             <span v-if="player.current.speaker">{{ player.current.speaker }} · </span>
             <span class="tabular-nums">{{ formatAudioTime(player.position) }} / {{ formatAudioTime(player.duration) }}</span>
           </p>
@@ -50,7 +50,7 @@
         <div class="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-1">
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-body hover:bg-panel disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.previous')"
             @click="player.prev"
           >
@@ -58,7 +58,7 @@
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy text-on-navy touch-manipulation"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight touch-manipulation"
             :aria-label="player.playing ? t('player.pause') : t('player.play')"
             @click="player.toggle"
           >
@@ -66,7 +66,7 @@
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-body hover:bg-panel disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.next')" :disabled="!player.hasNext"
             @click="player.next"
           >
@@ -74,7 +74,7 @@
           </button>
           <button
             type="button"
-            class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-2 text-sm font-semibold tabular-nums text-heading touch-manipulation"
+            class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums text-white hover:bg-white/10 touch-manipulation"
             :aria-label="t('player.speed')"
             @click="player.cycleSpeed"
           >
@@ -82,7 +82,7 @@
           </button>
           <button
             type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-body hover:bg-panel disabled:opacity-40 touch-manipulation"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-40 touch-manipulation"
             :aria-label="t('player.close')"
             @click="player.close"
           >

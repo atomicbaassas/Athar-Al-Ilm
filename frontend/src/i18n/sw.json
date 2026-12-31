@@ -38,7 +38,7 @@
     "savedEmpty": "Hakuna hadithi zilizohifadhiwa. Bonyeza alama ya kuhifadhi kwenye hadithi yoyote.",
     "continueReading": "Endelea ulipomaliza",
     "prev": "Iliyotangulia",
-    "next": "Inayofuata",
+    "next": "Hadithi inayofuata",
     "position": "{n} kati ya {total}",
     "pages": "Kurasa za hadithi",
     "alsoIn": "Pia katika",
@@ -51,23 +51,11 @@
     "allBooks": "Vitabu vyote",
     "title": "Hadithi",
     "subtitle": "Vinjari hadithi sahihi kwa mada.",
-    "booksSubtitle": "Soma vitabu vya hadithi — Bukhari, Muslim, na zaidi.",
+    "booksSubtitle": "Soma vitabu vya hadithi: Bukhari, Muslim, na zaidi.",
     "browseAs": "Vinjari kama",
     "modeTopics": "Mada",
     "modeBooks": "Vitabu",
     "books": "Vitabu",
-    "coverCreditsTitle": "Vyanzo vya majalada",
-    "coverCredits": {
-      "bukhari": "Wikimedia Commons, picha: Bakkouz",
-      "muslim": "Wikimedia Commons",
-      "abudawud": "Darussalam",
-      "tirmidhi": "Wikimedia Commons",
-      "ibnmajah": "Darussalam",
-      "nasai": "Darussalam",
-      "malik": "Wikimedia Commons, picha: Salihimd (imebadilishwa ukubwa), CC BY-SA 3.0",
-      "nawawi": "Darussalam",
-      "qudsi": "Islamic Texts Society"
-    },
     "language": "Lugha",
     "categories": "Mada",
     "explanation": "Maelezo",
@@ -79,8 +67,6 @@
     "gradeLabel": "Daraja",
     "sourceLabel": "Chanzo",
     "noTranslation": "Hakuna tafsiri ya {language} kwa hadithi hii. Maandishi ya Kiarabu yanaonyeshwa.",
-    "searchTopics": "Tafuta",
-    "searchBooks": "Tafuta",
     "filterNarrations": "Chuja",
     "narrationResults": "Hadithi",
     "searching": "Inatafuta…",
@@ -91,10 +77,12 @@
     "noSuchNarration": "Chanzo hakina maandishi ya hadithi namba {n} ya kitabu hiki.",
     "noExplanation": "Bado hakuna maelezo ya {language} kwa hadithi hii.",
     "searchInBook": "Tafuta katika kitabu hiki",
-    "searchAllBooks": "Tafuta katika vitabu vyote",
     "bookSearchPlaceholder": "Tafuta hadithi…",
     "noBookSearchResults": "Hakuna hadithi zilizopatikana.",
-    "open": "Fungua"
+    "open": "Fungua",
+    "searchHadith": "Tafuta hadithi",
+    "loadingHadith": "Inafungua hadithi…",
+    "saveFailed": "Imeshindikana kusasisha hadithi ulizohifadhi. Tafadhali jaribu tena."
   },
   "quran": {
     "eyebrow": "Qurani",
@@ -412,7 +400,6 @@
     "empty": "Njia zilizochapishwa zitaonekana hapa kwa masomo yaliyopangwa.",
     "loadError": "Imeshindikana kupakia njia. Jaribu tena.",
     "startLearning": "Anza kujifunza",
-    "searchPlaceholder": "Tafuta njia…",
     "sortDefault": "Kawaida",
     "sortAZ": "A → Z",
     "sortZA": "Z → A",
@@ -444,7 +431,12 @@
     "statusInProgress": "Inaendelea",
     "statusCompleted": "Imekamilika",
     "lessonsCount": "{n} masomo",
-    "progressLabel": "Maendeleo"
+    "progressLabel": "Maendeleo",
+    "openTrack": "Fungua njia",
+    "opening": "Inafungua njia za kujifunza",
+    "counts": "{subjects}, {lessons}",
+    "subjectCount": "Mada {n}",
+    "lessonCount": "masomo {n}"
   },
   "track": {
     "availableIn": "Inapatikana kwa:",
@@ -458,7 +450,8 @@
     "notFound": "Njia haikupatikana.",
     "loadError": "Imeshindikana kupakia njia.",
     "enrollError": "Haikuweza kujiandikisha kwenye njia hii. Jaribu tena.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "opening": "Inafungua njia"
   },
   "enroll": {
     "title": "Chagua lugha yako",
@@ -513,7 +506,8 @@
     "playLesson": "Cheza {title}",
     "pauseLesson": "Simamisha {title}",
     "nowPlaying": "Inacheza",
-    "listened": "{percent}% imesikilizwa"
+    "listened": "{percent}% imesikilizwa",
+    "opening": "Inafungua mada"
   },
   "lesson": {
     "minRead": "dak za kusoma",
@@ -563,7 +557,8 @@
     "nextSubject": "Sehemu inayofuata",
     "goDashboard": "Nenda kwenye dashibodi",
     "readingProgress": "Maendeleo ya kusoma",
-    "lessonNav": "Kusogeza masomo"
+    "lessonNav": "Kusogeza masomo",
+    "opening": "Inafungua somo"
   },
   "dashboard": {
     "overview": "Muhtasari",

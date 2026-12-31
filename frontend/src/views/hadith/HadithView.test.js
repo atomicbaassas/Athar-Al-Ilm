@@ -47,7 +47,7 @@ describe('HadithView', () => {
   it('on a phone shows the list, then the topic as its own screen, and back returns', async () => {
     const { wrapper, router } = await mountAt('/hadith?mode=topics')
     expect(wrapper.get('aside').classes()).not.toContain('hidden')
-    expect(wrapper.get('section.lg\\:col-span-8').classes()).toContain('hidden')
+    expect(wrapper.get('section.reader').classes()).toContain('hidden')
 
     await button(wrapper, 'Creed').trigger('click')
     await flushPromises()
@@ -64,7 +64,7 @@ describe('HadithView', () => {
   it('on a wide screen opens the first topic beside the list without changing the URL', async () => {
     const { wrapper, router } = await mountAt('/hadith?mode=topics', { wide: true })
     expect(router.currentRoute.value.query).toEqual({ mode: 'topics' })
-    expect(wrapper.get('h2').text()).toBe('Creed')
+    expect(wrapper.get('section.reader h2').text()).toBe('Creed')
   })
 
   it('finds a narration by words from its title and opens it', async () => {
@@ -114,6 +114,12 @@ describe('HadithView', () => {
     const { wrapper } = await mountAt('/hadith')
     expect(wrapper.text()).toContain('Sahih al-Bukhari')
     expect(wrapper.get('[data-testid="hadith-picker"]').element.value).toBe('')
+  })
+
+  it('shows the saved list as its own screen on a phone', async () => {
+    const { wrapper } = await mountAt('/hadith?saved=1')
+    expect(wrapper.get('section.reader').classes()).not.toContain('hidden')
+    expect(wrapper.get('aside').classes()).toContain('hidden')
   })
 
   it('opens a book narration from a typed reference', async () => {

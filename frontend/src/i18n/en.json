@@ -38,7 +38,7 @@
     "savedEmpty": "No saved narrations yet. Tap the bookmark on any narration.",
     "continueReading": "Continue where you left off",
     "prev": "Previous",
-    "next": "Next",
+    "next": "Next hadith",
     "position": "{n} of {total}",
     "pages": "Narration pages",
     "alsoIn": "Also in",
@@ -51,23 +51,11 @@
     "allBooks": "All books",
     "title": "Hadith",
     "subtitle": "Browse authentic narrations by topic.",
-    "booksSubtitle": "Read classical books — Bukhari, Muslim, and more.",
+    "booksSubtitle": "Read classical books: Bukhari, Muslim, and more.",
     "browseAs": "Browse as",
     "modeTopics": "Topics",
     "modeBooks": "Books",
     "books": "Books",
-    "coverCreditsTitle": "Cover credits",
-    "coverCredits": {
-      "bukhari": "Wikimedia Commons, image by Bakkouz",
-      "muslim": "Wikimedia Commons",
-      "abudawud": "Darussalam",
-      "tirmidhi": "Wikimedia Commons",
-      "ibnmajah": "Darussalam",
-      "nasai": "Darussalam",
-      "malik": "Wikimedia Commons, image by Salihimd (resized), CC BY-SA 3.0",
-      "nawawi": "Darussalam",
-      "qudsi": "Islamic Texts Society"
-    },
     "language": "Language",
     "categories": "Topics",
     "explanation": "Explanation",
@@ -79,8 +67,6 @@
     "gradeLabel": "Grade",
     "sourceLabel": "Source",
     "noTranslation": "No {language} translation for this narration. The Arabic text is shown.",
-    "searchTopics": "Search",
-    "searchBooks": "Search",
     "filterNarrations": "Filter",
     "narrationResults": "Narrations",
     "searching": "Searching…",
@@ -91,10 +77,12 @@
     "noSuchNarration": "The source has no text for narration {n} of this book.",
     "noExplanation": "No {language} explanation for this narration yet.",
     "searchInBook": "Search in this book",
-    "searchAllBooks": "Search all books",
     "bookSearchPlaceholder": "Search narrations…",
     "noBookSearchResults": "No narrations found.",
-    "open": "Open"
+    "open": "Open",
+    "searchHadith": "Search hadith",
+    "loadingHadith": "Opening hadith…",
+    "saveFailed": "Could not update your saved hadith. Please try again."
   },
   "quran": {
     "eyebrow": "Quran",
@@ -407,14 +395,13 @@
     "seoDescription": "A rigorous, scholar-verified Islamic curriculum. Structured tracks from beginner to advanced. Free forever. Built for the Ummah."
   },
   "curriculum": {
-    "title": "Learning Tracks",
+    "title": "Learning tracks",
     "subtitle": "Choose a field of Islamic knowledge to begin.",
     "empty": "Published tracks will appear here for structured study.",
     "emptyTitle": "No tracks yet",
     "emptyCta": "Open the Quran",
     "loadError": "Could not load tracks. Please try again.",
     "startLearning": "Start learning",
-    "searchPlaceholder": "Search tracks…",
     "sortDefault": "Default order",
     "sortAZ": "A → Z",
     "sortZA": "Z → A",
@@ -444,7 +431,12 @@
     "statusInProgress": "In progress",
     "statusCompleted": "Completed",
     "lessonsCount": "{n} lessons",
-    "progressLabel": "Progress"
+    "progressLabel": "Progress",
+    "openTrack": "Open track",
+    "opening": "Opening learning tracks",
+    "counts": "{subjects}, {lessons}",
+    "subjectCount": "{n} subject | {n} subjects",
+    "lessonCount": "{n} lesson | {n} lessons"
   },
   "track": {
     "availableIn": "Available in:",
@@ -458,7 +450,8 @@
     "notFound": "Track not found.",
     "loadError": "Could not load track.",
     "enrollError": "Could not enroll in this track. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "opening": "Opening track"
   },
   "enroll": {
     "title": "Choose your language",
@@ -513,7 +506,8 @@
     "playLesson": "Play {title}",
     "pauseLesson": "Pause {title}",
     "nowPlaying": "Playing",
-    "listened": "{percent}% listened"
+    "listened": "{percent}% listened",
+    "opening": "Opening subject"
   },
   "lesson": {
     "minRead": "min read",
@@ -563,7 +557,8 @@
     "nextSubject": "Next subject",
     "goDashboard": "Go to dashboard",
     "readingProgress": "Reading progress",
-    "lessonNav": "Lesson navigation"
+    "lessonNav": "Lesson navigation",
+    "opening": "Opening lesson"
   },
   "dashboard": {
     "overview": "Overview",

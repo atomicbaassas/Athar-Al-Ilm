@@ -13,7 +13,7 @@ from .fields import _slugify, _is_valid_slug, _new_slug, _required_text, _whole_
 from .models import Track, Subject, Category, Level, LearnPageSettings
 from .serializers import (
     TrackSerializer, TrackDetailSerializer,
-    SubjectListSerializer, SubjectDetailSerializer,
+    SubjectListSerializer, SubjectDetailSerializer, track_counts,
 )
 from .slug_migration import migrate_track_slug, migrate_subject_slug
 
@@ -58,7 +58,8 @@ class TrackListView(APIView):
     def get(self, request):
         tracks = Track.objects(is_published=True).order_by('order')
         visible = [t for t in tracks if t.is_visible_to(request.user)]
-        return Response(TrackSerializer(visible, many=True, context={'request': request}).data)
+        context = {'request': request, 'counts': track_counts(visible)}
+        return Response(TrackSerializer(visible, many=True, context=context).data)
 
 
 class TrackDetailView(APIView):
