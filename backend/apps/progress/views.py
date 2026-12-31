@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -11,7 +11,10 @@ from apps.lessons.models import Lesson
 from apps.curriculum.models import Track, Subject
 from apps.common.permissions import section_required
 from apps.curriculum.visibility import lesson_is_visible_to
-from .models import LessonProgress, UserProgress, QuizAttempt, effective_streak
+from apps.memorise.ayah_counts import AYAH_COUNTS
+from .models import (
+    LessonProgress, UserProgress, QuizAttempt, SavedHadith, activity_today, effective_streak, request_timezone,
+)
 from .completion import (
     track_is_complete, track_completion, completed_lesson_slugs, published_lesson_slugs,
 )
@@ -88,7 +91,7 @@ class MarkCompleteView(APIView):
 
         if not already_done:
             up = _get_or_create_user_progress(request.user)
-            up.update_streak()
+            up.update_streak(request_timezone(request))
             up.save()
 
         # Evaluate badge awards (track/lessons/streak criteria). Never let a
@@ -143,10 +146,72 @@ def _continue_target(user, last_lp, completed_set):
     }
 
 
+def _week(user, tz):
+    """Lessons finished on each day of the learner's current week, Monday first."""
+    monday = activity_today(tz=tz)
+    monday -= timedelta(days=monday.weekday())
+    start = datetime.combine(monday, time.min, tz).astimezone(timezone.utc)
+    days = [0] * 7
+    for done_at in LessonProgress.objects(user=user, completed=True, completed_at__gte=start).scalar('completed_at'):
+        index = (activity_today(done_at.replace(tzinfo=timezone.utc), tz) - monday).days
+        if 0 <= index < 7:
+            days[index] += 1
+    return days
+
+
+class QuranPositionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request):
+        chapter, verse = request.data.get('chapter'), request.data.get('verse')
+        if not all(isinstance(n, int) and not isinstance(n, bool) for n in (chapter, verse)) \
+                or not 1 <= chapter <= 114 or not 1 <= verse <= AYAH_COUNTS[chapter - 1]:
+            return Response({'detail': 'Unknown ayah.'}, status=status.HTTP_400_BAD_REQUEST)
+        _get_or_create_user_progress(request.user).modify(set__quran_surah=chapter, set__quran_ayah=verse)
+        return Response({'chapter': chapter, 'verse': verse})
+
+
+class SavedHadithView(APIView):
+    """The learner's saved hadith. POST adds a list, so a device can hand over what it saved before login."""
+    permission_classes = [IsAuthenticated]
+    MAX_SAVED = 300
+
+    def get(self, request):
+        rows = SavedHadith.objects(user=request.user).order_by('-saved_at')[:self.MAX_SAVED]
+        return Response([{'id': r.ref, 'title': r.title} for r in rows])
+
+    def post(self, request):
+        items = request.data.get('items')
+        if not isinstance(items, list) or not 1 <= len(items) <= self.MAX_SAVED:
+            return Response({'detail': 'items must be a list.'}, status=status.HTTP_400_BAD_REQUEST)
+        clean = []
+        for item in items:
+            ref = str(item.get('id') or '') if isinstance(item, dict) else ''
+            if not ref or len(ref) > 80:
+                return Response({'detail': 'Every item needs an id.'}, status=status.HTTP_400_BAD_REQUEST)
+            clean.append((ref, str(item.get('title') or '')[:500]))
+        known = set(SavedHadith.objects(user=request.user).scalar('ref'))
+        if len(known | {ref for ref, _ in clean}) > self.MAX_SAVED:
+            return Response({'detail': f'You can save up to {self.MAX_SAVED} hadith.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        now = datetime.now(timezone.utc)
+        for i, (ref, title) in enumerate(clean):
+            # The list is newest first; keep that order.
+            _retry_on_duplicate(lambda: SavedHadith.objects(user=request.user, ref=ref).modify(
+                upsert=True, set__title=title, set_on_insert__saved_at=now - timedelta(milliseconds=i),
+            ))
+        return self.get(request)
+
+    def delete(self, request):
+        SavedHadith.objects(user=request.user, ref=str(request.query_params.get('id', ''))).delete()
+        return self.get(request)
+
+
 class UserProgressView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        tz = request_timezone(request)
         completed_slugs = sorted(completed_lesson_slugs(request.user))
 
         up = UserProgress.objects(user=request.user).first()
@@ -160,7 +225,7 @@ class UserProgressView(APIView):
         if up:
             enrolled_tracks = up.enrolled_tracks or []
             track_languages = up.track_languages or {}
-            current_streak = effective_streak(up)
+            current_streak = effective_streak(up, tz)
             longest_streak = up.longest_streak_days or 0
             last_activity = up.last_activity_date.isoformat() if up.last_activity_date else None
 
@@ -183,6 +248,10 @@ class UserProgressView(APIView):
             'current_streak_days': current_streak,
             'longest_streak_days': longest_streak,
             'last_activity': last_activity,
+            'week': _week(request.user, tz),
+            'quran_position': (
+                {'chapter': up.quran_surah, 'verse': up.quran_ayah or 1} if up and up.quran_surah else None
+            ),
             'continue_learning': continue_learning,
         })
 

@@ -19,7 +19,11 @@ const isClient = typeof window !== 'undefined'
 // Attach JWT to every request
 client.interceptors.request.use((config) => {
   const token = isClient ? localStorage.getItem('access_token') : null
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+    // Days in a row and review dates follow the learner's own calendar.
+    config.headers['X-Timezone'] = Intl.DateTimeFormat().resolvedOptions().timeZone
+  }
   return config
 })
 

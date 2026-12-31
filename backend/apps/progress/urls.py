@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (
     MarkCompleteView, UncompleteLessonView, UserProgressView, EnrollTrackView,
     TrackProgressView, QuizAnswerView, AdminLessonStatsView,
-    SetTrackLanguageView, TracksProgressView,
+    SetTrackLanguageView, TracksProgressView, QuranPositionView, SavedHadithView,
 )
 
 urlpatterns = [
@@ -14,5 +14,7 @@ urlpatterns = [
     path('track-language/<slug:track_slug>/', SetTrackLanguageView.as_view(), name='set-track-language'),
     path('tracks-progress/', TracksProgressView.as_view(), name='tracks-progress'),
     path('track/<slug:track_slug>/', TrackProgressView.as_view(), name='track-progress'),
+    path('quran-position/', QuranPositionView.as_view(), name='quran-position'),
+    path('saved-hadith/', SavedHadithView.as_view(), name='saved-hadith'),
     path('admin/lesson-stats/', AdminLessonStatsView.as_view(), name='admin-lesson-stats'),
 ]

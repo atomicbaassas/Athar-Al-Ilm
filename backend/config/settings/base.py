@@ -1,4 +1,5 @@
 from pathlib import Path
+from corsheaders.defaults import default_headers
 from decouple import config
 import mongoengine
 
@@ -27,6 +28,7 @@ INSTALLED_APPS = [
     'apps.curriculum',
     'apps.lessons',
     'apps.progress',
+    'apps.memorise',
     'apps.media',
     'apps.library',
     'apps.videos',
@@ -138,6 +140,11 @@ CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
     default='http://localhost:5173'
 ).split(',')
+
+CORS_ALLOW_HEADERS = (*default_headers, 'x-timezone')
+
+# Days until each next review of a memorised ayah. A proposal: a teacher still has to confirm it.
+MEMORISE_REVIEW_GAPS = (1, 3, 7, 14, 30)
 
 # MinIO S3 storage (DEFAULT_FILE_STORAGE was removed in Django 5.1)
 STORAGES = {

@@ -3,23 +3,32 @@ from mongoengine import (
     DateTimeField, IntField, ListField, DateField, DictField,
 )
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from apps.users.models import User
 from apps.lessons.models import Lesson
 
 ACTIVITY_TZ = ZoneInfo('Africa/Dar_es_Salaam')
 
 
-def activity_today(now=None):
-    """Learner-facing calendar day for streaks (Tanzania time)."""
-    return (now or datetime.now(timezone.utc)).astimezone(ACTIVITY_TZ).date()
+def request_timezone(request):
+    """The learner's own zone, sent by the browser as X-Timezone. Tanzania when missing or unknown."""
+    name = request.headers.get('X-Timezone', '')
+    try:
+        return ZoneInfo(name) if 0 < len(name) < 64 else ACTIVITY_TZ
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return ACTIVITY_TZ
 
 
-def effective_streak(up):
+def activity_today(now=None, tz=ACTIVITY_TZ):
+    """Learner-facing calendar day for streaks and reviews."""
+    return (now or datetime.now(timezone.utc)).astimezone(tz).date()
+
+
+def effective_streak(up, tz=ACTIVITY_TZ):
     """Current streak as reported to learners: 0 once the last activity is older than yesterday."""
     if not up or not up.last_activity_date:
         return 0
-    if (activity_today() - up.last_activity_date).days > 1:
+    if (activity_today(tz=tz) - up.last_activity_date).days > 1:
         return 0
     return up.current_streak_days or 0
 
@@ -74,6 +83,8 @@ class UserProgress(Document):
     current_streak_days = IntField(default=0)
     longest_streak_days = IntField(default=0)
     last_activity_date = DateField()                  # date-only for streak calculation
+    quran_surah = IntField()                          # last place read, kept across devices
+    quran_ayah = IntField()
     updated_at = DateTimeField()
 
     meta = {
@@ -81,13 +92,13 @@ class UserProgress(Document):
         'indexes': ['user'],
     }
 
-    def update_streak(self):
+    def update_streak(self, tz=ACTIVITY_TZ):
         """Call after any lesson completion to maintain streak counters."""
-        today = activity_today()
+        today = activity_today(tz=tz)
         if self.last_activity_date is None:
             self.current_streak_days = 1
-        elif self.last_activity_date == today:
-            pass  # already counted today
+        elif self.last_activity_date >= today:
+            return  # already counted, also after travelling west
         elif (today - self.last_activity_date).days == 1:
             self.current_streak_days += 1
         else:
@@ -99,3 +110,16 @@ class UserProgress(Document):
 
         self.last_activity_date = today
         self.updated_at = datetime.now(timezone.utc)
+
+
+class SavedHadith(Document):
+    """A hadith the learner saved. Only the reference is kept, never the text."""
+    user = ReferenceField(User, required=True)
+    ref = StringField(required=True, max_length=80)     # the reader's own id for the narration
+    title = StringField(default='', max_length=500)
+    saved_at = DateTimeField(required=True)
+
+    meta = {
+        'collection': 'saved_hadith',
+        'indexes': [{'fields': ['user', 'ref'], 'unique': True}, ('user', '-saved_at')],
+    }
