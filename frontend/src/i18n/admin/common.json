@@ -43,7 +43,8 @@
     "subject": "Subject",
     "subjects": "Subjects",
     "lesson": "Lesson",
-    "lessons": "Lessons"
+    "lessons": "Lessons",
+    "unsavedChanges": "You have unsaved changes. Leave this page and discard them?"
   },
   "ar": {
     "save": "حفظ",
@@ -89,7 +90,8 @@
     "subject": "الموضوع",
     "subjects": "الموضوعات",
     "lesson": "الدرس",
-    "lessons": "الدروس"
+    "lessons": "الدروس",
+    "unsavedChanges": "لديك تغييرات غير محفوظة. هل تريد مغادرة الصفحة وتجاهلها؟"
   },
   "sw": {
     "save": "Hifadhi",
@@ -135,6 +137,7 @@
     "subject": "Mada",
     "subjects": "Mada",
     "lesson": "Somo",
-    "lessons": "Masomo"
+    "lessons": "Masomo",
+    "unsavedChanges": "Una mabadiliko ambayo hayajahifadhiwa. Ungependa kuondoka na kuyaacha?"
   }
 }

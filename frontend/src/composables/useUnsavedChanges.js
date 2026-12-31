@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave } from 'vue-router'
-
-export const UNSAVED_CHANGES_MESSAGE = 'You have unsaved changes. Leave this page and discard them?'
 
 const serialize = (value) => JSON.stringify(value ?? null)
 
@@ -12,6 +11,7 @@ const serialize = (value) => JSON.stringify(value ?? null)
 //
 // Installs a route-leave confirm and a beforeunload prompt. Call from setup().
 export function useUnsavedChanges(sources) {
+  const { t } = useI18n()
   const baseline = ref({})
 
   function isDirty(key) {
@@ -33,7 +33,7 @@ export function useUnsavedChanges(sources) {
   }
 
   onBeforeRouteLeave((_to, _from, next) => {
-    if (dirty.value && !window.confirm(UNSAVED_CHANGES_MESSAGE)) return next(false)
+    if (dirty.value && !window.confirm(t('admin.common.unsavedChanges'))) return next(false)
     next()
   })
 
