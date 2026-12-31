@@ -50,7 +50,7 @@
               </div>
             </div>
           </template>
-          <AtharLoader v-else-if="continueLoading" :label="t('dashboard.loading')" on-dark class="w-full !py-6" />
+          <AtharLoader v-else-if="continueLoading" :label="t('dashboard.loading')" on-dark class="w-full !py-0" />
           <div v-else-if="progress.failed || tracksFailed" class="flex w-full flex-wrap items-center justify-between gap-4">
             <p>{{ t('dashboard.loadFailed') }}</p>
             <button type="button" class="athar-btn-secondary" @click="loadAll">{{ t('dashboard.retry') }}</button>

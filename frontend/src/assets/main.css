@@ -11,7 +11,7 @@
 }
 
 /* Stand-ins with the same width and height as Readex Pro, so text keeps its place while the font loads. */
-@font-face { font-family: 'Readex Fallback'; font-weight: 300 400; src: local('Arial'), local('Liberation Sans'); size-adjust: 109.3%; ascent-override: 91.5%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Readex Fallback'; font-weight: 300 400; src: local('Arial'), local('Liberation Sans'); size-adjust: 109.6%; ascent-override: 91.2%; descent-override: 22.8%; line-gap-override: 0%; }
 @font-face { font-family: 'Readex Fallback'; font-weight: 500; src: local('Arial'), local('Liberation Sans'); size-adjust: 111.5%; ascent-override: 89.7%; descent-override: 22.4%; line-gap-override: 0%; }
 @font-face { font-family: 'Readex Fallback'; font-weight: 600 700; src: local('Arial Bold'), local('Liberation Sans Bold'); size-adjust: 105%; ascent-override: 95.2%; descent-override: 23.8%; line-gap-override: 0%; }
 

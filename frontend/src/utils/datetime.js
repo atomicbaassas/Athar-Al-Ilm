@@ -1,8 +1,12 @@
 /**
- * Date/time display helpers — always follow the device locale + timezone.
- * Pass `undefined` to Intl so the browser uses OS/browser defaults
- * (12h vs 24h, DMY vs MDY, local zone). Do not hardcode en-GB / en-US.
+ * Date/time display helpers. English pages follow the device locale (12h vs 24h,
+ * DMY vs MDY); Arabic and Swahili pages use their own month names, with Western
+ * digits. Always the device timezone. Do not hardcode en-GB / en-US.
  */
+export function dateLocale() {
+  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang
+  return { ar: 'ar-u-nu-latn', sw: 'sw' }[lang]
+}
 
 function toDate(value) {
   if (value instanceof Date) return value
@@ -23,7 +27,7 @@ export function formatDate(value, options = {}) {
   const d = toDate(value)
   if (!d) return '—'
   return d.toLocaleDateString(
-    undefined,
+    dateLocale(),
     withDefaults(
       { year: 'numeric', month: 'short', day: 'numeric' },
       options,
@@ -36,7 +40,7 @@ export function formatDateTime(value, options = {}) {
   const d = toDate(value)
   if (!d) return '—'
   return d.toLocaleString(
-    undefined,
+    dateLocale(),
     withDefaults(
       {
         year: 'numeric',
@@ -55,7 +59,7 @@ export function formatTime(value, options = {}) {
   const d = toDate(value)
   if (!d) return '—'
   return d.toLocaleTimeString(
-    undefined,
+    dateLocale(),
     withDefaults({ hour: 'numeric', minute: '2-digit' }, options),
   )
 }
@@ -64,7 +68,7 @@ export function formatTime(value, options = {}) {
 export function formatChartDay(value) {
   const d = toDate(value)
   if (!d) return ''
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
 /**
@@ -74,7 +78,7 @@ export function formatChartDay(value) {
 export function formatEventLocal(value) {
   const d = toDate(value)
   if (!d) return ''
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(dateLocale(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

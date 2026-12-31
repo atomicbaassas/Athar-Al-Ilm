@@ -1,3 +1,4 @@
+import { dateLocale } from './datetime'
 /**
  * Pure helpers for chart.js and percent bars. No chart.js import here, so the
  * mapping stays testable without a canvas.
@@ -18,7 +19,7 @@ export function parseDayKey(value) {
 export function dayLabel(value) {
   const d = parseDayKey(value)
   if (!d) return ''
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
 /** Map a backend `[{ date, count }]` series to chart.js data. */
