@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { authApi } from '@/api/auth'
+import { firstName as firstNameOf } from '@/auth/firstName'
 import { postAuthHomePath, resolvePostAuthPath } from '@/auth/postAuthPath'
 import { useProgressStore } from '@/stores/progress'
 import { useFeaturesStore } from '@/stores/features'
@@ -16,6 +17,15 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
   const token = ref(isClient ? localStorage.getItem('access_token') : null)
   const refreshToken = ref(isClient ? localStorage.getItem('refresh_token') : null)
+
+  // Kept on the device so the name is there at once on the next visit, before the profile loads.
+  const displayName = ref((isClient && localStorage.getItem('display_name')) || '')
+  const firstName = computed(() => firstNameOf(displayName.value))
+  watch(user, (u) => {
+    if (!u) return
+    displayName.value = u.full_name?.trim() || u.username || ''
+    localStorage.setItem('display_name', displayName.value)
+  }, { flush: 'sync' })
 
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === 'admin')
@@ -78,6 +88,8 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken.value = null
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
+    displayName.value = ''
+    localStorage.removeItem('display_name')
     useProgressStore().reset()
     useBadgesStore().reset()
     clearSavedPosition()
@@ -93,7 +105,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
-    user, token, isLoggedIn, isAdmin, isAuthor,
+    user, token, displayName, firstName, isLoggedIn, isAdmin, isAuthor,
     sections, can, hasAdminAccess, homePath, postAuthPath,
     login, loginWithGoogle, register, completeEmailVerification, logout, fetchUser, resendVerification,
   }

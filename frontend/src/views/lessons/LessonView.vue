@@ -76,7 +76,8 @@
           />
         </div>
 
-        <div class="space-y-8">
+        <!-- The prerendered text is the signed-out preview: a signed-in learner waits for their own. -->
+        <div data-guest class="space-y-8" :class="{ invisible: auth.isLoggedIn && !answered }">
         <p v-if="showSummary" :dir="contentDir" class="max-w-[70ch] leading-relaxed text-body">
           {{ stripSiteBrand(lesson.summary) }}
         </p>
@@ -286,6 +287,7 @@ const ssrKey = `lesson:${route.params.lessonSlug}`
 // Hydrate from the prerendered snapshot when present (matches the static HTML).
 const lesson = ref(ssr.get(ssrKey))
 const loading = ref(lesson.value == null)
+const answered = ref(false)
 const error = ref('')
 
 // Prerender (build time): fetch the public lesson so its content + SEO meta land
@@ -459,6 +461,7 @@ async function loadLesson(slug, lang) {
     const next = await curriculumApi.getLesson(slug, lang)
     if (seq !== loadSeq) return
     lesson.value = next
+    answered.value = true
     loading.value = false
     nextTick(updateReadingProgress)
     loadSubjectNav(seq)

@@ -15,7 +15,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h1 class="flex min-h-12 items-center text-[clamp(26px,2.4vw,34px)] font-medium leading-[1.2] tracking-[-0.015em] text-heading">
-          {{ auth.user?.full_name ? t('dashboard.greetingName', { name: auth.user.full_name }) : t('dashboard.greeting') }}
+          {{ auth.displayName ? t('dashboard.greetingName', { name: auth.displayName }) : t('dashboard.greeting') }}
         </h1>
         <DashboardSearch :chapters="Object.values(chapters)" :tracks="trackList.data || []" />
         </div>
@@ -415,7 +415,7 @@ const clock = at => new Intl.DateTimeFormat(undefined, { timeZone: timezone.valu
 
 /* Account */
 const accountOpen = ref(false)
-const initial = computed(() => (auth.user?.full_name || auth.user?.email || 'A').trim().charAt(0).toUpperCase())
+const initial = computed(() => (auth.displayName || 'A').trim().charAt(0).toUpperCase())
 function logout() {
   accountOpen.value = false
   auth.logout()

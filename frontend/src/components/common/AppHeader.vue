@@ -35,11 +35,16 @@
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-base font-medium min-[1141px]:flex-nowrap">
         <ThemeToggle />
         <LanguageSelect />
-        <RouterLink v-if="auth.isLoggedIn" to="/dashboard" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.myDashboard') }}</RouterLink>
-        <template v-else>
-          <RouterLink id="login-btn" data-guest to="/login" class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover">{{ t('nav.login') }}</RouterLink>
-          <RouterLink id="get-started-btn" data-guest to="/register" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.getStarted') }}</RouterLink>
-        </template>
+        <RouterLink
+          v-if="auth.isLoggedIn"
+          to="/dashboard"
+          class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90"
+          :aria-label="auth.firstName ? `${auth.firstName}, ${t('nav.myDashboard')}` : undefined"
+        >
+          <i class="pi pi-user text-[15px]" aria-hidden="true" />
+          <span class="max-w-[10rem] truncate" dir="auto">{{ auth.firstName || t('nav.myDashboard') }}</span>
+        </RouterLink>
+        <RouterLink v-else id="login-btn" data-guest to="/login" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.login') }}</RouterLink>
       </div>
     </div>
   </header>

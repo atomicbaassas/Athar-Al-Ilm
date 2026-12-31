@@ -321,6 +321,7 @@
 </template>
 
 <script setup>
+import '@/i18n/admin'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
