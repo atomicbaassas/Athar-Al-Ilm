@@ -154,7 +154,7 @@
           <template v-else>
             <h2 class="panel-title">{{ t('dashboard.prayerIn', { name: t(`home.prayer.${schedule.nextId}`), time: countdown }) }}</h2>
             <p class="mb-6 mt-0.5">{{ t(locationLabelKey) }}</p>
-            <ol v-dock="'subjects'" :aria-label="t('home.prayer.ariaLabel')" class="flex items-end gap-1.5 text-sm leading-[1.35] text-heading">
+            <ol v-dock="'subjects'" :aria-label="t('home.times.label')" class="flex items-end gap-1.5 text-sm leading-[1.35] text-heading">
               <li v-for="row in prayerRows" :key="row.id" class="dock-item min-w-0 flex-1" :class="row.isNext ? 'font-semibold' : ''">
                 <div class="dock-grow sky mb-2 rounded-t-full" :class="`sky--${row.id}`" :style="{ height: row.isNext ? '104px' : '78px' }" aria-hidden="true" />
                 {{ t(`home.prayer.${row.id}`) }}<br>{{ clock(row.at) }}
