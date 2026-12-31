@@ -64,11 +64,41 @@
               </button>
 
               <template v-if="mode === 'books'">
+                <div v-if="!filterTopic" class="mb-4">
+                  <HadithSearchInput
+                    v-model="bookSearchQuery"
+                    class="min-w-0 flex-1"
+                    :label="activeBook ? t('hadith.searchInBook') : t('hadith.searchAllBooks')"
+                  />
+                </div>
+
+                <div v-if="bookSearching" class="mb-4">
+                  <div v-if="bookSearchState === 'loading'" class="flex flex-col gap-2">
+                    <div v-for="n in 3" :key="n" class="athar-card h-48 animate-pulse bg-gray-50" />
+                  </div>
+                  <p v-else-if="bookSearchState === 'error'" class="text-sm text-red-600">
+                    {{ t('hadith.loadError') }}
+                  </p>
+                  <ul v-else-if="bookSearchResults.length" role="list" class="flex flex-col gap-3">
+                    <li v-for="row in bookSearchResults" :key="row.id">
+                      <HadithCard v-bind="bookSearchCardProps(row)" />
+                      <button
+                        type="button"
+                        class="mt-2 min-h-11 text-sm font-semibold text-brand hover:underline"
+                        @click="go({ mode: 'books', book: row.collection, n: row.hadithnumber })"
+                      >
+                        {{ t('hadith.open') }}
+                      </button>
+                    </li>
+                  </ul>
+                  <p v-else class="text-sm text-gray-500">{{ t('hadith.noBookSearchResults') }}</p>
+                </div>
+
                 <div v-if="bookLoading" class="space-y-2">
                   <div v-for="n in 6" :key="n" class="h-24 rounded-xl bg-gray-100 animate-pulse" />
                 </div>
                 <p v-else-if="bookError" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-                <template v-else>
+                <template v-else-if="!bookSearching">
                   <ul v-if="references.length" role="list" class="flex flex-col gap-2">
                     <li v-for="ref_ in references" :key="ref_.book.key">
                       <button type="button" class="athar-btn-secondary w-full" @click="go({ mode: 'books', book: ref_.book.key, n: ref_.number })">
@@ -94,43 +124,6 @@
                   <p v-if="filterTopic" class="text-xs text-gray-500">{{ t('hadith.topicCountNote') }}</p>
                   <HadithCoverCredits :books="books" />
                 </template>
-
-                <!-- Book text search -->
-                <div v-if="!filterTopic" class="mb-3">
-                  <HadithSearchInput
-                    v-model="bookSearchQuery"
-                    class="min-w-0 flex-1"
-                    :label="activeBook ? t('hadith.searchInBook') : t('hadith.searchAllBooks')"
-                  />
-                </div>
-
-                <div v-if="bookSearchQuery.trim().length >= 3" class="mt-2">
-                  <div v-if="bookSearchState === 'loading'" class="flex flex-col gap-2">
-                    <div v-for="n in 3" :key="n" class="athar-card h-48 animate-pulse bg-gray-50" />
-                  </div>
-                  <p v-else-if="bookSearchState === 'error'" class="text-sm text-red-600">
-                    {{ t('hadith.loadError') }}
-                  </p>
-                  <ul
-                    v-else-if="bookSearchResults.length"
-                    role="list"
-                    class="flex flex-col gap-2 mt-2"
-                  >
-                    <li v-for="row in bookSearchResults" :key="row.id" class="mb-2">
-                      <HadithCard v-bind="bookSearchCardProps(row)" />
-                      <button
-                        type="button"
-                        class="text-xs text-brand hover:underline mt-1"
-                        @click="go({ mode: 'books', book: row.collection, n: row.hadithnumber }, { replace: true })"
-                      >
-                        {{ t('hadith.open') }}
-                      </button>
-                    </li>
-                  </ul>
-                  <p v-else class="text-sm text-gray-500 mt-2">
-                    {{ t('hadith.noBookSearchResults') }}
-                  </p>
-                </div>
               </template>
 
               <button
@@ -463,7 +456,7 @@ const searchState = ref('ready')
 let searchSeq = 0
 
 const searching = computed(() => topicQuery.value.trim().length >= 3)
-const bookSearching = computed(() => bookSearchQuery.value.trim().length >= 3)
+const bookSearching = computed(() => !filterTopic.value && bookSearchQuery.value.trim().length >= 3)
 
 const topicMatches = computed(() =>
   topCategories.value.filter(c => matches(normalizeForSearch(c.title), topicQuery.value)),
@@ -490,7 +483,6 @@ async function search(text, lang, topics, mine) {
 }
 
 async function searchBooks(text, lang, collectionKey, mine) {
-  const searchLang = isArabic(text) ? 'ar' : lang
   try {
     const data = await ummahHadithApi.search({
       collection: collectionKey || undefined,
@@ -498,7 +490,7 @@ async function searchBooks(text, lang, collectionKey, mine) {
       limit: 50,
     })
     if (mine !== bookSearchSeq) return
-    bookSearchResults.value = (data?.data?.hadiths || []).map((row) => ({
+    bookSearchResults.value = (data?.hadiths || []).map((row) => ({
       id: String(row.id),
       collection: row.collection,
       collection_name: row.collection_name,
