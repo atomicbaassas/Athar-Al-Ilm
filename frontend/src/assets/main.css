@@ -130,7 +130,7 @@ select:disabled {
   #athar-app a:not([class]):hover { @apply text-link-hover; }
 
   :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
-  ::placeholder { color: rgb(var(--faint)); opacity: 1; }
+  ::placeholder { color: rgb(var(--body) / 0.8); opacity: 1; }
 
   /* Arabic Quran/hadith content — Al Majeed Quranic, always RTL */
   .arabic-text {

@@ -38,5 +38,7 @@ export function useModalA11y(visible, close) {
   onUnmounted(() => {
     if (typeof document !== 'undefined') document.body.style.overflow = ''
     window.removeEventListener('keydown', onKeydown)
+    // A dialog behind v-if goes away while still open.
+    previouslyFocused?.focus?.()
   })
 }
