@@ -412,7 +412,6 @@
     "empty": "ستظهر هنا المسارات المنشورة للدراسة المنظمة.",
     "loadError": "تعذّر تحميل المسارات. حاول مرة أخرى.",
     "startLearning": "ابدأ التعلّم",
-    "searchPlaceholder": "ابحث عن مسار…",
     "sortDefault": "الافتراضي",
     "sortAZ": "أ ← ي",
     "sortZA": "ي ← أ",
@@ -444,7 +443,12 @@
     "statusInProgress": "قيد التقدّم",
     "statusCompleted": "مكتمل",
     "lessonsCount": "{n} دروس",
-    "progressLabel": "التقدّم"
+    "progressLabel": "التقدّم",
+    "openTrack": "افتح المسار",
+    "opening": "جارٍ فتح مسارات التعلّم",
+    "counts": "{subjects}، {lessons}",
+    "subjectCount": "الموضوعات: {n}",
+    "lessonCount": "الدروس: {n}"
   },
   "track": {
     "availableIn": "متاح بـ:",
@@ -458,7 +462,8 @@
     "notFound": "المسار غير موجود.",
     "loadError": "تعذّر تحميل المسار.",
     "enrollError": "تعذّر التسجيل في هذا المسار. حاول مرة أخرى.",
-    "retry": "حاول مرة أخرى"
+    "retry": "حاول مرة أخرى",
+    "opening": "جارٍ فتح المسار"
   },
   "enroll": {
     "title": "اختر لغتك",
@@ -512,7 +517,8 @@
     "playLesson": "تشغيل {title}",
     "pauseLesson": "إيقاف {title} مؤقتاً",
     "nowPlaying": "يتم التشغيل",
-    "listened": "تم الاستماع إلى {percent}%"
+    "listened": "تم الاستماع إلى {percent}%",
+    "opening": "جارٍ فتح الموضوع"
   },
   "lesson": {
     "minRead": "د قراءة",
@@ -562,7 +568,8 @@
     "nextSubject": "المادة التالية",
     "goDashboard": "الذهاب إلى لوحة التحكم",
     "readingProgress": "تقدم القراءة",
-    "lessonNav": "التنقل بين الدروس"
+    "lessonNav": "التنقل بين الدروس",
+    "opening": "جارٍ فتح الدرس"
   },
   "dashboard": {
     "welcome": "أهلاً وسهلاً",

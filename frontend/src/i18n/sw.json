@@ -412,7 +412,6 @@
     "empty": "Njia zilizochapishwa zitaonekana hapa kwa masomo yaliyopangwa.",
     "loadError": "Imeshindikana kupakia njia. Jaribu tena.",
     "startLearning": "Anza kujifunza",
-    "searchPlaceholder": "Tafuta njia…",
     "sortDefault": "Kawaida",
     "sortAZ": "A → Z",
     "sortZA": "Z → A",
@@ -444,7 +443,12 @@
     "statusInProgress": "Inaendelea",
     "statusCompleted": "Imekamilika",
     "lessonsCount": "{n} masomo",
-    "progressLabel": "Maendeleo"
+    "progressLabel": "Maendeleo",
+    "openTrack": "Fungua njia",
+    "opening": "Inafungua njia za kujifunza",
+    "counts": "{subjects}, {lessons}",
+    "subjectCount": "Mada {n}",
+    "lessonCount": "masomo {n}"
   },
   "track": {
     "availableIn": "Inapatikana kwa:",
@@ -458,7 +462,8 @@
     "notFound": "Njia haikupatikana.",
     "loadError": "Imeshindikana kupakia njia.",
     "enrollError": "Haikuweza kujiandikisha kwenye njia hii. Jaribu tena.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "opening": "Inafungua njia"
   },
   "enroll": {
     "title": "Chagua lugha yako",
@@ -512,7 +517,8 @@
     "playLesson": "Cheza {title}",
     "pauseLesson": "Simamisha {title}",
     "nowPlaying": "Inacheza",
-    "listened": "{percent}% imesikilizwa"
+    "listened": "{percent}% imesikilizwa",
+    "opening": "Inafungua mada"
   },
   "lesson": {
     "minRead": "dak za kusoma",
@@ -562,7 +568,8 @@
     "nextSubject": "Sehemu inayofuata",
     "goDashboard": "Nenda kwenye dashibodi",
     "readingProgress": "Maendeleo ya kusoma",
-    "lessonNav": "Kusogeza masomo"
+    "lessonNav": "Kusogeza masomo",
+    "opening": "Inafungua somo"
   },
   "dashboard": {
     "welcome": "Karibu tena",

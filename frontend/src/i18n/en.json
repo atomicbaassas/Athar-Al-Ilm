@@ -407,14 +407,13 @@
     "seoDescription": "A rigorous, scholar-verified Islamic curriculum. Structured tracks from beginner to advanced. Free forever. Built for the Ummah."
   },
   "curriculum": {
-    "title": "Learning Tracks",
+    "title": "Learning tracks",
     "subtitle": "Choose a field of Islamic knowledge to begin.",
     "empty": "Published tracks will appear here for structured study.",
     "emptyTitle": "No tracks yet",
     "emptyCta": "Open the Quran",
     "loadError": "Could not load tracks. Please try again.",
     "startLearning": "Start learning",
-    "searchPlaceholder": "Search tracks…",
     "sortDefault": "Default order",
     "sortAZ": "A → Z",
     "sortZA": "Z → A",
@@ -444,7 +443,12 @@
     "statusInProgress": "In progress",
     "statusCompleted": "Completed",
     "lessonsCount": "{n} lessons",
-    "progressLabel": "Progress"
+    "progressLabel": "Progress",
+    "openTrack": "Open track",
+    "opening": "Opening learning tracks",
+    "counts": "{subjects}, {lessons}",
+    "subjectCount": "{n} subject | {n} subjects",
+    "lessonCount": "{n} lesson | {n} lessons"
   },
   "track": {
     "availableIn": "Available in:",
@@ -458,7 +462,8 @@
     "notFound": "Track not found.",
     "loadError": "Could not load track.",
     "enrollError": "Could not enroll in this track. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "opening": "Opening track"
   },
   "enroll": {
     "title": "Choose your language",
@@ -512,7 +517,8 @@
     "playLesson": "Play {title}",
     "pauseLesson": "Pause {title}",
     "nowPlaying": "Playing",
-    "listened": "{percent}% listened"
+    "listened": "{percent}% listened",
+    "opening": "Opening subject"
   },
   "lesson": {
     "minRead": "min read",
@@ -562,7 +568,8 @@
     "nextSubject": "Next subject",
     "goDashboard": "Go to dashboard",
     "readingProgress": "Reading progress",
-    "lessonNav": "Lesson navigation"
+    "lessonNav": "Lesson navigation",
+    "opening": "Opening lesson"
   },
   "dashboard": {
     "welcome": "Welcome back",

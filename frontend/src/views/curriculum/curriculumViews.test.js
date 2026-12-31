@@ -197,6 +197,21 @@ describe('CurriculumView', () => {
     expect(cards[1].find('.bg-brand\\/10').exists()).toBe(false)
   })
 
+  it('splits "Title — Speaker" and shows counts only when the API sends them', async () => {
+    mockCurriculum.getTracks = vi.fn().mockResolvedValue([
+      { ...twoTracks[0], title: 'Fiqh ya Ibada — Sheikh Abu Hashim', subject_count: 1, lesson_count: 89 },
+      twoTracks[1],
+    ])
+    const wrapper = mountView(CurriculumView, {})
+    await flushPromises()
+
+    const cards = wrapper.findAll('a.athar-card')
+    expect(cards[0].find('h2').text()).toBe('Fiqh ya Ibada')
+    expect(cards[0].text()).toContain('Sheikh Abu Hashim')
+    expect(cards[0].text()).toContain('1 subject, 89 lessons')
+    expect(cards[1].text()).not.toContain('lesson')
+  })
+
   it('shows no progress at 0% and one progress bar with a percent label once a track is started', async () => {
     mockCurriculum.getTracks = vi.fn().mockResolvedValue(twoTracks)
     mockProgressApi.getTracksProgress = vi.fn().mockResolvedValue({ 'aqeedah-basics': 40 })

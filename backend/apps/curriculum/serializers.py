@@ -37,6 +37,21 @@ def track_languages(track):
     ]
 
 
+def track_counts(tracks):
+    """{track id: (published subjects, published lessons)} in two queries, however many tracks."""
+    from apps.lessons.models import Lesson
+    subjects = list(Subject.objects(track__in=tracks, is_published=True).only('id', 'track').as_pymongo())
+    per_subject = {row['_id']: row['n'] for row in Lesson.objects.aggregate([
+        {'$match': {'subject': {'$in': [s['_id'] for s in subjects]}, 'status': 'published'}},
+        {'$group': {'_id': '$subject', 'n': {'$sum': 1}}},
+    ])}
+    counts = {t.id: (0, 0) for t in tracks}
+    for s in subjects:
+        n_subjects, n_lessons = counts[s['track']]
+        counts[s['track']] = (n_subjects + 1, n_lessons + per_subject.get(s['_id'], 0))
+    return counts
+
+
 class TrackSerializer(serializers.Serializer):
     id = serializers.SerializerMethodField()
     title = serializers.CharField()
@@ -51,6 +66,14 @@ class TrackSerializer(serializers.Serializer):
     is_beta = serializers.SerializerMethodField()
     audience = serializers.SerializerMethodField()
     allowed_user_ids = serializers.SerializerMethodField()
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        # Only the public list passes counts.
+        counts = self.context.get('counts')
+        if counts is not None:
+            data['subject_count'], data['lesson_count'] = counts[obj.id]
+        return data
 
     def get_id(self, obj):
         return str(obj.id)
