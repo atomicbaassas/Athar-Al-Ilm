@@ -301,6 +301,6 @@ onBeforeUnmount(() => {
 .verse-run {
   display: inline;
   unicode-bidi: isolate;
-  font-family: 'Al Majeed Quranic', 'Traditional Arabic', serif;
+  font-family: 'Amiri Quran', 'Traditional Arabic', serif;
 }
 </style>

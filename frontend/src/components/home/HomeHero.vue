@@ -5,7 +5,7 @@
     <div class="scene-text">
       <div class="words">
         <figure class="m-0">
-          <p lang="ar" dir="rtl" class="m-0 w-fit font-arabic [word-spacing:0.2em] text-[clamp(30px,3.1vw,44px)] leading-[1.9] text-[#FFE3A3]">وَقُل رَّبِّ زِدْنِي عِلْمًا</p>
+          <p lang="ar" dir="rtl" class="m-0 w-fit font-arabic text-[clamp(30px,3.1vw,44px)] leading-[1.9] text-[#FFE3A3]">وَقُل رَّبِّ زِدْنِي عِلْمًا</p>
           <figcaption class="mt-1 text-base">{{ t('home.hero.gloss') }} <span class="whitespace-nowrap">{{ t('home.hero.ref') }}</span></figcaption>
         </figure>
         <h1 class="mb-0 mt-7 text-[clamp(38px,5vw,72px)] font-medium leading-[1.08] tracking-[-0.025em]">{{ t('home.hero.title1') }} <br />{{ t('home.hero.title2') }}</h1>

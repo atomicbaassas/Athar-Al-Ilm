@@ -9,7 +9,7 @@
         <p class="m-0 max-w-[480px] flex-[1_1_340px]">{{ t('home.quran.lead') }}</p>
       </div>
 
-      <div lang="ar" dir="rtl" class="mt-[clamp(32px,4vw,56px)] text-center font-arabic [word-spacing:0.2em] text-[clamp(34px,5.6vw,80px)] leading-[2.05] text-white">
+      <div lang="ar" dir="rtl" class="mt-[clamp(32px,4vw,56px)] text-center font-arabic text-[clamp(34px,5.6vw,80px)] leading-[2.05] text-white">
         <div v-for="(words, v) in ayat" :key="v">
           <template v-for="(word, w) in words" :key="w"><span :class="{ 'text-highlight': isLit(v + 1, w + 1) }">{{ word }}</span>{{ ' ' }}</template>
         </div>

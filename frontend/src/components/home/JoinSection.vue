@@ -4,7 +4,7 @@
     <div class="pattern-panel side start" aria-hidden="true"></div>
     <div class="arch relative isolate mx-auto max-w-[760px] overflow-hidden bg-band px-[clamp(24px,6vw,88px)] pb-[clamp(56px,6vw,80px)] pt-[clamp(110px,13vw,170px)] text-center text-on-band">
       <div class="star" aria-hidden="true"></div>
-      <p lang="ar" dir="rtl" class="m-0 font-arabic [word-spacing:0.2em] text-[clamp(26px,3.4vw,46px)] leading-loose text-highlight">{{ verses.alaq }}</p>
+      <p lang="ar" dir="rtl" class="m-0 font-arabic text-[clamp(26px,3.4vw,46px)] leading-loose text-highlight">{{ verses.alaq }}</p>
       <p class="mb-0 mt-3 text-base">{{ t('home.join.ref') }}</p>
       <h2 class="mb-0 mt-9 text-balance text-[clamp(34px,3.5vw,50px)] font-medium leading-[1.12] tracking-[-0.025em] text-white">{{ t('home.join.title') }}</h2>
       <p class="mx-auto mb-0 mt-[18px] max-w-[420px] text-balance text-lg">{{ t('home.join.lead') }}</p>

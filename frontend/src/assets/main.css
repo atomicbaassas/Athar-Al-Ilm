@@ -1,10 +1,10 @@
 @import './fonts/readex/readex.css';
 @import './theme.css';
 
-/* Al Majeed Quranic — local font for Quranic and Arabic decorative text */
+/* Amiri Quran draws every mark of the Uthmani text. The font before it lacked the open tanwin (3,518 ayat). */
 @font-face {
-  font-family: 'Al Majeed Quranic';
-  src: url('./fonts/Al Majeed Quranic Font_shiped.ttf') format('truetype');
+  font-family: 'Amiri Quran';
+  src: url('./fonts/amiri-quran.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -133,9 +133,9 @@ select:disabled {
   :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
   input::placeholder, textarea::placeholder { color: rgb(var(--body) / 0.8); opacity: 1; }
 
-  /* Arabic Quran/hadith content — Al Majeed Quranic, always RTL */
+  /* Arabic Quran/hadith content — Amiri Quran, always RTL */
   .arabic-text {
-    font-family: 'Al Majeed Quranic', 'Traditional Arabic', serif;
+    font-family: 'Amiri Quran', 'Traditional Arabic', serif;
     direction: rtl;
     text-align: right;
     line-height: 2;

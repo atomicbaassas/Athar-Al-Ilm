@@ -16,7 +16,7 @@ export default {
     extend: {
       fontFamily: {
         sans:   ['Readex Pro', ...defaultTheme.fontFamily.sans],
-        arabic: ['Al Majeed Quranic', 'Traditional Arabic', 'serif'],
+        arabic: ['Amiri Quran', 'Traditional Arabic', 'serif'],
       },
       transitionDuration: {
         '400': '400ms',
