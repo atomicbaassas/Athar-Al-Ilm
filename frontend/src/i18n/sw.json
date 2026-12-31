@@ -92,6 +92,8 @@
     "optionsLess": "Ficha chaguo",
     "translation": "Tafsiri",
     "arabicOnly": "Kiarabu pekee",
+    "loadingSurah": "Inafungua {name}",
+    "loadingSurahs": "Inapakia sura…",
     "surahs": "Sura",
     "ayahs": "aya",
     "juz": "Juzuu",
@@ -121,6 +123,7 @@
     "prevAyah": "Aya iliyotangulia",
     "nextAyah": "Aya inayofuata",
     "dua": {
+      "loading": "Inapakia dua…",
       "nav": "Du'a",
       "eyebrow": "Du'a na Adhkar",
       "title": "Du'a kutoka Qurani",
@@ -147,6 +150,7 @@
       "read": "Kusoma",
       "learn": "Kujifunza",
       "listen": "Kusikiliza",
+      "memorise": "Kuhifadhi",
       "practice": "Mazoezi",
       "readHint": "Mushaf wa Kiarabu na tafsiri — kujifunza kimya.",
       "learnHint": "Tafsiri, tafsir, na usomaji wenye angaza la maneno.",
@@ -200,7 +204,8 @@
     },
     "tafsir": {
       "label": "Tafsiri (maelezo)",
-      "show": "Onyesha Al-Sa'di",
+      "hide": "Ficha tafsiri",
+      "show": "Soma tafsiri",
       "loading": "Inapakia tafsiri…",
       "error": "Imeshindikana kupakia tafsiri."
     },
