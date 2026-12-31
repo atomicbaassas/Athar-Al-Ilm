@@ -81,7 +81,8 @@
     "noBookSearchResults": "لم يتم العثور على أحاديث.",
     "open": "افتح",
     "searchHadith": "ابحث في الحديث",
-    "loadingHadith": "جارٍ فتح الحديث…"
+    "loadingHadith": "جارٍ فتح الحديث…",
+    "saveFailed": "تعذّر تحديث الأحاديث المحفوظة. حاول مرة أخرى."
   },
   "quran": {
     "eyebrow": "القرآن",

@@ -154,13 +154,14 @@
           <p v-else>{{ t('hadith.noBookSearchResults') }}</p>
         </div>
         <div v-else-if="savedOpen && !query.id">
+          <p v-if="savedError" role="alert" class="mb-3 text-danger">{{ t('hadith.saveFailed') }}</p>
           <p v-if="!savedList.length" class="athar-card border-dashed py-12 text-center">{{ t('hadith.savedEmpty') }}</p>
           <ul v-else role="list" class="border-t border-heading">
             <li v-for="row in savedList" :key="row.id" class="border-b border-divider">
               <button
                 type="button"
                 class="flex min-h-[60px] w-full items-center px-3.5 py-2 text-start font-medium text-heading"
-                @click="go({ id: row.id })"
+                @click="go(savedRoute(row.id).query)"
               >
                 <span class="line-clamp-2" dir="auto">{{ row.title || t('hadith.encyclopediaNumber', { n: row.id }) }}</span>
               </button>
@@ -222,7 +223,7 @@ import HadithBookPane from './HadithBookPane.vue'
 import HadithPicker from './HadithPicker.vue'
 import HadithLanguageSelect from './HadithLanguageSelect.vue'
 import { bookName } from './citations.js'
-import { lastViewed, savedList } from './savedHadith.js'
+import { bookSavedId, lastViewed, savedError, savedList, savedRoute, syncSaved } from './savedHadith.js'
 import { loadBookIndex, splitByBook } from './topicBooks.js'
 import { createTitleIndex, excerpt, isArabic, matches, normalizeForSearch, parseReference, queryVariants } from './hadithSearch.js'
 
@@ -464,14 +465,16 @@ async function searchBooks(text, lang, collectionKey, mine) {
 
 function bookSearchCardProps(row) {
   const book = books.value.find((b) => b.key === row.collection) || row
+  const reference = t(
+    'hadith.bookNumber',
+    { book: bookName(book, language.value), n: row.hadithnumber },
+    { locale: language.value },
+  )
   return {
-    reference: t(
-      'hadith.bookNumber',
-      { book: bookName(book, language.value), n: row.hadithnumber },
-      { locale: language.value },
-    ),
-    narrationId: String(row.id),
-    saveTitle: row.collection_name || book.name,
+    reference,
+    narrationId: bookSavedId(row.collection, row.hadithnumber),
+    saveTitle: reference,
+    bookmarkable: true,
     shareUrl: `${window.location.origin}/hadith?mode=books&book=${row.collection}&n=${row.hadithnumber}`,
     arabic: row.arabic || '',
     translation: language.value === 'ar' ? '' : (row.english || ''),
@@ -574,6 +577,7 @@ onMounted(() => {
     wide.value = media.matches
     media.addEventListener('change', onMedia)
   }
+  syncSaved()
   loadCategories()
   loadBooks()
 })

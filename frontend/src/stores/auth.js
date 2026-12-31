@@ -5,6 +5,7 @@ import { postAuthHomePath, resolvePostAuthPath } from '@/auth/postAuthPath'
 import { useProgressStore } from '@/stores/progress'
 import { useFeaturesStore } from '@/stores/features'
 import { useBadgesStore } from '@/stores/badges'
+import { syncSaved } from '@/views/hadith/savedHadith.js'
 
 // No localStorage during SSG prerender — the store starts logged-out on the
 // server and rehydrates from localStorage on the client.
@@ -78,6 +79,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('refresh_token')
     useProgressStore().reset()
     useBadgesStore().reset()
+    syncSaved() // drops the account's saved hadith
     // Drop personalized flags, then reload anonymous defaults.
     const features = useFeaturesStore()
     features.reset()

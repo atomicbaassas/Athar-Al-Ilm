@@ -83,6 +83,7 @@
         </div>
         <slot name="nav" />
       </div>
+      <p v-if="bookmarkable && savedError" role="alert" class="mt-3 text-danger">{{ t('hadith.saveFailed') }}</p>
 
       <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
         <div class="flex items-center rounded-full border border-field bg-card text-heading" role="group" :aria-label="t('hadith.textSize')">
@@ -118,7 +119,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import { gradeTone } from './citations.js'
-import { arabicSize, isSaved, stepArabicSize, toggleSaved } from './savedHadith.js'
+import { arabicSize, isSaved, savedError, stepArabicSize, toggleSaved } from './savedHadith.js'
 
 const props = defineProps({
   reference: { type: String, default: '' },

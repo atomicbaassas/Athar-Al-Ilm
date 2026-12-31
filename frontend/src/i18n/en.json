@@ -81,7 +81,8 @@
     "noBookSearchResults": "No narrations found.",
     "open": "Open",
     "searchHadith": "Search hadith",
-    "loadingHadith": "Opening hadith…"
+    "loadingHadith": "Opening hadith…",
+    "saveFailed": "Could not update your saved hadith. Please try again."
   },
   "quran": {
     "eyebrow": "Quran",

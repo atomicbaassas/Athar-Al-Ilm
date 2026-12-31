@@ -81,7 +81,8 @@
     "noBookSearchResults": "Hakuna hadithi zilizopatikana.",
     "open": "Fungua",
     "searchHadith": "Tafuta hadithi",
-    "loadingHadith": "Inafungua hadithi…"
+    "loadingHadith": "Inafungua hadithi…",
+    "saveFailed": "Imeshindikana kusasisha hadithi ulizohifadhi. Tafadhali jaribu tena."
   },
   "quran": {
     "eyebrow": "Qurani",

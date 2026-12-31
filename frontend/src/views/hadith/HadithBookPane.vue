@@ -35,6 +35,7 @@ import HadithPager from './HadithPager.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 import { bookContent } from './hadithContent.js'
 import { bookName } from './citations.js'
+import { bookSavedId } from './savedHadith.js'
 
 const props = defineProps({
   book: { type: Object, required: true },
@@ -110,12 +111,16 @@ async function next() {
 function cardProps(item) {
   const c = bookContent(item)
   const arabicOnly = props.language === 'ar'
+  const reference = t(
+    'hadith.bookNumber',
+    { book: bookName(props.book, props.language), n: item.hadithnumber },
+    { locale: props.language },
+  )
   return {
-    reference: t(
-      'hadith.bookNumber',
-      { book: bookName(props.book, props.language), n: item.hadithnumber },
-      { locale: props.language },
-    ),
+    reference,
+    narrationId: bookSavedId(props.book.key, item.hadithnumber),
+    saveTitle: reference,
+    bookmarkable: true,
     shareUrl: `${window.location.origin}/hadith?mode=books&book=${props.book.key}&n=${item.hadithnumber}`,
     arabic: c.arabic,
     translation: arabicOnly ? '' : c.translation,
