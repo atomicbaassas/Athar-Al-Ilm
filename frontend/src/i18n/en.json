@@ -460,7 +460,11 @@
     "goDashboard": "Go to dashboard",
     "readingProgress": "Reading progress",
     "lessonNav": "Lesson navigation",
-    "opening": "Opening lesson"
+    "opening": "Opening lesson",
+    "transcriptTitle": "Transcript",
+    "transcriptDraftNote": "Draft ASR transcript — may contain errors; the audio is the source.",
+    "transcriptDownload": "Download transcript",
+    "transcriptPrint": "Print handout"
   },
   "dashboard": {
     "search": "Search",
@@ -468,6 +472,7 @@
     "searchResults": "Search results",
     "searchHadith": "Search hadith for “{text}”",
     "searchLesson": "Lesson",
+    "searchTranscript": "Transcript",
     "searchSubject": "Subject",
     "searchSurah": "Surah",
     "searchPartial": "Some lessons could not be searched.",

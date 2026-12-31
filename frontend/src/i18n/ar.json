@@ -460,7 +460,11 @@
     "goDashboard": "الذهاب إلى لوحة التحكم",
     "readingProgress": "تقدم القراءة",
     "lessonNav": "التنقل بين الدروس",
-    "opening": "جارٍ فتح الدرس"
+    "opening": "جارٍ فتح الدرس",
+    "transcriptTitle": "النص",
+    "transcriptDraftNote": "نص تفريغ آلي أولي — قد يحتوي على أخطاء؛ التسجيل هو الأصل.",
+    "transcriptDownload": "تنزيل النص",
+    "transcriptPrint": "طباعة النشرة"
   },
   "dashboard": {
     "search": "بحث",
@@ -468,6 +472,7 @@
     "searchResults": "نتائج البحث",
     "searchHadith": "ابحث في الأحاديث عن «{text}»",
     "searchLesson": "درس",
+    "searchTranscript": "نص",
     "searchSubject": "مادة",
     "searchSurah": "سورة",
     "searchPartial": "تعذر البحث في بعض الدروس.",

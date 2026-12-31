@@ -40,6 +40,7 @@ class LessonDetailSerializer(LessonListSerializer):
     is_truncated = serializers.SerializerMethodField()
     needs_enrollment = serializers.SerializerMethodField()
     content_blocks = serializers.SerializerMethodField()
+    transcript = serializers.SerializerMethodField()
     prev_lesson = serializers.SerializerMethodField()
     next_lesson = serializers.SerializerMethodField()
     # Translatable text — overridden to serve the active translation when present.
@@ -113,6 +114,24 @@ class LessonDetailSerializer(LessonListSerializer):
             visible = max(1, math.ceil(len(blocks) * 0.25))
             blocks = blocks[:visible]
         return ContentBlockSerializer(blocks, many=True).data
+
+    def get_transcript(self, obj):
+        if self.context.get('needs_enrollment', False) or self.context.get('truncate', False):
+            return None
+        tr = obj.transcript or {}
+        if not isinstance(tr, dict):
+            return None
+        text = tr.get('text') or obj.transcript_text or ''
+        segments = tr.get('segments') or []
+        if not text and not segments:
+            return None
+        return {
+            'language': tr.get('language') or 'sw',
+            'status': tr.get('status') or 'draft',
+            'model': tr.get('model') or '',
+            'text': text,
+            'segments': segments,
+        }
 
     def get_prev_lesson(self, obj):
         # Lessons sharing an order value are ordered by id so none is skipped.

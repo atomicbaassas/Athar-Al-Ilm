@@ -137,6 +137,62 @@ class LessonDetailView(APIView):
         return Response(LessonDetailSerializer(lesson, context=context).data)
 
 
+class LessonSearchView(APIView):
+    """Search published, visible lessons by title, summary and transcript text."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        raw = (request.query_params.get('q') or '').strip()
+        if len(raw) < 2:
+            return Response({'results': []})
+        terms = [t for t in raw.lower().split()[:8] if t]
+        results = []
+        lessons = Lesson.objects(status='published').only(
+            'slug', 'title', 'summary', 'transcript_text', 'subject',
+        )
+        for lesson in lessons:
+            if not lesson_is_visible_to(lesson, request.user):
+                continue
+            title = lesson.title or ''
+            summary = lesson.summary or ''
+            transcript = lesson.transcript_text or ''
+            haystack = f'{title}\n{summary}\n{transcript}'.lower()
+            if not all(term in haystack for term in terms):
+                continue
+            snippet = ''
+            lower_t = transcript.lower()
+            hits = [lower_t.find(term) for term in terms if term in lower_t]
+            if hits and transcript:
+                idx = min(h for h in hits if h >= 0)
+                start = max(0, idx - 70)
+                end = min(len(transcript), idx + 190)
+                snippet = transcript[start:end].replace('\n', ' ').strip()
+                if start > 0:
+                    snippet = '… ' + snippet
+                if end < len(transcript):
+                    snippet = snippet + ' …'
+            try:
+                subject = lesson.subject
+                subject_slug = subject.slug
+                subject_title = subject.title
+                track_slug = subject.track.slug if subject.track else ''
+            except Exception:
+                subject_slug = ''
+                subject_title = ''
+                track_slug = ''
+            results.append({
+                'slug': lesson.slug,
+                'title': title,
+                'subject_slug': subject_slug,
+                'subject_title': subject_title,
+                'track_slug': track_slug,
+                'match': 'transcript' if snippet else 'lesson',
+                'snippet': snippet,
+            })
+        results.sort(key=lambda r: (0 if r['match'] == 'lesson' else 1, r['title'].lower()))
+        return Response({'results': results[:20]})
+
+
 # ── Admin CRUD ───────────────────────────────────────────────────────────────
 
 class AdminLessonListView(APIView):

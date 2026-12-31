@@ -121,6 +121,14 @@
           @quiz-answer="onQuizAnswer"
         />
 
+        <LessonTranscript
+          v-if="lesson.transcript?.text"
+          :transcript="lesson.transcript"
+          :title="lesson.title"
+          :subject="lesson.subject_title"
+          :summary="lesson.summary"
+        />
+
         <!-- 25% gate (unauthenticated) -->
         <div v-if="lesson.is_truncated" class="relative">
           <div class="overflow-hidden rounded-[14px] border border-divider">
@@ -258,6 +266,7 @@ import { useI18n } from 'vue-i18n'
 import { curriculumApi } from '@/api/curriculum'
 import { progressApi } from '@/api/progress'
 import BlockRenderer from '@/components/blocks/BlockRenderer.vue'
+import LessonTranscript from './LessonTranscript.vue'
 import { lessonSpeaker, summaryNamesSpeaker } from '@/components/blocks/speakerRepeat'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
@@ -464,6 +473,9 @@ async function loadLesson(slug, lang) {
     answered.value = true
     loading.value = false
     nextTick(updateReadingProgress)
+    if (route.hash === '#transcript') {
+      nextTick(() => document.getElementById('transcript')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
     loadSubjectNav(seq)
     if (auth.isLoggedIn) await progress.fetchProgress()
     if (seq !== loadSeq) return

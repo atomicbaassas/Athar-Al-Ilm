@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import (
-    LessonDetailView, AdminLessonListView, AdminLessonDetailView,
+    LessonDetailView, LessonSearchView, AdminLessonListView, AdminLessonDetailView,
     AdminLessonTranslateView, AdminLessonTranslationDetailView,
 )
 
@@ -11,6 +11,7 @@ urlpatterns = [
     path('admin/<slug:slug>/translate/', AdminLessonTranslateView.as_view(), name='admin-lesson-translate'),
     path('admin/<slug:slug>/translations/<str:code>/', AdminLessonTranslationDetailView.as_view(), name='admin-lesson-translation-detail'),
 
-    # Public
+    # Public (search before generic slug pattern)
+    path('search/', LessonSearchView.as_view(), name='lesson-search'),
     path('<slug:slug>/', LessonDetailView.as_view(), name='lesson-detail'),
 ]

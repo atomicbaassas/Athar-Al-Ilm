@@ -26,6 +26,10 @@ class Lesson(RebuildOnChange, Document):
     status = StringField(choices=['draft', 'published'], default='draft')
     estimated_minutes = IntField(default=0)
     content_blocks = EmbeddedDocumentListField(ContentBlock)
+    # Draft ASR transcript: { language, status, model, text, segments: [{start,end,text}] }
+    transcript = DictField(default=dict)
+    # Plain transcript text denormalised for lesson/transcript search.
+    transcript_text = StringField(default='')
     # AI translations keyed by language code, e.g.
     #   { 'hinglish': { title, summary, meta_title, meta_description,
     #                   content_blocks: [...], source_updated_at, model,

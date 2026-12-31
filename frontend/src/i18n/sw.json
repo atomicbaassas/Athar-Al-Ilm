@@ -460,7 +460,11 @@
     "goDashboard": "Nenda kwenye dashibodi",
     "readingProgress": "Maendeleo ya kusoma",
     "lessonNav": "Kusogeza masomo",
-    "opening": "Inafungua somo"
+    "opening": "Inafungua somo",
+    "transcriptTitle": "Maandishi",
+    "transcriptDraftNote": "Maandishi ya awali ya ASR — yanaweza kuwa na makosa; sauti ni chanzo.",
+    "transcriptDownload": "Pakua maandishi",
+    "transcriptPrint": "Chapisha handout"
   },
   "dashboard": {
     "search": "Tafuta",
@@ -468,6 +472,7 @@
     "searchResults": "Matokeo ya utafutaji",
     "searchHadith": "Tafuta hadithi kuhusu “{text}”",
     "searchLesson": "Somo",
+    "searchTranscript": "Maandishi",
     "searchSubject": "Mada",
     "searchSurah": "Sura",
     "searchPartial": "Baadhi ya masomo hayakuweza kutafutwa.",
