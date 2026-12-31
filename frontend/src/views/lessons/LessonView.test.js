@@ -6,6 +6,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import en from '@/i18n/en.json'
 import LessonView from './LessonView.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import { lessonCoverStep } from './lessonCover'
 
 const { mockCurriculum, mockProgressApi, mockAuth } = vi.hoisted(() => ({
@@ -124,7 +125,7 @@ describe('LessonView next/prev', () => {
     expect(wrapper.text()).not.toContain('First lesson')
   })
 
-  it('clears the lesson and shows a skeleton while the next lesson loads', async () => {
+  it('clears the lesson and shows the loading sign while the next lesson loads', async () => {
     const wrapper = mountLesson('lesson-a')
     await flushPromises()
     expect(wrapper.text()).toContain('Title lesson-a')
@@ -135,12 +136,12 @@ describe('LessonView next/prev', () => {
     await flushPromises()
 
     expect(wrapper.text()).not.toContain('Title lesson-a')
-    expect(wrapper.find('.animate-pulse').exists()).toBe(true)
+    expect(wrapper.findComponent(AtharLoader).exists()).toBe(true)
 
     pending.resolve(lessonPayload('lesson-c'))
     await flushPromises()
     expect(wrapper.text()).toContain('Title lesson-c')
-    expect(wrapper.find('.animate-pulse').exists()).toBe(false)
+    expect(wrapper.findComponent(AtharLoader).exists()).toBe(false)
   })
 
   it('keeps the chosen language when moving to the next lesson', async () => {

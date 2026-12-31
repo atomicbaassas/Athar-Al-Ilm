@@ -291,3 +291,20 @@ class TestSlugRenameMigration:
         feedback = TrackFeedback.objects(user=learner)
         assert feedback.count() == 1
         assert feedback.get().rating == 5
+
+
+@pytest.mark.django_db
+class TestTrackListCounts:
+
+    def test_counts_only_published_content(self, client, tree):
+        track, subject, _ = tree
+        Lesson(subject=subject, title='CV Draft', slug='cv-draft', status='draft').save()
+        hidden = Subject(track=track, title='CV Hidden', slug='cv-hidden', is_published=False).save()
+        Lesson(subject=hidden, title='CV In hidden', slug='cv-in-hidden', status='published').save()
+        Track(title='CV Empty', slug='cv-empty', is_published=True).save()
+
+        rows = {r['slug']: r for r in client.get('/api/v1/curriculum/tracks/').data}
+
+        assert (rows['cv-track']['subject_count'], rows['cv-track']['lesson_count']) == (1, 1)
+        assert (rows['cv-empty']['subject_count'], rows['cv-empty']['lesson_count']) == (0, 0)
+        assert 'lesson_count' not in client.get('/api/v1/curriculum/tracks/cv-track/').data

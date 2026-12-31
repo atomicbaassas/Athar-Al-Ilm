@@ -1,8 +1,8 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageShell width="list">
-    <PageHeader :title="headerTitle" :description="headerDescription" />
+  <PageHeader :title="headerTitle" :description="headerDescription" />
 
+  <PageShell width="list">
     <ResumeCard class="mb-8" />
 
     <!-- Category tabs: only when there is more than one category, one scrolling line -->
@@ -16,16 +16,13 @@
         type="button"
         :aria-pressed="activeCategory === cat.slug ? 'true' : 'false'"
         @click="activeCategory = cat.slug"
-        :class="activeCategory === cat.slug
-          ? 'bg-navy text-on-navy border-heading'
-          : 'bg-card text-body border-divider hover:border-field hover:text-heading'"
-        class="inline-flex shrink-0 items-center gap-1.5 min-h-11 text-sm font-medium px-4 rounded-xl border transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        class="athar-chip shrink-0 gap-1.5"
+        :class="{ 'athar-chip--on': activeCategory === cat.slug }"
       >
         <img
           v-if="cat.icon_url && features.isEnabled('learn_page_media')"
           :src="cat.icon_url"
           class="w-4 h-4 rounded-sm object-cover shrink-0"
-          :class="activeCategory === cat.slug ? 'invert' : ''"
           alt=""
         />
         {{ cat.title }}
@@ -33,32 +30,18 @@
     </div>
 
     <!-- Toolbar: search + one Filters control -->
-    <div class="mb-4 flex min-w-0 items-center gap-2">
-      <div class="relative min-w-0 flex-1">
-        <span class="absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <i class="pi pi-search text-sm text-body" aria-hidden="true" />
-        </span>
-        <input
-          v-model="searchQuery"
-          type="search"
-          :aria-label="t('curriculum.searchLabel')"
-          :placeholder="t('curriculum.searchPlaceholder')"
-          class="w-full min-h-11 ps-9 text-sm bg-card border border-divider rounded-xl
-                 focus:outline-none focus:ring-2 focus:ring-focus focus:border-field
-                 placeholder-body transition-colors"
-          :class="searchQuery ? 'pe-11' : 'pe-3'"
-        />
+    <div class="flex min-w-0 flex-wrap gap-3">
+      <SearchBox v-model="searchQuery" :label="t('curriculum.searchLabel')">
         <button
           v-if="searchQuery"
           type="button"
           :aria-label="t('curriculum.clearSearch')"
           @click="searchQuery = ''"
-          class="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center
-                 text-body hover:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-xl"
+          class="-me-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-body"
         >
-          <i class="pi pi-times text-xs" aria-hidden="true" />
+          <i class="pi pi-times text-sm" aria-hidden="true" />
         </button>
-      </div>
+      </SearchBox>
 
       <div ref="filterRoot" class="relative shrink-0" @keydown.esc="closeFilters(true)" @focusout="onFilterFocusOut">
         <button
@@ -67,10 +50,8 @@
           aria-controls="learn-filters"
           :aria-expanded="filterOpen ? 'true' : 'false'"
           @click="filterOpen = !filterOpen"
-          :class="activeFilterCount ? 'border-field text-heading' : 'border-divider text-body'"
-          class="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl border bg-card text-sm font-semibold hover:border-field hover:text-heading transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          class="athar-btn-secondary !px-[22px]"
         >
-          <i class="pi pi-filter text-sm" aria-hidden="true" />
           <span>{{ t('curriculum.filters') }}</span>
           <span v-if="activeFilterCount" class="tabular-nums">{{ activeFilterCount }}</span>
         </button>
@@ -80,11 +61,11 @@
           id="learn-filters"
           role="dialog"
           :aria-label="t('curriculum.filters')"
-          class="absolute end-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-4 rounded-2xl border border-divider bg-card p-4 shadow-lg"
+          class="absolute end-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-4 rounded-[14px] border border-divider bg-card p-4 shadow-lg"
         >
           <div>
-            <label for="learn-sort" class="mb-1.5 block text-sm font-medium text-body">{{ t('curriculum.sortLabel') }}</label>
-            <select id="learn-sort" v-model="sortOrder" class="athar-control text-sm">
+            <label for="learn-sort" class="mb-1.5 block font-medium text-body">{{ t('curriculum.sortLabel') }}</label>
+            <select id="learn-sort" v-model="sortOrder" class="athar-control">
               <option value="default">{{ t('curriculum.sortDefault') }}</option>
               <option value="az">{{ t('curriculum.sortAZ') }}</option>
               <option value="za">{{ t('curriculum.sortZA') }}</option>
@@ -92,16 +73,16 @@
           </div>
 
           <div v-if="activeCategory !== 'all' && levelOptions.length">
-            <label for="learn-level" class="mb-1.5 block text-sm font-medium text-body">{{ t('curriculum.levelLabel') }}</label>
-            <select id="learn-level" v-model="activeLevel" class="athar-control text-sm">
+            <label for="learn-level" class="mb-1.5 block font-medium text-body">{{ t('curriculum.levelLabel') }}</label>
+            <select id="learn-level" v-model="activeLevel" class="athar-control">
               <option value="">{{ t('curriculum.allLevels') }}</option>
               <option v-for="lvl in levelOptions" :key="lvl.slug" :value="lvl.slug">{{ lvl.name }}</option>
             </select>
           </div>
 
           <div v-if="auth.isLoggedIn">
-            <label for="learn-enrolment" class="mb-1.5 block text-sm font-medium text-body">{{ t('curriculum.enrolmentLabel') }}</label>
-            <select id="learn-enrolment" v-model="filterMode" class="athar-control text-sm">
+            <label for="learn-enrolment" class="mb-1.5 block font-medium text-body">{{ t('curriculum.enrolmentLabel') }}</label>
+            <select id="learn-enrolment" v-model="filterMode" class="athar-control">
               <option v-for="f in filterOptions" :key="f.value" :value="f.value">{{ f.label }}</option>
             </select>
           </div>
@@ -109,7 +90,7 @@
           <div v-if="activeFilterCount || sortOrder !== 'default'" class="flex justify-end">
             <button
               type="button"
-              class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-heading hover:underline touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-lg"
+              class="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-heading hover:underline touch-manipulation"
               @click="resetFilters"
             >
               {{ t('curriculum.resetFilters') }}
@@ -119,16 +100,13 @@
       </div>
     </div>
 
-    <!-- Loading skeleton -->
-    <div v-if="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="n in 3" :key="n" class="h-36 rounded-2xl bg-panel animate-pulse" />
-    </div>
+    <AtharLoader v-if="loading" :label="t('curriculum.opening')" />
 
     <!-- Error -->
     <div
       v-else-if="error"
       role="alert"
-      class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm"
+      class="mt-7 rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
     >
       {{ error }}
     </div>
@@ -136,14 +114,12 @@
     <!-- No tracks at all -->
     <EmptyState
       v-else-if="tracks.length === 0"
+      class="mt-7"
       :title="t('curriculum.emptyTitle')"
       :description="t('curriculum.empty')"
     >
       <template #action>
-        <RouterLink
-          to="/quran"
-          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-on-navy text-sm font-semibold hover:bg-navy/90 transition-colors"
-        >
+        <RouterLink to="/quran" class="athar-btn-primary">
           {{ t('curriculum.emptyCta') }}
         </RouterLink>
       </template>
@@ -152,6 +128,7 @@
     <!-- No results from search/filter -->
     <EmptyState
       v-else-if="displayedTracks.length === 0"
+      class="mt-7"
       :title="t('curriculum.noResults')"
       :description="t('curriculum.noResultsHint')"
       :clear-label="t('curriculum.clearFilters')"
@@ -159,38 +136,33 @@
     />
 
     <!-- Track cards: the whole card is the link -->
-    <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else v-dock="'trackCards'" class="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] gap-7">
       <RouterLink
-        v-for="track in displayedTracks"
+        v-for="(track, index) in displayedTracks"
         :key="track.id"
         :to="{ name: 'track', params: { trackSlug: track.slug } }"
-        class="athar-card group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        class="dock-item athar-card flex flex-col overflow-hidden !p-0 hover:border-field"
       >
-        <img
-          v-if="track.thumbnail_url"
-          :src="track.thumbnail_url"
-          alt=""
-          class="h-32 w-full object-cover"
-        />
-        <div v-else class="h-28 shrink-0">
-          <BrandCover :seed="track.slug" :icon="iconFor(track)" />
+        <div v-if="track.thumbnail_url" class="h-[230px] overflow-hidden">
+          <img :src="track.thumbnail_url" alt="" class="dock-grow h-full w-full object-cover" />
         </div>
+        <TrackCover v-else :index="index" />
 
-        <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-          <div class="min-w-0">
-            <p v-if="track.is_beta" class="text-xs font-semibold text-warn">{{ t('curriculum.beta') }}</p>
-            <h2 class="text-base font-semibold leading-snug text-heading group-hover:text-heading transition-colors line-clamp-2">
-              {{ track.title }}
-            </h2>
-            <p v-if="stripSiteBrand(track.description)" class="mt-1 text-sm text-body line-clamp-2">
-              {{ stripSiteBrand(track.description) }}
-            </p>
-          </div>
+        <div class="flex flex-1 flex-col items-start gap-1.5 px-7 pb-[30px] pt-[26px]">
+          <p v-if="track.is_beta" class="text-sm font-medium text-warn">{{ t('curriculum.beta') }}</p>
+          <h2 class="text-[28px] font-medium leading-[1.25] text-heading" dir="auto">{{ titleParts(track)[0] }}</h2>
+          <p v-if="titleParts(track)[1]" class="font-medium text-heading" dir="auto">{{ titleParts(track)[1] }}</p>
+          <p v-if="stripSiteBrand(track.description)" class="mt-1" dir="auto">{{ stripSiteBrand(track.description) }}</p>
+          <p v-if="countsLabel(track)" class="mt-1">{{ countsLabel(track) }}</p>
 
-          <div v-if="auth.isLoggedIn && trackPercent(track.slug) > 0" class="mt-auto flex items-center gap-3">
+          <div v-if="auth.isLoggedIn && trackPercent(track.slug) > 0" class="mt-3 flex w-full items-center gap-3">
             <ProgressBar class="min-w-0 flex-1" :value="trackPercent(track.slug)" :label="t('curriculum.progressLabel')" />
-            <span class="shrink-0 text-xs tabular-nums font-medium text-body">{{ trackPercent(track.slug) }}%</span>
+            <span class="shrink-0 text-sm font-medium tabular-nums">{{ trackPercent(track.slug) }}%</span>
           </div>
+
+          <span class="mt-auto block pt-5">
+            <span class="athar-btn-primary">{{ t('curriculum.openTrack') }}</span>
+          </span>
         </div>
       </RouterLink>
     </div>
@@ -210,10 +182,11 @@ import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ProgressBar from '@/components/common/ProgressBar.vue'
-import BrandCover from '@/components/common/BrandCover.vue'
+import TrackCover from '@/components/common/TrackCover.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import ResumeCard from '@/components/audio/ResumeCard.vue'
 import { stripSiteBrand } from '@/utils/stripSiteBrand'
-import { iconForCurriculum } from './curriculumIcons'
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -409,8 +382,18 @@ function trackPercent(slug) {
   return progress.tracksProgress[slug] ?? 0
 }
 
-function iconFor(track) {
-  return iconForCurriculum(track.slug, track.title)
+// Published titles read "Subject — Speaker"; the card shows them on two lines.
+function titleParts(track) {
+  const [title, ...rest] = track.title.split(' — ')
+  return [title, rest.join(' — ')]
+}
+
+function countsLabel({ subject_count: subjects, lesson_count: lessons }) {
+  if (subjects == null || lessons == null) return ''
+  return t('curriculum.counts', {
+    subjects: t('curriculum.subjectCount', { n: subjects }, subjects),
+    lessons: t('curriculum.lessonCount', { n: lessons }, lessons),
+  })
 }
 
 onMounted(async () => {
