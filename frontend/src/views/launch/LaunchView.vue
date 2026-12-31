@@ -13,8 +13,8 @@
       <!-- Left: pitch + countdown -->
       <section class="launch__pitch">
         <p class="launch__eyebrow">{{ t('eyebrow') }}</p>
-        <h1 class="launch__title">{{ headline || t('headline') }}</h1>
-        <p class="launch__lead">{{ intro || t('intro') }}</p>
+        <h1 class="launch__title [unicode-bidi:plaintext] rtl:text-right">{{ headline || t('headline') }}</h1>
+        <p class="launch__lead [unicode-bidi:plaintext] rtl:text-right">{{ intro || t('intro') }}</p>
 
         <div class="launch__when">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>

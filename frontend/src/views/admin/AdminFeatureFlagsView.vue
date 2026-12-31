@@ -20,7 +20,7 @@
               <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-panel text-quiet">{{ row.owner_section }}</span>
               <code class="text-xs text-quiet">{{ row.key }}</code>
             </div>
-            <p class="text-xs text-quiet mt-1">{{ row.description }}</p>
+            <p class="text-xs text-quiet mt-1 [unicode-bidi:plaintext] rtl:text-right">{{ row.description }}</p>
           </div>
 
           <!-- Enabled toggle -->

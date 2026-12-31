@@ -1,6 +1,6 @@
 <!-- A password box with an eye button to show or hide what was typed. Other attributes go to the input. -->
 <template>
-  <div class="relative">
+  <div class="relative" :dir="$attrs.dir">
     <input v-bind="$attrs" v-model="model" :type="shown ? 'text' : 'password'" class="pe-14" autocapitalize="off" spellcheck="false">
     <!-- mousedown.prevent keeps the cursor in the box -->
     <button

@@ -59,6 +59,7 @@ homepage shelf and the Hadith page.
 - Topic cards show only `HadeethEnc no. …` in the header; each book's name, hadith number and volume/page go in **Also in** (never another book's number in the header, and never invent chapter or page when the source lacks them).
 - One narration per screen (`HadithTopicPane`, `HadithBookPane`) with `HadithPager` at the end of the action row (previous, next, arrow keys, swipe). Paging updates the URL with `router.replace` so Back returns to the list.
 - Quran `/quran` Reading uses ayah cards plus **Mushaf** book-page mode (`MushafPage.vue`). Quran text is rendered verbatim: never strip marks or inject text (C-SRC).
+- `AppHeader` shows one account button: "Sign in" for visitors, the first name (to `/dashboard`) for signed-in learners. No "Create account" button there.
 - `AppHeader` phone menu closes on outside click or `Escape`.
 
 ## Sign-in pages and password boxes

@@ -43,7 +43,7 @@
     "automation": "الأتمتة",
     "featureFlags": "مفاتيح الميزات",
     "roles": "الأدوار",
-    "integrations": "التكاملات",
+    "integrations": "عمليات الربط",
     "visitSite": "زيارة الموقع",
     "signOut": "تسجيل الخروج"
   },
@@ -52,7 +52,7 @@
     "admin": "Usimamizi",
     "overview": "Muhtasari",
     "curriculum": "Mtaala",
-    "categories": "Kategoria",
+    "categories": "Makundi",
     "library": "Maktaba",
     "users": "Watumiaji",
     "registrations": "Usajili",

@@ -36,7 +36,7 @@
     "feedbackAverage": "متوسط التقييم",
     "responses": "الردود: {n}",
     "newSignups": "التسجيلات الجديدة",
-    "daysShort": "{n} ي",
+    "daysShort": "{n} يوم",
     "signupsPerDay": "التسجيلات الجديدة يوميًا",
     "noSignups": "لا توجد تسجيلات خلال آخر {n} يومًا بعد.",
     "readersWeek": "القرّاء في آخر 7 أيام",

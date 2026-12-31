@@ -108,7 +108,7 @@
                 @click="toggleActive(u)"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 min-h-11 rounded-full transition-colors"
                 :class="u.is_active ? 'bg-navy text-on-navy hover:bg-navy/90' : 'bg-panel text-quiet hover:bg-divider'"
-                :aria-label="u.is_active ? t('admin.users.clickDeactivate') : t('admin.users.clickActivate')"
+                :aria-label="u.is_active ? `${t('admin.common.active')}. ${t('admin.users.clickDeactivate')}` : `${t('admin.users.off')}. ${t('admin.users.clickActivate')}`"
               >
                 <span class="w-1.5 h-1.5 rounded-full" :class="u.is_active ? 'bg-highlight' : 'bg-field'" />
                 {{ u.is_active ? t('admin.common.active') : t('admin.users.off') }}

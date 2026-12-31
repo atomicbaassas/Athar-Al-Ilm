@@ -413,7 +413,7 @@ const form = ref({
 })
 const tagsInput = ref('')
 
-const loadingBook = ref(false)
+const loadingBook = ref(isEdit.value)
 const loadError = ref('')
 const storedSlug = ref(route.params.slug || '')
 const saving = ref(false)
@@ -595,7 +595,6 @@ async function save() {
 
 onMounted(async () => {
   if (!isEdit.value) return
-  loadingBook.value = true
   try {
     const data = await adminApi.getBook(storedSlug.value)
     form.value = {

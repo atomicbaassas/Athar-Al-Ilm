@@ -32,7 +32,7 @@
               <span v-if="r.is_system" class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-panel text-quiet">{{ t('admin.roles.builtIn') }}</span>
               <span class="text-xs text-quiet">{{ t('admin.roles.userCount', r.user_count) }}</span>
             </div>
-            <p v-if="r.description" class="text-sm text-quiet mt-1">{{ r.description }}</p>
+            <p v-if="r.description" class="text-sm text-quiet mt-1 [unicode-bidi:plaintext] rtl:text-right">{{ r.description }}</p>
             <div class="flex flex-wrap gap-1.5 mt-3">
               <span v-if="r.sections.length === 0" class="text-xs text-quiet">{{ t('admin.roles.noAccess') }}</span>
               <span v-for="s in r.sections" :key="s" class="text-xs font-medium px-2 py-0.5 rounded-md bg-navy/8 text-navy">

@@ -222,7 +222,7 @@ const form = ref({
   og_image: '',
 })
 const tracks = ref([])
-const loadingSubject = ref(false)
+const loadingSubject = ref(isEdit.value)
 const loadError = ref('')
 const storedSlug = ref(route.params.slug || '')
 const saving = ref(false)
@@ -317,7 +317,6 @@ onMounted(async () => {
     apiError.value = t('admin.subjectEditor.trackListError')
   }
   if (!isEdit.value) return
-  loadingSubject.value = true
   try {
     const data = await adminApi.getSubject(storedSlug.value)
     form.value = {

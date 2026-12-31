@@ -74,7 +74,7 @@
     "islamhousePlaceholder": "Bandika ufunguo wa API wa IslamHouse",
     "dorarHelp": "Tokeni ya Dorar ya Athar ikitolewa. Lango linabaki 501 hadi adapta iunganishwe.",
     "dorarPlaceholder": "Bandika tokeni ya API ya Dorar",
-    "resendHelp": "Pia husasisha nywila ya SMTP ya Mipangilio ya Barua pepe kwa smtp.resend.com.",
+    "resendHelp": "Pia husasisha nenosiri la SMTP ya Mipangilio ya Barua pepe kwa smtp.resend.com.",
     "youtubeHelp": "Ufunguo wa YouTube Data API v3 kwa kipengele cha usimamizi wa Video.",
     "youtubePlaceholder": "Bandika ufunguo wa API wa YouTube",
     "loadError": "Imeshindikana kupakia miunganisho.",

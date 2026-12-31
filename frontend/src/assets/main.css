@@ -32,6 +32,10 @@
   .admin-area .page-shell--detail { @apply max-w-4xl; }
   .admin-area .page-shell--reading { @apply max-w-3xl; }
 
+  /* Names and titles typed in English keep their own direction on the Arabic admin pages. */
+  .admin-area :is(.truncate, [class*='line-clamp'], textarea, input[type='text'], input:not([type])) { unicode-bidi: plaintext; }
+  [dir='rtl'] .admin-area :is(.truncate, [class*='line-clamp']) { text-align: right; }
+
   .athar-control {
     @apply min-h-[52px] w-full rounded-lg border border-field bg-card px-4 text-heading;
   }

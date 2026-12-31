@@ -313,7 +313,7 @@ const form = ref({
   category_slug: '', level_slug: '', audience: 'all', allowed_user_ids: [],
   meta_title: '', meta_description: '', og_image: '',
 })
-const loadingTrack = ref(false)
+const loadingTrack = ref(isEdit.value)
 const loadError = ref('')
 const storedSlug = ref(route.params.slug || '')
 const saving = ref(false)
@@ -457,7 +457,6 @@ onMounted(async () => {
   adminApi.listCategories().then(list => { categories.value = list }).catch(() => {})
 
   if (!isEdit.value) return
-  loadingTrack.value = true
   try {
     const data = await adminApi.getTrack(storedSlug.value)
     form.value = {
