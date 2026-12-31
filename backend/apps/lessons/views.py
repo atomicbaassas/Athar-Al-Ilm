@@ -146,16 +146,35 @@ class LessonSearchView(APIView):
         if len(raw) < 2:
             return Response({'results': []})
         terms = [t for t in raw.lower().split()[:8] if t]
+        # Transcript text follows the same enrollment gate as lesson content.
+        enrolled_tracks = set()
+        is_auth = bool(request.user and request.user.is_authenticated)
+        if is_auth:
+            from apps.progress.models import UserProgress
+            up = UserProgress.objects(user=request.user).first()
+            if up:
+                enrolled_tracks = set(up.enrolled_tracks or [])
         results = []
         lessons = Lesson.objects(status='published').only(
-            'slug', 'title', 'summary', 'transcript_text', 'subject',
+            'slug', 'status', 'title', 'summary', 'transcript_text', 'subject',
         )
         for lesson in lessons:
             if not lesson_is_visible_to(lesson, request.user):
                 continue
             title = lesson.title or ''
             summary = lesson.summary or ''
-            transcript = lesson.transcript_text or ''
+            try:
+                subject = lesson.subject
+                subject_slug = subject.slug
+                subject_title = subject.title
+                track_slug = subject.track.slug if subject.track else ''
+            except Exception:
+                subject = None
+                subject_slug = ''
+                subject_title = ''
+                track_slug = ''
+            can_read_transcript = is_auth and bool(track_slug) and track_slug in enrolled_tracks
+            transcript = (lesson.transcript_text or '') if can_read_transcript else ''
             haystack = f'{title}\n{summary}\n{transcript}'.lower()
             if not all(term in haystack for term in terms):
                 continue
@@ -171,15 +190,6 @@ class LessonSearchView(APIView):
                     snippet = '… ' + snippet
                 if end < len(transcript):
                     snippet = snippet + ' …'
-            try:
-                subject = lesson.subject
-                subject_slug = subject.slug
-                subject_title = subject.title
-                track_slug = subject.track.slug if subject.track else ''
-            except Exception:
-                subject_slug = ''
-                subject_title = ''
-                track_slug = ''
             results.append({
                 'slug': lesson.slug,
                 'title': title,
