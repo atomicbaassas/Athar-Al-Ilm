@@ -16,7 +16,7 @@
           {{ form.is_published ? 'Published' : 'Draft' }}
           <span
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-[#0B3D2E]' : 'bg-gray-300'"
+            :class="form.is_published ? 'bg-navy' : 'bg-gray-300'"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -65,7 +65,7 @@
               type="text"
               required
               placeholder="e.g. Foundations of Islam"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               :class="{ 'border-red-400': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
@@ -81,7 +81,7 @@
                 type="text"
                 required
                 placeholder="e.g. foundations-of-islam"
-                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                 :class="{ 'border-red-400': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
@@ -89,7 +89,7 @@
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] transition-colors"
+                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
                 Regenerate
               </button>
@@ -103,7 +103,7 @@
               v-model="form.description"
               rows="4"
               placeholder="Short description of this track…"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-none min-h-11"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
         </div>
@@ -122,7 +122,7 @@
               <div v-else class="mb-2 rounded-xl aspect-video bg-gray-50 border border-gray-100 flex items-center justify-center">
                 <span class="text-xs text-gray-300">Preview</span>
               </div>
-              <label class="text-xs font-medium text-[#0B3D2E] hover:underline cursor-pointer">
+              <label class="text-xs font-medium text-navy hover:underline cursor-pointer">
                 {{ uploading ? 'Uploading…' : 'Upload image' }}
                 <input type="file" accept="image/*" class="hidden" @change="onThumbnailUpload" :disabled="uploading" />
               </label>
@@ -133,7 +133,7 @@
                 v-model="form.thumbnail_url"
                 type="url"
                 placeholder="https://…"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
               <img
                 v-if="thumbnailValid"
@@ -152,7 +152,7 @@
                 v-model.number="form.order"
                 type="number"
                 min="0"
-                class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
 
@@ -161,7 +161,7 @@
               <select
                 v-model="form.category_slug"
                 @change="form.level_slug = ''"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               >
                 <option value="">No category</option>
                 <option v-for="c in categories" :key="c.slug" :value="c.slug">{{ c.title }}</option>
@@ -172,7 +172,7 @@
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Level</label>
               <select
                 v-model="form.level_slug"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               >
                 <option value="">No level</option>
                 <option v-for="l in selectedCategory.levels" :key="l.slug" :value="l.slug">{{ l.name }}</option>
@@ -187,12 +187,12 @@
             <div class="flex gap-2">
               <button type="button" @click="form.audience = 'all'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-                :class="form.audience === 'all' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+                :class="form.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
                 All users
               </button>
               <button type="button" @click="form.audience = 'selected'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-                :class="form.audience === 'selected' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+                :class="form.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
                 Selected users
               </button>
             </div>
@@ -210,7 +210,7 @@
               <div class="relative">
                 <input v-model="userSearch" @input="onUserSearch" type="text"
                   placeholder="Search users by email or name…"
-                  class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                  class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
                 <div v-if="userResults.length"
                   class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
                   <button v-for="u in userResults" :key="u.id" @click="addUser(u)"
@@ -244,7 +244,7 @@
                 type="text"
                 maxlength="70"
                 :placeholder="form.title || 'Defaults to track title'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-amber-500' : 'text-gray-400'">
                 {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
@@ -258,7 +258,7 @@
                 rows="3"
                 maxlength="200"
                 :placeholder="form.description || 'Defaults to track description'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-none min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-amber-500' : 'text-gray-400'">
                 {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
@@ -271,7 +271,7 @@
                 v-model="form.og_image"
                 type="url"
                 :placeholder="form.thumbnail_url || 'https://… (defaults to thumbnail)'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
               <p class="text-xs text-gray-400 mt-1">Shown when shared on social. 1200×630 recommended.</p>
             </div>

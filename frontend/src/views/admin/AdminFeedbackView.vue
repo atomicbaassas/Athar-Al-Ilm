@@ -17,7 +17,7 @@
       <template #action>
         <RouterLink
           :to="{ name: 'admin-curriculum' }"
-          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-[#0B3D2E] text-white text-sm font-semibold"
+          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold"
         >
           Open curriculum
         </RouterLink>
@@ -59,7 +59,7 @@
               <div v-if="c.user?.avatar_url" class="w-6 h-6 rounded-full overflow-hidden shrink-0 bg-gray-100">
                 <img :src="c.user.avatar_url" class="w-full h-full object-cover" alt="" />
               </div>
-              <div v-else class="w-6 h-6 rounded-full shrink-0 bg-[#0B3D2E]/10 text-[#0B3D2E] text-xs font-semibold flex items-center justify-center">
+              <div v-else class="w-6 h-6 rounded-full shrink-0 bg-navy/10 text-navy text-xs font-semibold flex items-center justify-center">
                 {{ initials(c.user) }}
               </div>
               <span class="font-medium text-gray-800 truncate">{{ displayName(c.user) }}</span>

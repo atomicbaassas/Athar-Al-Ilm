@@ -5,38 +5,38 @@
 
     <div class="space-y-8">
       <section class="athar-card" aria-labelledby="dua-heading">
-        <h2 id="dua-heading" class="text-sm font-semibold text-gray-900 mb-3">
+        <h2 id="dua-heading" class="text-sm font-semibold text-heading mb-3">
           {{ t('contributors.duaTitle') }}
         </h2>
-        <p class="font-arabic text-xl sm:text-2xl leading-relaxed text-gray-900 text-end mb-3" dir="rtl" lang="ar">
+        <p class="font-arabic text-xl sm:text-2xl leading-relaxed text-heading text-end mb-3" dir="rtl" lang="ar">
           {{ t('contributors.duaArabic') }}
         </p>
-        <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-2">
+        <p class="text-sm sm:text-base text-body leading-relaxed mb-2">
           {{ t('contributors.duaTranslation') }}
         </p>
-        <p class="text-xs text-gray-500">
+        <p class="text-xs text-body">
           {{ t('contributors.duaSource') }}
         </p>
       </section>
 
-      <ul class="athar-card divide-y divide-gray-100 p-0">
+      <ul class="athar-card divide-y divide-divider p-0">
         <li
           v-for="item in items"
           :key="item.id"
           class="flex gap-4 p-4 sm:p-5"
         >
-          <span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-brand/10 text-brand items-center justify-center" aria-hidden="true">
+          <span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-panel text-heading items-center justify-center" aria-hidden="true">
             <i class="pi pi-user" />
           </span>
           <div class="min-w-0">
-            <h3 class="text-base font-semibold text-gray-900">{{ item.name }}</h3>
-            <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ item.taken }}</p>
+            <h3 class="text-base font-semibold text-heading">{{ item.name }}</h3>
+            <p class="mt-1 text-sm text-body leading-relaxed">{{ item.taken }}</p>
             <a
               v-if="item.href"
               :href="item.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
+              class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-heading hover:underline"
             >
               {{ item.linkLabel || item.href }}
             </a>
@@ -44,7 +44,7 @@
         </li>
       </ul>
 
-      <p class="text-sm text-gray-500 leading-relaxed">
+      <p class="text-sm text-body leading-relaxed">
         {{ t('contributors.mitNote') }}
       </p>
     </div>

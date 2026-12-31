@@ -7,14 +7,14 @@
       <button
         v-if="!detailOpen && !query.saved && lastViewed"
         type="button"
-        class="athar-card flex min-h-11 items-center justify-between gap-3 text-start hover:border-brand/40"
+        class="athar-card flex min-h-11 items-center justify-between gap-3 text-start hover:border-field"
         @click="go({ id: lastViewed.id })"
       >
         <span class="min-w-0">
-          <span class="block text-xs font-semibold text-brand">{{ t('hadith.continueReading') }}</span>
-          <span class="line-clamp-1 text-sm font-semibold text-gray-900" dir="auto">{{ lastViewed.title || t('hadith.encyclopediaNumber', { n: lastViewed.id }) }}</span>
+          <span class="block text-xs font-semibold text-heading">{{ t('hadith.continueReading') }}</span>
+          <span class="line-clamp-1 text-sm font-semibold text-heading" dir="auto">{{ lastViewed.title || t('hadith.encyclopediaNumber', { n: lastViewed.id }) }}</span>
         </span>
-        <i class="pi pi-arrow-right shrink-0 text-sm text-brand rtl:rotate-180" aria-hidden="true" />
+        <i class="pi pi-arrow-right shrink-0 text-sm text-heading rtl:rotate-180" aria-hidden="true" />
       </button>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -24,7 +24,7 @@
           :class="detailOpen ? 'hidden' : ''"
           :aria-label="mode === 'topics' ? t('hadith.categories') : t('hadith.books')"
         >
-          <div class="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:rounded-2xl lg:border lg:border-gray-200 lg:bg-white lg:p-3">
+          <div class="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:rounded-2xl lg:border lg:border-divider lg:bg-card lg:p-3">
             <div class="flex gap-2 lg:flex-wrap">
               <HadithPicker
                 class="order-1 lg:order-3 lg:basis-full"
@@ -43,19 +43,19 @@
             <button
               type="button"
               class="flex min-h-11 items-center justify-between rounded-xl border px-3 text-xs font-semibold"
-              :class="query.saved ? 'border-brand bg-brand-muted text-brand' : 'border-gray-200 text-gray-700 hover:text-brand'"
+              :class="query.saved ? 'border-heading bg-highlight text-on-highlight' : 'border-divider text-body hover:text-heading'"
               :aria-pressed="query.saved ? 'true' : 'false'"
               @click="go(query.saved ? { mode: mode === 'books' ? 'books' : 'topics' } : { saved: '1' }, { replace: true })"
             >
               <span class="inline-flex items-center gap-2"><i class="pi pi-bookmark" aria-hidden="true" />{{ t('hadith.savedTitle') }}</span>
-              <span class="tabular-nums text-gray-500">{{ savedList.length }}</span>
+              <span class="tabular-nums text-body">{{ savedList.length }}</span>
             </button>
 
             <div class="flex flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
               <button
                 type="button"
                 class="hidden lg:flex min-h-11 shrink-0 items-center justify-between gap-2 px-1 text-xs font-semibold uppercase tracking-wide"
-                :class="mode === 'books' ? 'text-brand' : 'text-gray-500 hover:text-brand'"
+                :class="mode === 'books' ? 'text-heading' : 'text-body hover:text-heading'"
                 :aria-expanded="mode === 'books'"
                 @click="go({ mode: 'books' })"
               >
@@ -74,9 +74,9 @@
 
                 <div v-if="bookSearching" class="mb-4">
                   <div v-if="bookSearchState === 'loading'" class="flex flex-col gap-2">
-                    <div v-for="n in 3" :key="n" class="athar-card h-48 animate-pulse bg-gray-50" />
+                    <div v-for="n in 3" :key="n" class="athar-card h-48 animate-pulse bg-panel" />
                   </div>
-                  <p v-else-if="bookSearchState === 'error'" class="text-sm text-red-600">
+                  <p v-else-if="bookSearchState === 'error'" class="text-sm text-danger">
                     {{ t('hadith.loadError') }}
                   </p>
                   <ul v-else-if="bookSearchResults.length" role="list" class="flex flex-col gap-3">
@@ -84,20 +84,20 @@
                       <HadithCard v-bind="bookSearchCardProps(row)" />
                       <button
                         type="button"
-                        class="mt-2 min-h-11 text-sm font-semibold text-brand hover:underline"
+                        class="mt-2 min-h-11 text-sm font-semibold text-heading hover:underline"
                         @click="go({ mode: 'books', book: row.collection, n: row.hadithnumber })"
                       >
                         {{ t('hadith.open') }}
                       </button>
                     </li>
                   </ul>
-                  <p v-else class="text-sm text-gray-500">{{ t('hadith.noBookSearchResults') }}</p>
+                  <p v-else class="text-sm text-body">{{ t('hadith.noBookSearchResults') }}</p>
                 </div>
 
                 <div v-if="bookLoading" class="space-y-2">
-                  <div v-for="n in 6" :key="n" class="h-24 rounded-xl bg-gray-100 animate-pulse" />
+                  <div v-for="n in 6" :key="n" class="h-24 rounded-xl bg-panel animate-pulse" />
                 </div>
-                <p v-else-if="bookError" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
+                <p v-else-if="bookError" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
                 <template v-else-if="!bookSearching">
                   <ul v-if="references.length" role="list" class="flex flex-col gap-2">
                     <li v-for="ref_ in references" :key="ref_.book.key">
@@ -106,8 +106,8 @@
                       </button>
                     </li>
                   </ul>
-                  <p v-if="filterTopic && splitError" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-                  <p v-else-if="filterTopic && !split" class="text-sm text-gray-500">{{ t('hadith.searching') }}</p>
+                  <p v-if="filterTopic && splitError" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
+                  <p v-else-if="filterTopic && !split" class="text-sm text-body">{{ t('hadith.searching') }}</p>
                   <ul v-else-if="bookMatches.length" role="list" class="flex flex-col gap-2 lg:gap-1">
                     <li v-for="book in bookMatches" :key="book.key">
                       <HadithBookRow
@@ -120,8 +120,8 @@
                       />
                     </li>
                   </ul>
-                  <p v-else-if="!references.length" class="text-sm text-gray-500">{{ t('hadith.noResults') }}</p>
-                  <p v-if="filterTopic" class="text-xs text-gray-500">{{ t('hadith.topicCountNote') }}</p>
+                  <p v-else-if="!references.length" class="text-sm text-body">{{ t('hadith.noResults') }}</p>
+                  <p v-if="filterTopic" class="text-xs text-body">{{ t('hadith.topicCountNote') }}</p>
                   <HadithCoverCredits :books="books" />
                 </template>
               </template>
@@ -129,7 +129,7 @@
               <button
                 type="button"
                 class="hidden lg:flex min-h-11 shrink-0 items-center justify-between gap-2 px-1 text-xs font-semibold uppercase tracking-wide"
-                :class="mode === 'topics' ? 'text-brand' : 'text-gray-500 hover:text-brand'"
+                :class="mode === 'topics' ? 'text-heading' : 'text-body hover:text-heading'"
                 :aria-expanded="mode === 'topics'"
                 @click="go({ mode: 'topics' })"
               >
@@ -139,9 +139,9 @@
 
               <template v-if="mode === 'topics'">
                 <div v-if="catLoading" class="space-y-2">
-                  <div v-for="n in 7" :key="n" class="h-16 rounded-xl bg-gray-100 animate-pulse" />
+                  <div v-for="n in 7" :key="n" class="h-16 rounded-xl bg-panel animate-pulse" />
                 </div>
-                <p v-else-if="catError" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
+                <p v-else-if="catError" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
                 <template v-else>
                   <HadithTopicList
                     v-if="topicMatches.length"
@@ -151,27 +151,27 @@
                   />
 
                   <section v-if="searching" class="space-y-2" aria-live="polite">
-                    <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ t('hadith.narrationResults') }}</h2>
-                    <p v-if="searchState === 'loading'" class="text-sm text-gray-500">{{ t('hadith.searching') }}</p>
-                    <p v-else-if="searchState === 'error'" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-                    <p v-else-if="!results.length" class="text-sm text-gray-500">{{ t('hadith.noResults') }}</p>
+                    <h2 class="text-xs font-semibold uppercase tracking-wide text-body">{{ t('hadith.narrationResults') }}</h2>
+                    <p v-if="searchState === 'loading'" class="text-sm text-body">{{ t('hadith.searching') }}</p>
+                    <p v-else-if="searchState === 'error'" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
+                    <p v-else-if="!results.length" class="text-sm text-body">{{ t('hadith.noResults') }}</p>
                     <template v-else>
-                      <p v-if="results.length > MAX_RESULTS" class="text-xs text-gray-500">
+                      <p v-if="results.length > MAX_RESULTS" class="text-xs text-body">
                         {{ t('hadith.searchMore', { shown: MAX_RESULTS, total: results.length }) }}
                       </p>
                       <ul role="list" class="flex flex-col gap-2">
                         <li v-for="row in results.slice(0, MAX_RESULTS)" :key="row.id">
                           <button
                             type="button"
-                            class="w-full min-h-11 rounded-xl border border-gray-200 bg-white p-3 text-start text-sm leading-relaxed hover:border-brand/40"
-                            :class="String(row.id) === narrationId ? '!border-brand bg-brand-muted' : ''"
+                            class="w-full min-h-11 rounded-xl border border-divider bg-card p-3 text-start text-sm leading-relaxed hover:border-field"
+                            :class="String(row.id) === narrationId ? '!border-heading bg-highlight' : ''"
                             dir="auto"
                             @click="go({ id: String(row.id) })"
                           >
                             <span class="line-clamp-2 font-semibold">{{ row.title }}</span>
-                            <span v-if="row.excerpt" class="mt-1 block text-xs leading-relaxed text-gray-600">
+                            <span v-if="row.excerpt" class="mt-1 block text-xs leading-relaxed text-body">
                               <template v-for="(part, i) in row.excerpt" :key="i">
-                                <mark v-if="part.hit" class="rounded bg-brand-muted text-brand">{{ part.text }}</mark>
+                                <mark v-if="part.hit" class="rounded bg-highlight text-on-highlight">{{ part.text }}</mark>
                                 <template v-else>{{ part.text }}</template>
                               </template>
                             </span>
@@ -188,20 +188,20 @@
 
         <!-- Reader: a panel on wide screens, its own screen on phones -->
         <section
-          class="min-w-0 lg:col-span-8 lg:block lg:rounded-2xl lg:border lg:border-gray-200 lg:bg-white lg:p-3"
+          class="min-w-0 lg:col-span-8 lg:block lg:rounded-2xl lg:border lg:border-divider lg:bg-card lg:p-3"
           :class="detailOpen ? '' : 'hidden'"
         >
           <div v-if="savedOpen && !query.id" class="space-y-2">
-              <p v-if="!savedList.length" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">{{ t('hadith.savedEmpty') }}</p>
+              <p v-if="!savedList.length" class="athar-card border-dashed py-12 text-center text-sm text-body">{{ t('hadith.savedEmpty') }}</p>
               <button
                 v-for="row in savedList"
                 :key="row.id"
                 type="button"
-                class="athar-card flex min-h-11 w-full items-center justify-between gap-3 text-start text-sm font-semibold hover:border-brand/40"
+                class="athar-card flex min-h-11 w-full items-center justify-between gap-3 text-start text-sm font-semibold hover:border-field"
                 @click="go({ id: row.id })"
               >
                 <span class="line-clamp-2" dir="auto">{{ row.title || t('hadith.encyclopediaNumber', { n: row.id }) }}</span>
-                <i class="pi pi-chevron-right shrink-0 text-xs text-gray-400 rtl:rotate-180" aria-hidden="true" />
+                <i class="pi pi-chevron-right shrink-0 text-xs text-faint rtl:rotate-180" aria-hidden="true" />
               </button>
           </div>
           <HadithTopicPane

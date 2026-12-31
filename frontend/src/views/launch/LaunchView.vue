@@ -6,7 +6,7 @@
 
     <!-- Minimal top bar -->
     <header class="launch__bar">
-      <BrandLockup class="launch__brand" invert-mark wordmark-class="text-white" />
+      <BrandLockup class="launch__brand" on-band />
     </header>
 
     <main class="launch__main">

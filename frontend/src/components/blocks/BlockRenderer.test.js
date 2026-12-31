@@ -49,8 +49,8 @@ describe('BlockRenderer quiz', () => {
     const wrapper = mountQuiz(quiz)
     const options = wrapper.findAll('button')
 
-    expect(options[0].classes()).toContain('border-red-400')
-    expect(options[2].classes()).toContain('border-emerald-500')
+    expect(options[0].classes()).toContain('border-danger')
+    expect(options[2].classes()).toContain('border-heading')
     expect(wrapper.find('[role="status"]').text()).toContain('Not quite')
     expect(wrapper.text()).toContain('Shahada comes first.')
   })

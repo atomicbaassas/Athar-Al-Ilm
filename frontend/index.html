@@ -17,7 +17,7 @@
     <meta property="og:url"              content="https://atharulilm.or.tz/" />
     <meta property="og:title"            content="Athar Al 'Ilm | أثر العلم — Structured Islamic Learning for the Ummah" />
     <meta property="og:description"      content="Free, open-source Islamic learning platform. Scholar-verified curriculum, structured tracks from beginner to advanced, progress tracking. Built for 1.8 billion Muslims worldwide." />
-    <meta property="og:image"            content="https://atharulilm.or.tz/logo-rounded.png?v=quiet-mihrab" />
+    <meta property="og:image"            content="https://atharulilm.or.tz/logo-rounded.png?v=navy-mihrab" />
     <meta property="og:image:width"      content="1200" />
     <meta property="og:image:height"     content="630" />
     <meta property="og:image:alt"        content="Athar Al 'Ilm — Structured Islamic Learning Platform" />
@@ -31,28 +31,32 @@
     <meta name="twitter:site"        content="@atharulilm" />
     <meta name="twitter:title"       content="Athar Al 'Ilm | أثر العلم — Structured Islamic Learning for the Ummah" />
     <meta name="twitter:description" content="Free, open-source Islamic learning platform with scholar-verified curriculum. Built for the global Ummah." />
-    <meta name="twitter:image"       content="https://atharulilm.or.tz/logo-rounded.png?v=quiet-mihrab" />
+    <meta name="twitter:image"       content="https://atharulilm.or.tz/logo-rounded.png?v=navy-mihrab" />
     <meta name="twitter:image:alt"   content="Athar Al 'Ilm — Structured Islamic Learning Platform" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=quiet-mihrab" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=quiet-mihrab" />
-    <link rel="apple-touch-icon"          href="/icons/icon-180.png?v=quiet-mihrab" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=navy-mihrab" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=navy-mihrab" />
+    <link rel="apple-touch-icon"          href="/icons/icon-180.png?v=navy-mihrab" />
 
     <!-- PWA manifest + installability -->
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0B3D2E" />
+    <meta name="theme-color" content="#061238" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Athar Al 'Ilm" />
 
-    <!-- Fonts: Google Sans (UI) + Cairo (Arabic) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript>
-      <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    </noscript>
+    <!-- Mode before first paint, so the page never flashes the other one. Admin is always light. -->
+    <script>
+      (function () {
+        var saved = null
+        try { saved = localStorage.getItem('theme') } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        if (location.pathname.indexOf('/admin') === 0) dark = false
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#070E22' : '#061238'
+      })()
+    </script>
 
     <!-- JSON-LD: Organization -->
     <script type="application/ld+json">

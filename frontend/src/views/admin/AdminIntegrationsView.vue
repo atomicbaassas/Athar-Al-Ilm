@@ -38,7 +38,7 @@
             type="password"
             autocomplete="off"
             :placeholder="status[field.key]?.has_key ? 'Enter a new key to replace it' : field.placeholder"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
           <button
             v-if="status[field.key]?.has_key && status[field.key]?.key_source === 'admin'"
@@ -66,7 +66,7 @@
             v-model="youtubeChannelId"
             type="text"
             placeholder="UCxxxxxxxxxxxxxxxxxxxxxxxx"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
         </div>
       </section>
@@ -75,7 +75,7 @@
         <button
           type="submit"
           :disabled="saving"
-          class="inline-flex items-center px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-sm font-semibold hover:bg-[#0a3428] disabled:opacity-60 min-h-11"
+          class="inline-flex items-center px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-[#0a3428] disabled:opacity-60 min-h-11"
         >
           {{ saving ? 'Saving…' : 'Save keys' }}
         </button>

@@ -28,7 +28,7 @@ describe('HadithBookRow', () => {
   it('marks the selected book for assistive tech and visually', () => {
     const wrapper = mountTile({ selected: true })
     expect(wrapper.get('button').attributes('aria-current')).toBe('true')
-    expect(wrapper.get('button').classes()).toContain('border-brand')
+    expect(wrapper.get('button').classes()).toContain('border-heading')
   })
 
   it('falls back to a branded cover with the name when the image fails', async () => {

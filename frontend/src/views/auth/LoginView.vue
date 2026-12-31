@@ -1,39 +1,39 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+  <div class="min-h-screen bg-panel flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
       <div class="text-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-900">{{ t('auth.login.title') }}</h1>
-        <p class="text-gray-500 mt-1">{{ t('auth.login.subtitle') }}</p>
+        <h1 class="text-2xl font-semibold text-heading">{{ t('auth.login.title') }}</h1>
+        <p class="text-body mt-1">{{ t('auth.login.subtitle') }}</p>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
+      <div class="bg-card rounded-2xl shadow-sm border border-divider p-5 sm:p-8">
         <GoogleSignInButton />
         <form @submit.prevent="handleLogin" class="space-y-5">
-          <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-lg text-sm">
             {{ error }}
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.login.email') }}</label>
+            <label class="block text-sm font-medium text-body mb-1">{{ t('auth.login.email') }}</label>
             <input
               v-model="form.email"
               type="email"
               required
               autocomplete="email"
-              class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-              :class="{ 'border-red-400': fieldErrors.email }"
+              class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
+              :class="{ 'border-danger': fieldErrors.email }"
               :placeholder="t('auth.login.emailPlaceholder')"
               @blur="validateEmail"
               @input="clearFieldError('email')"
             />
-            <p v-if="fieldErrors.email" class="text-red-600 text-xs mt-1">{{ fieldErrors.email }}</p>
+            <p v-if="fieldErrors.email" class="text-danger text-xs mt-1">{{ fieldErrors.email }}</p>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-sm font-medium text-gray-700">{{ t('auth.login.password') }}</label>
-              <RouterLink to="/forgot-password" class="text-xs text-emerald-700 hover:underline font-medium inline-flex items-center min-h-11">
+              <label class="block text-sm font-medium text-body">{{ t('auth.login.password') }}</label>
+              <RouterLink to="/forgot-password" class="text-xs text-heading hover:underline font-medium inline-flex items-center min-h-11">
                 {{ t('auth.forgotLink') }}
               </RouterLink>
             </div>
@@ -42,27 +42,27 @@
               type="password"
               required
               autocomplete="current-password"
-              class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-              :class="{ 'border-red-400': fieldErrors.password }"
+              class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
+              :class="{ 'border-danger': fieldErrors.password }"
               :placeholder="t('auth.login.passwordPlaceholder')"
               @blur="validatePassword"
               @input="clearFieldError('password')"
             />
-            <p v-if="fieldErrors.password" class="text-red-600 text-xs mt-1">{{ fieldErrors.password }}</p>
+            <p v-if="fieldErrors.password" class="text-danger text-xs mt-1">{{ fieldErrors.password }}</p>
           </div>
 
           <button
             type="submit"
             :disabled="loading"
-            class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-2.5 px-4 rounded-lg font-medium transition-colors"
+            class="w-full bg-navy hover:bg-navy/90 disabled:opacity-60 text-on-navy py-2.5 px-4 rounded-lg font-medium transition-colors"
           >
             {{ loading ? t('auth.login.signingIn') : t('auth.login.signIn') }}
           </button>
         </form>
 
-        <p class="text-center text-sm text-gray-500 mt-6">
+        <p class="text-center text-sm text-body mt-6">
           {{ t('auth.login.noAccount') }}
-          <RouterLink to="/register" class="text-emerald-700 hover:underline font-medium">
+          <RouterLink to="/register" class="text-heading hover:underline font-medium">
             {{ t('auth.login.createFree') }}
           </RouterLink>
         </p>

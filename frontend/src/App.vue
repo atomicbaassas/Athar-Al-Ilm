@@ -1,15 +1,9 @@
 <template>
   <div id="athar-app">
     <AppHeader v-if="!route.meta.fullScreen" />
-    <!-- Home page: hero sits behind the transparent header (no padding needed).
-         Admin pages (fullScreen): own their own chrome entirely, no header padding.
-         All other pages: add padding so content isn't hidden under the fixed header. -->
     <main
       class="min-h-screen"
-      :class="[
-        (isHomePage || route.meta.fullScreen) ? '' : 'pt-24',
-        playerBarVisible ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : '',
-      ]"
+      :class="playerBarVisible ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : ''"
     >
       <EmailVerificationBanner v-if="!route.meta.fullScreen" />
       <RouterView />
@@ -32,6 +26,7 @@ import { useHead } from '@unhead/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useFeaturesStore } from '@/stores/features'
 import { usePlayerStore } from '@/stores/player'
+import { setLightOnly, startTheme } from '@/composables/useTheme'
 import { clearLastLesson } from '@/utils/lessonAudio'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MiniPlayer from '@/components/audio/MiniPlayer.vue'
@@ -43,8 +38,6 @@ const auth     = useAuthStore()
 const features = useFeaturesStore()
 const player   = usePlayerStore()
 const route    = useRoute()
-
-const isHomePage = computed(() => route.name === 'home')
 
 // The bar hides on admin and Quran pages, and on the lesson whose page already has its own player.
 const playerBarHidden = computed(() => (
@@ -68,6 +61,8 @@ watch(() => auth.isLoggedIn, (signedIn, wasSignedIn) => {
 useHead(() => (route.meta.noindex ? { meta: [{ name: 'robots', content: 'noindex, nofollow' }] } : {}))
 
 onMounted(() => {
+  startTheme()
+  watch(() => route.path.startsWith('/admin'), setLightOnly, { immediate: true })
   // Restore session from localStorage on app load
   // Only a rejected token ends the session; a network/5xx failure keeps it.
   if (auth.token) {

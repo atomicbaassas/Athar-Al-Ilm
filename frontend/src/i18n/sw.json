@@ -15,14 +15,13 @@
     "contributors": "Wachangiaji",
     "videos": "Video",
     "mainNav": "Urambazaji mkuu",
-    "mobileNav": "Urambazaji wa simu",
-    "openMenu": "Fungua menyu",
-    "closeMenu": "Funga menyu",
-    "lightMode": "Hali ya mwanga",
-    "darkMode": "Hali ya giza",
     "switchToLight": "Badili hadi hali ya mwanga",
     "switchToDark": "Badili hadi hali ya giza",
-    "switchLanguage": "Badili hadi {language}"
+    "menu": "Menyu",
+    "language": "Lugha",
+    "footer": "Kijachini",
+    "privacy": "Faragha",
+    "terms": "Masharti"
   },
   "hadith": {
     "benefits": "Faida zake",

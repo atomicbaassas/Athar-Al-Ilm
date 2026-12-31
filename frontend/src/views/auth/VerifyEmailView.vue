@@ -1,21 +1,21 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+  <div class="min-h-screen bg-panel flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md text-center">
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-        <p v-if="state === 'pending'" class="text-gray-500">{{ t('auth.verifyEmail.verifying') }}</p>
+      <div class="bg-card rounded-2xl shadow-sm border border-divider p-8">
+        <p v-if="state === 'pending'" class="text-body">{{ t('auth.verifyEmail.verifying') }}</p>
 
         <template v-else-if="state === 'success'">
-          <p class="text-emerald-700 text-sm bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+          <p class="text-heading text-sm bg-panel border border-divider rounded-lg px-4 py-3">
             {{ t('auth.verifyEmail.success') }}
           </p>
-          <RouterLink :to="auth.isLoggedIn ? auth.homePath : '/login'" class="inline-block mt-4 text-emerald-700 hover:underline font-medium text-sm">
+          <RouterLink :to="auth.isLoggedIn ? auth.homePath : '/login'" class="inline-block mt-4 text-heading hover:underline font-medium text-sm">
             {{ auth.isLoggedIn ? t('auth.verifyEmail.goToDashboard') : t('auth.verifyEmail.goToLogin') }}
           </RouterLink>
         </template>
 
         <template v-else-if="state === 'error'">
-          <p class="text-red-700 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          <p class="text-danger text-sm bg-danger-bg border border-danger/40 rounded-lg px-4 py-3">
             {{ t('auth.verifyEmail.error') }}
           </p>
         </template>

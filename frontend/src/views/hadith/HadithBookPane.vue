@@ -2,8 +2,8 @@
 <template>
   <div ref="root" class="scroll-mt-4 space-y-4">
     <header class="hidden lg:block space-y-1">
-      <h2 class="text-lg font-semibold leading-snug text-gray-900"><bdi>{{ bookName(book, language) }}</bdi></h2>
-      <p v-if="book.total_hadiths" class="text-xs tabular-nums text-gray-500">{{ book.total_hadiths }} {{ t('hadith.narrations') }}</p>
+      <h2 class="text-lg font-semibold leading-snug text-heading"><bdi>{{ bookName(book, language) }}</bdi></h2>
+      <p v-if="book.total_hadiths" class="text-xs tabular-nums text-body">{{ book.total_hadiths }} {{ t('hadith.narrations') }}</p>
     </header>
 
     <div class="flex gap-2">
@@ -11,14 +11,14 @@
       <slot name="tools" />
     </div>
 
-    <p v-if="number && oneError" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+    <p v-if="number && oneError" class="athar-card border-dashed py-12 text-center text-sm text-body">
       {{ t('hadith.noSuchNarration', { n: number }) }}
     </p>
-    <p v-else-if="!number && error" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!number && !loading && !items.length" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+    <p v-else-if="!number && error" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
+    <p v-else-if="!number && !loading && !items.length" class="athar-card border-dashed py-12 text-center text-sm text-body">
       {{ t('hadith.empty') }}
     </p>
-    <div v-else-if="!shown" class="athar-card h-96 animate-pulse bg-gray-50" />
+    <div v-else-if="!shown" class="athar-card h-96 animate-pulse bg-panel" />
     <HadithCard
       v-else
       :key="shown.hadithnumber"

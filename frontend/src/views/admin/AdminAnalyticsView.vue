@@ -9,7 +9,7 @@
           id="analytics-lesson"
           :value="selectedLesson ?? ''"
           :disabled="loading || stats.length === 0"
-          class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40"
+          class="athar-control min-h-11 min-w-0 max-w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy/40"
           @change="pickLesson($event.target.value)"
         >
           <option value="">All lessons</option>
@@ -59,11 +59,11 @@
             >
               <td class="px-5 py-3 font-medium text-gray-800 font-mono text-xs">{{ row.lesson_slug }}</td>
               <td class="px-5 py-3 text-end">
-                <span class="inline-flex items-center justify-center bg-[#0B3D2E]/10 text-[#0B3D2E] text-xs font-semibold rounded-full px-2.5 py-0.5 min-w-[2rem]">
+                <span class="inline-flex items-center justify-center bg-navy/10 text-navy text-xs font-semibold rounded-full px-2.5 py-0.5 min-w-[2rem]">
                   {{ row.completion_count }}
                 </span>
               </td>
-              <td class="px-5 py-3 text-end text-gray-300 hover:text-[#0B3D2E] transition-colors">
+              <td class="px-5 py-3 text-end text-gray-300 hover:text-navy transition-colors">
                 <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
@@ -88,7 +88,7 @@
             <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Lesson</p>
             <p class="font-semibold text-gray-900 font-mono text-sm mb-3">{{ detail.lesson_slug }}</p>
             <div class="flex items-center gap-2">
-              <span class="text-3xl font-semibold text-[#0B3D2E]">{{ detail.completion_count }}</span>
+              <span class="text-3xl font-semibold text-navy">{{ detail.completion_count }}</span>
               <span class="text-gray-500 text-sm">users completed this lesson</span>
             </div>
           </div>

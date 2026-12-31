@@ -5,9 +5,9 @@
 
     <!-- Loading skeleton -->
     <div v-if="loading" class="space-y-8 animate-pulse" aria-busy="true">
-      <div class="h-28 rounded-2xl bg-gray-100" />
-      <div class="h-20 rounded-2xl bg-gray-100" />
-      <div class="h-56 rounded-2xl bg-gray-100" />
+      <div class="h-28 rounded-2xl bg-panel" />
+      <div class="h-20 rounded-2xl bg-panel" />
+      <div class="h-56 rounded-2xl bg-panel" />
     </div>
 
     <div v-else class="space-y-8">
@@ -21,9 +21,9 @@
         aria-labelledby="continue-title"
       >
         <div class="min-w-0">
-          <p id="continue-title" class="text-sm font-semibold text-brand">{{ t('dashboard.continueLearning') }}</p>
-          <p class="mt-1 text-sm text-gray-600">{{ progress.continueLesson.subject_title }}</p>
-          <p class="text-base font-semibold leading-snug text-gray-900">{{ progress.continueLesson.lesson_title }}</p>
+          <p id="continue-title" class="text-sm font-semibold text-heading">{{ t('dashboard.continueLearning') }}</p>
+          <p class="mt-1 text-sm text-body">{{ progress.continueLesson.subject_title }}</p>
+          <p class="text-base font-semibold leading-snug text-heading">{{ progress.continueLesson.lesson_title }}</p>
         </div>
         <RouterLink
           :to="{ name: 'lesson', params: { lessonSlug: progress.continueLesson.lesson_slug } }"
@@ -35,27 +35,27 @@
       </section>
 
       <!-- Figures: three, once each -->
-      <dl class="grid grid-cols-3 divide-x divide-gray-200 rounded-2xl border border-gray-200 bg-white">
+      <dl class="grid grid-cols-3 divide-x divide-divider rounded-2xl border border-divider bg-card">
         <div class="min-w-0 p-4 sm:p-5">
-          <dt class="text-sm text-gray-600">{{ t('dashboard.lessonsCompleted') }}</dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ progress.totalCompleted }}</dd>
+          <dt class="text-sm text-body">{{ t('dashboard.lessonsCompleted') }}</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ progress.totalCompleted }}</dd>
         </div>
         <div class="min-w-0 p-4 sm:p-5">
-          <dt class="text-sm text-gray-600">{{ t('dashboard.tracksEnrolled') }}</dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ enrolledCount }}</dd>
+          <dt class="text-sm text-body">{{ t('dashboard.tracksEnrolled') }}</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ enrolledCount }}</dd>
         </div>
         <div class="min-w-0 p-4 sm:p-5">
-          <dt class="text-sm text-gray-600">{{ t('dashboard.dayStreak') }}</dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ progress.currentStreak }}</dd>
+          <dt class="text-sm text-body">{{ t('dashboard.dayStreak') }}</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ progress.currentStreak }}</dd>
           <dd class="mt-1 text-xs" :class="streakTextClass">{{ streakSubtext }}</dd>
         </div>
       </dl>
 
       <!-- Tracks: one row each; subjects are reached by opening the track -->
       <section v-if="enrolledCount > 0" aria-labelledby="tracks-title">
-        <h2 id="tracks-title" class="mb-3 text-base font-semibold text-gray-900">{{ t('dashboard.yourTracks') }}</h2>
+        <h2 id="tracks-title" class="mb-3 text-base font-semibold text-heading">{{ t('dashboard.yourTracks') }}</h2>
 
-        <ul class="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+        <ul class="divide-y divide-divider rounded-2xl border border-divider bg-card">
           <li v-for="slug in progress.enrolledTracks" :key="slug" class="flex items-start gap-3 p-4 sm:p-5">
             <BrandCover
               variant="thumb"
@@ -66,7 +66,7 @@
               <template v-if="trackStats[slug]">
                 <RouterLink
                   :to="{ name: 'track', params: { trackSlug: slug } }"
-                  class="font-semibold text-gray-900 hover:text-brand transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand rounded"
+                  class="font-semibold text-heading hover:text-heading transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded"
                 >
                   {{ trackStats[slug].track_title }}
                 </RouterLink>
@@ -77,18 +77,18 @@
                   :value="trackStats[slug].percent"
                   :label="trackStats[slug].track_title"
                 />
-                <p class="mt-2 text-sm tabular-nums text-gray-600">
+                <p class="mt-2 text-sm tabular-nums text-body">
                   {{ t('dashboard.lessonsProgress', { completed: trackStats[slug].completed_lessons, total: trackStats[slug].total_lessons }) }}
                 </p>
               </template>
 
-              <p v-else-if="trackStats[slug] === null" class="text-sm text-gray-600">
+              <p v-else-if="trackStats[slug] === null" class="text-sm text-body">
                 {{ t('dashboard.trackProgressError') }}
               </p>
 
               <div v-else class="animate-pulse space-y-3" aria-busy="true">
-                <div class="h-4 w-1/2 rounded bg-gray-100" />
-                <div class="h-2.5 rounded-full bg-gray-100" />
+                <div class="h-4 w-1/2 rounded bg-panel" />
+                <div class="h-2.5 rounded-full bg-panel" />
               </div>
             </div>
           </li>
@@ -113,14 +113,14 @@
         class="athar-card"
         aria-labelledby="badges-title"
       >
-        <h2 id="badges-title" class="mb-3 text-base font-semibold text-gray-900">{{ t('badges.earned') }}</h2>
+        <h2 id="badges-title" class="mb-3 text-base font-semibold text-heading">{{ t('badges.earned') }}</h2>
         <ul class="grid grid-cols-4 gap-4 sm:grid-cols-6">
           <li v-for="b in badges.earned" :key="b.id" :title="b.name" class="flex min-w-0 flex-col items-center gap-1">
-            <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gray-100">
+            <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-panel">
               <img v-if="b.icon_url" :src="b.icon_url" :alt="b.name" class="h-full w-full object-cover" />
-              <i v-else class="pi pi-trophy text-amber-600" aria-hidden="true" />
+              <i v-else class="pi pi-trophy text-warn" aria-hidden="true" />
             </div>
-            <span class="line-clamp-2 text-center text-xs leading-tight text-gray-600">{{ b.name }}</span>
+            <span class="line-clamp-2 text-center text-xs leading-tight text-body">{{ b.name }}</span>
           </li>
         </ul>
       </section>
@@ -192,9 +192,9 @@ const streakAtRisk = computed(() => {
 })
 
 const streakTextClass = computed(() => {
-  if (progress.currentStreak === 0) return 'text-brand'
-  if (streakAtRisk.value) return 'text-orange-700'
-  return 'text-emerald-700'
+  if (progress.currentStreak === 0) return 'text-heading'
+  if (streakAtRisk.value) return 'text-warn'
+  return 'text-heading'
 })
 
 const streakSubtext = computed(() => {

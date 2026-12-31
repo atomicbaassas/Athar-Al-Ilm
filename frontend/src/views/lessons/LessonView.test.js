@@ -7,13 +7,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import en from '@/i18n/en.json'
 import LessonView from './LessonView.vue'
 import { lessonCoverStep } from './lessonCover'
-import { coverColor } from '@/utils/coverColor'
-
-const rgb = (c) => {
-  const el = document.createElement('div')
-  el.style.backgroundColor = c
-  return el.style.backgroundColor
-}
 
 const { mockCurriculum, mockProgressApi, mockAuth } = vi.hoisted(() => ({
   mockCurriculum: {},
@@ -290,7 +283,7 @@ describe('LessonView cover matches its subject row', () => {
     await flushPromises()
 
     const banner = wrapper.find('.h-24 > div')
-    expect(banner.element.style.backgroundColor).toBe(rgb(coverColor('subject-1', lessonCoverStep({ order: 3 }))))
+    expect(banner.classes()).toContain('cover-2')
     expect(lessonCoverStep({ order: 3 })).toBe(2)
   })
 })

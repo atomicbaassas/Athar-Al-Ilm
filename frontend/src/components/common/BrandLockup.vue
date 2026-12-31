@@ -1,25 +1,12 @@
 <template>
   <RouterLink
     to="/"
-    class="brand-lockup inline-flex items-center gap-2.5 shrink-0 group min-w-0"
+    class="inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 text-[19px] font-semibold"
+    :class="onBand ? 'text-white' : 'text-heading hover:text-link-hover'"
     :aria-label="t('brand.lockup')"
   >
-    <img
-      src="/logo-mark.svg?v=quiet-mihrab"
-      :alt="t('brand.lockup')"
-      class="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:scale-105"
-      :class="invertMark ? 'brightness-0 invert' : ''"
-    />
-    <span
-      class="brand-lockup__wordmark truncate tracking-tight leading-none"
-      :class="[
-        locale === 'ar' ? 'font-arabic text-[1.05rem] sm:text-lg font-semibold' : 'text-sm sm:text-base font-semibold',
-        wordmarkClass,
-      ]"
-      :lang="locale === 'ar' ? 'ar' : locale === 'sw' ? 'sw' : 'en'"
-    >
-      {{ t('brand.lockup') }}
-    </span>
+    <svg width="38" height="38" viewBox="0 0 100 100" class="shrink-0" :class="onBand ? 'text-highlight' : 'text-heading'" aria-hidden="true"><path d="M28 78 V42 A22 22 0 0 1 72 42 V78" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /><circle cx="50" cy="52" r="7" fill="currentColor" /></svg>
+    <span class="truncate">{{ t('brand.lockup') }}</span>
   </RouterLink>
 </template>
 
@@ -27,11 +14,9 @@
 import { useI18n } from 'vue-i18n'
 
 defineProps({
-  /** Invert the dark mark on dark hero backgrounds. */
-  invertMark: { type: Boolean, default: false },
-  /** Extra classes for the wordmark (color context). */
-  wordmarkClass: { type: String, default: 'text-gray-900' },
+  /** White name and marigold mark, for navy backgrounds. */
+  onBand: { type: Boolean, default: false },
 })
 
-const { t, locale } = useI18n({ useScope: 'global' })
+const { t } = useI18n({ useScope: 'global' })
 </script>

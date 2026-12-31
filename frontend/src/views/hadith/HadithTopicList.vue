@@ -6,15 +6,15 @@
         type="button"
         class="flex w-full min-h-16 items-center gap-3 rounded-xl border p-3 text-start text-sm touch-manipulation transition-colors"
         :class="String(activeId) === String(topic.id)
-          ? 'border-brand bg-brand-muted text-brand font-semibold'
-          : 'border-gray-200 bg-white text-gray-800 hover:border-brand/40 lg:border-transparent'"
+          ? 'border-heading bg-highlight text-on-highlight font-semibold'
+          : 'border-divider bg-card text-heading hover:border-field lg:border-transparent'"
         :aria-current="String(activeId) === String(topic.id) ? 'true' : undefined"
         @click="emit('select', topic.id)"
       >
         <BrandCover variant="thumb" :seed="String(topic.id)" :step="idx" />
         <span class="min-w-0 flex-1">
           <span class="block leading-snug" dir="auto">{{ topic.title }}</span>
-          <span class="block text-xs font-normal tabular-nums mt-0.5 text-gray-500">
+          <span class="block text-xs font-normal tabular-nums mt-0.5 text-body">
             {{ topic.hadeeths_count }} {{ t('hadith.narrations') }}
           </span>
         </span>

@@ -4,10 +4,10 @@
 
       <!-- Text -->
       <div v-if="block.type === 'text'">
-        <p class="text-gray-700 leading-relaxed text-[1.05rem] whitespace-pre-line">
+        <p class="text-body leading-relaxed text-[1.05rem] whitespace-pre-line">
           {{ stripSiteBrand(block.body.text) }}
         </p>
-        <p v-if="stripSiteBrand(block.body.source)" class="text-xs text-gray-500 mt-1.5">
+        <p v-if="stripSiteBrand(block.body.source)" class="text-xs text-body mt-1.5">
           — {{ stripSiteBrand(block.body.source) }}
         </p>
       </div>
@@ -15,13 +15,13 @@
       <!-- Verse -->
       <div
         v-else-if="block.type === 'verse'"
-        class="bg-emerald-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-emerald-500 rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-panel border-l-4 rtl:border-l-0 rtl:border-r-4 border-heading rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
       >
-        <p class="text-2xl text-right arabic-text text-gray-900 leading-loose mb-3 font-medium">
+        <p class="text-2xl text-right arabic-text text-heading leading-loose mb-3 font-medium">
           {{ block.body.arabic }}
         </p>
-        <p class="text-gray-600 italic text-sm mb-2">"{{ block.body.translation }}"</p>
-        <p class="text-xs text-emerald-700 font-medium">
+        <p class="text-body italic text-sm mb-2">"{{ block.body.translation }}"</p>
+        <p class="text-xs text-heading font-medium">
           {{ t('lesson.surah') }} {{ block.body.surah }}, {{ t('lesson.ayah') }} {{ block.body.ayah }}
         </p>
       </div>
@@ -29,11 +29,11 @@
       <!-- Hadith -->
       <div
         v-else-if="block.type === 'hadith'"
-        class="bg-amber-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-amber-400 rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-warn-bg border-l-4 rtl:border-l-0 rtl:border-r-4 border-highlight rounded-r-2xl rtl:rounded-r-none rtl:rounded-l-2xl px-4 py-4 sm:px-6 sm:py-5"
       >
-        <p class="text-gray-700 italic mb-3 leading-relaxed">"{{ block.body.text }}"</p>
-        <p class="text-xs text-amber-700 font-medium">— {{ block.body.source }}</p>
-        <p v-if="block.body.narrator" class="text-xs text-amber-600 mt-0.5">
+        <p class="text-body italic mb-3 leading-relaxed">"{{ block.body.text }}"</p>
+        <p class="text-xs text-warn font-medium">— {{ block.body.source }}</p>
+        <p v-if="block.body.narrator" class="text-xs text-warn mt-0.5">
           {{ t('lesson.narratedBy') }} {{ block.body.narrator }}
         </p>
       </div>
@@ -41,13 +41,13 @@
       <!-- Image -->
       <figure v-else-if="block.type === 'image'" class="rounded-2xl overflow-hidden">
         <img :src="block.body.url" :alt="block.body.caption || ''" class="w-full object-cover" />
-        <figcaption v-if="block.body.caption" class="text-xs text-center text-gray-500 mt-2 px-2">
+        <figcaption v-if="block.body.caption" class="text-xs text-center text-body mt-2 px-2">
           {{ block.body.caption }}
         </figcaption>
       </figure>
 
       <!-- Video -->
-      <div v-else-if="block.type === 'video'" class="rounded-2xl overflow-hidden bg-gray-900">
+      <div v-else-if="block.type === 'video'" class="rounded-2xl overflow-hidden bg-band">
         <div v-if="youtubeId(block.body.url)" class="aspect-video">
           <iframe
             :src="`https://www.youtube.com/embed/${youtubeId(block.body.url)}`"
@@ -60,7 +60,7 @@
         <video v-else controls class="w-full aspect-video">
           <source :src="block.body.url" />
         </video>
-        <p v-if="block.body.caption" class="text-xs text-center text-gray-500 py-2 px-4">
+        <p v-if="block.body.caption" class="text-xs text-center text-body py-2 px-4">
           {{ block.body.caption }}
         </p>
       </div>
@@ -78,10 +78,10 @@
       />
 
       <!-- Quiz -->
-      <div v-else-if="block.type === 'quiz'" class="border border-gray-200 rounded-2xl overflow-hidden">
-        <div class="bg-gray-50 px-5 py-4 border-b border-gray-200">
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{{ t('lesson.quickCheck') }}</p>
-          <p :id="`quiz-question-${block.order}`" class="font-medium text-gray-900">{{ block.body.question }}</p>
+      <div v-else-if="block.type === 'quiz'" class="border border-divider rounded-2xl overflow-hidden">
+        <div class="bg-panel px-5 py-4 border-b border-divider">
+          <p class="text-xs font-semibold text-body uppercase tracking-wide mb-1">{{ t('lesson.quickCheck') }}</p>
+          <p :id="`quiz-question-${block.order}`" class="font-medium text-heading">{{ block.body.question }}</p>
         </div>
         <div class="p-4 space-y-2" role="group" :aria-labelledby="`quiz-question-${block.order}`">
           <button
@@ -117,7 +117,7 @@
         </p>
         <div
           v-if="quiz.answers[block.order] && block.body.explanation"
-          class="px-5 py-3 bg-blue-50 border-t border-blue-100 text-sm text-blue-800"
+          class="px-5 py-3 bg-panel border-t border-divider text-sm text-heading"
         >
           <span class="font-semibold">{{ t('lesson.explanation') }}: </span>{{ block.body.explanation }}
         </div>
@@ -178,19 +178,19 @@ function chooseQuiz(blockOrder, selectedIndex) {
 function quizOptionClass(blockOrder, idx) {
   const result = props.quiz.answers[blockOrder]
   if (!result) {
-    if (!props.canAnswer) return 'border-gray-200 text-gray-700 cursor-default'
-    if (props.quiz.pending[blockOrder]) return 'border-gray-200 text-gray-500 cursor-wait'
-    return 'border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 text-gray-700 cursor-pointer'
+    if (!props.canAnswer) return 'border-divider text-body cursor-default'
+    if (props.quiz.pending[blockOrder]) return 'border-divider text-body cursor-wait'
+    return 'border-divider hover:border-divider hover:bg-panel text-body cursor-pointer'
   }
-  if (idx === result.correct_index) return 'border-emerald-500 bg-emerald-50 text-emerald-800 cursor-default'
-  if (idx === result.selected_index) return 'border-red-400 bg-red-50 text-red-700 cursor-default'
-  return 'border-gray-100 text-gray-500 cursor-default'
+  if (idx === result.correct_index) return 'border-heading bg-panel text-heading cursor-default'
+  if (idx === result.selected_index) return 'border-danger bg-danger-bg text-danger cursor-default'
+  return 'border-divider text-body cursor-default'
 }
 
 function quizStatusClass(blockOrder) {
-  if (props.quiz.errors[blockOrder]) return 'text-red-700'
+  if (props.quiz.errors[blockOrder]) return 'text-danger'
   const result = props.quiz.answers[blockOrder]
-  if (!result) return 'text-gray-500'
-  return result.is_correct ? 'text-emerald-700' : 'text-red-700'
+  if (!result) return 'text-body'
+  return result.is_correct ? 'text-heading' : 'text-danger'
 }
 </script>

@@ -11,10 +11,10 @@
          class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="n in 6" :key="n"
            class="athar-card animate-pulse overflow-hidden p-0">
-        <div class="aspect-video bg-gray-100"></div>
+        <div class="aspect-video bg-panel"></div>
         <div class="p-4 space-y-2">
-          <div class="h-3 bg-gray-100 rounded-full w-full"></div>
-          <div class="h-3 bg-gray-100 rounded-full w-3/4"></div>
+          <div class="h-3 bg-panel rounded-full w-full"></div>
+          <div class="h-3 bg-panel rounded-full w-3/4"></div>
         </div>
       </div>
     </div>
@@ -22,7 +22,7 @@
     <!-- Error -->
     <div v-else-if="error"
          role="alert"
-         class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm">
+         class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm">
       {{ error }}
     </div>
 
@@ -44,10 +44,10 @@
         v-for="video in videos"
         :key="video.id"
         :to="{ name: 'video', params: { id: video.id } }"
-        class="athar-card group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        class="athar-card group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <!-- Thumbnail -->
-        <div class="relative aspect-video overflow-hidden bg-gray-100">
+        <div class="relative aspect-video overflow-hidden bg-panel">
           <img
             v-if="video.thumbnail"
             :src="video.thumbnail"
@@ -56,7 +56,7 @@
             loading="lazy"
           />
           <div v-else class="w-full h-full flex items-center justify-center">
-            <svg class="w-10 h-10 text-gray-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-10 h-10 text-faint" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
             </svg>
           </div>
@@ -64,14 +64,14 @@
 
         <!-- Info -->
         <div class="flex flex-1 flex-col gap-2 p-4">
-          <h3 class="text-gray-900 text-sm font-semibold leading-snug line-clamp-2 group-hover:text-brand transition-colors duration-200">
+          <h3 class="text-heading text-sm font-semibold leading-snug line-clamp-2 group-hover:text-heading transition-colors duration-200">
             {{ video.title }}
           </h3>
           <p v-if="video.description"
-             class="text-gray-500 text-xs leading-relaxed line-clamp-2">
+             class="text-body text-xs leading-relaxed line-clamp-2">
             {{ video.description }}
           </p>
-          <p class="mt-auto pt-1 text-xs text-gray-500">{{ formatDate(video.published_at) }}</p>
+          <p class="mt-auto pt-1 text-xs text-body">{{ formatDate(video.published_at) }}</p>
         </div>
       </RouterLink>
     </div>
@@ -92,10 +92,10 @@
          class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="n in 3" :key="n"
            class="athar-card animate-pulse overflow-hidden p-0">
-        <div class="aspect-video bg-gray-100"></div>
+        <div class="aspect-video bg-panel"></div>
         <div class="p-4 space-y-2">
-          <div class="h-3 bg-gray-100 rounded-full w-full"></div>
-          <div class="h-3 bg-gray-100 rounded-full w-3/4"></div>
+          <div class="h-3 bg-panel rounded-full w-full"></div>
+          <div class="h-3 bg-panel rounded-full w-3/4"></div>
         </div>
       </div>
     </div>

@@ -25,7 +25,7 @@
         description="Create a workflow to remind learners who started a track but have not finished."
       >
         <template #action>
-          <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-[#0B3D2E] text-white text-sm font-semibold" @click="startNew">
+          <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
             Create workflow
           </button>
         </template>
@@ -73,13 +73,13 @@
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
               <input v-model="form.name" type="text" placeholder="e.g. Track reminder"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Trigger</label>
-                <select v-model="form.trigger_event" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11">
+                <select v-model="form.trigger_event" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
                   <option value="track_started">Track started (not yet finished)</option>
                   <option value="track_completed">Track completed</option>
                   <option value="lesson_completed">Lesson completed</option>
@@ -89,7 +89,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Send after</label>
                 <div class="flex items-center gap-2">
                   <input v-model.number="form.delay_hours" type="number" min="0" step="1"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
                   <span class="text-xs text-gray-400 shrink-0">hours</span>
                 </div>
               </div>
@@ -101,7 +101,7 @@
                 Track {{ trackRequired ? '' : '(optional — blank = any track)' }}
                 <span v-if="trackRequired" class="text-red-500">*</span>
               </label>
-              <select v-model="form.track_slug" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11">
+              <select v-model="form.track_slug" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
                 <option value="">{{ trackRequired ? 'Select a track…' : 'Any track' }}</option>
                 <option v-for="t in tracks" :key="t.slug" :value="t.slug">{{ t.title }}</option>
               </select>
@@ -110,7 +110,7 @@
             <label v-if="form.delay_hours > 0" class="flex items-center gap-2.5 cursor-pointer">
               <button type="button" @click="form.recheck_condition = !form.recheck_condition"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-                :class="form.recheck_condition ? 'bg-[#0B3D2E]' : 'bg-gray-300'">
+                :class="form.recheck_condition ? 'bg-navy' : 'bg-gray-300'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
                   :class="form.recheck_condition ? 'translate-x-5' : 'translate-x-1.5'" />
               </button>
@@ -120,7 +120,7 @@
             <label class="flex items-center gap-2.5 cursor-pointer">
               <button type="button" @click="form.is_active = !form.is_active"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-                :class="form.is_active ? 'bg-[#0B3D2E]' : 'bg-gray-300'">
+                :class="form.is_active ? 'bg-navy' : 'bg-gray-300'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
                   :class="form.is_active ? 'translate-x-5' : 'translate-x-1.5'" />
               </button>
@@ -132,13 +132,13 @@
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Subject</label>
               <input v-model="form.subject" type="text" placeholder="Email subject line"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">HTML body</label>
               <textarea v-model="form.html_body" rows="10" spellcheck="false"
                 placeholder="<p>Assalamu alaikum, don't forget to finish your track…</p>"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-y" />
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y" />
             </div>
           </div>
 
@@ -148,12 +148,12 @@
             <div class="flex gap-2">
               <button type="button" @click="form.audience = 'all'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-                :class="form.audience === 'all' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+                :class="form.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
                 All users
               </button>
               <button type="button" @click="form.audience = 'selected'"
                 class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-                :class="form.audience === 'selected' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+                :class="form.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
                 Selected users
               </button>
             </div>
@@ -171,7 +171,7 @@
               <div class="relative">
                 <input v-model="userSearch" @input="onUserSearch" type="text"
                   placeholder="Search users by email or name…"
-                  class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                  class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
                 <div v-if="userResults.length"
                   class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
                   <button v-for="u in userResults" :key="u.id" @click="addUser(u)"

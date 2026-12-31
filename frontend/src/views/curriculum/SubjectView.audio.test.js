@@ -6,13 +6,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import en from '@/i18n/en.json'
 import { usePlayerStore } from '@/stores/player'
-import { coverColor } from '@/utils/coverColor'
 
-const rgb = (c) => {
-  const el = document.createElement('div')
-  el.style.backgroundColor = c
-  return el.style.backgroundColor
-}
 import SubjectView from './SubjectView.vue'
 
 const { mockCurriculum, mockProgressApi, mockAuth } = vi.hoisted(() => ({
@@ -214,7 +208,7 @@ describe('SubjectView listen controls', () => {
 
     const rows = wrapper.findAll('.divide-y > div')
     const thumb = rows[1].find('.h-11')
-    expect(thumb.element.style.backgroundColor).toBe(rgb(coverColor('subject-1', 2)))
+    expect(thumb.classes()).toContain('cover-2')
     expect(thumb.text()).toBe('2')
     expect(rows[1].find('p.font-medium').classes()).not.toContain('line-clamp-2')
   })

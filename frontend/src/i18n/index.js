@@ -35,14 +35,6 @@ export function setLocale(locale) {
   applyDocumentDir(next)
 }
 
-/** Cycle EN → SW → AR → EN */
-export function cycleLocale(current) {
-  const idx = LOCALES.indexOf(current)
-  const next = LOCALES[(idx + 1) % LOCALES.length]
-  setLocale(next)
-  return next
-}
-
 export function localeLabel(code) {
   if (code === 'ar') return 'العربية'
   if (code === 'sw') return 'Kiswahili'

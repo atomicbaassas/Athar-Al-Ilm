@@ -27,15 +27,15 @@ defineOptions({ inheritAttrs: false })
 const toneClass = computed(() => {
   switch (props.tone) {
     case 'brand':
-      return 'text-gray-400 hover:text-brand hover:bg-brand/10'
+      return 'text-faint hover:text-heading hover:bg-panel'
     case 'danger':
-      return 'text-gray-400 hover:text-red-500 hover:bg-red-50'
+      return 'text-faint hover:text-danger hover:bg-danger-bg'
     case 'neutral':
-      return 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+      return 'text-faint hover:text-body hover:bg-panel'
     default: {
       const _exhaustiveCheck = props.tone
       void _exhaustiveCheck
-      return 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+      return 'text-faint hover:text-body hover:bg-panel'
     }
   }
 })

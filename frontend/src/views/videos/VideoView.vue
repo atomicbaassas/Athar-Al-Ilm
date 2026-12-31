@@ -4,16 +4,16 @@
 
     <!-- ── Loading ───────────────────────────────────────────────────── -->
     <div v-if="loading" class="animate-pulse space-y-4">
-      <div class="aspect-video rounded-2xl bg-gray-100"></div>
-      <div class="h-6 bg-gray-100 rounded-xl w-2/3"></div>
-      <div class="h-4 bg-gray-100 rounded-xl w-1/3"></div>
+      <div class="aspect-video rounded-2xl bg-panel"></div>
+      <div class="h-6 bg-panel rounded-xl w-2/3"></div>
+      <div class="h-4 bg-panel rounded-xl w-1/3"></div>
     </div>
 
     <!-- ── Error ─────────────────────────────────────────────────────── -->
     <div
       v-else-if="error"
       role="alert"
-      class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm"
+      class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm"
     >
       {{ error }}
     </div>
@@ -32,7 +32,7 @@
           </a>
         </template>
         <template #meta>
-          <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
+          <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
             <span>{{ video.channel_title }}</span>
             <span v-if="video.published_at">{{ formatDate(video.published_at, { month: 'long' }) }}</span>
             <span v-if="video.view_count !== '0'">{{ Number(video.view_count).toLocaleString() }} views</span>
@@ -42,7 +42,7 @@
 
       <div class="space-y-8">
         <!-- Embed -->
-        <div class="aspect-video overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+        <div class="aspect-video overflow-hidden rounded-2xl border border-divider bg-panel">
           <iframe
             :src="video.embed_url"
             class="w-full h-full"
@@ -55,16 +55,16 @@
 
         <!-- Description -->
         <div v-if="video.description" class="athar-card">
-          <h2 class="text-sm font-semibold text-gray-900 mb-3">Description</h2>
+          <h2 class="text-sm font-semibold text-heading mb-3">Description</h2>
           <p
-            class="text-gray-600 text-sm leading-relaxed whitespace-pre-line"
+            class="text-body text-sm leading-relaxed whitespace-pre-line"
             :class="descExpanded ? '' : 'line-clamp-6'"
           >{{ video.description }}</p>
           <button
             v-if="video.description.length > 400"
             type="button"
             @click="descExpanded = !descExpanded"
-            class="inline-flex min-h-11 items-center text-brand text-sm font-semibold hover:underline"
+            class="inline-flex min-h-11 items-center text-heading text-sm font-semibold hover:underline"
           >
             {{ descExpanded ? 'Show less' : 'Show more' }}
           </button>

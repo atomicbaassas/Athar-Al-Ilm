@@ -11,7 +11,7 @@
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div class="relative flex-1">
           <svg
-            class="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
+            class="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-body pointer-events-none"
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
           >
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -63,12 +63,12 @@
     <div v-if="loading" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       <div
         v-for="n in 8" :key="n"
-        class="animate-pulse overflow-hidden rounded-2xl border border-gray-200 bg-gray-100"
+        class="animate-pulse overflow-hidden rounded-2xl border border-divider bg-panel"
       >
-        <div class="aspect-[3/4] bg-gray-200"></div>
+        <div class="aspect-[3/4] bg-track"></div>
         <div class="p-3 space-y-2">
-          <div class="h-3 rounded-full bg-gray-200 w-full"></div>
-          <div class="h-3 rounded-full bg-gray-100 w-2/3"></div>
+          <div class="h-3 rounded-full bg-track w-full"></div>
+          <div class="h-3 rounded-full bg-panel w-2/3"></div>
         </div>
       </div>
     </div>
@@ -77,7 +77,7 @@
     <div
       v-else-if="error"
       role="alert"
-      class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm"
+      class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm"
     >
       {{ error }}
     </div>
@@ -113,7 +113,7 @@
         v-for="book in books"
         :key="book.id"
         :to="{ name: 'book', params: { slug: book.slug } }"
-        class="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-2xl"
+        class="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-2xl"
       >
         <!-- Cover -->
         <div class="relative aspect-[3/4] overflow-hidden rounded-xl ring-1 ring-black/5 shadow-sm transition-shadow duration-300 group-hover:shadow-md">
@@ -139,7 +139,7 @@
           <!-- Audio indicator (top-end) -->
           <div
             v-if="book.has_audio"
-            class="absolute top-2.5 end-2.5 w-6 h-6 rounded-full flex items-center justify-center bg-brand shadow-md"
+            class="absolute top-2.5 end-2.5 w-6 h-6 rounded-full flex items-center justify-center bg-navy shadow-md"
             title="Audiobook available"
           >
             <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -151,12 +151,12 @@
 
         <!-- Info -->
         <div class="pt-3 flex flex-col">
-          <h3 class="text-gray-900 text-sm font-semibold leading-snug line-clamp-2 group-hover:text-brand transition-colors duration-200">
+          <h3 class="text-heading text-sm font-semibold leading-snug line-clamp-2 group-hover:text-heading transition-colors duration-200">
             {{ book.title }}
           </h3>
-          <p class="text-gray-500 text-xs mt-1 truncate">{{ book.author || 'Unknown' }}</p>
+          <p class="text-body text-xs mt-1 truncate">{{ book.author || 'Unknown' }}</p>
 
-          <p v-if="metaLine(book)" class="mt-1 text-xs text-gray-500">{{ metaLine(book) }}</p>
+          <p v-if="metaLine(book)" class="mt-1 text-xs text-body">{{ metaLine(book) }}</p>
         </div>
       </RouterLink>
     </div>

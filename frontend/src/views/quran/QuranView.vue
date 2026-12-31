@@ -12,23 +12,23 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-2 sm:pt-4 sm:pb-4">
       <div class="flex items-baseline justify-between gap-3 mb-4">
         <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight text-balance">
+          <h1 class="text-xl sm:text-2xl font-semibold text-heading tracking-tight text-balance">
             {{ t('quran.title') }}
           </h1>
-          <p class="mt-0.5 text-sm text-gray-500 max-w-lg text-pretty">
+          <p class="mt-0.5 text-sm text-body max-w-lg text-pretty">
             {{ experienceHint }}
           </p>
         </div>
         <RouterLink
           to="/quran/dua"
-          class="shrink-0 text-sm font-medium text-brand/80 hover:text-brand min-h-11 min-w-11 justify-center inline-flex items-center"
+          class="shrink-0 text-sm font-medium text-heading hover:text-heading min-h-11 min-w-11 justify-center inline-flex items-center"
         >
           {{ t('quran.dua.nav') }}
         </RouterLink>
       </div>
 
       <div
-        class="w-full p-0.5 rounded-xl bg-gray-100/80 flex gap-0.5"
+        class="w-full p-0.5 rounded-xl bg-panel flex gap-0.5"
         role="tablist"
         :aria-label="t('quran.experience.label')"
       >
@@ -40,26 +40,26 @@
           class="flex-1 inline-flex items-center justify-center min-h-11 px-2 sm:px-3 rounded-lg text-sm font-medium
                  transition-colors duration-150 touch-manipulation"
           :class="experience === exp.key
-            ? 'bg-white text-gray-900 shadow-sm'
-            : 'text-gray-600 hover:text-gray-900'"
+            ? 'bg-card text-heading shadow-sm'
+            : 'text-body hover:text-heading'"
           :aria-selected="experience === exp.key ? 'true' : 'false'"
           @click="setExperience(exp.key)"
         >
           {{ exp.label }}
         </button>
       </div>
-      <p v-if="experience === 'custom'" class="mt-2 text-sm text-amber-700">
+      <p v-if="experience === 'custom'" class="mt-2 text-sm text-warn">
         {{ t('quran.experience.customHint') }}
       </p>
 
       <div class="mt-4 flex items-end gap-2 min-w-0">
         <label v-if="modes.player" class="flex flex-col gap-1 min-w-0 flex-1">
-          <span class="text-xs font-medium text-gray-500">{{ t('quran.reciterLabel') }}</span>
+          <span class="text-xs font-medium text-body">{{ t('quran.reciterLabel') }}</span>
           <div class="athar-control !p-0 flex items-center overflow-hidden">
             <select
               id="quran-reciter"
               v-model="reciterId"
-              class="w-full min-h-11 bg-transparent border-0 text-base text-gray-800 rounded-xl
+              class="w-full min-h-11 bg-transparent border-0 text-base text-heading rounded-xl
                      px-3 focus:outline-none focus:ring-0 cursor-pointer"
             >
               <option v-for="r in visibleReciters" :key="r.id" :value="r.id">
@@ -74,8 +74,8 @@
           class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl text-xs font-semibold
                  tracking-wide touch-manipulation shrink-0 transition-colors"
           :class="translationLang === 'none'
-            ? 'border border-gray-200 text-gray-600 hover:border-brand/30 hover:text-brand'
-            : 'bg-brand text-white'"
+            ? 'border border-divider text-body hover:border-field hover:text-heading'
+            : 'bg-navy text-on-navy'"
           :aria-label="`${translationToggleLabel}: ${translationToggleTitle}`"
           :aria-pressed="translationLang !== 'none' ? 'true' : 'false'"
 
@@ -86,9 +86,9 @@
 
         <button
           type="button"
-          class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-gray-200
-                 text-gray-600 hover:border-brand/30 hover:text-brand touch-manipulation shrink-0"
-          :class="optionsOpen ? 'border-brand/40 bg-brand-muted text-brand' : ''"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-divider
+                 text-body hover:border-field hover:text-heading touch-manipulation shrink-0"
+          :class="optionsOpen ? 'border-field bg-highlight text-on-highlight' : ''"
           :aria-expanded="optionsOpen ? 'true' : 'false'"
           :aria-label="t('quran.optionsMore')"
           @click="optionsOpen = !optionsOpen"
@@ -101,7 +101,7 @@
 
       <div
         v-if="optionsOpen"
-        class="mt-3 p-3 rounded-2xl border border-gray-100 bg-white/90"
+        class="mt-3 p-3 rounded-2xl border border-divider bg-card/90"
         role="group"
         :aria-label="t('quran.modes.label')"
       >
@@ -118,7 +118,7 @@
             {{ m.label }}
           </button>
         </div>
-        <p v-if="modes.wordSync && modes.player" class="mt-2 text-sm text-gray-400 text-pretty">
+        <p v-if="modes.wordSync && modes.player" class="mt-2 text-sm text-faint text-pretty">
           {{ t('quran.modes.wordSyncHint') }}
         </p>
       </div>
@@ -130,7 +130,7 @@
         <button
           type="button"
           class="lg:hidden w-full min-h-12 inline-flex items-center justify-between gap-3 rounded-xl
-                 border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800"
+                 border border-divider bg-card px-4 text-sm font-semibold text-heading"
           :aria-expanded="surahDrawerOpen"
           @click="surahDrawerOpen = !surahDrawerOpen"
         >
@@ -152,15 +152,15 @@
         />
 
         <div
-          class="border border-gray-100 rounded-2xl overflow-hidden bg-white lg:bg-gray-50/60 lg:sticky lg:top-28"
+          class="border border-divider rounded-2xl overflow-hidden bg-card lg:bg-panel lg:sticky lg:top-28"
           :class="surahDrawerOpen
             ? 'absolute z-40 inset-x-0 top-full mt-1 max-h-[min(70vh,28rem)] shadow-xl block'
             : 'hidden lg:block'"
         >
-          <div class="px-3 py-2.5 border-b border-gray-100 bg-white">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 px-1">{{ t('quran.surahs') }}</p>
+          <div class="px-3 py-2.5 border-b border-divider bg-card">
+            <p class="text-xs font-semibold uppercase tracking-wide text-faint px-1">{{ t('quran.surahs') }}</p>
             <details class="mt-2 group">
-              <summary class="cursor-pointer select-none text-xs font-medium text-gray-500 px-1 py-1 hover:text-gray-700">
+              <summary class="cursor-pointer select-none text-xs font-medium text-body px-1 py-1 hover:text-body">
                 {{ t('quran.juz') }} / {{ t('quran.page') }}
               </summary>
               <div class="mt-2 grid grid-cols-2 gap-2">
@@ -194,31 +194,31 @@
             </details>
           </div>
           <div v-if="infoLoading" class="p-4 space-y-2">
-            <div v-for="n in 8" :key="n" class="h-10 rounded-lg bg-gray-200 animate-pulse" />
+            <div v-for="n in 8" :key="n" class="h-10 rounded-lg bg-track animate-pulse" />
           </div>
-          <div v-else-if="infoError" class="p-4 text-sm text-red-600">{{ infoError }}</div>
-          <ul v-else class="max-h-[55vh] lg:max-h-[70vh] overflow-y-auto overscroll-contain divide-y divide-gray-100">
+          <div v-else-if="infoError" class="p-4 text-sm text-danger">{{ infoError }}</div>
+          <ul v-else class="max-h-[55vh] lg:max-h-[70vh] overflow-y-auto overscroll-contain divide-y divide-divider">
             <li v-for="s in filteredSurahs" :key="s.chapter">
               <button
                 type="button"
-                class="w-full text-start px-4 py-3 min-h-12 flex items-center gap-3 hover:bg-white transition-colors touch-manipulation"
-                :class="selectedChapter === s.chapter ? 'bg-brand-muted text-brand' : 'text-gray-700'"
+                class="w-full text-start px-4 py-3 min-h-12 flex items-center gap-3 hover:bg-card transition-colors touch-manipulation"
+                :class="selectedChapter === s.chapter ? 'bg-highlight text-on-highlight' : 'text-body'"
                 @click="selectChapter(s.chapter)"
               >
                 <span
                   class="w-8 h-8 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0"
-                  :class="selectedChapter === s.chapter ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-500'"
+                  :class="selectedChapter === s.chapter ? 'bg-navy text-on-navy' : 'bg-card border border-divider text-body'"
                 >
                   {{ s.chapter }}
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-semibold truncate">{{ s.englishname || s.name }}</span>
-                  <span class="block text-xs text-gray-400 truncate font-arabic" dir="rtl">{{ s.arabicname }}</span>
+                  <span class="block text-xs text-faint truncate font-arabic" dir="rtl">{{ s.arabicname }}</span>
                 </span>
-                <span class="text-xs text-gray-400 shrink-0 tabular-nums">{{ verseCount(s) }}</span>
+                <span class="text-xs text-faint shrink-0 tabular-nums">{{ verseCount(s) }}</span>
               </button>
             </li>
-            <li v-if="!filteredSurahs.length" class="p-4 text-sm text-gray-400">
+            <li v-if="!filteredSurahs.length" class="p-4 text-sm text-faint">
               {{ t('quran.noSurahMatch') }}
             </li>
           </ul>
@@ -226,31 +226,31 @@
       </aside>
 
       <section class="lg:col-span-8 xl:col-span-9 min-w-0">
-        <div v-if="!selectedChapter" class="text-center py-24 text-gray-400">
+        <div v-if="!selectedChapter" class="text-center py-24 text-faint">
           {{ t('quran.pickSurah') }}
         </div>
         <div v-else-if="ayahLoading" class="space-y-4">
-          <div v-for="n in 6" :key="n" class="h-24 rounded-2xl bg-gray-100 animate-pulse" />
+          <div v-for="n in 6" :key="n" class="h-24 rounded-2xl bg-panel animate-pulse" />
         </div>
-        <div v-else-if="ayahError" class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm">
+        <div v-else-if="ayahError" class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm">
           {{ ayahError }}
         </div>
         <div v-else>
           <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="text-xl font-semibold text-gray-900 truncate">
+              <h2 class="text-xl font-semibold text-heading truncate">
                 {{ activeSurah?.englishname || activeSurah?.name }}
-                <span class="ms-2 text-base font-normal text-gray-500 font-arabic" dir="rtl">{{ activeSurah?.arabicname }}</span>
+                <span class="ms-2 text-base font-normal text-body font-arabic" dir="rtl">{{ activeSurah?.arabicname }}</span>
               </h2>
-              <p class="text-xs text-gray-400 mt-0.5">
+              <p class="text-xs text-faint mt-0.5">
                 {{ activeSurah?.revelation }} · {{ ayahs.length }} {{ t('quran.ayahs') }}
               </p>
             </div>
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-gray-200
-                       text-gray-700 hover:border-brand/40 hover:text-brand transition-colors touch-manipulation
+                class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-divider
+                       text-body hover:border-field hover:text-heading transition-colors touch-manipulation
                        disabled:opacity-40"
                 :aria-label="t('quran.prevSurah')"
                 :disabled="selectedChapter <= 1"
@@ -262,8 +262,8 @@
               </button>
               <button
                 type="button"
-                class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-gray-200
-                       text-gray-700 hover:border-brand/40 hover:text-brand transition-colors touch-manipulation
+                class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-divider
+                       text-body hover:border-field hover:text-heading transition-colors touch-manipulation
                        disabled:opacity-40"
                 :aria-label="t('quran.nextSurah')"
                 :disabled="selectedChapter >= 114"
@@ -276,31 +276,31 @@
             </div>
           </header>
 
-          <p v-if="audioError" class="mb-4 text-sm text-red-600">{{ audioError }}</p>
-          <p v-if="timingError" class="mb-4 text-sm text-amber-700">{{ timingError }}</p>
-          <p v-if="shareCopied" class="mb-4 text-sm text-brand" role="status">{{ t('quran.shareCopied') }}</p>
+          <p v-if="audioError" class="mb-4 text-sm text-danger">{{ audioError }}</p>
+          <p v-if="timingError" class="mb-4 text-sm text-warn">{{ timingError }}</p>
+          <p v-if="shareCopied" class="mb-4 text-sm text-heading" role="status">{{ t('quran.shareCopied') }}</p>
 
           <!-- Reading: ayah cards (Hadith-card style) or a printed Mushaf page -->
           <template v-if="experience === 'read'">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div class="inline-flex rounded-xl border border-gray-200 bg-white p-1" role="tablist" :aria-label="t('quran.readView.label')">
+              <div class="inline-flex rounded-xl border border-divider bg-card p-1" role="tablist" :aria-label="t('quran.readView.label')">
                 <button
                   v-for="view in READ_VIEWS"
                   :key="view"
                   type="button"
                   role="tab"
                   class="min-h-11 px-4 rounded-lg text-sm font-semibold touch-manipulation"
-                  :class="readView === view ? 'bg-brand-muted text-brand' : 'text-gray-600 hover:text-gray-900'"
+                  :class="readView === view ? 'bg-highlight text-on-highlight' : 'text-body hover:text-heading'"
                   :aria-selected="readView === view"
                   @click="setReadView(view)"
                 >
                   {{ t(`quran.readView.${view}`) }}
                 </button>
               </div>
-              <div class="flex items-center rounded-xl border border-gray-200 bg-white" role="group" :aria-label="t('quran.arabicSize')">
-                <button type="button" class="min-h-11 min-w-11 px-2 text-xs font-semibold text-gray-700 hover:text-brand" :disabled="quranArSize === 0" @click="stepQuranSize(-1)" :aria-label="t('quran.smallerText')">A−</button>
-                <span class="h-5 w-px bg-gray-100" aria-hidden="true" />
-                <button type="button" class="min-h-11 min-w-11 px-2 text-sm font-semibold text-gray-700 hover:text-brand" :disabled="quranArSize === 2" @click="stepQuranSize(1)" :aria-label="t('quran.largerText')">A+</button>
+              <div class="flex items-center rounded-xl border border-divider bg-card" role="group" :aria-label="t('quran.arabicSize')">
+                <button type="button" class="min-h-11 min-w-11 px-2 text-xs font-semibold text-body hover:text-heading" :disabled="quranArSize === 0" @click="stepQuranSize(-1)" :aria-label="t('quran.smallerText')">A−</button>
+                <span class="h-5 w-px bg-panel" aria-hidden="true" />
+                <button type="button" class="min-h-11 min-w-11 px-2 text-sm font-semibold text-body hover:text-heading" :disabled="quranArSize === 2" @click="stepQuranSize(1)" :aria-label="t('quran.largerText')">A+</button>
               </div>
             </div>
 
@@ -315,40 +315,40 @@
                 :id="`ayah-${ayah.verse}`"
                 :key="ayah.verse"
                 class="athar-card flex flex-col !p-0 overflow-hidden scroll-mt-28"
-                :class="playingVerse === ayah.verse ? 'ring-2 ring-brand/40' : ''"
+                :class="playingVerse === ayah.verse ? 'ring-2 ring-focus' : ''"
               >
-                <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5 sm:px-6">
-                  <span class="text-sm font-semibold tabular-nums text-gray-900">{{ selectedChapter }}:{{ ayah.verse }}</span>
-                  <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-gray-500 hover:text-brand" @click="copyShare(ayah.verse)">
+                <header class="flex items-center justify-between gap-3 border-b border-divider px-4 py-2.5 sm:px-6">
+                  <span class="text-sm font-semibold tabular-nums text-heading">{{ selectedChapter }}:{{ ayah.verse }}</span>
+                  <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-body hover:text-heading" @click="copyShare(ayah.verse)">
                     <i class="pi pi-share-alt" aria-hidden="true" />
                     {{ t('quran.share') }}
                   </button>
                 </header>
 
                 <div class="space-y-5 px-4 py-6 sm:px-6">
-                  <p class="font-arabic leading-[2.1] text-gray-900 text-end break-words" :class="quranSizeClass" dir="rtl" lang="ar">
+                  <p class="font-arabic leading-[2.1] text-heading text-end break-words" :class="quranSizeClass" dir="rtl" lang="ar">
                     {{ ayah.arabic }}
                   </p>
-                  <section v-if="showTranslation && ayah.translation" class="space-y-2 border-t border-gray-100 pt-5">
-                    <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ t('quran.translation') }}</h4>
-                    <p class="text-base leading-relaxed text-gray-800 break-words" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang">
+                  <section v-if="showTranslation && ayah.translation" class="space-y-2 border-t border-divider pt-5">
+                    <h4 class="text-xs font-semibold uppercase tracking-wide text-body">{{ t('quran.translation') }}</h4>
+                    <p class="text-base leading-relaxed text-heading break-words" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang">
                       {{ ayah.translation }}
                     </p>
                   </section>
                 </div>
 
-                <details v-if="modes.tafsir" class="group border-t border-gray-100" @toggle="onTafsirToggle(ayah.verse, $event)">
-                  <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-brand hover:bg-gray-50 sm:px-6 [&::-webkit-details-marker]:hidden">
+                <details v-if="modes.tafsir" class="group border-t border-divider" @toggle="onTafsirToggle(ayah.verse, $event)">
+                  <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-heading hover:bg-panel sm:px-6 [&::-webkit-details-marker]:hidden">
                     {{ t('quran.tafsir.label') }}
                     <i class="pi pi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
                   <div class="px-4 pb-5 pt-1 sm:px-6">
-                    <p v-if="tafsirIsLoading(ayah.verse)" class="text-sm text-gray-500">{{ t('quran.tafsir.loading') }}</p>
-                    <p v-else-if="tafsirText(ayah.verse)" class="font-arabic text-sm sm:text-base leading-loose text-gray-700 text-end" dir="rtl" lang="ar">{{ tafsirText(ayah.verse) }}</p>
+                    <p v-if="tafsirIsLoading(ayah.verse)" class="text-sm text-body">{{ t('quran.tafsir.loading') }}</p>
+                    <p v-else-if="tafsirText(ayah.verse)" class="font-arabic text-sm sm:text-base leading-loose text-body text-end" dir="rtl" lang="ar">{{ tafsirText(ayah.verse) }}</p>
                   </div>
                 </details>
 
-                <footer v-if="modes.player" class="mt-auto border-t border-gray-100 bg-gray-50 px-4 py-3 sm:px-6">
+                <footer v-if="modes.player" class="mt-auto border-t border-divider bg-panel px-4 py-3 sm:px-6">
                   <button type="button" class="athar-btn-secondary gap-2" @click="toggleAyah(ayah.verse)">
                     <i :class="['pi text-xs', playingVerse === ayah.verse && isPlaying ? 'pi-pause' : 'pi-play']" aria-hidden="true" />
                     {{ playingVerse === ayah.verse && isPlaying ? t('quran.pauseAyah') : t('quran.playAyah') }}
@@ -381,18 +381,18 @@
                 experience === 'listen' ? 'ayah-card--listen' : '',
                 experience === 'learn' ? 'ayah-card--learn border border-transparent' : 'border border-transparent',
                 playingVerse === ayah.verse
-                  ? 'ayah-card--active bg-brand-muted/35'
-                  : 'bg-white/70 hover:bg-white',
+                  ? 'ayah-card--active bg-panel'
+                  : 'bg-card/70 hover:bg-card',
               ]"
             >
               <div class="flex items-center justify-between gap-3 mb-2">
-                <span class="text-xs font-semibold text-gray-400 tabular-nums">
+                <span class="text-xs font-semibold text-faint tabular-nums">
                   {{ selectedChapter }}:{{ ayah.verse }}
                 </span>
                 <div class="flex items-center gap-0.5">
                   <button
                     type="button"
-                    class="text-xs text-gray-400 hover:text-brand px-2 min-h-11 opacity-70 hover:opacity-100"
+                    class="text-xs text-faint hover:text-heading px-2 min-h-11 opacity-70 hover:opacity-100"
                     @click="copyShare(ayah.verse)"
                   >
                     {{ t('quran.share') }}
@@ -402,8 +402,8 @@
                     type="button"
                     class="inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-full transition-colors touch-manipulation"
                     :class="playingVerse === ayah.verse && isPlaying
-                        ? 'bg-brand text-white'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-brand'"
+                        ? 'bg-navy text-on-navy'
+                        : 'text-body hover:bg-panel hover:text-heading'"
                     :aria-label="playingVerse === ayah.verse && isPlaying ? t('quran.pauseAyah') : t('quran.playAyah')"
                     @click="toggleAyah(ayah.verse)"
                   >
@@ -416,7 +416,7 @@
               </div>
 
               <p
-                class="font-arabic leading-[2.05] text-gray-900 text-end mb-3 break-words"
+                class="font-arabic leading-[2.05] text-heading text-end mb-3 break-words"
                 :class="experience === 'listen' || modes.compact ? 'text-xl sm:text-2xl' : 'text-[1.65rem] sm:text-3xl'"
                 dir="rtl"
                 lang="ar"
@@ -434,7 +434,7 @@
 
               <p
                 v-if="showTranslation && ayah.translation"
-                class="text-sm sm:text-base text-gray-600 leading-relaxed break-words"
+                class="text-sm sm:text-base text-body leading-relaxed break-words"
                 :class="experience === 'learn' ? 'font-medium' : ''"
                 dir="ltr"
                 :lang="translationLang"
@@ -444,21 +444,21 @@
 
               <div
                 v-if="modes.tafsir"
-                class="mt-3 pt-3 border-t border-gray-100"
+                class="mt-3 pt-3 border-t border-divider"
               >
-                <p class="text-sm font-medium text-brand mb-1">
+                <p class="text-sm font-medium text-heading mb-1">
                   {{ t('quran.tafsir.label') }} · {{ tafsirName }}
                 </p>
-                <p v-if="tafsirIsLoading(ayah.verse)" class="text-sm text-gray-400">
+                <p v-if="tafsirIsLoading(ayah.verse)" class="text-sm text-faint">
                   {{ t('quran.tafsir.loading') }}
                 </p>
-                <p v-else-if="tafsirText(ayah.verse)" class="text-sm text-gray-700 leading-relaxed font-arabic" dir="rtl" lang="ar">
+                <p v-else-if="tafsirText(ayah.verse)" class="text-sm text-body leading-relaxed font-arabic" dir="rtl" lang="ar">
                   {{ tafsirText(ayah.verse) }}
                 </p>
                 <button
                   v-else
                   type="button"
-                  class="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
+                  class="inline-flex min-h-11 items-center text-sm font-semibold text-heading hover:underline"
                   @click="loadTafsir(ayah.verse)"
                 >
                   {{ t('quran.tafsir.show') }}
@@ -472,14 +472,14 @@
 
     <div
       v-if="modes.player"
-      class="quran-dock fixed inset-x-0 bottom-0 z-40 border-t border-gray-200/80 bg-white/95 backdrop-blur-md
+      class="quran-dock fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-card/95 backdrop-blur-md
              px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-colors"
       :class="experience === 'practice' ? practicePanelClass : ''"
       role="region"
       :aria-label="experience === 'practice' ? t('quran.experience.practice') : t('quran.listen')"
     >
       <div
-        class="max-w-6xl mx-auto h-1 rounded-full bg-gray-100 overflow-hidden mb-2"
+        class="max-w-6xl mx-auto h-1 rounded-full bg-panel overflow-hidden mb-2"
         role="progressbar"
         :aria-valuenow="Math.round(experience === 'practice' && practicePhase === 'recording' ? practiceLevel * 100 : progressPct)"
         aria-valuemin="0"
@@ -488,23 +488,23 @@
       >
         <div
           class="h-full w-full origin-left rtl:origin-right transition-transform ease-out"
-          :class="experience === 'practice' && practicePhase === 'recording' ? 'bg-red-600 duration-75' : 'bg-brand duration-150'"
+          :class="experience === 'practice' && practicePhase === 'recording' ? 'bg-coral duration-75' : 'bg-navy duration-150'"
           :style="{ transform: `scaleX(${(experience === 'practice' && practicePhase === 'recording'
             ? Math.max(0.04, practiceLevel)
             : progressPct / 100)})` }"
         />
       </div>
 
-      <div v-if="experience === 'practice'" class="max-w-6xl mx-auto mb-1.5 text-xs leading-snug text-gray-600 space-y-0.5">
+      <div v-if="experience === 'practice'" class="max-w-6xl mx-auto mb-1.5 text-xs leading-snug text-body space-y-0.5">
         <p>{{ t('quran.practice.advisory') }}</p>
-        <p v-if="practiceServerAdvisory" dir="ltr" lang="en" class="text-gray-500">{{ practiceServerAdvisory }}</p>
+        <p v-if="practiceServerAdvisory" dir="ltr" lang="en" class="text-body">{{ practiceServerAdvisory }}</p>
       </div>
 
       <div class="max-w-6xl mx-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button
           type="button"
-          class="inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-full text-gray-500
-                 touch-manipulation disabled:opacity-35 shrink-0 hover:bg-gray-100"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-full text-body
+                 touch-manipulation disabled:opacity-35 shrink-0 hover:bg-panel"
           :aria-label="t('quran.prevAyah')"
           :disabled="!playingVerse || playingVerse <= 1 || practiceBlocksNav"
           @click="stepAyah(-1)"
@@ -520,9 +520,9 @@
                  touch-manipulation shrink-0 disabled:opacity-40"
           :class="dockPrimaryIsMic
             ? (practicePhase === 'recording'
-              ? (practiceSpeaking ? 'practice-mic practice-mic--hot bg-red-600 text-white' : 'practice-mic bg-red-500 text-white')
-              : 'bg-brand text-white')
-            : 'bg-brand text-white'"
+              ? (practiceSpeaking ? 'practice-mic practice-mic--hot bg-coral text-white' : 'practice-mic bg-coral text-white')
+              : 'bg-navy text-on-navy')
+            : 'bg-navy text-on-navy'"
           :aria-label="dockPrimaryLabel"
           :disabled="!dockPrimaryEnabled"
           @click="onDockPrimary"
@@ -538,8 +538,8 @@
 
         <button
           type="button"
-          class="inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-full text-gray-500
-                 touch-manipulation disabled:opacity-35 shrink-0 hover:bg-gray-100"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 w-11 h-11 rounded-full text-body
+                 touch-manipulation disabled:opacity-35 shrink-0 hover:bg-panel"
           :aria-label="t('quran.nextAyah')"
           :disabled="!playingVerse || playingVerse >= ayahs.length || !canAdvancePractice"
           @click="stepAyah(1)"
@@ -554,12 +554,12 @@
           :role="experience === 'practice' ? 'status' : undefined"
           :aria-live="experience === 'practice' && practicePhase === 'recording' ? 'assertive' : 'polite'"
         >
-          <p class="text-sm font-medium text-gray-900 truncate">
+          <p class="text-sm font-medium text-heading truncate">
             {{ stickyTitle }}
           </p>
           <p
             class="text-xs truncate"
-            :class="practiceError && experience === 'practice' ? 'text-red-700' : 'text-gray-500'"
+            :class="practiceError && experience === 'practice' ? 'text-danger' : 'text-body'"
           >
             {{ dockSubtitle }}
           </p>
@@ -568,8 +568,8 @@
         <button
           type="button"
           class="inline-flex items-center justify-center min-h-11 min-w-11 px-2 rounded-lg
-                 text-sm font-medium tabular-nums text-gray-600 touch-manipulation shrink-0
-                 hover:bg-gray-100"
+                 text-sm font-medium tabular-nums text-body touch-manipulation shrink-0
+                 hover:bg-panel"
           :aria-label="t('quran.speedLabel')"
           @click="cycleSpeed"
         >
@@ -578,9 +578,9 @@
 
         <button
           type="button"
-          class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-gray-500
-                 touch-manipulation shrink-0 hover:bg-gray-100"
-          :class="dockToolsOpen ? 'bg-gray-100 text-gray-800' : ''"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-body
+                 touch-manipulation shrink-0 hover:bg-panel"
+          :class="dockToolsOpen ? 'bg-panel text-heading' : ''"
           :aria-expanded="dockToolsOpen ? 'true' : 'false'"
           :aria-label="t('quran.optionsMore')"
           @click="dockToolsOpen = !dockToolsOpen"
@@ -600,7 +600,7 @@
         <button
           type="button"
           class="inline-flex items-center justify-center min-h-11 px-3 rounded-lg text-xs font-semibold touch-manipulation"
-          :class="abLoop.start ? 'bg-brand-muted text-brand' : 'bg-gray-100 text-gray-600'"
+          :class="abLoop.start ? 'bg-highlight text-on-highlight' : 'bg-panel text-body'"
           :aria-label="abLabel"
           @click="setAbMarker"
         >
@@ -608,8 +608,8 @@
         </button>
         <button
           type="button"
-          class="inline-flex items-center justify-center min-h-11 px-3 rounded-lg bg-gray-100
-                 text-xs font-semibold text-gray-600 touch-manipulation"
+          class="inline-flex items-center justify-center min-h-11 px-3 rounded-lg bg-panel
+                 text-xs font-semibold text-body touch-manipulation"
           :aria-label="sleepLabel"
           @click="cycleSleep"
         >
@@ -898,15 +898,15 @@ const canRecordPractice = computed(() => (
 const practicePanelClass = computed(() => {
   if (practicePhase.value === 'recording') {
     return practiceSpeaking.value
-      ? 'bg-red-50 practice-panel--live'
-      : 'bg-red-50/70'
+      ? 'bg-danger-bg practice-panel--live'
+      : 'bg-danger-bg'
   }
-  if (practicePhase.value === 'clear') return 'bg-emerald-50/80'
+  if (practicePhase.value === 'clear') return 'bg-panel'
   if (practicePhase.value === 'correcting' || practiceWrongWords.value.length) {
-    return 'bg-amber-50/80'
+    return 'bg-warn-bg'
   }
-  if (practicePhase.value === 'checking') return 'bg-brand-muted/50'
-  return 'bg-gray-50'
+  if (practicePhase.value === 'checking') return 'bg-panel'
+  return 'bg-panel'
 })
 
 const practiceStatusText = computed(() => {
@@ -936,23 +936,23 @@ const practiceStatusText = computed(() => {
 function wordClass(verse, wordIndex) {
   if (experience.value === 'practice' && playingVerse.value === verse) {
     if (practiceWrongWords.value.includes(wordIndex)) {
-      return 'quran-word--wrong bg-amber-200 text-amber-950'
+      return 'quran-word--wrong bg-highlight text-warn'
     }
     if (practicePhase.value === 'recording' || practicePhase.value === 'checking') {
       if (practiceSpokenWord.value === wordIndex) {
-        return 'quran-word--spoken bg-red-600 text-white'
+        return 'quran-word--spoken bg-coral text-white'
       }
       if (practiceHeardWords.value.includes(wordIndex)) {
-        return 'quran-word--heard bg-emerald-100 text-emerald-900'
+        return 'quran-word--heard bg-panel text-heading'
       }
     }
     if (practicePhase.value === 'clear' && practiceHeardWords.value.includes(wordIndex)) {
-      return 'quran-word--heard bg-emerald-100 text-emerald-900'
+      return 'quran-word--heard bg-panel text-heading'
     }
   }
   const active = playingVerse.value === verse && activeWordIndex.value === wordIndex
-  if (active) return 'quran-word--active bg-brand text-white'
-  if (playingVerse.value === verse) return 'text-brand/90'
+  if (active) return 'quran-word--active bg-navy text-on-navy'
+  if (playingVerse.value === verse) return 'text-heading'
   return ''
 }
 

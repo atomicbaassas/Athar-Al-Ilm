@@ -1,12 +1,12 @@
 <template>
   <section
-    class="empty-state text-center py-16 sm:py-20 px-4 border-2 border-dashed border-gray-200 rounded-2xl bg-white"
+    class="empty-state text-center py-16 sm:py-20 px-4 border-2 border-dashed border-divider rounded-2xl bg-card"
     :aria-labelledby="titleId"
   >
-    <h2 :id="titleId" class="text-base font-semibold text-gray-800 mb-1.5">
+    <h2 :id="titleId" class="text-base font-semibold text-heading mb-1.5">
       {{ title }}
     </h2>
-    <p class="text-sm text-gray-500 max-w-md mx-auto mb-5">
+    <p class="text-sm text-body max-w-md mx-auto mb-5">
       {{ description }}
     </p>
     <div class="flex flex-wrap items-center justify-center gap-3">
@@ -14,7 +14,7 @@
       <button
         v-if="clearLabel"
         type="button"
-        class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:border-brand/30 hover:text-brand transition-colors"
+        class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-divider text-sm font-semibold text-body hover:border-field hover:text-heading transition-colors"
         @click="$emit('clear')"
       >
         {{ clearLabel }}

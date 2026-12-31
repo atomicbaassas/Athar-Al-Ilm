@@ -4,15 +4,15 @@
 
     <!-- Loading -->
     <div v-if="loading" aria-hidden="true">
-      <div class="mb-3 h-8 w-2/3 animate-pulse rounded-lg bg-gray-100" />
-      <div class="mb-8 h-4 w-1/2 animate-pulse rounded bg-gray-100" />
+      <div class="mb-3 h-8 w-2/3 animate-pulse rounded-lg bg-panel" />
+      <div class="mb-8 h-4 w-1/2 animate-pulse rounded bg-panel" />
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="n in 3" :key="n" class="h-40 animate-pulse rounded-2xl bg-gray-100" />
+        <div v-for="n in 3" :key="n" class="h-40 animate-pulse rounded-2xl bg-panel" />
       </div>
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="rounded-xl border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700">
+    <div v-else-if="error" class="rounded-xl border border-danger/40 bg-danger-bg px-6 py-4 text-sm text-danger">
       {{ error }}
     </div>
 
@@ -20,7 +20,7 @@
       <PageHeader :title="track.title" :description="stripSiteBrand(track.description)">
         <template v-if="track.languages?.length && features.isEnabled('ai_translation')" #meta>
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <span class="text-xs text-gray-500">{{ t('track.availableIn') }}</span>
+            <span class="text-xs text-body">{{ t('track.availableIn') }}</span>
             <TrackLanguages :languages="track.languages" :max="6" />
           </div>
         </template>
@@ -37,7 +37,7 @@
               <i class="pi pi-plus text-xs" aria-hidden="true" />
               {{ progress.enrolling ? t('track.enrolling') : (enrollError ? t('track.retry') : t('track.enroll')) }}
             </button>
-            <span v-else class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand">
+            <span v-else class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-heading">
               <i class="pi pi-check-circle" aria-hidden="true" />
               {{ t('track.enrolled') }}
             </span>
@@ -53,7 +53,7 @@
       </PageHeader>
 
       <div class="space-y-8">
-        <p v-if="enrollError" role="alert" class="text-sm text-red-700">{{ enrollError }}</p>
+        <p v-if="enrollError" role="alert" class="text-sm text-danger">{{ enrollError }}</p>
 
         <!-- Track progress (logged-in learners): one bar and one "n of N" line; text only at zero -->
         <div v-if="auth.isLoggedIn && trackTotal > 0" class="max-w-2xl">
@@ -64,15 +64,15 @@
             :value="trackPercent"
             :label="t('curriculum.progressLabel')"
           />
-          <p class="text-sm tabular-nums text-gray-600">{{ trackProgressLabel }}</p>
+          <p class="text-sm tabular-nums text-body">{{ trackProgressLabel }}</p>
         </div>
 
         <ResumeCard />
 
         <section>
-          <h2 class="mb-3 text-base font-semibold text-gray-900">{{ t('track.subjects') }}</h2>
+          <h2 class="mb-3 text-base font-semibold text-heading">{{ t('track.subjects') }}</h2>
 
-          <p v-if="track.subjects?.length === 0" class="text-sm text-gray-500">
+          <p v-if="track.subjects?.length === 0" class="text-sm text-body">
             {{ t('track.noSubjects') }}
           </p>
 
@@ -81,8 +81,8 @@
               v-for="(subject, index) in track.subjects"
               :key="subject.id"
               :to="{ name: 'subject', params: { trackSlug: $route.params.trackSlug, subjectSlug: subject.slug } }"
-              class="athar-card group flex h-full flex-col transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-              :class="subjectState(subject.slug) === 'completed' ? 'border-brand/30' : ''"
+              class="athar-card group flex h-full flex-col transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              :class="subjectState(subject.slug) === 'completed' ? 'border-field' : ''"
             >
               <div class="flex items-start gap-3">
                 <BrandCover
@@ -92,10 +92,10 @@
                   :icon="iconForCurriculum(subject.slug, subject.title)"
                 />
                 <div class="min-w-0 flex-1">
-                  <h3 class="font-semibold text-gray-900 group-hover:text-brand transition-colors line-clamp-2">
+                  <h3 class="font-semibold text-heading group-hover:text-heading transition-colors line-clamp-2">
                     {{ subject.title }}
                   </h3>
-                  <p v-if="subject.description" class="mt-1 text-sm text-gray-500 line-clamp-2">{{ subject.description }}</p>
+                  <p v-if="subject.description" class="mt-1 text-sm text-body line-clamp-2">{{ subject.description }}</p>
                 </div>
               </div>
 
@@ -107,8 +107,8 @@
                   :label="t('curriculum.progressLabel')"
                 />
                 <div class="flex items-center justify-between gap-3 text-sm">
-                  <span class="min-w-0 truncate tabular-nums text-gray-600">{{ subjectCountLabel(subject) }}</span>
-                  <span class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand">
+                  <span class="min-w-0 truncate tabular-nums text-body">{{ subjectCountLabel(subject) }}</span>
+                  <span class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-heading">
                     {{ t(auth.isLoggedIn ? STATE_META[subjectState(subject.slug)].action : 'curriculum.actionStart') }}
                     <i class="pi pi-arrow-right icon-dir text-xs" aria-hidden="true" />
                   </span>

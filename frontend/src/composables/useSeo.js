@@ -11,7 +11,7 @@ const DEFAULTS = {
   description:
     'Athar Al \'Ilm is a free, open-source Islamic learning platform with scholar-verified curriculum, structured tracks, progress tracking, and a growing resource library. Built for the global Ummah.',
   url: `${ORIGIN}/`,
-  image: `${ORIGIN}/logo-rounded.png?v=quiet-mihrab`,
+  image: `${ORIGIN}/logo-rounded.png?v=navy-mihrab`,
 }
 
 // A '<' inside a JSON string (e.g. "</script>") would end the script tag early.

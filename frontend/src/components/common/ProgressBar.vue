@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full overflow-hidden rounded-full bg-gray-200"
+    class="w-full overflow-hidden rounded-full bg-track"
     :class="size === 'md' ? 'h-2.5' : 'h-2'"
     role="progressbar"
     aria-valuemin="0"
@@ -10,7 +10,7 @@
   >
     <div
       class="h-full rounded-full transition-[width] duration-500 ease-out"
-      :class="percent === 100 ? 'bg-emerald-600' : 'bg-brand'"
+      :class="percent === 100 ? 'bg-navy' : 'bg-navy'"
       :style="{ width: width }"
     />
   </div>

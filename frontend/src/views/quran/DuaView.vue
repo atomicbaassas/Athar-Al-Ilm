@@ -7,15 +7,15 @@
       <!-- Hisn Al-Muslim (IslamHouse) — primary full collection -->
       <a
         :href="hisnHref"
-        class="athar-card block transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        class="athar-card block transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <p class="text-xs font-semibold uppercase tracking-wider text-brand mb-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-heading mb-2">
           {{ t('quran.dua.hisnBadge') }}
         </p>
-        <h2 class="text-lg font-semibold text-gray-900">{{ t('quran.dua.hisnTitle') }}</h2>
-        <p class="mt-1 text-sm text-gray-500">{{ t('quran.dua.hisnAuthor') }}</p>
-        <p class="mt-3 text-sm text-gray-600 leading-relaxed">{{ t('quran.dua.hisnDesc') }}</p>
-        <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand">
+        <h2 class="text-lg font-semibold text-heading">{{ t('quran.dua.hisnTitle') }}</h2>
+        <p class="mt-1 text-sm text-body">{{ t('quran.dua.hisnAuthor') }}</p>
+        <p class="mt-3 text-sm text-body leading-relaxed">{{ t('quran.dua.hisnDesc') }}</p>
+        <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-heading">
           {{ t('quran.dua.openHisn') }}
           <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
@@ -24,13 +24,13 @@
       </a>
 
       <section>
-        <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ t('quran.dua.fromQuran') }}</h2>
-        <p class="text-xs text-gray-500 mb-3">{{ t('quran.dua.fromQuranNote') }}</p>
+        <h2 class="text-lg font-semibold text-heading mb-1">{{ t('quran.dua.fromQuran') }}</h2>
+        <p class="text-xs text-body mb-3">{{ t('quran.dua.fromQuranNote') }}</p>
 
         <div v-if="loading" class="space-y-4">
-          <div v-for="n in 4" :key="n" class="h-28 rounded-2xl bg-gray-100 animate-pulse" />
+          <div v-for="n in 4" :key="n" class="h-28 rounded-2xl bg-panel animate-pulse" />
         </div>
-        <div v-else-if="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+        <div v-else-if="error" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-xl text-sm">
           {{ error }}
         </div>
         <ul v-else class="space-y-4">
@@ -41,16 +41,16 @@
         >
           <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-brand mb-1">
+              <p class="text-xs font-semibold uppercase tracking-wider text-heading mb-1">
                 {{ t(`quran.dua.cat.${item.category}`) }}
               </p>
-              <h3 class="text-base font-semibold text-gray-900">
+              <h3 class="text-base font-semibold text-heading">
                 {{ locale === 'ar' ? item.titleAr : item.titleEn }}
               </h3>
             </div>
             <RouterLink
               :to="{ name: 'quran', query: { surah: item.chapter, ayah: item.verse } }"
-              class="text-xs font-semibold text-brand hover:underline shrink-0 min-h-11 inline-flex items-center"
+              class="text-xs font-semibold text-heading hover:underline shrink-0 min-h-11 inline-flex items-center"
             >
               {{ t('quran.dua.openInReader') }}
             </RouterLink>
@@ -58,7 +58,7 @@
           <p
             v-if="item.missing"
             role="alert"
-            class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"
+            class="text-sm text-danger bg-danger-bg border border-danger/40 rounded-xl px-3 py-2"
           >
             {{ t('quran.dua.verseMissing') }}
           </p>
@@ -66,15 +66,15 @@
             <p
               v-for="(line, i) in item.lines"
               :key="i"
-              class="font-arabic text-xl sm:text-2xl leading-[1.9] text-gray-900 text-start"
+              class="font-arabic text-xl sm:text-2xl leading-[1.9] text-heading text-start"
             >
               {{ line.arabic }}
-              <span class="text-brand/70 text-sm font-sans ms-2" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
+              <span class="text-heading text-sm font-sans ms-2" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
             </p>
           </div>
           <p
             v-if="item.lines[0]?.translation"
-            class="mt-4 text-sm text-gray-600 leading-relaxed"
+            class="mt-4 text-sm text-body leading-relaxed"
             dir="ltr"
             lang="en"
           >

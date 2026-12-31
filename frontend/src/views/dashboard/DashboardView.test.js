@@ -5,7 +5,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import en from '@/i18n/en.json'
 import DashboardView from './DashboardView.vue'
-import { coverColor } from '@/utils/coverColor'
+import { coverIndex } from '@/utils/coverColor'
 
 const { mockProgressApi } = vi.hoisted(() => ({ mockProgressApi: {} }))
 
@@ -117,9 +117,7 @@ describe('DashboardView', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    const el = document.createElement('div')
-    el.style.backgroundColor = coverColor('fiqh', 0)
-    expect(wrapper.find('.h-11').element.style.backgroundColor).toBe(el.style.backgroundColor)
+    expect(wrapper.find('.h-11').classes()).toContain(`cover-${coverIndex('fiqh')}`)
   })
 
   it('shows an error instead of an endless skeleton when a track fails to load', async () => {

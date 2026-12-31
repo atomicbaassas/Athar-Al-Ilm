@@ -1,27 +1,27 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+  <div class="min-h-screen bg-panel flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
       <div class="text-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-900">{{ t('auth.register.title') }}</h1>
-        <p class="text-gray-500 mt-1">{{ t('auth.register.subtitle') }}</p>
+        <h1 class="text-2xl font-semibold text-heading">{{ t('auth.register.title') }}</h1>
+        <p class="text-body mt-1">{{ t('auth.register.subtitle') }}</p>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
+      <div class="bg-card rounded-2xl shadow-sm border border-divider p-5 sm:p-8">
         <template v-if="checkEmail">
-          <p class="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+          <p class="text-sm text-heading bg-panel border border-divider rounded-lg px-4 py-3">
             {{ t('auth.register.checkEmail') }}
           </p>
           <button
             type="button"
-            class="mt-4 w-full border border-emerald-200 text-emerald-800 py-2.5 rounded-lg text-sm font-medium hover:bg-emerald-50 disabled:opacity-60"
+            class="mt-4 w-full border border-divider text-heading py-2.5 rounded-lg text-sm font-medium hover:bg-panel disabled:opacity-60"
             :disabled="resending || resent"
             @click="resend"
           >
             {{ resent ? t('auth.verifyBanner.sent') : t('auth.verifyBanner.resend') }}
           </button>
-          <p class="text-center text-sm text-gray-500 mt-6">
-            <RouterLink :to="loginLink" class="text-emerald-700 hover:underline font-medium">
+          <p class="text-center text-sm text-body mt-6">
+            <RouterLink :to="loginLink" class="text-heading hover:underline font-medium">
               {{ t('auth.register.signIn') }}
             </RouterLink>
           </p>
@@ -30,85 +30,85 @@
         <template v-else>
           <GoogleSignInButton />
           <form @submit.prevent="handleRegister" class="space-y-5">
-            <div v-if="errors.general" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+            <div v-if="errors.general" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-lg text-sm">
               {{ errors.general }}
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label class="block text-sm font-medium text-body mb-1">
                 {{ t('auth.register.fullName') }}
-                <span class="text-gray-500">{{ t('auth.register.optional') }}</span>
+                <span class="text-body">{{ t('auth.register.optional') }}</span>
               </label>
               <input
                 v-model="form.fullName"
                 type="text"
                 autocomplete="name"
-                class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
                 :placeholder="t('auth.register.namePlaceholder')"
               />
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.register.username') }}</label>
+              <label class="block text-sm font-medium text-body mb-1">{{ t('auth.register.username') }}</label>
               <input
                 v-model="form.username"
                 type="text"
                 required
                 autocomplete="username"
-                class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                :class="{ 'border-red-400': errors.username }"
+                class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
+                :class="{ 'border-danger': errors.username }"
                 :placeholder="t('auth.register.usernamePlaceholder')"
                 @blur="validateUsername"
                 @input="clearFieldError('username')"
               />
-              <p v-if="errors.username" class="text-red-600 text-xs mt-1">{{ errors.username }}</p>
+              <p v-if="errors.username" class="text-danger text-xs mt-1">{{ errors.username }}</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.register.email') }}</label>
+              <label class="block text-sm font-medium text-body mb-1">{{ t('auth.register.email') }}</label>
               <input
                 v-model="form.email"
                 type="email"
                 required
                 autocomplete="email"
-                class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                :class="{ 'border-red-400': errors.email }"
+                class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
+                :class="{ 'border-danger': errors.email }"
                 :placeholder="t('auth.register.emailPlaceholder')"
                 @blur="validateEmail"
                 @input="clearFieldError('email')"
               />
-              <p v-if="errors.email" class="text-red-600 text-xs mt-1">{{ errors.email }}</p>
+              <p v-if="errors.email" class="text-danger text-xs mt-1">{{ errors.email }}</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.register.password') }}</label>
+              <label class="block text-sm font-medium text-body mb-1">{{ t('auth.register.password') }}</label>
               <input
                 v-model="form.password"
                 type="password"
                 required
                 minlength="8"
                 autocomplete="new-password"
-                class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                :class="{ 'border-red-400': errors.password }"
+                class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
+                :class="{ 'border-danger': errors.password }"
                 :placeholder="t('auth.register.passwordHint')"
                 @blur="validatePassword"
                 @input="clearFieldError('password')"
               />
-              <p v-if="errors.password" class="text-red-600 text-xs mt-1">{{ errors.password }}</p>
+              <p v-if="errors.password" class="text-danger text-xs mt-1">{{ errors.password }}</p>
             </div>
 
             <button
               type="submit"
               :disabled="loading"
-              class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-2.5 px-4 rounded-lg font-medium transition-colors"
+              class="w-full bg-navy hover:bg-navy/90 disabled:opacity-60 text-on-navy py-2.5 px-4 rounded-lg font-medium transition-colors"
             >
               {{ loading ? t('auth.register.creating') : t('auth.register.create') }}
             </button>
           </form>
 
-          <p class="text-center text-sm text-gray-500 mt-6">
+          <p class="text-center text-sm text-body mt-6">
             {{ t('auth.register.hasAccount') }}
-            <RouterLink :to="loginLink" class="text-emerald-700 hover:underline font-medium">
+            <RouterLink :to="loginLink" class="text-heading hover:underline font-medium">
               {{ t('auth.register.signIn') }}
             </RouterLink>
           </p>

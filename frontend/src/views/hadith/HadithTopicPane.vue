@@ -4,8 +4,8 @@
     <header v-if="categoryId" class="hidden lg:flex items-center gap-3">
       <BrandCover variant="thumb" :seed="String(categoryId)" :step="step" />
       <div class="min-w-0">
-        <h2 class="text-lg font-semibold leading-snug text-gray-900" dir="auto">{{ title }}</h2>
-        <p v-if="inScope.length" class="text-xs tabular-nums text-gray-500">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
+        <h2 class="text-lg font-semibold leading-snug text-heading" dir="auto">{{ title }}</h2>
+        <p v-if="inScope.length" class="text-xs tabular-nums text-body">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
       </div>
     </header>
 
@@ -14,9 +14,9 @@
       <slot name="tools" />
     </div>
 
-    <div v-if="loading" class="athar-card h-96 animate-pulse bg-gray-50" />
-    <p v-else-if="error" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!current" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+    <div v-if="loading" class="athar-card h-96 animate-pulse bg-panel" />
+    <p v-else-if="error" class="text-sm text-danger">{{ t('hadith.loadError') }}</p>
+    <p v-else-if="!current" class="athar-card border-dashed py-12 text-center text-sm text-body">
       {{ filter ? t('hadith.noResults') : t('hadith.empty') }}
     </p>
     <template v-else>

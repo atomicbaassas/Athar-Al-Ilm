@@ -16,7 +16,7 @@
           {{ form.is_published ? 'Published' : 'Draft' }}
           <span
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-            :class="form.is_published ? 'bg-[#0B3D2E]' : 'bg-gray-300'"
+            :class="form.is_published ? 'bg-navy' : 'bg-gray-300'"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -65,7 +65,7 @@
               v-model="form.track_slug"
               required
               :disabled="isEdit"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 bg-white disabled:bg-gray-50 disabled:text-gray-500 min-h-11"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-gray-50 disabled:text-gray-500 min-h-11"
             >
               <option value="" disabled>Select a track…</option>
               <option v-for="t in tracks" :key="t.slug" :value="t.slug">{{ t.title }}</option>
@@ -79,7 +79,7 @@
               type="text"
               required
               placeholder="e.g. Pillars of Islam"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               :class="{ 'border-red-400': fieldErrors.title }"
               @input="onTitleInput"
               @blur="validateTitle"
@@ -95,7 +95,7 @@
                 type="text"
                 required
                 placeholder="e.g. pillars-of-islam"
-                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                 :class="{ 'border-red-400': fieldErrors.slug }"
                 @input="onSlugInput"
                 @blur="validateSlug"
@@ -103,7 +103,7 @@
               <button
                 type="button"
                 @click="regenerateSlug"
-                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] transition-colors"
+                class="px-3 py-2.5 text-xs text-gray-500 border border-gray-200 rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
                 Regenerate
               </button>
@@ -117,7 +117,7 @@
               v-model="form.description"
               rows="4"
               placeholder="Short description of this subject…"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-none min-h-11"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
         </div>
@@ -131,7 +131,7 @@
                 v-model.number="form.order"
                 type="number"
                 min="0"
-                class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-32 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@
                 type="text"
                 maxlength="70"
                 :placeholder="form.title || 'Defaults to subject title'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-amber-500' : 'text-gray-400'">
                 {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
@@ -165,7 +165,7 @@
                 rows="3"
                 maxlength="200"
                 :placeholder="form.description || 'Defaults to subject description'"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-none min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
               />
               <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-amber-500' : 'text-gray-400'">
                 {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
@@ -178,7 +178,7 @@
                 v-model="form.og_image"
                 type="url"
                 placeholder="https://… (1200×630 recommended)"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               />
             </div>
           </div>

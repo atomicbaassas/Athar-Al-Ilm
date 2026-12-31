@@ -15,14 +15,13 @@
     "contributors": "المساهمون",
     "videos": "الفيديوهات",
     "mainNav": "التنقّل الرئيسي",
-    "mobileNav": "تنقّل الجوال",
-    "openMenu": "فتح القائمة",
-    "closeMenu": "إغلاق القائمة",
-    "lightMode": "الوضع الفاتح",
-    "darkMode": "الوضع الداكن",
     "switchToLight": "التبديل إلى الوضع الفاتح",
     "switchToDark": "التبديل إلى الوضع الداكن",
-    "switchLanguage": "التبديل إلى {language}"
+    "menu": "القائمة",
+    "language": "اللغة",
+    "footer": "التذييل",
+    "privacy": "الخصوصية",
+    "terms": "الشروط"
   },
   "hadith": {
     "benefits": "الفوائد المستفادة",

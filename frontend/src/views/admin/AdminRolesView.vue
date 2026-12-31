@@ -35,13 +35,13 @@
             <p v-if="r.description" class="text-sm text-gray-500 mt-1">{{ r.description }}</p>
             <div class="flex flex-wrap gap-1.5 mt-3">
               <span v-if="r.sections.length === 0" class="text-xs text-gray-400">No access</span>
-              <span v-for="s in r.sections" :key="s" class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#0B3D2E]/8 text-[#0B3D2E]">
+              <span v-for="s in r.sections" :key="s" class="text-xs font-medium px-2 py-0.5 rounded-md bg-navy/8 text-navy">
                 {{ sectionLabel(s) }}
               </span>
             </div>
           </div>
           <div v-if="!r.is_system" class="flex items-center gap-1 shrink-0">
-            <button v-tooltip.top="'Edit'" @click="openEdit(r)" aria-label="Edit" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#0B3D2E] hover:bg-[#0B3D2E]/8 transition-colors">
+            <button v-tooltip.top="'Edit'" @click="openEdit(r)" aria-label="Edit" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-navy hover:bg-navy/8 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
             <button v-tooltip.top="'Delete'" @click="deleteTarget = r" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors">
@@ -64,23 +64,23 @@
           <div v-if="!editing.id">
             <label class="block text-xs font-medium text-gray-500 mb-1">Name (lowercase, unique)</label>
             <input v-model="editing.name" type="text" placeholder="e.g. editor"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">Label</label>
             <input v-model="editing.label" type="text" placeholder="e.g. Content Editor"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">Description</label>
             <input v-model="editing.description" type="text" placeholder="What can this role do?"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <div>
             <label class="block text-xs font-medium text-gray-500 mb-2">Section access</label>
             <div class="grid grid-cols-2 gap-2">
               <label v-for="s in sections" :key="s.key" class="flex items-center gap-2 text-sm text-gray-700 border border-gray-200 rounded-lg px-3 py-2 cursor-pointer hover:bg-gray-50 min-h-11">
-                <input type="checkbox" :value="s.key" v-model="editing.sections" class="accent-[#0B3D2E]" />
+                <input type="checkbox" :value="s.key" v-model="editing.sections" class="accent-navy" />
                 {{ s.label }}
               </label>
             </div>
@@ -90,7 +90,7 @@
         <div class="flex gap-3 mt-6">
           <button @click="editing = null" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
           <button :disabled="saving || (!editing.id && !validName)" @click="save"
-            class="flex-1 px-4 py-2.5 bg-[#0B3D2E] hover:bg-brand-dark disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+            class="flex-1 px-4 py-2.5 bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ saving ? 'Saving…' : (editing.id ? 'Save changes' : 'Create role') }}
           </button>
         </div>

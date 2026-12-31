@@ -1,64 +1,64 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+  <div class="min-h-screen bg-panel flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
       <div class="text-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-900">{{ t('auth.resetPassword.title') }}</h1>
+        <h1 class="text-2xl font-semibold text-heading">{{ t('auth.resetPassword.title') }}</h1>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
+      <div class="bg-card rounded-2xl shadow-sm border border-divider p-5 sm:p-8">
         <div v-if="!token" class="text-center">
-          <p class="text-red-700 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          <p class="text-danger text-sm bg-danger-bg border border-danger/40 rounded-lg px-4 py-3">
             {{ t('auth.resetPassword.invalidToken') }}
           </p>
-          <RouterLink to="/forgot-password" class="inline-block mt-4 text-emerald-700 hover:underline font-medium text-sm">
+          <RouterLink to="/forgot-password" class="inline-block mt-4 text-heading hover:underline font-medium text-sm">
             {{ t('auth.forgotPassword.title') }}
           </RouterLink>
         </div>
 
         <div v-else-if="success" class="text-center">
-          <p class="text-emerald-700 text-sm bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+          <p class="text-heading text-sm bg-panel border border-divider rounded-lg px-4 py-3">
             {{ t('auth.resetPassword.success') }}
           </p>
-          <RouterLink to="/login" class="inline-block mt-4 text-emerald-700 hover:underline font-medium text-sm">
+          <RouterLink to="/login" class="inline-block mt-4 text-heading hover:underline font-medium text-sm">
             {{ t('auth.resetPassword.goToLogin') }}
           </RouterLink>
         </div>
 
         <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-          <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-4 py-3 rounded-lg text-sm">
             {{ error }}
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.resetPassword.password') }}</label>
+            <label class="block text-sm font-medium text-body mb-1">{{ t('auth.resetPassword.password') }}</label>
             <input
               v-model="password"
               type="password"
               required
               minlength="8"
               autocomplete="new-password"
-              class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
               :placeholder="t('auth.resetPassword.passwordHint')"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">{{ t('auth.resetPassword.confirm') }}</label>
+            <label class="block text-sm font-medium text-body mb-1">{{ t('auth.resetPassword.confirm') }}</label>
             <input
               v-model="confirm"
               type="password"
               required
               autocomplete="new-password"
-              class="w-full px-4 py-2.5 text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              class="w-full px-4 py-2.5 text-base border border-divider rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
             />
-            <p v-if="mismatch" class="text-red-600 text-xs mt-1">{{ t('auth.resetPassword.mismatch') }}</p>
+            <p v-if="mismatch" class="text-danger text-xs mt-1">{{ t('auth.resetPassword.mismatch') }}</p>
           </div>
 
           <button
             type="submit"
             :disabled="loading"
-            class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-2.5 px-4 rounded-lg font-medium transition-colors"
+            class="w-full bg-navy hover:bg-navy/90 disabled:opacity-60 text-on-navy py-2.5 px-4 rounded-lg font-medium transition-colors"
           >
             {{ loading ? t('auth.resetPassword.saving') : t('auth.resetPassword.save') }}
           </button>

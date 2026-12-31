@@ -9,6 +9,7 @@ import App from './App.vue'
 import { routes, scrollBehavior, setupRouterGuards } from './router'
 import { i18n } from './i18n'
 import { loadGsiScript } from './utils/loadGsiScript'
+import { dock } from './utils/dock'
 import './assets/main.css'
 
 // vite-ssg drives both the prerender (server) and the hydrated app (client)
@@ -43,10 +44,11 @@ export const createApp = ViteSSG(
     app.use(PrimeVue, {
       theme: {
         preset: Aura,
-        options: { darkModeSelector: '.dark' },
+        options: { darkModeSelector: '[data-theme="dark"]' },
       },
     })
     app.directive('tooltip', Tooltip)
+    app.directive('dock', dock)
 
     setupRouterGuards(router)
 

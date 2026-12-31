@@ -1,17 +1,17 @@
 """Athar-branded, email-client-safe HTML shell for transactional mail.
 
-Colors match live atharulilm.or.tz primary emerald (#0B3D2E) and a tinted
+Colors match live atharulilm.or.tz primary navy (#061238) and a tinted
 neutral page (Better Design extract-from-url + existing button styles).
 Table layout + inline styles only — no flex/grid/CSS variables.
 """
 from django.utils.html import escape
 
-PRIMARY = '#0B3D2E'
-PAGE_BG = '#F4F7F5'
-INK = '#1A2E28'
-MUTED = '#5C6F68'
-BORDER = '#D5E0DB'
-LOGO = 'https://atharulilm.or.tz/logo-rounded.png?v=quiet-mihrab'
+PRIMARY = '#061238'
+PAGE_BG = '#F5F6FA'
+INK = '#061238'
+MUTED = '#3F4A6B'
+BORDER = '#D5DCE8'
+LOGO = 'https://atharulilm.or.tz/logo-rounded.png?v=navy-mihrab'
 SITE = 'https://atharulilm.or.tz'
 
 

@@ -9,15 +9,15 @@
       aria-modal="true"
       :aria-label="current.title"
       tabindex="-1"
-      class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden focus:outline-none"
+      class="bg-card rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden focus:outline-none"
     >
       <!-- Header -->
-      <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-gray-100 shrink-0">
-        <h2 class="text-lg font-semibold text-gray-900">{{ current.title }}</h2>
+      <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-divider shrink-0">
+        <h2 class="text-lg font-semibold text-heading">{{ current.title }}</h2>
         <button
           @click="close"
           :aria-label="t('announce.close')"
-          class="shrink-0 -me-1 -mt-1 w-8 h-8 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+          class="shrink-0 -me-1 -mt-1 w-8 h-8 rounded-lg inline-flex items-center justify-center text-faint hover:text-body hover:bg-panel transition-colors"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -29,10 +29,10 @@
       </div>
 
       <!-- Footer -->
-      <div class="px-6 py-3 border-t border-gray-100 flex justify-end shrink-0">
+      <div class="px-6 py-3 border-t border-divider flex justify-end shrink-0">
         <button
           @click="close"
-          class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition-colors"
+          class="px-5 py-2.5 bg-navy hover:bg-navy/90 text-on-navy text-sm font-semibold rounded-xl transition-colors"
         >
           {{ queue.length > 1 ? t('announce.next') : t('announce.close') }}
         </button>

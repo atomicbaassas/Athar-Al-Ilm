@@ -19,12 +19,12 @@
 
       <div class="athar-card">
         <div class="flex items-start gap-4">
-          <span class="w-14 h-14 rounded-2xl bg-[#0B3D2E]/15 text-[#0B3D2E] text-xl font-semibold flex items-center justify-center shrink-0">
+          <span class="w-14 h-14 rounded-2xl bg-navy/15 text-navy text-xl font-semibold flex items-center justify-center shrink-0">
             {{ (user.full_name || user.email).charAt(0).toUpperCase() }}
           </span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-              <span class="px-2 py-0.5 rounded-md bg-[#0B3D2E]/10 text-[#0B3D2E] font-semibold capitalize">{{ user.role }}</span>
+              <span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy font-semibold capitalize">{{ user.role }}</span>
               <span class="px-2 py-0.5 rounded-md font-semibold" :class="user.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'">
                 {{ user.is_active ? 'Active' : 'Deactivated' }}
               </span>
@@ -61,7 +61,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <label class="text-sm text-gray-500">Role
             <select :value="user.role" @change="changeRole($event.target.value)"
-              class="ms-2 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11">
+              class="ms-2 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
               <option v-for="r in roleOptions" :key="r.name" :value="r.name">{{ r.label }}</option>
               <option v-if="!roleOptions.some(r => r.name === user.role)" :value="user.role">{{ user.role }}</option>
             </select>
@@ -71,7 +71,7 @@
             :class="user.is_active ? 'bg-gray-100 text-gray-700 hover:bg-gray-200' : 'bg-emerald-500 text-white hover:bg-emerald-600'">
             {{ user.is_active ? 'Deactivate' : 'Activate' }}
           </button>
-          <button @click="showPassword = true" class="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-brand-dark text-white transition-colors min-h-11">Reset password</button>
+          <button @click="showPassword = true" class="text-sm font-semibold px-4 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white transition-colors min-h-11">Reset password</button>
           <button @click="showDelete = true" class="text-sm font-semibold px-4 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition-colors ms-auto min-h-11">Delete user</button>
         </div>
       </div>
@@ -110,11 +110,11 @@
         <h3 class="font-semibold text-gray-900 mb-1">Reset password</h3>
         <p class="text-sm text-gray-500 mb-4">Set a new password for <strong>{{ user.email }}</strong>.</p>
         <input v-model="newPassword" type="text" placeholder="New password (min 8 chars)"
-          class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+          class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
         <div class="flex gap-3">
           <button @click="showPassword = false; newPassword = ''" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors min-h-11">Cancel</button>
           <button :disabled="newPassword.length < 8 || saving" @click="doResetPassword"
-            class="flex-1 px-4 py-2.5 bg-[#0B3D2E] hover:bg-brand-dark disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
+            class="flex-1 px-4 py-2.5 bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
             {{ saving ? 'Saving…' : 'Set password' }}
           </button>
         </div>
@@ -168,7 +168,7 @@ const roleOptions = computed(() => roles.value.map(r => ({ name: r.name, label: 
 function eventColor(type) {
   return {
     lesson_completed: 'bg-emerald-500',
-    quiz_attempt: 'bg-[#0B3D2E]',
+    quiz_attempt: 'bg-navy',
     login: 'bg-amber-400',
     registered: 'bg-purple-500',
   }[type] || 'bg-gray-300'

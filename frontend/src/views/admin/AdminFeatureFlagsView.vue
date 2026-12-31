@@ -26,7 +26,7 @@
           <!-- Enabled toggle -->
           <button type="button" @click="row.enabled = !row.enabled"
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5"
-            :class="row.enabled ? 'bg-[#0B3D2E]' : 'bg-gray-300'">
+            :class="row.enabled ? 'bg-navy' : 'bg-gray-300'">
             <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
               :class="row.enabled ? 'translate-x-5' : 'translate-x-1.5'" />
           </button>
@@ -38,12 +38,12 @@
           <div class="flex gap-2">
             <button type="button" @click="row.audience = 'all'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'all' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+              :class="row.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
               All users
             </button>
             <button type="button" @click="row.audience = 'selected'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
-              :class="row.audience === 'selected' ? 'border-[#0B3D2E] bg-[#0B3D2E]/5 text-[#0B3D2E]' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
+              :class="row.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-gray-200 text-gray-500 hover:bg-gray-50'">
               Selected users
             </button>
           </div>
@@ -62,7 +62,7 @@
             <div class="relative">
               <input v-model="search[row.key]" @input="onSearch(row.key)" type="text"
                 placeholder="Search users by email or name…"
-                class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+                class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               <div v-if="results[row.key]?.length"
                 class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
@@ -85,7 +85,7 @@
           <span v-if="savedKey === row.key" class="text-xs text-emerald-600 font-medium">Saved ✓</span>
           <button :disabled="!isDirty(row) || savingKey === row.key" @click="saveFlag(row)"
             class="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-            :class="isDirty(row) ? 'bg-[#0B3D2E] hover:bg-brand-dark text-white' : 'bg-gray-100 text-gray-400 cursor-default'">
+            :class="isDirty(row) ? 'bg-navy hover:bg-navy/90 text-white' : 'bg-gray-100 text-gray-400 cursor-default'">
             {{ savingKey === row.key ? 'Saving…' : 'Save' }}
           </button>
         </div>

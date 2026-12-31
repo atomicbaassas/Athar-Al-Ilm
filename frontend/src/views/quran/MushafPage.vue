@@ -30,7 +30,7 @@
         </button>
       </div>
 
-      <label class="flex items-center gap-2 text-xs text-gray-500">
+      <label class="flex items-center gap-2 text-xs text-body">
         <span>{{ t('quran.page') }}</span>
         <input
           v-model.number="pageInput"
@@ -48,7 +48,7 @@
     <div v-if="loading" class="rounded-2xl bg-[#e9e3d3] p-5 sm:p-8">
       <div class="mx-auto h-[30rem] max-w-2xl rounded-xl bg-[#fdfbf4] animate-pulse" />
     </div>
-    <p v-else-if="error" class="rounded-xl bg-red-50 px-5 py-6 text-sm text-red-700">{{ t('quran.loadError') }}</p>
+    <p v-else-if="error" class="rounded-xl bg-danger-bg px-5 py-6 text-sm text-danger">{{ t('quran.loadError') }}</p>
 
     <template v-else>
       <div class="rounded-2xl bg-[#e8e1cf] p-2.5 sm:p-5">
@@ -57,8 +57,8 @@
           @touchstart.passive="onTouchStart"
           @touchend.passive="onTouchEnd"
         >
-          <div class="rounded border-2 border-brand/30 px-3 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-5">
-            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-brand/25 bg-brand-muted/50 px-3 py-2 text-xs sm:text-sm font-semibold text-brand">
+          <div class="rounded border-2 border-field px-3 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-5">
+            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-xs sm:text-sm font-semibold text-heading">
               <span><bdi>{{ firstGroupSurahName }}</bdi></span>
               <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
               <span class="tabular-nums">{{ page }}</span>
@@ -68,44 +68,44 @@
               <section v-for="(group, gi) in groups" :key="group.chapter">
                 <div
                   v-if="group.verses[0].verse === 1 || gi > 0"
-                  class="mb-4 rounded border border-brand/30 bg-brand-muted/35 px-3 py-2 text-center"
+                  class="mb-4 rounded border border-field bg-panel px-3 py-2 text-center"
                 >
-                  <p class="font-arabic text-lg sm:text-xl font-semibold text-brand" dir="rtl" lang="ar">
+                  <p class="font-arabic text-lg sm:text-xl font-semibold text-heading" dir="rtl" lang="ar">
                     {{ surahArabic(group.chapter) }}
                   </p>
-                  <p class="text-xs text-gray-500">{{ surahName(group.chapter) }}</p>
+                  <p class="text-xs text-body">{{ surahName(group.chapter) }}</p>
                 </div>
 
                 <p
                   dir="rtl"
                   lang="ar"
-                  class="mushaf-arabic leading-[2.4] text-gray-900 break-words"
+                  class="mushaf-arabic leading-[2.4] text-heading break-words"
                   :class="sizeClass"
                   
                 ><span v-for="v in group.verses" :key="v.verse" class="verse-run">{{ v.arabic + " " + "\u200F" + "(" + toArabicDigits(v.verse) + ")" + "\u200F" }} </span></p>
 
-                <div v-if="withTranslation" class="mt-4 space-y-2.5 border-t border-brand/10 pt-4">
-                  <p v-for="v in group.verses" :key="v.verse" class="text-sm leading-relaxed text-gray-700" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang || 'en'">
-                    <span class="me-1.5 text-xs font-semibold tabular-nums text-brand">{{ group.chapter }}:{{ v.verse }}</span>
+                <div v-if="withTranslation" class="mt-4 space-y-2.5 border-t border-field pt-4">
+                  <p v-for="v in group.verses" :key="v.verse" class="text-sm leading-relaxed text-body" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang || 'en'">
+                    <span class="me-1.5 text-xs font-semibold tabular-nums text-heading">{{ group.chapter }}:{{ v.verse }}</span>
                     {{ v.translation }}
                   </p>
                 </div>
               </section>
             </div>
 
-            <footer class="mt-6 text-center text-xs font-semibold tabular-nums text-brand/70">
+            <footer class="mt-6 text-center text-xs font-semibold tabular-nums text-heading">
               {{ toArabicDigits(page) }}
             </footer>
           </div>
         </div>
       </div>
 
-      <nav class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm" :aria-label="t('quran.pagesNav')">
+      <nav class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-divider bg-card p-2 shadow-sm" :aria-label="t('quran.pagesNav')">
         <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page <= 1" @click="emit('update:page', page - 1)">
           <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
           {{ t('quran.prevPage') }}
         </button>
-        <span class="text-xs tabular-nums text-gray-600" aria-live="polite">{{ page }} / 604</span>
+        <span class="text-xs tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
         <button type="button" class="athar-btn-secondary gap-1.5" :disabled="page >= 604" @click="emit('update:page', page + 1)">
           {{ t('quran.nextPage') }}
           <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />

@@ -5,10 +5,10 @@
       aria-modal="true"
       :aria-label="t('enroll.title')"
       tabindex="-1"
-      class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 focus:outline-none"
+      class="bg-card rounded-2xl shadow-2xl max-w-md w-full p-6 focus:outline-none"
     >
-      <h3 class="font-semibold text-gray-900 text-lg mb-1">{{ t('enroll.title') }}</h3>
-      <p class="text-sm text-gray-500 mb-5">{{ t('enroll.subtitle', { track: trackTitle }) }}</p>
+      <h3 class="font-semibold text-heading text-lg mb-1">{{ t('enroll.title') }}</h3>
+      <p class="text-sm text-body mb-5">{{ t('enroll.subtitle', { track: trackTitle }) }}</p>
 
       <div class="space-y-2 max-h-72 overflow-y-auto -mx-1 px-1">
         <!-- Original -->
@@ -16,13 +16,13 @@
           type="button"
           @click="selected = ''"
           class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors"
-          :class="selected === '' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 hover:border-gray-300'"
+          :class="selected === '' ? 'border-heading bg-panel' : 'border-divider hover:border-field'"
         >
           <span>
-            <span class="block text-sm font-semibold text-gray-800">{{ t('enroll.original') }}</span>
-            <span class="block text-xs text-gray-400">{{ t('enroll.originalHint') }}</span>
+            <span class="block text-sm font-semibold text-heading">{{ t('enroll.original') }}</span>
+            <span class="block text-xs text-faint">{{ t('enroll.originalHint') }}</span>
           </span>
-          <span v-if="selected === ''" class="text-emerald-600">✓</span>
+          <span v-if="selected === ''" class="text-heading">✓</span>
         </button>
 
         <!-- Languages -->
@@ -32,22 +32,22 @@
           type="button"
           @click="selected = lang.code"
           class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors"
-          :class="selected === lang.code ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 hover:border-gray-300'"
+          :class="selected === lang.code ? 'border-heading bg-panel' : 'border-divider hover:border-field'"
         >
           <span>
-            <span class="block text-sm font-semibold text-gray-800">{{ lang.name }}</span>
-            <span v-if="lang.native_name" class="block text-xs text-gray-400" :dir="lang.rtl ? 'rtl' : 'ltr'">{{ lang.native_name }}</span>
+            <span class="block text-sm font-semibold text-heading">{{ lang.name }}</span>
+            <span v-if="lang.native_name" class="block text-xs text-faint" :dir="lang.rtl ? 'rtl' : 'ltr'">{{ lang.native_name }}</span>
           </span>
-          <span v-if="selected === lang.code" class="text-emerald-600">✓</span>
+          <span v-if="selected === lang.code" class="text-heading">✓</span>
         </button>
       </div>
 
       <div class="flex gap-3 mt-6">
-        <button @click="$emit('cancel')" class="flex-1 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:text-gray-900 transition-colors">
+        <button @click="$emit('cancel')" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors">
           {{ t('enroll.cancel') }}
         </button>
         <button :disabled="enrolling" @click="$emit('confirm', selected)"
-          class="flex-1 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors">
+          class="flex-1 px-4 py-2.5 bg-navy hover:bg-navy/90 disabled:opacity-60 text-on-navy text-sm font-semibold rounded-xl transition-colors">
           {{ enrolling ? t('enroll.enrolling') : t('enroll.confirm') }}
         </button>
       </div>

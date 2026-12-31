@@ -4,16 +4,16 @@
 
     <!-- ── Loading skeleton ──────────────────────────────────────────── -->
     <div v-if="loading" class="animate-pulse space-y-6">
-      <div class="h-8 bg-gray-100 rounded-xl w-2/3"></div>
-      <div class="h-4 bg-gray-100 rounded-xl w-1/3"></div>
-      <div class="h-[60vh] bg-gray-100 rounded-2xl"></div>
+      <div class="h-8 bg-panel rounded-xl w-2/3"></div>
+      <div class="h-4 bg-panel rounded-xl w-1/3"></div>
+      <div class="h-[60vh] bg-panel rounded-2xl"></div>
     </div>
 
     <!-- ── Error ─────────────────────────────────────────────────────── -->
     <div
       v-else-if="error"
       role="alert"
-      class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm"
+      class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm"
     >
       {{ error }}
     </div>
@@ -28,21 +28,21 @@
         <!-- ── Info panel ─────────────────────────────────────────── -->
         <div class="order-1 lg:order-2 space-y-4">
           <div class="athar-card">
-            <div class="aspect-[3/4] max-w-[160px] mx-auto rounded-xl overflow-hidden mb-4 bg-gray-100">
+            <div class="aspect-[3/4] max-w-[160px] mx-auto rounded-xl overflow-hidden mb-4 bg-panel">
               <img v-if="book.cover_url && !coverBroken" :src="book.cover_url" :alt="book.title"
                    class="w-full h-full object-cover" @error="brokenCoverUrl = book.cover_url" />
               <BrandCover v-else :seed="book.slug || String(book.id)" :title="book.title" icon="pi-book" />
             </div>
 
-            <p v-if="book.category" class="text-xs font-semibold uppercase tracking-wider text-brand mb-2">
+            <p v-if="book.category" class="text-xs font-semibold uppercase tracking-wider text-heading mb-2">
               {{ book.category }}
             </p>
 
-            <p v-if="infoLine" class="text-sm text-gray-500 mb-4">{{ infoLine }}</p>
+            <p v-if="infoLine" class="text-sm text-body mb-4">{{ infoLine }}</p>
 
             <!-- Volume selector (multi-volume books) -->
             <div v-if="isMultiVolume" class="mb-4">
-              <p class="text-sm font-semibold text-gray-900 mb-2">{{ volumes.length }} Volumes</p>
+              <p class="text-sm font-semibold text-heading mb-2">{{ volumes.length }} Volumes</p>
               <div class="space-y-2 max-h-72 overflow-y-auto">
                 <button
                   v-for="(vol, i) in volumes"
@@ -51,18 +51,18 @@
                   @click="selectVolume(i)"
                   class="w-full min-h-11 text-left flex items-center gap-3 rounded-xl px-3 py-2 border transition-colors"
                   :class="i === selectedIndex
-                    ? 'border-brand/40 bg-brand-muted'
-                    : 'border-gray-200 hover:border-brand/30'"
+                    ? 'border-field bg-highlight'
+                    : 'border-divider hover:border-field'"
                 >
                   <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold"
-                        :class="i === selectedIndex ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600'">
+                        :class="i === selectedIndex ? 'bg-navy text-on-navy' : 'bg-panel text-body'">
                     {{ vol.number }}
                   </span>
                   <span class="min-w-0 flex-1">
-                    <span class="block text-sm font-semibold truncate text-gray-900">
+                    <span class="block text-sm font-semibold truncate text-heading">
                       {{ vol.title || `Volume ${vol.number}` }}
                     </span>
-                    <span v-if="vol.page_count" class="block text-xs text-gray-500">{{ vol.page_count }} pages</span>
+                    <span v-if="vol.page_count" class="block text-xs text-body">{{ vol.page_count }} pages</span>
                   </span>
                 </button>
               </div>
@@ -91,21 +91,21 @@
 
           <!-- Description -->
           <div v-if="book.description" class="athar-card">
-            <h2 class="text-sm font-semibold text-gray-900 mb-3">About this book</h2>
-            <p class="text-gray-600 text-sm leading-relaxed"
+            <h2 class="text-sm font-semibold text-heading mb-3">About this book</h2>
+            <p class="text-body text-sm leading-relaxed"
                :class="descExpanded ? '' : 'line-clamp-4'">
               {{ book.description }}
             </p>
             <button v-if="book.description.length > 200"
                     type="button"
                     @click="descExpanded = !descExpanded"
-                    class="inline-flex min-h-11 items-center text-brand text-sm font-semibold hover:underline">
+                    class="inline-flex min-h-11 items-center text-heading text-sm font-semibold hover:underline">
               {{ descExpanded ? 'Show less' : 'Read more' }}
             </button>
           </div>
 
           <!-- Tags -->
-          <p v-if="book.tags?.length" class="text-xs text-gray-500 leading-relaxed">
+          <p v-if="book.tags?.length" class="text-xs text-body leading-relaxed">
             <span v-for="tag in book.tags" :key="tag" class="me-2">#{{ tag }}</span>
           </p>
         </div>
@@ -116,8 +116,8 @@
           <!-- Audio player -->
           <div v-if="book.audio_url" class="athar-card">
             <div class="flex items-center gap-3 mb-3">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-brand-muted">
-                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-highlight">
+                <svg class="w-4 h-4 text-heading" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M3 18v-6a9 9 0 0 1 18 0v6"/>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -126,13 +126,13 @@
                         d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
                 </svg>
               </div>
-              <p class="text-gray-900 font-semibold text-sm">Audiobook available</p>
+              <p class="text-heading font-semibold text-sm">Audiobook available</p>
             </div>
             <audio
               controls
               :src="book.audio_url"
               class="w-full"
-              style="accent-color:#0B3D2E;"
+              style="accent-color:rgb(var(--heading));"
             >
               Your browser does not support the audio element.
             </audio>
@@ -140,8 +140,8 @@
 
           <!-- PDF Viewer -->
           <div v-if="currentPdfUrl" class="athar-card p-0 overflow-hidden">
-            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-200">
-              <span class="text-gray-900 text-sm font-semibold truncate">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-divider">
+              <span class="text-heading text-sm font-semibold truncate">
                 {{ isMultiVolume ? (currentVolume?.title || `Volume ${currentVolume?.number}`) : 'PDF Preview' }}
               </span>
             </div>
@@ -151,7 +151,7 @@
             <iframe
               :key="currentPdfUrl"
               :src="currentPdfUrl + '#toolbar=1&navpanes=0'"
-              class="hidden sm:block w-full bg-gray-100"
+              class="hidden sm:block w-full bg-panel"
               style="height:80vh;"
               frameborder="0"
               title="PDF Preview"
@@ -159,7 +159,7 @@
 
             <!-- Mobile: open-in-browser button instead of iframe -->
             <div class="sm:hidden py-12 text-center px-6">
-              <p class="text-gray-600 text-sm mb-4">PDF preview works best on desktop.<br>Tap below to open on your phone.</p>
+              <p class="text-body text-sm mb-4">PDF preview works best on desktop.<br>Tap below to open on your phone.</p>
               <a :href="currentPdfUrl" target="_blank" rel="noopener noreferrer"
                  class="athar-btn-secondary">
                 Open PDF
@@ -169,7 +169,7 @@
 
           <!-- No PDF state -->
           <div v-else class="athar-card py-12 text-center">
-            <p class="text-gray-600 text-sm">No PDF available for this book yet.</p>
+            <p class="text-body text-sm">No PDF available for this book yet.</p>
           </div>
 
         </div>

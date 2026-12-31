@@ -1,3 +1,6 @@
+@import './fonts/readex/readex.css';
+@import './theme.css';
+
 /* Al Majeed Quranic — local font for Quranic and Arabic decorative text */
 @font-face {
   font-family: 'Al Majeed Quranic';
@@ -12,30 +15,76 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shared learner filter / control tokens (Quran + Library) */
+/* Shared learner parts. Sizes follow the approved design. */
 @layer components {
+  .page-shell {
+    @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-20;
+    padding-inline: clamp(20px, 7vw, 100px);
+  }
+  .page-shell--detail > * { max-width: 60rem; margin-inline: auto; }
+  .page-shell--reading > * { max-width: 48rem; margin-inline: auto; }
+  /* Admin pages sit beside their own menu and keep the compact layout. */
+  .admin-area .page-shell { @apply max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pt-4; }
+  .admin-area .page-shell--detail { @apply max-w-4xl; }
+  .admin-area .page-shell--reading { @apply max-w-3xl; }
+
   .athar-control {
-    @apply min-h-11 w-full bg-white border border-gray-200 text-gray-800 text-base rounded-xl px-3
-           focus:outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/10;
+    @apply min-h-[52px] w-full rounded-lg border border-field bg-card px-4 text-heading;
   }
-  .athar-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-brand text-white text-sm font-semibold whitespace-nowrap transition-colors hover:bg-brand-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2;
+  /* Pills: main (marigold) for the one main action, primary (navy) for the second, secondary (outlined) for the rest. */
+  .athar-btn-main, .athar-btn-primary, .athar-btn-secondary {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 font-medium transition-colors touch-manipulation disabled:opacity-60;
   }
+  .athar-btn-main { @apply bg-highlight text-on-highlight hover:bg-highlight/90; }
+  .athar-btn-primary { @apply bg-navy text-on-navy hover:bg-navy/90; }
+  .athar-btn-secondary { @apply border border-field bg-card text-heading hover:border-heading; }
   .athar-card {
-    @apply rounded-2xl border border-gray-200 bg-white p-4 sm:p-5;
-  }
-  .athar-btn-secondary {
-    @apply inline-flex items-center justify-center min-h-11 px-3.5 rounded-xl border border-gray-200
-           text-sm font-semibold text-gray-700 hover:border-brand/30 hover:text-brand
-           transition-colors touch-manipulation;
+    @apply rounded-[14px] border border-divider bg-card p-5 sm:p-7;
   }
   .athar-chip {
-    @apply inline-flex items-center justify-center min-h-11 min-w-11 px-3 rounded-xl border border-gray-200 text-sm font-semibold
-           text-gray-600 hover:border-brand/30 transition-colors touch-manipulation;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-field bg-card px-4 font-medium
+           text-heading transition-colors touch-manipulation;
   }
   .athar-chip--on {
-    @apply border-brand/40 bg-brand-muted text-brand;
+    @apply border-highlight bg-highlight text-on-highlight;
   }
+
+  /* Patterns. Never behind Quran text. */
+  .pattern-band {
+    position: absolute; z-index: -1; right: 0; bottom: 0; width: 580px; height: 288px;
+    background: url('./pattern/pattern-title-band.svg') right bottom / contain no-repeat;
+  }
+  .pattern-tile { background-image: url('./pattern/pattern-tile.svg'); background-position: center; }
+  .pattern-corner { background: url('./pattern/pattern-corner.svg') right bottom / contain no-repeat; }
+  .pattern-side { background: url('./pattern/pattern-side.svg') right center / contain no-repeat; }
+  .pattern-panel { background: url('./pattern/pattern-corner-light-background.svg') right bottom / contain no-repeat; }
+  [data-theme='dark'] .pattern-panel { background-image: url('./pattern/pattern-corner.svg'); }
+  @media (max-width: 1360px) { .pattern-band { right: -192px; } }
+  @media (max-width: 1160px) { .pattern-band { display: none; } }
+  [dir='rtl'] .pattern-band { right: auto; left: 0; transform: scaleX(-1); }
+  @media (max-width: 1360px) { [dir='rtl'] .pattern-band { left: -192px; } }
+
+  .title-band {
+    @apply mx-auto box-border max-w-[1440px] py-12;
+    padding-inline: clamp(20px, 7vw, 100px);
+  }
+  .title-band--tabs { padding-bottom: 0; }
+  @media (min-width: 1161px) {
+    .title-band { min-height: 240px; padding-top: 60px; padding-bottom: 0; display: flex; flex-direction: column; }
+  }
+
+  /* Covers: navy, marigold, coral, in turn. */
+  .cover-0 { @apply bg-cover-navy text-white; --cover-pattern: url('./pattern/pattern-cover-navy.svg'); }
+  .cover-1 { @apply bg-highlight text-on-highlight; --cover-pattern: url('./pattern/pattern-cover-marigold.svg'); }
+  .cover-2 { @apply bg-coral text-white; --cover-pattern: url('./pattern/pattern-cover-coral.svg'); }
+  .cover-pattern {
+    position: absolute; z-index: -1; top: 0; right: 0; width: 76%; aspect-ratio: 1; transform: scaleY(-1);
+    background: var(--cover-pattern) right bottom / contain no-repeat;
+  }
+
+  /* Dock motion (v-dock) is switched off on small screens through this variable. */
+  .dock { position: relative; --dock: 1; }
+  @media (max-width: 760px) { .dock { --dock: 0; } }
 }
 
 /* Native <select> chrome. Unlayered so it beats Tailwind px-* and the
@@ -44,7 +93,7 @@ select:not([multiple]):not([size]) {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236B7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234E6680' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.875rem center;
   background-size: 1rem 1rem;
@@ -56,70 +105,32 @@ select:not([multiple]):not([size]) {
   background-position: left 0.875rem center;
 }
 
+[data-theme='dark'] select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2393A6CF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
+}
+
 select:disabled {
   cursor: default;
 }
 
-/* ── Animation keyframes ──────────────────────────────────────────── */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-32px); }
-  to   { opacity: 1; transform: translateY(0);     }
-}
-
-@keyframes slideLeft {
-  from { opacity: 0; transform: translateX(40px); }
-  to   { opacity: 1; transform: translateX(0);    }
-}
-
-@keyframes slideRight {
-  from { opacity: 0; transform: translateX(-40px); }
-  to   { opacity: 1; transform: translateX(0);     }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.92); }
-  to   { opacity: 1; transform: scale(1);    }
-}
-
-@keyframes floatArabic {
-  0%, 100% { transform: translateY(0px);   }
-  50%       { transform: translateY(-16px); }
-}
-
-@keyframes bounceChevron {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(6px); }
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.4; transform: scale(1);    }
-  50%       { opacity: 0.7; transform: scale(1.05); }
-}
-
 /* ── Base layer ───────────────────────────────────────────────────── */
 @layer base {
-  /* Default canvas so learner routes never sit on a transparent (often black) host bg */
   html,
   body,
   #athar-app {
-    background-color: #f9fafb;
-    color: #111827;
+    @apply bg-page text-body;
   }
+
+  body {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  #athar-app a:not([class]) { @apply text-heading; }
+  #athar-app a:not([class]):hover { @apply text-link-hover; }
+
+  :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
+  ::placeholder { color: rgb(var(--faint)); opacity: 1; }
 
   /* Arabic Quran/hadith content — Al Majeed Quranic, always RTL */
   .arabic-text {
@@ -129,11 +140,6 @@ select:disabled {
     line-height: 2;
   }
 
-  /* Arabic UI mode — Cairo for all body text */
-  [dir="rtl"] body {
-    font-family: 'Cairo', sans-serif;
-  }
-
   /* Flip directional icons (arrows, chevrons) in RTL */
   [dir="rtl"] .icon-dir {
     transform: scaleX(-1);
@@ -141,12 +147,6 @@ select:disabled {
 
   html {
     scroll-behavior: smooth;
-  }
-
-  /* Global minimum readable size for paragraph text */
-  p {
-    font-size: 1.125rem;
-    line-height: 1.75;
   }
 
   /* Respect reduced-motion: kill decorative/scroll-triggered animation globally.
@@ -162,355 +162,7 @@ select:disabled {
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-    .reveal,
-    .reveal-left,
-    .reveal-right,
-    .reveal-scale {
-      opacity: 1 !important;
-      transform: none !important;
-    }
   }
-
-  /* Home GSAP targets: hidden from first paint when motion is allowed (SSG-safe).
-     Reduced-motion users keep full opacity via the reduce block above.
-     Failsafe: html.no-home-motion forces visible if GSAP never runs. */
-  @media (prefers-reduced-motion: no-preference) {
-    .home-page [data-h-badge],
-    .home-page [data-h-line],
-    .home-page [data-h-sub],
-    .home-page [data-h-cta],
-    .home-page [data-h-prayer],
-    .home-page [data-h-mockup],
-    .home-page [data-reveal],
-    .home-page [data-stat-item],
-    .home-page [data-bento-card],
-    .home-page [data-hero-badge-streak],
-    .home-page [data-hero-track-card],
-    .home-page [data-hero-lesson-row],
-    .home-page [data-hero-badge-success],
-    .home-page [data-reader-verse],
-    .home-page [data-reader-quiz] {
-      opacity: 0;
-    }
-    html.no-home-motion .home-page [data-h-badge],
-    html.no-home-motion .home-page [data-h-line],
-    html.no-home-motion .home-page [data-h-sub],
-    html.no-home-motion .home-page [data-h-cta],
-    html.no-home-motion .home-page [data-h-prayer],
-    html.no-home-motion .home-page [data-h-mockup],
-    html.no-home-motion .home-page [data-reveal],
-    html.no-home-motion .home-page [data-stat-item],
-    html.no-home-motion .home-page [data-bento-card],
-    html.no-home-motion .home-page [data-hero-badge-streak],
-    html.no-home-motion .home-page [data-hero-track-card],
-    html.no-home-motion .home-page [data-hero-lesson-row],
-    html.no-home-motion .home-page [data-hero-badge-success],
-    html.no-home-motion .home-page [data-reader-verse],
-    html.no-home-motion .home-page [data-reader-quiz] {
-      opacity: 1;
-    }
-  }
-}
-
-/* ── Component layer ──────────────────────────────────────────────── */
-@layer components {
-
-  /* Center Arabic text utility */
-  .arabic-center {
-    font-family: 'Al Majeed Quranic', 'Traditional Arabic', serif;
-    direction: rtl;
-    text-align: center;
-    line-height: 2;
-  }
-
-  /* ── Scroll reveal — hidden state ─────────────────────────────── */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reveal-left {
-    opacity: 0;
-    transform: translateX(-32px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reveal-right {
-    opacity: 0;
-    transform: translateX(32px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reveal-scale {
-    opacity: 0;
-    transform: scale(0.95);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* ── Scroll reveal — visible state ───────────────────────────── */
-  .reveal.is-visible,
-  .reveal-left.is-visible,
-  .reveal-right.is-visible,
-  .reveal-scale.is-visible {
-    opacity: 1;
-    transform: translateY(0) translateX(0) scale(1);
-  }
-
-  /* Stagger delays */
-  .reveal-delay-1 { transition-delay: 0.08s; }
-  .reveal-delay-2 { transition-delay: 0.16s; }
-  .reveal-delay-3 { transition-delay: 0.24s; }
-  .reveal-delay-4 { transition-delay: 0.32s; }
-  .reveal-delay-5 { transition-delay: 0.40s; }
-  .reveal-delay-6 { transition-delay: 0.48s; }
-
-  /* ── Hero section slide animations ───────────────────────────── */
-  .hero-slide-down  { animation: slideDown  0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 0.1s; }
-  .hero-slide-up    { animation: fadeInUp   0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 0.25s; }
-  .hero-slide-left  { animation: slideLeft  0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 0.4s; }
-  .hero-scale-in    { animation: scaleIn    0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 0.55s; }
-  .hero-enter-fade  { animation: fadeIn     1.2s ease both; animation-delay: 0.8s; }
-
-  /* Legacy hero animations (kept for compatibility) */
-  .hero-enter-1    { animation: fadeInUp 0.7s ease both; animation-delay: 0.10s; }
-  .hero-enter-2    { animation: fadeInUp 0.7s ease both; animation-delay: 0.30s; }
-  .hero-enter-3    { animation: fadeInUp 0.7s ease both; animation-delay: 0.50s; }
-  .hero-enter-4    { animation: fadeInUp 0.7s ease both; animation-delay: 0.70s; }
-
-  /* Decorative motion — opacity/transform only; no infinite chrome loops */
-  .float-arabic,
-  .float-arabic-slow,
-  .bounce-chevron {
-    animation: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .float-arabic { animation: floatArabic 7s ease-in-out 1; }
-    .float-arabic-slow { animation: floatArabic 10s ease-in-out 1; animation-delay: 2s; }
-    .bounce-chevron { animation: bounceChevron 1.5s ease-in-out 2; }
-  }
-
-  /* ── Dark section backgrounds ─────────────────────────────────── */
-  .section-dark   { background-color: #0a0a0a; }
-  .section-medium { background-color: #111827; }
-
-  /* ── Header transition ────────────────────────────────────────── */
-  .header-pill {
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.06);
-  }
-
-  /* ── Glow pulse for hero accent (finite, motion-safe) ─────────── */
-  .glow-pulse {
-    animation: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .glow-pulse {
-      animation: pulse-glow 4s ease-in-out 2;
-    }
-  }
-
-  /* ── Icon circle ──────────────────────────────────────────────── */
-  .icon-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 12px;
-    flex-shrink: 0;
-  }
-
-  /* ── Section heading style ─────────────────────────────────────── */
-  .section-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   HOME PAGE — LIGHT MODE
-   Activated by "home-light" class on <html> (set by useHomeTheme.js).
-   !important beats inline style="" attributes per the CSS cascade.
-   Browsers normalize style attr values (hex→rgb, spaces added),
-   so every rule has BOTH the author form AND the serialized form.
-   ══════════════════════════════════════════════════════════════════ */
-
-/* ─── Root ────────────────────────────────────────────────────── */
-:root.home-light .home-page { background: #f8f9fb; }
-
-/* ─── Hero: dark bg → soft blue-white gradient ───────────────── */
-:root.home-light .home-page [data-hero-section] {
-  background: linear-gradient(180deg, #d8e4f8 0%, #eef2fb 45%, #f5f7fd 100%) !important;
-}
-/* Hero gradient headline: dark-navy→blue */
-:root.home-light .home-page [data-hero-section] [style*="-webkit-background-clip: text"] {
-  background-image: linear-gradient(135deg, #1e293b 20%, #3f9c7a 100%) !important;
-}
-
-/* ─── Section backgrounds — author hex form ──────────────────── */
-:root.home-light .home-page [style*="background:#020205"] { background: #ffffff !important; }
-:root.home-light .home-page [style*="background:#040408"] { background: #f8fafc !important; }
-/* ─── Section backgrounds — browser-serialized rgb() form ─────── */
-:root.home-light .home-page [style*="background: rgb(2, 2, 5)"]  { background: #ffffff !important; }
-:root.home-light .home-page [style*="background: rgb(4, 4, 8)"]  { background: #f8fafc !important; }
-
-/* ─── Text — Tailwind classes ────────────────────────────────── */
-:root.home-light .home-page .text-white             { color: #111827 !important; }
-:root.home-light .home-page [class*="text-white\/"] { color: #4b5563 !important; }
-
-/* ─── Text — inline color (author form) ──────────────────────── */
-:root.home-light .home-page [style*="color:rgba(255,255,255"]     { color: #374151 !important; }
-/* ─── Text — inline color (browser form, spaces) ─────────────── */
-:root.home-light .home-page [style*="color: rgba(255, 255, 255"]      { color: #374151 !important; }
-
-/* Roadmap ghost numbers (01–06) are decorative — keep them faint in light mode.
-   Never target them via [style*="color:...0.0x"]: that substring also matches
-   border-color declarations and turns real text invisible (see audit 2026-11-16). */
-:root.home-light .home-page [data-ghost-num] { color: rgba(0, 0, 0, 0.10) !important; }
-
-/* ─── Card / panel backgrounds (author form) ─────────────────── */
-:root.home-light .home-page .rounded-2xl[style*="background:rgba(255,255,255"]  { background: #ffffff !important; }
-:root.home-light .home-page .rounded-xl[style*="background:rgba(255,255,255"]   { background: #f9fafb !important; }
-:root.home-light .home-page .rounded-lg[style*="background:rgba(255,255,255"]   { background: #f9fafb !important; }
-:root.home-light .home-page .rounded-full[style*="background:rgba(255,255,255"] { background: #e5e7eb !important; }
-/* ─── Card / panel backgrounds (browser form) ────────────────── */
-:root.home-light .home-page .rounded-2xl[style*="background: rgba(255, 255, 255"]  { background: #ffffff !important; }
-:root.home-light .home-page .rounded-xl[style*="background: rgba(255, 255, 255"]   { background: #f9fafb !important; }
-:root.home-light .home-page .rounded-lg[style*="background: rgba(255, 255, 255"]   { background: #f9fafb !important; }
-:root.home-light .home-page .rounded-full[style*="background: rgba(255, 255, 255"] { background: #e5e7eb !important; }
-/* Dark rgba panels (e.g. rgba(0,0,0,...) hierarchy tree) */
-:root.home-light .home-page .rounded-xl[style*="background:rgba(0,0,0"],
-:root.home-light .home-page .rounded-xl[style*="background: rgba(0, 0, 0"] { background: #f1f5f9 !important; }
-
-/* ─── Borders (author form) ──────────────────────────────────── */
-:root.home-light .home-page [style*="border:1px solid rgba(255,255,255"]     { border: 1px solid #e5e7eb !important; }
-:root.home-light .home-page [style*="border-top:1px solid rgba(255,255,255"] { border-top: 1px solid #e5e7eb !important; }
-:root.home-light .home-page [style*="border-color:rgba(255,255,255"]         { border-color: #e5e7eb !important; }
-/* ─── Borders (browser form) ─────────────────────────────────── */
-:root.home-light .home-page [style*="border: 1px solid rgba(255, 255, 255"]  { border: 1px solid #e5e7eb !important; }
-:root.home-light .home-page [style*="border-color: rgba(255, 255, 255"]      { border-color: #e5e7eb !important; }
-/* ─── Tailwind border-white/* classes ────────────────────────── */
-:root.home-light .home-page [class*="border-white\/"] { border-color: #d1d5db !important; }
-
-/* ─── Bento cards (.bento-card) ─────────────────────────────── */
-:root.home-light .home-page .bento-card {
-  background: #ffffff !important;
-  border-color: #e5e7eb !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.03) !important;
-}
-
-/* ─── Icon circles ───────────────────────────────────────────── */
-:root.home-light .home-page .icon-circle { background: #f1f5f9 !important; }
-
-/* ─── Footer ─────────────────────────────────────────────────── */
-:root.home-light .home-page footer { border-top-color: #e5e7eb !important; }
-
-/* ─── Hero badge (Arabic ayah) ───────────────────────────────── */
-:root.home-light .home-page [data-h-badge] {
-  background: rgba(37, 99, 235, 0.07) !important;
-  border-color: rgba(37, 99, 235, 0.18) !important;
-}
-
-/* ─── Stats bar — subtle periwinkle tint ─────────────────────── */
-:root.home-light .home-page [data-stats-section] {
-  background: #eef3ff !important;
-  border-color: #c4d4f5 !important;
-}
-:root.home-light .home-page [data-stats-section] [data-stat-item] {
-  border-color: #d1dcf0 !important;
-}
-
-/* ─── Hero section: hero CTA secondary button ────────────────── */
-:root.home-light .home-page [data-hero-section] [data-h-cta]:last-child {
-  border-color: rgba(30, 41, 59, 0.2) !important;
-  color: #374151 !important;
-}
-
-/* ─── Lesson reader mockup — convert to light mode ──────────── */
-/* Main dark container (#0a0a0f) */
-:root.home-light .home-page [data-reader-section] [style*="background:#0a0a0f"],
-:root.home-light .home-page [data-reader-section] [style*="background: rgb(10, 10, 15)"] {
-  background: #ffffff !important;
-}
-/* Progress bar track (rgba 0.04 — no rounded class, not caught by general rules) */
-:root.home-light .home-page [data-reader-section] [style*="background:rgba(255,255,255,0.04)"],
-:root.home-light .home-page [data-reader-section] [style*="background: rgba(255, 255, 255, 0.04)"] {
-  background: rgba(0,0,0,0.07) !important;
-}
-/* Quiz header bg (no rounded class) */
-:root.home-light .home-page [data-reader-quiz] > [style*="background:rgba(255,255,255,0.03)"],
-:root.home-light .home-page [data-reader-quiz] > [style*="background: rgba(255, 255, 255, 0.03)"] {
-  background: #f9fafb !important;
-}
-/* Quiz options grid bg */
-:root.home-light .home-page [data-reader-quiz] > [style*="background:rgba(0,0,0"],
-:root.home-light .home-page [data-reader-quiz] > [style*="background: rgba(0, 0, 0"] {
-  background: #f1f5f9 !important;
-}
-/* Shadow — lighten for white card */
-:root.home-light .home-page [data-reader-section] .shadow-black\/70 {
-  box-shadow: 0 20px 60px rgba(0,0,0,0.12) !important;
-}
-
-/* ─── Light mode footer text ─────────────────────────────────── */
-:root.home-light .home-page footer .text-white { color: #111827 !important; }
-:root.home-light .home-page footer [class*="text-white\/"] { color: #6b7280 !important; }
-
-/* ══════════════════════════════════════════════════════════════════
-   PRESERVE DARK REGIONS (more-specific rules override the above)
-   ══════════════════════════════════════════════════════════════════ */
-
-/* ─── Browser frame mockup (intentionally dark) ──────────────── */
-:root.home-light .home-page [data-h-mockup] .text-white             { color: #ffffff !important; }
-:root.home-light .home-page [data-h-mockup] [class*="text-white\/"] { color: rgba(255,255,255,0.4) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255,0.9"]     { color: rgba(255,255,255,0.9) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255,0.8"]     { color: rgba(255,255,255,0.8) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color:rgba(255,255,255"]         { color: rgba(255,255,255,0.4) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255, 0.9"] { color: rgba(255,255,255,0.9) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255, 0.8"] { color: rgba(255,255,255,0.8) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="color: rgba(255, 255, 255"]      { color: rgba(255,255,255,0.4) !important; }
-:root.home-light .home-page [data-h-mockup] .rounded-xl[style*="background:rgba(255,255,255"]    { background: rgba(255,255,255,0.03) !important; }
-:root.home-light .home-page [data-h-mockup] .rounded-lg[style*="background:rgba(255,255,255"]    { background: rgba(255,255,255,0.03) !important; }
-:root.home-light .home-page [data-h-mockup] .rounded-xl[style*="background: rgba(255, 255, 255"] { background: rgba(255,255,255,0.03) !important; }
-:root.home-light .home-page [data-h-mockup] .rounded-lg[style*="background: rgba(255, 255, 255"] { background: rgba(255,255,255,0.03) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="border:1px solid rgba(255,255,255"]    { border: 1px solid rgba(255,255,255,0.08) !important; }
-:root.home-light .home-page [data-h-mockup] [style*="border: 1px solid rgba(255, 255, 255"] { border: 1px solid rgba(255,255,255,0.08) !important; }
-:root.home-light .home-page [data-h-mockup] [class*="border-white\/"]                      { border-color: rgba(255,255,255,0.1) !important; }
-
-/* ─── Final CTA gradient section (text stays white) ──────────── */
-/* Browser normalizes hex inside gradients → rgb() too */
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"],
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] .text-white,
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"],
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] .text-white {
-  color: #ffffff !important;
-}
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] [class*="text-white\/"],
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] [class*="text-white\/"] {
-  color: rgba(255,255,255,0.65) !important;
-}
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] [style*="color: rgba(255, 255, 255"],
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] [style*="color:rgba(255,255,255"] {
-  color: rgba(255,255,255,0.65) !important;
-}
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, rgb(10, 15, 46)"] [style*="border: 1px solid rgba(255, 255, 255"],
-:root.home-light .home-page section[style*="background: linear-gradient(135deg, #0a0f2e"] [style*="border:1px solid rgba(255,255,255"] {
-  border: 1px solid rgba(255,255,255,0.15) !important;
 }
 
 /* PrimeVue injects `.pi { font-size: var(--p-icon-size) }`, which silently beats

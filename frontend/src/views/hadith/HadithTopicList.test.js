@@ -4,18 +4,11 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
 import HadithTopicList from './HadithTopicList.vue'
-import { coverColor } from '@/utils/coverColor'
 
 const TOPICS = [
   { id: 11, title: 'Intentions', hadeeths_count: 7 },
   { id: 12, title: 'Prayer', hadeeths_count: 40 },
 ]
-
-function colourOf(value) {
-  const probe = document.createElement('div')
-  probe.style.backgroundColor = value
-  return probe.style.backgroundColor
-}
 
 function mountList(props = {}) {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -30,8 +23,8 @@ describe('HadithTopicList', () => {
     const wrapper = mountList()
     const thumbs = wrapper.findAll('.h-11.w-11')
     expect(thumbs).toHaveLength(2)
-    expect(thumbs[0].element.style.backgroundColor).toBe(colourOf(coverColor('11', 0)))
-    expect(thumbs[1].element.style.backgroundColor).toBe(colourOf(coverColor('12', 1)))
+    expect(thumbs[0].classes()).toContain('cover-0')
+    expect(thumbs[1].classes()).toContain('cover-1')
   })
 
   it('shows each title as the source gives it, with its narration count', () => {

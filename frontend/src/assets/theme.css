@@ -1,0 +1,64 @@
+/* Colour roles, from the developer pack's colours.json. Channels, so Tailwind opacity works.
+   index.html sets data-theme on <html> before first paint. */
+:root {
+  color-scheme: light;
+  --page: 245 246 250; /* #F5F6FA Page background */
+  --panel: 232 237 246; /* #E8EDF6 Side panels, hadith section */
+  --closing: 201 213 229; /* #C9D5E5 Around the closing arch */
+  --card: 255 255 255; /* #FFFFFF Cards, search boxes, dropdowns, outlined buttons */
+  --band: 6 18 56; /* #061238 Title bands, Quran section, closing arch, audio player */
+  --side-menu: 6 18 56; /* #061238 Dashboard menu */
+  --heading: 6 18 56; /* #061238 Headings, links, Quran and hadith text */
+  --body: 63 74 107; /* #3F4A6B Body text */
+  --quiet: 78 102 128; /* #4E6680 Subject numbers */
+  --on-band: 205 215 232; /* #CDD7E8 Body text on bands; headings there are white */
+  --navy: 6 18 56; /* #061238 Second most important action */
+  --highlight: 253 185 63; /* #FDB93F Main action, selected item, current word */
+  --memorised: 6 18 56; /* #061238 Memorised ayat */
+  --divider: 213 220 232; /* #D5DCE8 Lines between rows */
+  --field: 188 199 216; /* #BCC7D8 Search boxes, dropdowns, outlined buttons */
+  --focus: 199 120 0; /* #C77800 Keyboard focus */
+  --footer: 2 10 36; /* #020A24 Footer background */
+  --progress: 78 102 128; /* #4E6680 Progress bars */
+  --track: 217 225 238; /* #D9E1EE Empty part of progress bars and arches */
+  --on-highlight: 2 10 36; /* #020A24 Text on the highlight colour */
+  --on-navy: 255 255 255; /* #FFFFFF Text on the navy button */
+  --link-hover: 78 102 128; /* #4E6680 Links under the mouse */
+  --cover-navy: 6 18 56; /* #061238 First cover colour */
+  --faint: 90 102 132; /* #5A6684 Faint text (swap table) */
+  --danger: 179 38 30; /* #B3261E Error text (not in the pack) */
+  --danger-bg: 251 234 232; /* #FBEAE8 Error background (not in the pack) */
+  --warn: 122 74 0; /* #7A4A00 Warning text (not in the pack) */
+  --warn-bg: 255 243 218; /* #FFF3DA Warning background (not in the pack) */
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: 7 14 34; /* #070E22 */
+  --panel: 14 24 51; /* #0E1833 */
+  --closing: 14 24 51; /* #0E1833 */
+  --card: 18 29 63; /* #121D3F */
+  --band: 16 33 88; /* #102158 */
+  --side-menu: 11 21 55; /* #0B1537 */
+  --heading: 238 242 251; /* #EEF2FB */
+  --body: 181 193 220; /* #B5C1DC */
+  --quiet: 147 166 207; /* #93A6CF */
+  --on-band: 205 215 232; /* #CDD7E8 */
+  --navy: 238 242 251; /* #EEF2FB */
+  --highlight: 253 185 63; /* #FDB93F */
+  --memorised: 69 96 181; /* #4560B5 */
+  --divider: 36 49 92; /* #24315C */
+  --field: 74 92 146; /* #4A5C92 */
+  --focus: 253 185 63; /* #FDB93F */
+  --footer: 5 10 25; /* #050A19 */
+  --progress: 143 166 224; /* #8FA6E0 */
+  --track: 34 48 94; /* #22305E */
+  --on-highlight: 2 10 36; /* #020A24 */
+  --on-navy: 6 18 56; /* #061238 */
+  --link-hover: 253 185 63; /* #FDB93F */
+  --cover-navy: 26 44 120; /* #1A2C78 */
+  --faint: 147 166 207; /* #93A6CF */
+  --danger: 255 158 151; /* #FF9E97 */
+  --danger-bg: 58 22 38; /* #3A1626 */
+  --warn: 253 185 63; /* #FDB93F */
+  --warn-bg: 51 41 15; /* #33290F */
+}

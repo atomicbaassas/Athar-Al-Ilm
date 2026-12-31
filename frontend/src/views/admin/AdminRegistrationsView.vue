@@ -35,28 +35,28 @@
         <div>
           <label class="block text-xs font-medium text-gray-500 mb-1">Date &amp; time</label>
           <input v-model="settingsForm.datetime" type="datetime-local"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-500 mb-1">Timezone</label>
           <select v-model="settingsForm.offset"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11">
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11">
             <option v-for="o in offsetOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-gray-500 mb-1">Headline</label>
           <input v-model="settingsForm.headline" type="text" maxlength="120"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-gray-500 mb-1">Intro paragraph</label>
           <textarea v-model="settingsForm.intro" rows="3"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 resize-none min-h-11"></textarea>
+            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"></textarea>
         </div>
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button @click="saveSettings" :disabled="savingSettings"
-            class="bg-[#0B3D2E] hover:bg-brand-dark disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors min-h-11">
+            class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors min-h-11">
             {{ savingSettings ? 'Saving…' : 'Save event settings' }}
           </button>
           <span class="text-xs text-gray-400">Preview: <span class="text-gray-600">{{ previewLabel }}</span></span>
@@ -72,7 +72,7 @@
           <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
         </svg>
         <input v-model="searchQuery" type="search" placeholder="Search name, email, phone, country…"
-          class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11" />
+          class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
       </div>
       <span class="text-sm text-gray-400 self-center whitespace-nowrap">
         {{ filtered.length }} registration{{ filtered.length === 1 ? '' : 's' }}
@@ -91,7 +91,7 @@
       description="Signups from /launch will appear here."
     >
       <template #action>
-        <RouterLink to="/launch" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-[#0B3D2E] text-white text-sm font-semibold">
+        <RouterLink to="/launch" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold">
           Open launch page
         </RouterLink>
       </template>
@@ -120,7 +120,7 @@
         <tbody>
           <tr v-for="r in paged" :key="r.id" class="border-b border-gray-50 last:border-0 hover:bg-gray-50/60 transition-colors">
             <td class="px-5 py-3 font-medium text-gray-800">{{ r.full_name }}</td>
-            <td class="px-4 py-3 text-gray-600"><a :href="`mailto:${r.email}`" class="hover:text-[#0B3D2E]">{{ r.email }}</a></td>
+            <td class="px-4 py-3 text-gray-600"><a :href="`mailto:${r.email}`" class="hover:text-navy">{{ r.email }}</a></td>
             <td class="px-4 py-3 text-gray-600 hidden sm:table-cell">{{ r.phone || '—' }}</td>
             <td class="px-4 py-3 text-gray-600 hidden md:table-cell">{{ r.country || '—' }}</td>
             <td class="px-4 py-3 text-end text-gray-400 text-xs hidden lg:table-cell">{{ formatDate(r.created_at) }}</td>
@@ -137,10 +137,10 @@
     <!-- Pagination -->
     <div v-if="!loading && totalPages > 1" class="flex items-center justify-center gap-1.5 mt-6">
       <button @click="goToPage(currentPage - 1)" :disabled="currentPage === 1"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">Prev</button>
+        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">Prev</button>
       <span class="text-sm text-gray-500 px-2">Page {{ currentPage }} / {{ totalPages }}</span>
       <button @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">Next</button>
+        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11">Next</button>
     </div>
 
     <!-- Delete modal -->

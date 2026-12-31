@@ -9,13 +9,6 @@ import TrackView from './TrackView.vue'
 import SubjectView from './SubjectView.vue'
 import CurriculumView from './CurriculumView.vue'
 import { iconForCurriculum } from './curriculumIcons'
-import { coverColor } from '@/utils/coverColor'
-
-const rgb = (c) => {
-  const el = document.createElement('div')
-  el.style.backgroundColor = c
-  return el.style.backgroundColor
-}
 
 const { mockCurriculum, mockProgressApi, mockAuth } = vi.hoisted(() => ({
   mockCurriculum: {},
@@ -98,7 +91,7 @@ describe('TrackView', () => {
     await flushPromises()
 
     const covers = wrapper.findAll('.athar-card .h-11')
-    expect(covers[1].element.style.backgroundColor).toBe(rgb(coverColor('track-a', 1)))
+    expect(covers[1].classes()).toContain('cover-1')
   })
 
   it('has no back link or breadcrumb, and no progress bar at 0%', async () => {
@@ -201,7 +194,6 @@ describe('CurriculumView', () => {
 
     const cards = wrapper.findAll('a.athar-card')
     expect(cards).toHaveLength(2)
-    expect(cards[1].find('.h-28 > div').element.style.backgroundColor).toBe(rgb(coverColor('zakat-101', 0)))
     expect(cards[1].find('.bg-brand\\/10').exists()).toBe(false)
   })
 

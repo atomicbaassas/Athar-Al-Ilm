@@ -1,5 +1,7 @@
 import defaultTheme from 'tailwindcss/defaultTheme'
 
+const role = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -13,23 +15,43 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans:   ['Google Sans', ...defaultTheme.fontFamily.sans],
+        sans:   ['Readex Pro', ...defaultTheme.fontFamily.sans],
         arabic: ['Al Majeed Quranic', 'Traditional Arabic', 'serif'],
-        cairo:  ['Cairo', 'sans-serif'],
       },
       transitionDuration: {
         '400': '400ms',
       },
+      // Colour roles live in src/assets/theme.css, one value per mode.
       colors: {
-        emerald: {
-          950: '#022c22',
-        },
-        brand: {
-          DEFAULT: '#0B3D2E',
-          dark:    '#07291f',
-          light:   '#3f9c7a',
-          muted:   '#e7efec',
-        },
+        'page': role('page'),
+        'panel': role('panel'),
+        'closing': role('closing'),
+        'card': role('card'),
+        'band': role('band'),
+        'side-menu': role('side-menu'),
+        'heading': role('heading'),
+        'body': role('body'),
+        'quiet': role('quiet'),
+        'on-band': role('on-band'),
+        'navy': role('navy'),
+        'highlight': role('highlight'),
+        'memorised': role('memorised'),
+        'divider': role('divider'),
+        'field': role('field'),
+        'focus': role('focus'),
+        'footer': role('footer'),
+        'progress': role('progress'),
+        'track': role('track'),
+        'on-highlight': role('on-highlight'),
+        'on-navy': role('on-navy'),
+        'link-hover': role('link-hover'),
+        'cover-navy': role('cover-navy'),
+        'faint': role('faint'),
+        'danger': role('danger'),
+        'danger-bg': role('danger-bg'),
+        'warn': role('warn'),
+        'warn-bg': role('warn-bg'),
+        coral: '#C8403A',
       },
     },
   },

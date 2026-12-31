@@ -53,9 +53,9 @@ describe('LibraryView covers', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    const icons = wrapper.findAll('.pi-book')
-    expect(icons).toHaveLength(1)
-    expect(icons[0].element.parentElement.textContent).toContain('Kitab at-Tawhid')
+    const covers = wrapper.findAll('.cover-pattern')
+    expect(covers).toHaveLength(1)
+    expect(covers[0].element.parentElement.textContent).toContain('Kitab at-Tawhid')
   })
 
   it('removes the uppercase category tag from fallbacks', async () => {

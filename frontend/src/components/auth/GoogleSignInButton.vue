@@ -3,13 +3,13 @@
     <!-- Reserved slot so the button never collapses or flashes while the GIS
          script/config loads — this removes the layout shift (flicker). -->
     <div ref="host" class="flex justify-center min-h-[56px] sm:min-h-[48px]" />
-    <p v-if="error" class="mt-2 text-center text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="mt-2 text-center text-sm text-danger">{{ error }}</p>
   </div>
 
-  <div class="my-5 flex items-center gap-3 text-xs text-gray-400">
-    <span class="h-px flex-1 bg-gray-200" />
+  <div class="my-5 flex items-center gap-3 text-xs text-faint">
+    <span class="h-px flex-1 bg-track" />
     <span>{{ t('auth.google.or') }}</span>
-    <span class="h-px flex-1 bg-gray-200" />
+    <span class="h-px flex-1 bg-track" />
   </div>
 </template>
 

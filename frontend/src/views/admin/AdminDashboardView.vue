@@ -52,7 +52,7 @@
                 :key="d"
                 @click="days = d"
                 class="px-3 min-h-11 min-w-[44px] transition-colors"
-                :class="days === d ? 'bg-[#0B3D2E] text-white font-semibold' : 'text-gray-500 hover:text-gray-700'"
+                :class="days === d ? 'bg-navy text-white font-semibold' : 'text-gray-500 hover:text-gray-700'"
               >
                 {{ d }}d
               </button>
@@ -81,7 +81,7 @@
       <div class="athar-card">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-sm font-semibold text-gray-900">Top tracks by completions</h2>
-          <RouterLink :to="{ name: 'admin-curriculum' }" class="text-xs font-semibold text-[#0B3D2E] hover:text-[#1f6b52]">
+          <RouterLink :to="{ name: 'admin-curriculum' }" class="text-xs font-semibold text-navy hover:text-[#4E6680]">
             Manage curriculum →
           </RouterLink>
         </div>
@@ -116,7 +116,7 @@ const loading = ref(true)
 const error = ref('')
 const days = ref(30)
 
-const BRAND = '#0B3D2E'
+const BRAND = '#061238'
 
 const signupsHasData = computed(() => hasSeriesValues(stats.value?.signups_series))
 const readersHasData = computed(() => hasSeriesValues(stats.value?.readers_series))

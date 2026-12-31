@@ -4,8 +4,8 @@
     type="button"
     class="flex w-full items-center gap-3 rounded-xl border p-3 text-start text-sm touch-manipulation transition-colors"
     :class="selected
-      ? 'border-brand bg-brand-muted text-brand font-semibold'
-      : 'border-gray-200 bg-white text-gray-800 hover:border-brand/40 lg:border-transparent'"
+      ? 'border-heading bg-highlight text-on-highlight font-semibold'
+      : 'border-divider bg-card text-heading hover:border-field lg:border-transparent'"
     :aria-current="selected ? 'true' : undefined"
     @click="emit('select', book.key)"
   >
@@ -17,13 +17,13 @@
       height="66"
       loading="lazy"
       decoding="async"
-      class="h-[66px] w-11 shrink-0 rounded-md border border-gray-200 object-cover"
+      class="h-[66px] w-11 shrink-0 rounded-md border border-divider object-cover"
       @error="failed = true"
     />
     <BrandCover v-else variant="thumb" icon="pi-book" :seed="book.key" :step="step" />
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span class="block truncate leading-6" :lang="language === 'ar' ? 'ar' : undefined"><bdi>{{ bookName(book, language) }}</bdi></span>
-      <span v-if="count ?? book.total_hadiths" class="block text-xs font-normal leading-5 tabular-nums text-gray-500">
+      <span v-if="count ?? book.total_hadiths" class="block text-xs font-normal leading-5 tabular-nums text-body">
         {{ count ?? book.total_hadiths }} {{ t('hadith.narrations', {}, { locale: language }) }}
       </span>
     </span>

@@ -31,13 +31,13 @@
             v-model="searchQuery"
             type="search"
             placeholder="Search by title or author…"
-            class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+            class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
         </div>
         <!-- Sort -->
         <select
           v-model="sortBy"
-          class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+          class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="order">Published first</option>
           <option value="newest">Newest first</option>
@@ -51,7 +51,7 @@
         <!-- Status -->
         <select
           v-model="statusFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="all">All status</option>
           <option value="published">Published</option>
@@ -60,7 +60,7 @@
         <!-- Category -->
         <select
           v-model="categoryFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="">All categories</option>
           <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
@@ -68,7 +68,7 @@
         <!-- Language -->
         <select
           v-model="languageFilter"
-          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/40 min-h-11"
+          class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
           <option value="">All languages</option>
           <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
@@ -77,7 +77,7 @@
         <button
           v-if="hasActiveFilters"
           @click="resetFilters"
-          class="text-sm text-gray-500 hover:text-[#0B3D2E] transition-colors"
+          class="text-sm text-gray-500 hover:text-navy transition-colors"
         >
           Clear filters
         </button>
@@ -105,7 +105,7 @@
       <template #action>
         <RouterLink
           :to="{ name: 'admin-book-new' }"
-          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-[#0B3D2E] text-white text-sm font-semibold hover:bg-[#0B3D2E]/90 transition-colors"
+          class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy/90 transition-colors"
         >
           Add book
         </RouterLink>
@@ -162,7 +162,7 @@
           <!-- File type badges -->
           <div class="absolute bottom-2 left-2 flex gap-1">
             <span v-if="book.has_pdf"
-                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#0B3D2E]/80 text-white">
+                  class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy/80 text-white">
               PDF
             </span>
             <span v-if="book.has_audio"
@@ -175,7 +175,7 @@
           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
             <RouterLink
               :to="{ name: 'admin-book-edit', params: { slug: book.slug } }"
-              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-700 hover:text-[#0B3D2E] transition-colors shadow-sm"
+              class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-gray-700 hover:text-navy transition-colors shadow-sm"
               aria-label="Edit"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,7 +214,7 @@
         <p class="font-semibold text-gray-900 text-sm truncate leading-tight">{{ book.title }}</p>
         <p v-if="book.author" class="text-xs text-gray-400 mt-0.5 truncate">{{ book.author }}</p>
         <div v-if="book.category" class="mt-1.5">
-          <span class="text-xs text-[#0B3D2E] bg-[#0B3D2E]/8 font-semibold px-2 py-0.5 rounded-md">
+          <span class="text-xs text-navy bg-navy/8 font-semibold px-2 py-0.5 rounded-md">
             {{ book.category }}
           </span>
         </div>
@@ -226,7 +226,7 @@
       <button
         @click="goToPage(currentPage - 1)"
         :disabled="currentPage === 1"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
+        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
         Prev
       </button>
@@ -237,8 +237,8 @@
           @click="goToPage(p)"
           class="min-w-[2.25rem] px-3 py-2 text-sm rounded-lg border transition-colors min-h-11"
           :class="p === currentPage
-            ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white font-semibold'
-            : 'border-gray-200 text-gray-600 hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E]'"
+            ? 'bg-navy border-navy text-white font-semibold'
+            : 'border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy'"
         >
           {{ p }}
         </button>
@@ -246,7 +246,7 @@
       <button
         @click="goToPage(currentPage + 1)"
         :disabled="currentPage === totalPages"
-        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-[#0B3D2E]/40 hover:text-[#0B3D2E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
+        class="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
         Next
       </button>
@@ -394,7 +394,7 @@ function goToPage(p) {
 }
 
 const COVER_GRADIENTS = [
-  'linear-gradient(135deg, #1e3a5f, #0B3D2E)',
+  'linear-gradient(135deg, #1e3a5f, #061238)',
   'linear-gradient(135deg, #2d1b69, #7c3aed)',
   'linear-gradient(135deg, #1a3a2a, #16a34a)',
   'linear-gradient(135deg, #3d1515, #dc2626)',

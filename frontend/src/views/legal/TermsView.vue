@@ -95,17 +95,17 @@ useSeo({
 </script>
 
 <style scoped>
-.legal { color: #374151; }
-.legal :deep(p) { line-height: 1.75; margin-bottom: 1rem; color: #4b5563; }
+.legal { color: rgb(var(--body)); }
+.legal :deep(p) { line-height: 1.75; margin-bottom: 1rem; color: rgb(var(--body)); }
 .legal :deep(h2) {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #111827;
+  color: rgb(var(--heading));
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
 }
 .legal :deep(ul) { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-.legal :deep(li) { line-height: 1.7; margin-bottom: 0.5rem; color: #4b5563; }
-.legal :deep(a) { color: #0B3D2E; text-decoration: underline; text-underline-offset: 2px; }
-.legal :deep(a:hover) { color: #1f6b52; }
+.legal :deep(li) { line-height: 1.7; margin-bottom: 0.5rem; color: rgb(var(--body)); }
+.legal :deep(a) { color: rgb(var(--heading)); text-decoration: underline; text-underline-offset: 2px; }
+.legal :deep(a:hover) { color: rgb(var(--quiet)); }
 </style>
