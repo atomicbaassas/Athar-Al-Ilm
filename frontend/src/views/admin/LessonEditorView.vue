@@ -2,19 +2,19 @@
   <!-- Pattern: Form -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader :title="isEdit ? 'Edit lesson' : 'New lesson'">
+    <AdminPageHeader :title="isEdit ? t('admin.lessonEditor.editTitle') : t('admin.lessonEditor.newTitle')">
       <template #meta>
-        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">Saved</p>
+        <p v-if="saved" class="mt-1 text-sm font-medium text-heading">{{ t('admin.common.saved') }}</p>
       </template>
       <template #actions>
         <span
           class="text-xs font-semibold px-2.5 py-1 rounded-full"
           :class="form.status === 'published' ? 'bg-navy text-on-navy' : 'bg-panel text-quiet'"
         >
-          {{ form.status === 'published' ? 'Published' : 'Draft' }}
+          {{ form.status === 'published' ? t('admin.common.published') : t('admin.common.draft') }}
         </span>
         <RouterLink to="/admin" class="min-h-11 inline-flex items-center px-2 text-sm font-semibold text-body hover:text-heading transition-colors">
-          Cancel
+          {{ t('admin.common.cancel') }}
         </RouterLink>
         <button
           type="button"
@@ -22,7 +22,7 @@
           @click="onSave"
           class="athar-btn-primary"
         >
-          {{ saving ? 'Saving…' : saveLabel }}
+          {{ saving ? t('admin.common.saving') : saveLabel }}
         </button>
       </template>
     </AdminPageHeader>
@@ -39,7 +39,7 @@
 
     <EmptyState
       v-else-if="loadError"
-      title="Nothing to edit here"
+      :title="t('admin.lessonEditor.nothingToEdit')"
       :description="loadError"
     />
 
@@ -54,35 +54,35 @@
             <button type="button" @click="activeLang = ''"
               class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
               :class="!activeLang ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
-              Original
+              {{ t('admin.lessonEditor.original') }}
             </button>
             <button v-for="code in translatedCodes" :key="code" type="button" @click="activeLang = code"
               class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
               :class="activeLang === code ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
               {{ langName(code) }}
               <span v-if="translations[code]?.is_outdated"
-                :class="activeLang === code ? 'text-warn' : 'text-warn'" title="Original changed since this was translated">●</span>
+                :class="activeLang === code ? 'text-warn' : 'text-warn'" :title="t('admin.lessonEditor.outdatedDot')">●</span>
               <span @click.stop="askDeleteTranslation(code)"
-                class="opacity-50 hover:opacity-100" title="Delete translation">×</span>
+                class="opacity-50 hover:opacity-100" :title="t('admin.lessonEditor.deleteTranslation')">×</span>
             </button>
 
             <div class="flex-1" />
 
             <!-- Generate -->
             <template v-if="availableLangs.length">
-              <select aria-label="Language to add" v-model="genLang"
+              <select :aria-label="t('admin.lessonEditor.languageToAdd')" v-model="genLang"
                 class="border border-divider rounded-lg px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40">
-                <option value="">Add language…</option>
+                <option value="">{{ t('admin.lessonEditor.addLanguage') }}</option>
                 <option v-for="l in availableLangs" :key="l.code" :value="l.code">{{ l.name }}</option>
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
-                {{ generating ? 'Translating…' : 'Translate' }}
+                {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.translate') }}
               </button>
             </template>
             <RouterLink v-else :to="{ name: 'admin-translations' }" class="text-xs text-navy hover:underline">
-              Add languages to enable translation
+              {{ t('admin.lessonEditor.addLanguagesHint') }}
             </RouterLink>
           </div>
 
@@ -90,12 +90,14 @@
           <div v-if="activeLang" class="mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs"
             :class="translations[activeLang]?.is_outdated ? 'bg-warn-bg text-warn' : 'bg-panel text-heading'">
             <span v-if="translations[activeLang]?.is_outdated">
-              The original lesson changed after this translation was generated — review or re-translate.
+              {{ t('admin.lessonEditor.outdatedBanner') }}
             </span>
-            <span v-else>Editing the <strong>{{ langName(activeLang) }}</strong> translation. Proofread, then save.</span>
+            <i18n-t v-else keypath="admin.lessonEditor.editingBanner" tag="span">
+              <template #name><strong>{{ langName(activeLang) }}</strong></template>
+            </i18n-t>
             <button type="button" @click="generateTranslationFor(activeLang)" :disabled="generating"
               class="shrink-0 font-semibold hover:underline disabled:opacity-50">
-              {{ generating ? 'Translating…' : 'Re-translate' }}
+              {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.retranslate') }}
             </button>
           </div>
         </div>
@@ -103,13 +105,13 @@
         <!-- Metadata card -->
         <div class="athar-card space-y-3">
           <div>
-            <label class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
+            <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
             <input
-              aria-label="Title" v-model="doc.title"
+              :aria-label="t('admin.common.title')" v-model="doc.title"
               type="text"
               required
               :dir="editDir"
-              placeholder="e.g. The Five Pillars of Islam"
+              :placeholder="t('admin.lessonEditor.titlePlaceholder')"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
               :class="{ 'border-danger/40': fieldErrors.title }"
               @input="onTitleInput"
@@ -119,12 +121,13 @@
           </div>
 
           <div v-if="!activeLang">
-            <label for="lesson-slug" class="block text-sm font-medium text-body mb-1.5">Slug</label>
+            <label for="lesson-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.lessonEditor.slug') }}</label>
             <div class="flex gap-2">
               <input id="lesson-slug"
                 v-model="form.slug"
                 type="text"
-                placeholder="auto-generated"
+                dir="ltr"
+                :placeholder="t('admin.lessonEditor.slugPlaceholder')"
                 class="flex-1 border border-divider rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
                 :class="{ 'border-danger/40': fieldErrors.slug }"
                 @input="onSlugInput"
@@ -135,18 +138,18 @@
                 @click="regenerateSlug"
                 class="px-3 py-2.5 text-xs text-quiet border border-divider rounded-xl hover:border-navy/40 hover:text-navy transition-colors"
               >
-                Regenerate
+                {{ t('admin.lessonEditor.regenerate') }}
               </button>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-body mb-1.5">Summary</label>
+            <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.lessonEditor.summary') }}</label>
             <textarea
-              aria-label="Summary" v-model="doc.summary"
+              :aria-label="t('admin.lessonEditor.summary')" v-model="doc.summary"
               rows="2"
               :dir="editDir"
-              placeholder="Brief description shown in lesson lists…"
+              :placeholder="t('admin.lessonEditor.summaryPlaceholder')"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
           </div>
@@ -170,14 +173,14 @@
         <div class="athar-card space-y-3">
 
           <div>
-            <label for="lesson-subject-slug" class="block text-sm font-medium text-body mb-1.5">Subject <span class="text-danger">*</span></label>
+            <label for="lesson-subject-slug" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.subject') }} <span class="text-danger">*</span></label>
             <select id="lesson-subject-slug"
               v-model="form.subject_slug"
               required
               :disabled="isEdit"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 bg-white disabled:bg-page disabled:text-quiet min-h-11"
             >
-              <option value="" disabled>Select a subject…</option>
+              <option value="" disabled>{{ t('admin.lessonEditor.selectSubject') }}</option>
               <optgroup v-for="track in tracks" :key="track.slug" :label="track.title">
                 <option v-for="subj in subjectsByTrack[track.slug] || []" :key="subj.slug" :value="subj.slug">
                   {{ subj.title }}
@@ -188,7 +191,7 @@
 
           <div class="flex gap-4">
             <div>
-              <label for="lesson-order" class="block text-sm font-medium text-body mb-1.5">Order</label>
+              <label for="lesson-order" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.lessonEditor.order') }}</label>
               <input id="lesson-order"
                 v-model.number="form.order"
                 type="number" min="0"
@@ -196,7 +199,7 @@
               />
             </div>
             <div>
-              <label for="lesson-estimated-minutes" class="block text-sm font-medium text-body mb-1.5">Est. Minutes</label>
+              <label for="lesson-estimated-minutes" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.lessonEditor.estimatedMinutes') }}</label>
               <input id="lesson-estimated-minutes"
                 v-model.number="form.estimated_minutes"
                 type="number" min="0"
@@ -207,31 +210,31 @@
 
           <div class="flex items-center justify-between py-1">
             <div>
-              <p class="text-sm font-medium text-body">Published</p>
-              <p class="text-xs text-quiet mt-0.5">Visible to learners when on.</p>
+              <p class="text-sm font-medium text-body">{{ t('admin.common.published') }}</p>
+              <p class="text-xs text-quiet mt-0.5">{{ t('admin.lessonEditor.publishedHint') }}</p>
             </div>
             <button
               type="button"
-              role="switch" :aria-checked="form.status === 'published'" aria-label="Published" @click="toggleStatus"
+              role="switch" :aria-checked="form.status === 'published'" :aria-label="t('admin.common.published')" @click="toggleStatus"
               class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
               :class="form.status === 'published' ? 'bg-navy' : 'bg-field'"
             >
               <span
                 class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.status === 'published' ? 'translate-x-5' : 'translate-x-1.5'"
+                :class="form.status === 'published' ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
               />
             </button>
           </div>
 
           <div class="pt-1 border-t border-divider space-y-1">
-            <p class="text-xs text-quiet">{{ form.content_blocks.length }} content block{{ form.content_blocks.length !== 1 ? 's' : '' }}</p>
+            <p class="text-xs text-quiet">{{ t('admin.lessonEditor.contentBlocks', form.content_blocks.length) }}</p>
             <p v-if="isEdit" class="text-xs text-quiet">
               <RouterLink
                 :to="{ name: 'lesson', params: { lessonSlug: form.slug } }"
                 target="_blank"
                 class="text-navy hover:underline"
               >
-                Preview lesson ↗
+                {{ t('admin.lessonEditor.previewLesson') }}
               </RouterLink>
             </p>
           </div>
@@ -241,44 +244,45 @@
         <div class="athar-card space-y-3">
           <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
             <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-            Search & Social (SEO)
+            {{ t('admin.lessonEditor.seo') }}
           </h3>
-          <p class="text-xs text-quiet -mt-1">Optional. Left blank, Google uses the title &amp; summary.</p>
+          <p class="text-xs text-quiet -mt-1">{{ t('admin.lessonEditor.seoHint') }}</p>
 
           <div>
-            <label for="lesson-meta-title" class="block text-xs font-medium text-body mb-1.5">Meta Title</label>
+            <label for="lesson-meta-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.lessonEditor.metaTitle') }}</label>
             <input id="lesson-meta-title"
               v-model="form.meta_title"
               type="text"
               maxlength="70"
-              :placeholder="form.title || 'Defaults to lesson title'"
+              :placeholder="form.title || t('admin.lessonEditor.metaTitleDefault')"
               class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
             <p class="text-xs mt-1" :class="(form.meta_title?.length || 0) > 60 ? 'text-warn' : 'text-quiet'">
-              {{ form.meta_title?.length || 0 }}/70 — aim for ≤ 60
+              {{ t('admin.lessonEditor.metaTitleCount', { n: form.meta_title?.length || 0 }) }}
             </p>
           </div>
 
           <div>
-            <label for="lesson-meta-description" class="block text-xs font-medium text-body mb-1.5">Meta Description</label>
+            <label for="lesson-meta-description" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.lessonEditor.metaDescription') }}</label>
             <textarea id="lesson-meta-description"
               v-model="form.meta_description"
               rows="3"
               maxlength="200"
-              :placeholder="form.summary || 'Defaults to lesson summary'"
+              :placeholder="form.summary || t('admin.lessonEditor.metaDescriptionDefault')"
               class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 resize-none min-h-11"
             />
             <p class="text-xs mt-1" :class="(form.meta_description?.length || 0) > 160 ? 'text-warn' : 'text-quiet'">
-              {{ form.meta_description?.length || 0 }}/200 — aim for ≤ 160
+              {{ t('admin.lessonEditor.metaDescriptionCount', { n: form.meta_description?.length || 0 }) }}
             </p>
           </div>
 
           <div>
-            <label for="lesson-og-image" class="block text-xs font-medium text-body mb-1.5">Social Image URL</label>
+            <label for="lesson-og-image" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.lessonEditor.socialImage') }}</label>
             <input id="lesson-og-image"
               v-model="form.og_image"
               type="url"
-              placeholder="https://… (1200×630 recommended)"
+              dir="ltr"
+              :placeholder="t('admin.lessonEditor.socialImagePlaceholder')"
               class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
             />
           </div>
@@ -290,12 +294,14 @@
     <!-- Delete translation modal -->
     <div v-if="deleteLangTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteLangTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">Delete translation?</h3>
-        <p class="text-sm text-quiet mb-5">The <strong>{{ langName(deleteLangTarget) }}</strong> translation of this lesson will be removed. The original is untouched.</p>
+        <h3 class="font-semibold text-heading mb-1">{{ t('admin.lessonEditor.deleteTitle') }}</h3>
+        <i18n-t keypath="admin.lessonEditor.deleteBody" tag="p" class="text-sm text-quiet mb-5">
+          <template #name><strong>{{ langName(deleteLangTarget) }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
-          <button @click="deleteLangTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button @click="deleteLangTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
           <button :disabled="deletingLang" @click="confirmDeleteTranslation" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deletingLang ? 'Deleting…' : 'Delete' }}
+            {{ deletingLang ? t('admin.common.deleting') : t('admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -309,6 +315,7 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { adminApi } from '@/api/admin'
 import { curriculumApi } from '@/api/curriculum'
 import BlockEditor from '@/components/blocks/BlockEditor.vue'
@@ -319,6 +326,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 
 const isEdit = computed(() => !!route.params.slug)
 
@@ -370,15 +378,17 @@ const doc = computed(() =>
 const translatedCodes = computed(() => Object.keys(translations))
 const editDir = computed(() => (activeLang.value && langRtl(activeLang.value)) ? 'rtl' : 'ltr')
 const saveLabel = computed(() =>
-  activeLang.value ? `Save ${langName(activeLang.value)}` : (isEdit.value ? 'Save Changes' : 'Create Lesson')
+  activeLang.value
+    ? t('admin.lessonEditor.saveLang', { name: langName(activeLang.value) })
+    : (isEdit.value ? t('admin.lessonEditor.saveChanges') : t('admin.lessonEditor.createLesson'))
 )
 
 function validateTitle() {
-  required('title', doc.value.title, 'Enter a lesson title.')
+  required('title', doc.value.title, t('admin.lessonEditor.titleRequired'))
 }
 function validateSlug() {
   if (activeLang.value) return
-  required('slug', form.value.slug, 'Enter a URL slug.')
+  required('slug', form.value.slug, t('admin.lessonEditor.slugRequired'))
 }
 function onTitleInput() {
   onInput('title')
@@ -418,13 +428,13 @@ async function generateTranslation() {
 }
 
 async function generateTranslationFor(code) {
-  if (!isEdit.value) { apiError.value = 'Create the lesson first, then translate it.'; return }
+  if (!isEdit.value) { apiError.value = t('admin.lessonEditor.createFirst'); return }
   // Gemini translates the saved lesson, so unsaved edits (including publish
   // status) must be saved explicitly first.
-  if (isDirty('form')) { apiError.value = 'Save the lesson before translating.'; return }
+  if (isDirty('form')) { apiError.value = t('admin.lessonEditor.saveFirst'); return }
   const existing = translations[code]
   if ((existing?.edited || isDirty(`tr:${code}`)) && !window.confirm(
-    `The ${langName(code)} translation has manual edits. Re-translating replaces them. Continue?`
+    t('admin.lessonEditor.confirmRetranslate', { name: langName(code) })
   )) return
   apiError.value = ''
   generating.value = true
@@ -436,7 +446,7 @@ async function generateTranslationFor(code) {
     genLang.value = ''
   } catch (e) {
     apiError.value = e.response?.data?.detail
-      || 'Could not generate translation. Check the Gemini settings in Admin → Languages.'
+      || t('admin.lessonEditor.translateError')
   } finally {
     generating.value = false
   }
@@ -463,7 +473,7 @@ async function saveTranslation() {
     saved.value = true
     setTimeout(() => { saved.value = false }, 2500)
   } catch {
-    apiError.value = 'Could not save the translation.'
+    apiError.value = t('admin.lessonEditor.saveTranslationError')
   } finally {
     saving.value = false
   }
@@ -486,7 +496,7 @@ async function confirmDeleteTranslation() {
     if (activeLang.value === code) activeLang.value = ''
     deleteLangTarget.value = null
   } catch {
-    apiError.value = 'Could not delete the translation.'
+    apiError.value = t('admin.lessonEditor.deleteTranslationError')
   } finally {
     deletingLang.value = false
   }
@@ -567,7 +577,7 @@ async function save() {
     const data = e.response?.data
     apiError.value = typeof data === 'object'
       ? Object.values(data).flat().join(' ')
-      : 'Could not save lesson.'
+      : t('admin.lessonEditor.saveLessonError')
   } finally {
     saving.value = false
   }
@@ -577,8 +587,8 @@ onMounted(async () => {
   try {
     tracks.value = await adminApi.listTracks()
     await Promise.all(
-      tracks.value.map(async (t) => {
-        subjectsByTrack.value[t.slug] = await adminApi.listSubjects(t.slug).catch(() => [])
+      tracks.value.map(async (track) => {
+        subjectsByTrack.value[track.slug] = await adminApi.listSubjects(track.slug).catch(() => [])
       })
     )
   } catch { /* subject picker stays partial; the lesson still loads below */ }
@@ -613,8 +623,8 @@ onMounted(async () => {
     markClean()
   } catch (e) {
     loadError.value = e.response?.status === 404
-      ? 'Lesson not found.'
-      : 'Could not load lesson. Please refresh and try again.'
+      ? t('admin.lessonEditor.notFound')
+      : t('admin.lessonEditor.loadError')
   } finally {
     loadingLesson.value = false
   }

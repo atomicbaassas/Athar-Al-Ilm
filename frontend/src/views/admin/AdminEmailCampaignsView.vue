@@ -4,11 +4,11 @@
 
     <!-- ── LIST MODE ─────────────────────────────────────────────── -->
     <template v-if="!editing">
-      <AdminPageHeader title="Email Campaigns" description="Send an email to a segment of your audience.">
+      <AdminPageHeader :title="t('admin.emailCampaigns.title')" :description="t('admin.emailCampaigns.description')">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            New campaign
+            {{ t('admin.emailCampaigns.new') }}
           </button>
         </template>
       </AdminPageHeader>
@@ -21,12 +21,12 @@
 
       <EmptyState
         v-else-if="items.length === 0"
-        title="No campaigns yet"
-        description="Create a campaign to email learners."
+        :title="t('admin.emailCampaigns.emptyTitle')"
+        :description="t('admin.emailCampaigns.emptyText')"
       >
         <template #action>
           <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
-            Create campaign
+            {{ t('admin.emailCampaigns.create') }}
           </button>
         </template>
       </EmptyState>
@@ -35,16 +35,16 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
-              <th class="px-5 py-3 text-start font-medium">Name</th>
-              <th class="px-4 py-3 text-start font-medium">Status</th>
-              <th class="px-4 py-3 text-start font-medium hidden sm:table-cell">Segment</th>
-              <th class="px-4 py-3 text-end font-medium">Sent</th>
+              <th class="px-5 py-3 text-start font-medium">{{ t('admin.common.name') }}</th>
+              <th class="px-4 py-3 text-start font-medium">{{ t('admin.common.status') }}</th>
+              <th class="px-4 py-3 text-start font-medium hidden sm:table-cell">{{ t('admin.emailCampaigns.segment') }}</th>
+              <th class="px-4 py-3 text-end font-medium">{{ t('admin.emailCampaigns.sent') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="c in items" :key="c.id" class="border-b border-divider last:border-0 hover:bg-page transition-colors cursor-pointer" @click="startEdit(c)">
               <td class="px-5 py-3 font-medium text-heading">{{ c.name }}</td>
-              <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-md" :class="statusClass(c.status)">{{ c.status }}</span></td>
+              <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-md" :class="statusClass(c.status)">{{ statusLabel(c.status) }}</span></td>
               <td class="px-4 py-3 text-quiet text-xs hidden sm:table-cell">{{ c.segment }}</td>
               <td class="px-4 py-3 text-end text-body font-semibold">{{ c.stats?.sent ?? '—' }}</td>
             </tr>
@@ -55,27 +55,27 @@
 
     <!-- ── EDIT MODE ─────────────────────────────────────────────── -->
     <template v-else>
-      <AdminPageHeader :title="form.id ? 'Edit campaign' : 'New campaign'">
+      <AdminPageHeader :title="form.id ? t('admin.emailCampaigns.edit') : t('admin.emailCampaigns.new')">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="saved" class="text-sm font-medium text-heading">{{ t('admin.common.saved') }} ✓</span>
           <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
           <!-- Pause / Resume -->
           <button v-if="form.id && form.status === 'scheduled'" type="button" :disabled="pausing" @click="doPause"
             class="athar-btn-secondary border-warn/40 text-warn hover:border-warn/40 hover:text-warn disabled:opacity-60">
-            {{ pausing ? '…' : 'Pause' }}
+            {{ pausing ? '…' : t('admin.emailCampaigns.pause') }}
           </button>
           <button v-if="form.id && form.status === 'paused'" type="button" :disabled="pausing" @click="doPause"
             class="athar-btn-secondary border-divider text-heading hover:border-divider hover:text-heading disabled:opacity-60">
-            {{ pausing ? '…' : 'Resume' }}
+            {{ pausing ? '…' : t('admin.emailCampaigns.resume') }}
           </button>
           <!-- Delete -->
           <button v-if="form.id && !isActive" type="button" @click="confirmDelete = true"
             class="athar-btn-secondary border-danger/40 text-danger hover:border-danger/40 hover:text-danger">
-            Delete
+            {{ t('admin.common.delete') }}
           </button>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">{{ t('admin.common.cancel') }}</button>
           <button v-if="!isSent" :disabled="saving" @click="save" class="athar-btn-primary">
-            {{ saving ? 'Saving…' : (form.id ? 'Save draft' : 'Create draft') }}
+            {{ saving ? t('admin.common.saving') : (form.id ? t('admin.emailCampaigns.saveDraft') : t('admin.emailCampaigns.createDraft')) }}
           </button>
         </template>
       </AdminPageHeader>
@@ -85,26 +85,26 @@
         <div class="lg:col-span-2 space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label for="emailcampaigns-name" class="block text-sm font-medium text-body mb-1.5">Campaign name <span class="text-danger">*</span></label>
-              <input id="emailcampaigns-name" v-model="form.name" :disabled="isSent" type="text" placeholder="Internal name"
+              <label for="emailcampaigns-name" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailCampaigns.name') }} <span class="text-danger">*</span></label>
+              <input id="emailcampaigns-name" v-model="form.name" :disabled="isSent" type="text" :placeholder="t('admin.emailCampaigns.namePlaceholder')"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 disabled:bg-page min-h-11" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-body mb-1.5">Start from template</label>
-              <select :disabled="isSent" aria-label="Start from a template" @change="applyTemplate($event.target.value)"
+              <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailCampaigns.startFromTemplate') }}</label>
+              <select :disabled="isSent" :aria-label="t('admin.emailCampaigns.startFromTemplateAria')" @change="applyTemplate($event.target.value)"
                 class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 disabled:bg-page min-h-11">
-                <option value="">— None —</option>
-                <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }}</option>
+                <option value="">{{ t('admin.emailCampaigns.noTemplate') }}</option>
+                <option v-for="tpl in templates" :key="tpl.id" :value="tpl.id">{{ tpl.name }}</option>
               </select>
             </div>
             <div>
-              <label for="emailcampaigns-subject" class="block text-sm font-medium text-body mb-1.5">Subject</label>
+              <label for="emailcampaigns-subject" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.subject') }}</label>
               <input id="emailcampaigns-subject" v-model="form.subject" :disabled="isSent" type="text"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 disabled:bg-page min-h-11" />
             </div>
             <div>
-              <label for="emailcampaigns-html-body" class="block text-sm font-medium text-body mb-1.5">HTML body</label>
-              <textarea id="emailcampaigns-html-body" v-model="form.html_body" :disabled="isSent" rows="14" spellcheck="false"
+              <label for="emailcampaigns-html-body" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailCampaigns.htmlBody') }}</label>
+              <textarea id="emailcampaigns-html-body" v-model="form.html_body" :disabled="isSent" rows="14" spellcheck="false" dir="ltr"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y disabled:bg-page" />
             </div>
           </div>
@@ -114,38 +114,44 @@
         <div class="lg:col-span-1 space-y-4">
           <div class="athar-card space-y-3">
             <div>
-              <label for="emailcampaigns-segment" class="block text-sm font-medium text-body mb-1.5">Recipients</label>
+              <label for="emailcampaigns-segment" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailCampaigns.recipients') }}</label>
               <select id="emailcampaigns-segment" v-model="form.segment" :disabled="isSent" @change="previewCount"
                 class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 disabled:bg-page min-h-11">
-                <option v-for="s in segments" :key="s.key" :value="s.key">{{ s.label }}</option>
+                <option v-for="s in segments" :key="s.key" :value="s.key">{{ s.label || t('admin.emailCampaigns.allUsers') }}</option>
               </select>
               <p class="text-xs text-quiet mt-1">
-                <span v-if="recipientCount !== null">{{ recipientCount }} recipient(s) after removing unsubscribes.</span>
-                <span v-else>Select to preview the count.</span>
+                <span v-if="recipientCount !== null">{{ t('admin.emailCampaigns.recipientCount', { n: recipientCount }) }}</span>
+                <span v-else>{{ t('admin.emailCampaigns.selectToPreview') }}</span>
               </p>
             </div>
 
             <div>
-              <p class="text-sm font-medium text-body mb-1.5">Status</p>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-md" :class="statusClass(form.status)">{{ form.status }}</span>
+              <p class="text-sm font-medium text-body mb-1.5">{{ t('admin.common.status') }}</p>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-md" :class="statusClass(form.status)">{{ statusLabel(form.status) }}</span>
             </div>
 
             <div v-if="form.stats && (form.stats.total != null)" class="pt-3 border-t border-divider text-xs text-quiet space-y-1">
-              <p>Sent: <span class="font-semibold text-heading">{{ form.stats.sent }}</span></p>
-              <p>Failed: <span class="font-semibold text-heading">{{ form.stats.failed }}</span></p>
-              <p>Total: <span class="font-semibold text-heading">{{ form.stats.total }}</span></p>
+              <i18n-t keypath="admin.emailCampaigns.statSent" tag="p">
+                <template #n><span class="font-semibold text-heading">{{ form.stats.sent }}</span></template>
+              </i18n-t>
+              <i18n-t keypath="admin.emailCampaigns.statFailed" tag="p">
+                <template #n><span class="font-semibold text-heading">{{ form.stats.failed }}</span></template>
+              </i18n-t>
+              <i18n-t keypath="admin.emailCampaigns.statTotal" tag="p">
+                <template #n><span class="font-semibold text-heading">{{ form.stats.total }}</span></template>
+              </i18n-t>
             </div>
           </div>
 
           <!-- Test send -->
           <div v-if="form.id && !isSent" class="athar-card space-y-3">
-            <p class="text-sm font-medium text-body">Send a test</p>
+            <p class="text-sm font-medium text-body">{{ t('admin.emailCampaigns.sendTest') }}</p>
             <div class="flex gap-2">
-              <input aria-label="Send a test to" v-model="testEmail" type="email" placeholder="Enter your email"
+              <input :aria-label="t('admin.emailCampaigns.sendTestTo')" v-model="testEmail" type="email" dir="ltr" :placeholder="t('admin.emailCampaigns.emailPlaceholder')"
                 class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               <button :disabled="testing || !testEmail" @click="doTest"
                 class="bg-panel hover:bg-divider disabled:opacity-50 text-body text-sm font-medium px-3 py-2 rounded-xl transition-colors min-h-11">
-                {{ testing ? '…' : 'Send' }}
+                {{ testing ? '…' : t('admin.emailCampaigns.send') }}
               </button>
             </div>
             <p v-if="testMsg" class="text-xs text-heading">{{ testMsg }}</p>
@@ -154,13 +160,13 @@
           <!-- Send / schedule -->
           <div v-if="form.id && !isSent" class="athar-card space-y-3">
             <div>
-              <label for="emailcampaigns-scheduled-at" class="block text-sm font-medium text-body mb-1.5">Schedule (optional, UTC)</label>
+              <label for="emailcampaigns-scheduled-at" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.emailCampaigns.schedule') }}</label>
               <input id="emailcampaigns-scheduled-at" v-model="form.scheduled_at" type="datetime-local"
                 class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <button :disabled="sending" @click="confirmSend = true"
               class="w-full bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors min-h-11">
-              {{ form.scheduled_at ? 'Schedule send' : 'Send now' }}
+              {{ form.scheduled_at ? t('admin.emailCampaigns.scheduleSend') : t('admin.emailCampaigns.sendNow') }}
             </button>
           </div>
         </div>
@@ -170,14 +176,14 @@
     <!-- Delete confirmation -->
     <div v-if="confirmDelete" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="confirmDelete = false">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">Delete this campaign?</h3>
-        <p class="text-sm text-quiet mb-5">
-          <strong>{{ form.name }}</strong> will be permanently deleted. This cannot be undone.
-        </p>
+        <h3 class="font-semibold text-heading mb-1">{{ t('admin.emailCampaigns.deleteTitle') }}</h3>
+        <i18n-t keypath="admin.emailCampaigns.deleteBody" tag="p" class="text-sm text-quiet mb-5">
+          <template #name><strong>{{ form.name }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
-          <button @click="confirmDelete = false" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button @click="confirmDelete = false" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
           <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -186,15 +192,15 @@
     <!-- Send confirmation -->
     <div v-if="confirmSend" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="confirmSend = false">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">{{ form.scheduled_at ? 'Schedule this campaign?' : 'Send this campaign now?' }}</h3>
-        <p class="text-sm text-quiet mb-5">
-          It will go to <strong>{{ recipientCount ?? '…' }}</strong> recipient(s) in the
-          <strong>{{ form.segment }}</strong> segment. This can't be undone.
-        </p>
+        <h3 class="font-semibold text-heading mb-1">{{ form.scheduled_at ? t('admin.emailCampaigns.confirmSchedule') : t('admin.emailCampaigns.confirmSendNow') }}</h3>
+        <i18n-t keypath="admin.emailCampaigns.confirmBody" tag="p" class="text-sm text-quiet mb-5">
+          <template #n><strong>{{ recipientCount ?? '…' }}</strong></template>
+          <template #segment><strong>{{ form.segment }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
-          <button @click="confirmSend = false" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button @click="confirmSend = false" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
           <button :disabled="sending" @click="doSend" class="flex-1 px-4 py-2.5 bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ sending ? 'Working…' : (form.scheduled_at ? 'Schedule' : 'Send now') }}
+            {{ sending ? t('admin.emailCampaigns.working') : (form.scheduled_at ? t('admin.emailCampaigns.scheduleButton') : t('admin.emailCampaigns.sendNow')) }}
           </button>
         </div>
       </div>
@@ -207,12 +213,14 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
 
+const { t, te } = useI18n()
 const items = ref([])
 const templates = ref([])
-const segments = ref([{ key: 'all_users', label: 'All active users' }])
+const segments = ref([{ key: 'all_users' }])
 const loading = ref(true)
 const error = ref('')
 
@@ -248,6 +256,11 @@ function statusClass(s) {
   }[s] || 'bg-panel text-quiet'
 }
 
+function statusLabel(s) {
+  const key = `admin.emailCampaigns.status.${s}`
+  return te(key) ? t(key) : s
+}
+
 function toLocalInput(iso) { return iso ? String(iso).slice(0, 16) : '' }
 
 async function load() {
@@ -255,7 +268,7 @@ async function load() {
   try {
     items.value = await adminApi.listEmailCampaigns()
   } catch {
-    error.value = 'Could not load campaigns. This account needs Email Marketing access.'
+    error.value = t('admin.emailCampaigns.loadError')
   } finally {
     loading.value = false
   }
@@ -284,12 +297,12 @@ async function startEdit(row) {
     editing.value = true
     previewCount()
     if (form.status === 'sending') startPolling()
-  } catch { error.value = 'Could not open that campaign.' }
+  } catch { error.value = t('admin.emailCampaigns.openError') }
 }
 
 function applyTemplate(id) {
-  const t = templates.value.find(x => x.id === id)
-  if (!t) return
+  const tpl = templates.value.find(x => x.id === id)
+  if (!tpl) return
   // Fetch full body (list rows don't include html_body).
   adminApi.getEmailTemplate(id).then(full => {
     if (!form.subject) form.subject = full.subject || ''
@@ -307,7 +320,7 @@ async function previewCount() {
 
 async function save() {
   formError.value = ''
-  if (!form.name.trim()) { formError.value = 'A name is required.'; return }
+  if (!form.name.trim()) { formError.value = t('admin.emailCampaigns.nameRequired'); return }
   saving.value = true
   try {
     const payload = { name: form.name.trim(), subject: form.subject.trim(), html_body: form.html_body, segment: form.segment }
@@ -319,7 +332,7 @@ async function save() {
     setTimeout(() => { saved.value = false }, 2500)
     await load()
   } catch (e) {
-    formError.value = e?.response?.data?.detail || e?.response?.data?.name || 'Could not save.'
+    formError.value = e?.response?.data?.detail || e?.response?.data?.name || t('admin.emailCampaigns.saveError')
   } finally {
     saving.value = false
   }
@@ -329,8 +342,8 @@ async function doTest() {
   testing.value = true; testMsg.value = ''
   try {
     await adminApi.testEmailCampaign(form.id, testEmail.value.trim())
-    testMsg.value = 'Test email sent — check that inbox.'
-  } catch (e) { testMsg.value = ''; formError.value = e?.response?.data?.detail || 'Test send failed.' }
+    testMsg.value = t('admin.emailCampaigns.testSent')
+  } catch (e) { testMsg.value = ''; formError.value = e?.response?.data?.detail || t('admin.emailCampaigns.testError') }
   finally { testing.value = false }
 }
 
@@ -344,7 +357,7 @@ async function doSend() {
     if (form.status === 'sending') startPolling()
     await load()
   } catch (e) {
-    formError.value = e?.response?.data?.detail || 'Could not send.'
+    formError.value = e?.response?.data?.detail || t('admin.emailCampaigns.sendError')
     confirmSend.value = false
   } finally {
     sending.value = false
@@ -360,7 +373,7 @@ async function doPause() {
     if (c.info) formError.value = c.info
     await load()
   } catch (e) {
-    formError.value = e?.response?.data?.detail || 'Could not pause/resume.'
+    formError.value = e?.response?.data?.detail || t('admin.emailCampaigns.pauseError')
   } finally {
     pausing.value = false
   }
@@ -374,7 +387,7 @@ async function doDelete() {
     editing.value = null
     await load()
   } catch {
-    formError.value = 'Could not delete the campaign.'
+    formError.value = t('admin.emailCampaigns.deleteError')
     confirmDelete.value = false
   } finally {
     deleting.value = false

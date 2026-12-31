@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { reactive } from 'vue'
-import { mount, flushPromises } from '@vue/test-utils'
+import { config, mount, flushPromises } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+import '@/i18n/admin'
 import LessonEditorView from './LessonEditorView.vue'
+
+// The i18n module reads localStorage as it loads, so it needs one before the imports run.
+vi.hoisted(() => { globalThis.localStorage = { getItem: () => null, setItem: () => {} } })
+config.global.plugins = [i18n]
 
 const { mockRouter, mockAdmin, mockCurriculum } = vi.hoisted(() => ({
   mockRouter: { replace: vi.fn() },
