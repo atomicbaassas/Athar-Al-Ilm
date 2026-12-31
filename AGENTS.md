@@ -29,6 +29,9 @@ Islamic educational platform on a **Tadabbur MIT fork** (Vue + Django), branded 
 - Learner + admin strings: EN / AR / SW (`frontend/src/i18n/`) — EN/AR/SW key parity is tested.
 - **`docs/UI_RULES.md` is binding for layout:** navy `PageHeader` band beside `PageShell`, no back buttons or breadcrumbs, colour roles instead of hex or `dark:`, three pill buttons, 44px targets, `AppDialog`, `AtharLoader`, `BrandCover.vue` for generated covers.
 - Hadith page: Books open first. Wide screens (`lg`) = list panel + reader panel (Topics/Books sections inside the panel, no mode dropdown). Phones = list then its own screen driven by URL query (back gesture returns). One narration per screen with `HadithPager` (prev/next, arrow keys, swipe), `HadeethEnc no. …` header and `Also in` book citations (no chapter: sources lack it). Reference data: regenerate `frontend/src/views/hadith/topicBooks.json` with `node frontend/scripts/hadithBookIndex.mjs` (never hand-edit).
+- Quran text uses **Amiri Quran** (`font-arabic`). Any replacement must draw every character of the Uthmani edition: the font before it lacked the open tanwin and showed empty boxes in 3,518 ayat.
+- Memorising `/quran/memorise` is the learner's own record (`backend/apps/memorise`). Only a tap marks an ayah, never the practice check. Review gaps live in `MEMORISE_REVIEW_GAPS` and wait for a teacher's confirmation.
+- Saved hadith and the Quran place belong to the account when signed in (`savedHadith.js`, `api/quranPosition.js`) and to the device otherwise.
 - Quran `/quran` Reading: `Ayah cards` (Hadith-card style) or `Mushaf` (`views/quran/MushafPage.vue`, real pages from fawazahmed0 `/pages/{n}`). Never alter Quran/Hadith source text (C-SRC). The header menu closes on outside click/Escape.
 
 ## Commands

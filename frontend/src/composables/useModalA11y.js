@@ -2,7 +2,7 @@ import { watch, nextTick, onUnmounted } from 'vue'
 
 /**
  * Modal accessibility: Escape to close, body scroll lock, initial focus,
- * focus restore on close. Attach to the `v-if` ref that gates the dialog.
+ * Tab stays inside, focus restore on close. Attach to the `v-if` ref that gates the dialog.
  *
  * Usage:
  *   const open = ref(false)
@@ -13,7 +13,17 @@ export function useModalA11y(visible, close) {
   let previouslyFocused = null
 
   function onKeydown(e) {
-    if (e.key === 'Escape') close()
+    if (e.key === 'Escape') return close()
+    if (e.key !== 'Tab') return
+    const dialog = document.querySelector('[role="dialog"][aria-modal="true"]')
+    const stops = [...(dialog?.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]') || [])]
+      .filter(el => !el.disabled && el.offsetParent)
+    if (!stops.length) return
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1]
+    const outside = !dialog.contains(document.activeElement)
+    if (!outside && document.activeElement !== edge && !(e.shiftKey && document.activeElement === dialog)) return
+    e.preventDefault()
+    ;(e.shiftKey ? stops[stops.length - 1] : stops[0]).focus()
   }
 
   watch(visible, (isOpen) => {

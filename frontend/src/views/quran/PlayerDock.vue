@@ -92,7 +92,7 @@
           </button>
         </div>
 
-        <button type="button" class="dock-pill min-w-[52px] shrink-0 tabular-nums" dir="ltr" :aria-label="t('quran.speedLabel')" @click="cycleSpeed">
+        <button type="button" class="dock-pill min-w-[52px] shrink-0 tabular-nums" dir="ltr" :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`" @click="cycleSpeed">
           {{ playbackSpeed }}×
         </button>
       </div>

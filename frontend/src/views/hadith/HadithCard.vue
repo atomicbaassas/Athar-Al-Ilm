@@ -87,8 +87,8 @@
 
       <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
         <div class="flex items-center rounded-full border border-field bg-card text-heading" role="group" :aria-label="t('hadith.textSize')">
-          <button type="button" class="min-h-11 min-w-11 px-3 disabled:opacity-60" :disabled="arabicSize === 0" @click="stepArabicSize(-1)" :aria-label="t('hadith.smallerText')">A−</button>
-          <button type="button" class="min-h-11 min-w-11 px-3 text-base disabled:opacity-60" :disabled="arabicSize === 2" @click="stepArabicSize(1)" :aria-label="t('hadith.largerText')">A+</button>
+          <button type="button" class="min-h-11 min-w-11 px-3 disabled:opacity-60" :disabled="arabicSize === 0" @click="stepArabicSize(-1)" :aria-label="`A− ${t('hadith.smallerText')}`">A−</button>
+          <button type="button" class="min-h-11 min-w-11 px-3 text-base disabled:opacity-60" :disabled="arabicSize === 2" @click="stepArabicSize(1)" :aria-label="`A+ ${t('hadith.largerText')}`">A+</button>
         </div>
         <slot name="extra" />
         <a v-if="creditUrl" :href="creditUrl" target="_blank" rel="noopener noreferrer" class="ms-auto inline-flex min-h-11 items-center gap-1 font-medium text-heading underline underline-offset-4">
