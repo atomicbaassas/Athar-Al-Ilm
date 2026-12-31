@@ -4,11 +4,11 @@
 
     <!-- ── LIST MODE ─────────────────────────────────────────────── -->
     <template v-if="!editing">
-      <AdminPageHeader title="Announcements" description="Pop-up modals shown to logged-in users (once each).">
+      <AdminPageHeader :title="t('admin.announcements.title')" :description="t('admin.announcements.subtitle')">
         <template #actions>
           <button type="button" class="athar-btn-primary" @click="startNew">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            New announcement
+            {{ t('admin.announcements.new') }}
           </button>
         </template>
       </AdminPageHeader>
@@ -21,12 +21,12 @@
 
       <EmptyState
         v-else-if="items.length === 0"
-        title="No announcements yet"
-        description="Create an announcement to greet learners when they open the app."
+        :title="t('admin.announcements.emptyTitle')"
+        :description="t('admin.announcements.emptyText')"
       >
         <template #action>
           <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold" @click="startNew">
-            Create announcement
+            {{ t('admin.announcements.create') }}
           </button>
         </template>
       </EmptyState>
@@ -35,11 +35,11 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
-              <th class="px-5 py-3 text-start font-medium">Title</th>
-              <th class="px-4 py-3 text-start font-medium">Status</th>
-              <th class="px-4 py-3 text-start font-medium hidden sm:table-cell">Schedule</th>
-              <th class="px-4 py-3 text-end font-medium">Views</th>
-              <th class="px-4 py-3 text-end font-medium hidden sm:table-cell">Dismissed</th>
+              <th class="px-5 py-3 text-start font-medium">{{ t('admin.common.title') }}</th>
+              <th class="px-4 py-3 text-start font-medium">{{ t('admin.common.status') }}</th>
+              <th class="px-4 py-3 text-start font-medium hidden sm:table-cell">{{ t('admin.announcements.schedule') }}</th>
+              <th class="px-4 py-3 text-end font-medium">{{ t('admin.announcements.views') }}</th>
+              <th class="px-4 py-3 text-end font-medium hidden sm:table-cell">{{ t('admin.announcements.dismissed') }}</th>
               <th class="px-4 py-3 text-end font-medium w-px"></th>
             </tr>
           </thead>
@@ -47,17 +47,17 @@
             <tr v-for="a in items" :key="a.id" class="border-b border-divider last:border-0 hover:bg-page transition-colors cursor-pointer" @click="startEdit(a)">
               <td class="px-5 py-3 font-medium text-heading">
                 {{ a.title }}
-                <span class="text-quiet ms-1">· {{ a.block_count }} block{{ a.block_count === 1 ? '' : 's' }}</span>
+                <span class="text-quiet ms-1">· {{ t('admin.announcements.blocks', a.block_count) }}</span>
               </td>
               <td class="px-4 py-3">
-                <span v-if="a.is_active" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-navy text-on-navy">Active</span>
-                <span v-else class="text-xs font-semibold px-2 py-0.5 rounded-md bg-panel text-quiet">Off</span>
+                <span v-if="a.is_active" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-navy text-on-navy">{{ t('admin.common.active') }}</span>
+                <span v-else class="text-xs font-semibold px-2 py-0.5 rounded-md bg-panel text-quiet">{{ t('admin.announcements.off') }}</span>
               </td>
               <td class="px-4 py-3 text-quiet text-xs hidden sm:table-cell">{{ scheduleLabel(a) }}</td>
               <td class="px-4 py-3 text-end font-semibold text-body">{{ a.views }}</td>
               <td class="px-4 py-3 text-end text-quiet hidden sm:table-cell">{{ a.dismissed }}</td>
               <td class="px-4 py-3 text-end">
-                <button v-tooltip.top="'Delete'" @click.stop="deleteTarget = a" aria-label="Delete" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors">
+                <button v-tooltip.top="t('admin.common.delete')" @click.stop="deleteTarget = a" :aria-label="t('admin.common.delete')" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
               </td>
@@ -69,13 +69,13 @@
 
     <!-- ── EDIT MODE ─────────────────────────────────────────────── -->
     <template v-else>
-      <AdminPageHeader :title="form.id ? 'Edit announcement' : 'New announcement'">
+      <AdminPageHeader :title="form.id ? t('admin.announcements.edit') : t('admin.announcements.new')">
         <template #actions>
-          <span v-if="saved" class="text-sm font-medium text-heading">Saved ✓</span>
+          <span v-if="saved" class="text-sm font-medium text-heading">{{ t('admin.announcements.savedMark') }}</span>
           <span v-if="formError" class="text-sm text-danger">{{ formError }}</span>
-          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">Cancel</button>
+          <button type="button" class="min-h-11 px-2 text-sm font-semibold text-body hover:text-heading transition-colors" @click="editing = null">{{ t('admin.common.cancel') }}</button>
           <button :disabled="saving" @click="save" class="athar-btn-primary">
-            {{ saving ? 'Saving…' : (form.id ? 'Save' : 'Create') }}
+            {{ saving ? t('admin.common.saving') : (form.id ? t('admin.common.save') : t('admin.common.create')) }}
           </button>
         </template>
       </AdminPageHeader>
@@ -84,8 +84,8 @@
         <!-- Content -->
         <div class="lg:col-span-2 space-y-4">
           <div class="athar-card">
-            <label for="announcements-title" class="block text-sm font-medium text-body mb-1.5">Title <span class="text-danger">*</span></label>
-            <input id="announcements-title" v-model="form.title" type="text" placeholder="e.g. We've gone live! 🎉"
+            <label for="announcements-title" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.common.title') }} <span class="text-danger">*</span></label>
+            <input id="announcements-title" v-model="form.title" type="text" :placeholder="t('admin.announcements.titlePlaceholder')"
               class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
           </div>
           <BlockEditor v-model="form.content_blocks" @error="formError = $event" />
@@ -96,44 +96,48 @@
           <div class="athar-card space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-body">Active</p>
-                <p class="text-xs text-quiet mt-0.5">Show to users when on.</p>
+                <p class="text-sm font-medium text-body">{{ t('admin.common.active') }}</p>
+                <p class="text-xs text-quiet mt-0.5">{{ t('admin.announcements.activeHint') }}</p>
               </div>
-              <button type="button" role="switch" :aria-checked="form.is_active" aria-label="Active" @click="form.is_active = !form.is_active"
+              <button type="button" role="switch" :aria-checked="form.is_active" :aria-label="t('admin.common.active')" @click="form.is_active = !form.is_active"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
                 :class="form.is_active ? 'bg-navy' : 'bg-field'">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                  :class="form.is_active ? 'translate-x-5' : 'translate-x-1.5'" />
+                  :class="form.is_active ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
               </button>
             </div>
 
             <div>
-              <label for="announcements-priority" class="block text-sm font-medium text-body mb-1.5">Priority</label>
+              <label for="announcements-priority" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.announcements.priority') }}</label>
               <input id="announcements-priority" v-model.number="form.priority" type="number"
                 class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              <p class="text-xs text-quiet mt-1">Higher shows first when several are queued.</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.announcements.priorityHint') }}</p>
             </div>
 
             <div>
-              <label for="announcements-starts-at" class="block text-sm font-medium text-body mb-1.5">Show from</label>
+              <label for="announcements-starts-at" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.announcements.from') }}</label>
               <input id="announcements-starts-at" v-model="form.starts_at" type="datetime-local"
                 class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
             </div>
             <div>
-              <label for="announcements-ends-at" class="block text-sm font-medium text-body mb-1.5">Show until</label>
+              <label for="announcements-ends-at" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.announcements.until') }}</label>
               <input id="announcements-ends-at" v-model="form.ends_at" type="datetime-local"
                 class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
-              <p class="text-xs text-quiet mt-1">Leave both blank to show indefinitely. Times are UTC.</p>
+              <p class="text-xs text-quiet mt-1">{{ t('admin.announcements.utcHint') }}</p>
             </div>
 
             <div v-if="form.id" class="pt-3 border-t border-divider text-xs text-quiet space-y-1">
-              <p>Views: <span class="text-body font-semibold">{{ form.views }}</span></p>
-              <p>Dismissed: <span class="text-body font-semibold">{{ form.dismissed }}</span></p>
+              <i18n-t keypath="admin.announcements.viewsCount" tag="p">
+                <template #n><span class="text-body font-semibold">{{ form.views }}</span></template>
+              </i18n-t>
+              <i18n-t keypath="admin.announcements.dismissedCount" tag="p">
+                <template #n><span class="text-body font-semibold">{{ form.dismissed }}</span></template>
+              </i18n-t>
             </div>
 
             <button v-if="form.id" @click="deleteTarget = { id: form.id, title: form.title }"
               class="w-full text-sm text-danger border border-danger/40 hover:bg-danger-bg rounded-xl py-2 transition-colors min-h-11">
-              Delete announcement
+              {{ t('admin.announcements.delete') }}
             </button>
           </div>
         </div>
@@ -143,12 +147,14 @@
     <!-- Delete modal -->
     <div v-if="deleteTarget" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm" @click.self="deleteTarget = null">
       <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-1">Delete announcement?</h3>
-        <p class="text-sm text-quiet mb-5"><strong>{{ deleteTarget.title }}</strong> will be removed. Its view records go too.</p>
+        <h3 class="font-semibold text-heading mb-1">{{ t('admin.announcements.deleteTitle') }}</h3>
+        <i18n-t keypath="admin.announcements.deleteText" tag="p" class="text-sm text-quiet mb-5">
+          <template #title><strong>{{ deleteTarget.title }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
-          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">Cancel</button>
+          <button @click="deleteTarget = null" class="flex-1 px-4 py-2.5 text-sm text-body border border-divider rounded-xl hover:text-heading transition-colors min-h-11">{{ t('admin.common.cancel') }}</button>
           <button :disabled="deleting" @click="doDelete" class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11">
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -164,6 +170,9 @@ import { ref, reactive, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import BlockEditor from '@/components/blocks/BlockEditor.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const items = ref([])
 const loading = ref(true)
@@ -183,9 +192,9 @@ function toLocalInput(iso) {
 }
 
 function scheduleLabel(a) {
-  if (!a.starts_at && !a.ends_at) return 'Always'
+  if (!a.starts_at && !a.ends_at) return t('admin.announcements.always')
   const fmt = (iso) => iso ? String(iso).slice(0, 16).replace('T', ' ') : '…'
-  return `${fmt(a.starts_at)} → ${fmt(a.ends_at)}`
+  return t('admin.announcements.range', { from: fmt(a.starts_at), to: fmt(a.ends_at) })
 }
 
 async function load() {
@@ -193,7 +202,7 @@ async function load() {
   try {
     items.value = await adminApi.listAnnouncements()
   } catch {
-    error.value = 'Could not load announcements. This account needs Announcements access.'
+    error.value = t('admin.announcements.errors.load')
   } finally {
     loading.value = false
   }
@@ -224,13 +233,13 @@ async function startEdit(row) {
     })
     editing.value = true
   } catch {
-    error.value = 'Could not open that announcement.'
+    error.value = t('admin.announcements.errors.open')
   }
 }
 
 async function save() {
   formError.value = ''
-  if (!form.title.trim()) { formError.value = 'A title is required.'; return }
+  if (!form.title.trim()) { formError.value = t('admin.announcements.errors.title'); return }
   saving.value = true
   try {
     const payload = {
@@ -251,7 +260,7 @@ async function save() {
     setTimeout(() => { saved.value = false }, 2500)
     await load()
   } catch (e) {
-    formError.value = e?.response?.data?.content_blocks || e?.response?.data?.title || 'Could not save.'
+    formError.value = e?.response?.data?.content_blocks || e?.response?.data?.title || t('admin.announcements.errors.save')
   } finally {
     saving.value = false
   }
@@ -265,7 +274,7 @@ async function doDelete() {
     deleteTarget.value = null
     await load()
   } catch {
-    error.value = 'Could not delete this announcement.'
+    error.value = t('admin.announcements.errors.delete')
     deleteTarget.value = null
   } finally {
     deleting.value = false

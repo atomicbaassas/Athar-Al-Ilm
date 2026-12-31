@@ -2,13 +2,13 @@
   <!-- Pattern: List / Index -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader title="Library" description="Manage books, PDFs and audio files.">
+    <AdminPageHeader :title="t('admin.library.title')" :description="t('admin.library.subtitle')">
       <template #actions>
         <RouterLink :to="{ name: 'admin-book-new' }" class="athar-btn-primary">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
           </svg>
-          Add book
+          {{ t('admin.library.addBook') }}
         </RouterLink>
       </template>
     </AdminPageHeader>
@@ -23,55 +23,55 @@
       <div class="flex flex-col lg:flex-row gap-3">
         <!-- Search -->
         <div class="relative flex-1">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none"
+          <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none"
                fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-width="2" d="m21 21-4.35-4.35"/>
           </svg>
           <input
-            aria-label="Search books" v-model="searchQuery"
+            :aria-label="t('admin.library.search')" v-model="searchQuery"
             type="search"
-            placeholder="Search by title or author…"
-            class="w-full border border-divider rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+            :placeholder="t('admin.library.searchPlaceholder')"
+            class="w-full border border-divider rounded-xl ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
           />
         </div>
         <!-- Sort -->
         <select
-          aria-label="Sort books" v-model="sortBy"
+          :aria-label="t('admin.library.sortBooks')" v-model="sortBy"
           class="border border-divider rounded-xl px-3 py-2.5 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
-          <option value="order">Published first</option>
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="title-asc">Title A–Z</option>
-          <option value="title-desc">Title Z–A</option>
+          <option value="order">{{ t('admin.library.sort.order') }}</option>
+          <option value="newest">{{ t('admin.library.sort.newest') }}</option>
+          <option value="oldest">{{ t('admin.library.sort.oldest') }}</option>
+          <option value="title-asc">{{ t('admin.library.sort.titleAsc') }}</option>
+          <option value="title-desc">{{ t('admin.library.sort.titleDesc') }}</option>
         </select>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
         <!-- Status -->
         <select
-          aria-label="Status" v-model="statusFilter"
+          :aria-label="t('admin.common.status')" v-model="statusFilter"
           class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
-          <option value="all">All status</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
+          <option value="all">{{ t('admin.library.allStatus') }}</option>
+          <option value="published">{{ t('admin.common.published') }}</option>
+          <option value="draft">{{ t('admin.common.draft') }}</option>
         </select>
         <!-- Category -->
         <select
-          aria-label="Category" v-model="categoryFilter"
+          :aria-label="t('admin.library.category')" v-model="categoryFilter"
           class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
-          <option value="">All categories</option>
+          <option value="">{{ t('admin.library.allCategories') }}</option>
           <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
         </select>
         <!-- Language -->
         <select
-          aria-label="Language" v-model="languageFilter"
+          :aria-label="t('admin.common.language')" v-model="languageFilter"
           class="border border-divider rounded-xl px-3 py-2 text-sm bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         >
-          <option value="">All languages</option>
-          <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
+          <option value="">{{ t('admin.library.allLanguages') }}</option>
+          <option v-for="l in LANGUAGES" :key="l" :value="l">{{ t(`admin.bookEditor.lang.${l}`) }}</option>
         </select>
 
         <button
@@ -79,11 +79,11 @@
           @click="resetFilters"
           class="text-sm text-quiet hover:text-navy transition-colors"
         >
-          Clear filters
+          {{ t('admin.library.clearFilters') }}
         </button>
 
-        <span class="ml-auto text-xs text-quiet">
-          {{ sorted.length }} book{{ sorted.length === 1 ? '' : 's' }}
+        <span class="ms-auto text-xs text-quiet">
+          {{ t('admin.library.count', sorted.length) }}
         </span>
       </div>
     </div>
@@ -99,24 +99,24 @@
 
     <EmptyState
       v-else-if="books.length === 0"
-      title="No books yet"
-      description="Add a book so learners can read, listen, or download."
+      :title="t('admin.library.emptyTitle')"
+      :description="t('admin.library.emptyText')"
     >
       <template #action>
         <RouterLink
           :to="{ name: 'admin-book-new' }"
           class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy/90 transition-colors"
         >
-          Add book
+          {{ t('admin.library.addBook') }}
         </RouterLink>
       </template>
     </EmptyState>
 
     <EmptyState
       v-else-if="sorted.length === 0"
-      title="No books match these filters"
-      description="Try a broader search or reset filters."
-      clear-label="Clear all filters"
+      :title="t('admin.library.noMatch')"
+      :description="t('admin.library.noMatchText')"
+      :clear-label="t('admin.library.clearAll')"
       @clear="resetFilters"
     />
 
@@ -141,23 +141,23 @@
 
           <!-- Status badge -->
           <span
-            class="absolute top-2 left-2 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md"
+            class="absolute top-2 start-2 text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md"
             :class="book.is_published
               ? 'bg-navy text-on-navy'
               : 'bg-black/40 text-white/80'"
           >
-            {{ book.is_published ? 'Live' : 'Draft' }}
+            {{ book.is_published ? t('admin.library.live') : t('admin.common.draft') }}
           </span>
 
           <!-- File type badges -->
-          <div class="absolute bottom-2 left-2 flex gap-1">
+          <div class="absolute bottom-2 start-2 flex gap-1">
             <span v-if="book.has_pdf"
                   class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy/80 text-white">
               PDF
             </span>
             <span v-if="book.has_audio"
                   class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-navy text-white">
-              Audio
+              {{ t('admin.library.audio') }}
             </span>
           </div>
 
@@ -166,16 +166,16 @@
             <RouterLink
               :to="{ name: 'admin-book-edit', params: { slug: book.slug } }"
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-body hover:text-navy transition-colors shadow-sm"
-              aria-label="Edit"
+              :aria-label="t('admin.common.edit')"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
               </svg>
             </RouterLink>
-            <button v-tooltip.top="book.is_published ? 'Unpublish' : 'Publish'"
+            <button v-tooltip.top="book.is_published ? t('admin.common.unpublish') : t('admin.common.publish')"
               @click="togglePublish(book)"
-              :aria-label="book.is_published ? 'Unpublish' : 'Publish'"
+              :aria-label="book.is_published ? t('admin.common.unpublish') : t('admin.common.publish')"
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center transition-colors shadow-sm"
               :class="book.is_published ? 'text-heading hover:text-body' : 'text-quiet hover:text-heading'"
             >
@@ -187,9 +187,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
               </svg>
             </button>
-            <button v-tooltip.top="'Delete'"
+            <button v-tooltip.top="t('admin.common.delete')"
               @click="confirmDelete(book)"
-              aria-label="Delete"
+              :aria-label="t('admin.common.delete')"
               class="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-quiet hover:text-danger transition-colors shadow-sm"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -218,7 +218,7 @@
         :disabled="currentPage === 1"
         class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
-        Prev
+        {{ t('admin.library.prev') }}
       </button>
       <template v-for="(p, i) in pageNumbers" :key="i">
         <span v-if="p === '…'" class="px-2 text-quiet select-none">…</span>
@@ -238,7 +238,7 @@
         :disabled="currentPage === totalPages"
         class="px-3 py-2 text-sm rounded-lg border border-divider text-body hover:border-navy/40 hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-11"
       >
-        Next
+        {{ t('admin.common.next') }}
       </button>
     </div>
 
@@ -255,23 +255,23 @@
                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
         </div>
-        <h3 class="font-semibold text-heading mb-1">Delete Book?</h3>
-        <p class="text-sm text-quiet mb-5">
-          "<strong>{{ deleteTarget.title }}</strong>" will be permanently removed. This cannot be undone.
-        </p>
+        <h3 class="font-semibold text-heading mb-1">{{ t('admin.library.deleteTitle') }}</h3>
+        <i18n-t keypath="admin.library.deleteText" tag="p" class="text-sm text-quiet mb-5">
+          <template #title><strong>{{ deleteTarget.title }}</strong></template>
+        </i18n-t>
         <div class="flex gap-3">
           <button
             @click="deleteTarget = null"
             class="flex-1 px-4 py-2.5 text-sm text-body hover:text-heading border border-divider rounded-xl transition-colors min-h-11"
           >
-            Cancel
+            {{ t('admin.common.cancel') }}
           </button>
           <button
             :disabled="deleting"
             @click="doDelete"
             class="flex-1 px-4 py-2.5 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
           >
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ deleting ? t('admin.common.deleting') : t('admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -287,6 +287,9 @@ import PageShell from '@/components/common/PageShell.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const books = ref([])
 const loading = ref(true)
@@ -303,14 +306,7 @@ const sortBy         = ref('order')   // order | newest | oldest | title-asc | t
 const currentPage    = ref(1)
 const pageSize       = 12
 
-const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'ar', label: 'Arabic' },
-  { value: 'ur', label: 'Urdu' },
-  { value: 'fr', label: 'French' },
-  { value: 'id', label: 'Indonesian' },
-  { value: 'other', label: 'Other' },
-]
+const LANGUAGES = ['en', 'ar', 'ur', 'fr', 'id', 'other']
 
 const categories = computed(() =>
   [...new Set(books.value.map(b => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b))
@@ -414,7 +410,7 @@ onMounted(async () => {
   try {
     books.value = await adminApi.listBooks()
   } catch {
-    error.value = 'Could not load books. This account needs author access.'
+    error.value = t('admin.library.loadError')
   } finally {
     loading.value = false
   }

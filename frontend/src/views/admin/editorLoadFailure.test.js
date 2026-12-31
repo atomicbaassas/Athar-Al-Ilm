@@ -2,6 +2,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { reactive } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import common from '@/i18n/admin/common.json'
+import bookEditor from '@/i18n/admin/bookEditor.json'
 import TrackEditorView from './TrackEditorView.vue'
 import SubjectEditorView from './SubjectEditorView.vue'
 import AdminBookEditorView from './AdminBookEditorView.vue'
@@ -33,6 +36,7 @@ vi.mock('@/components/blocks/BlockEditor.vue', () => ({
 }))
 
 const stubs = { RouterLink: true }
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: { admin: { common: common.en, bookEditor: bookEditor.en } } } })
 const notFound = Object.assign(new Error('nf'), { response: { status: 404 } })
 const serverError = Object.assign(new Error('boom'), { response: { status: 500 } })
 
@@ -55,7 +59,7 @@ function headerSave(wrapper) {
 
 function mountView(View, slug) {
   mockRoute.params = slug ? { slug } : {}
-  return mount(View, { global: { stubs } })
+  return mount(View, { global: { stubs, plugins: [i18n] } })
 }
 
 beforeEach(() => {
