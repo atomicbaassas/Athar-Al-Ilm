@@ -595,6 +595,4 @@ onBeforeUnmount(() => {
 <style scoped>
 /* The design's rule above the books is lighter than any colour role in dark mode. */
 :global([data-theme='dark'] .spines) { border-color: #6F82BC; }
-/* v-dock only swells to the right, so it is off for right-to-left. */
-:global([dir='rtl'] .spines) { --dock: 0; }
 </style>

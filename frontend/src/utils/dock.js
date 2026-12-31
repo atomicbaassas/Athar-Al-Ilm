@@ -22,9 +22,11 @@ class MouseDock {
         d.box = box;
         d.opt = opt;
         d.width = box.offsetWidth;
+        // A sideways item grows away from its row's start edge, which is the right one in Arabic.
+        d.mirror = opt.sideways && getComputedStyle(box).direction === 'rtl';
         d.items = Array.from(box.querySelectorAll('.dock-item')).map((el) => {
           const part = el.querySelector('.dock-grow') || el;
-          part.style.transformOrigin = opt.from;
+          part.style.transformOrigin = d.mirror ? '100% 50%' : opt.from;
           return { el, part, follow: el.querySelector('.dock-follow'), x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
         });
       }
@@ -109,7 +111,7 @@ class MouseDock {
       } else {
         if (push) it.el.style.transform = still ? '' : 'translate(' + px(tx) + ', ' + px(ty) + ')';
         it.part.style.transform = still ? '' : size;
-        if (it.follow) it.follow.style.transform = still ? '' : 'translateX(' + px((scale - 1) * it.part.offsetWidth) + ')';
+        if (it.follow) it.follow.style.transform = still ? '' : 'translateX(' + px((d.mirror ? 1 - scale : scale - 1) * it.part.offsetWidth) + ')';
       }
     });
     if (shelf) {
