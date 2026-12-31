@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { reactive } from 'vue'
-import { mount, flushPromises } from '@vue/test-utils'
+import { config, mount, flushPromises } from '@vue/test-utils'
 import TrackEditorView from './TrackEditorView.vue'
 import SubjectEditorView from './SubjectEditorView.vue'
 import AdminBookEditorView from './AdminBookEditorView.vue'
 import LessonEditorView from './LessonEditorView.vue'
+import { i18n } from '@/i18n'
+import '@/i18n/admin'
+
+// The i18n module reads localStorage on import.
+vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} }))
+config.global.plugins = [i18n]
 
 const { mockRouter, mockAdmin, mockCurriculum } = vi.hoisted(() => ({
   mockRouter: { replace: vi.fn() },

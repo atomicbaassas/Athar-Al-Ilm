@@ -2,16 +2,15 @@
   <!-- Pattern: List / Index -->
   <PageShell class="space-y-8" width="list">
 
-    <AdminPageHeader title="Curriculum">
+    <AdminPageHeader :title="t('admin.curriculum.title')">
       <template #meta>
         <p class="mt-1 text-sm text-body">
-          {{ filteredTracks.length }} track{{ filteredTracks.length !== 1 ? 's' : '' }}
-          <template v-if="filterStatus !== 'all' || search"> matching filters</template>
+          {{ t(filterStatus !== 'all' || search ? 'admin.curriculum.trackCountFiltered' : 'admin.curriculum.trackCount', filteredTracks.length) }}
         </p>
       </template>
       <template #actions>
         <RouterLink :to="{ name: 'admin-track-new' }" class="athar-btn-primary">
-          + New track
+          {{ t('admin.curriculum.newTrack') }}
         </RouterLink>
       </template>
     </AdminPageHeader>
@@ -20,39 +19,39 @@
     <div class="flex flex-wrap gap-3 mb-6">
       <!-- Search -->
       <div class="relative flex-1 min-w-[200px] max-w-sm">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-quiet pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
         <input
-          aria-label="Search tracks" v-model="search"
+          :aria-label="t('admin.curriculum.search')" v-model="search"
           type="text"
-          placeholder="Search tracks…"
-          class="w-full pl-9 pr-4 py-2 border border-divider rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
+          :placeholder="t('admin.curriculum.searchPlaceholder')"
+          class="w-full ps-9 pe-4 py-2 border border-divider rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
         />
       </div>
 
       <!-- Sort -->
       <select
-        aria-label="Sort tracks" v-model="sortBy"
+        :aria-label="t('admin.curriculum.sort')" v-model="sortBy"
         class="border border-divider rounded-xl px-3 py-2 text-sm bg-white text-body focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11"
       >
-        <option value="published_first">Published first (default)</option>
-        <option value="order">Manual order</option>
-        <option value="title_asc">Title A–Z</option>
-        <option value="title_desc">Title Z–A</option>
-        <option value="draft_first">Drafts first</option>
+        <option value="published_first">{{ t('admin.curriculum.sortPublished') }}</option>
+        <option value="order">{{ t('admin.curriculum.sortManual') }}</option>
+        <option value="title_asc">{{ t('admin.curriculum.sortTitleAsc') }}</option>
+        <option value="title_desc">{{ t('admin.curriculum.sortTitleDesc') }}</option>
+        <option value="draft_first">{{ t('admin.curriculum.sortDraft') }}</option>
       </select>
 
       <!-- Filter -->
       <div class="flex rounded-xl border border-divider overflow-hidden bg-white text-sm">
         <button
-          v-for="opt in [['all','All'], ['published','Published'], ['draft','Drafts']]"
+          v-for="opt in [['all','admin.common.all'], ['published','admin.common.published'], ['draft','admin.curriculum.drafts']]"
           :key="opt[0]"
           @click="filterStatus = opt[0]"
           class="min-h-11 px-3 py-2 transition-colors"
           :class="filterStatus === opt[0] ? 'bg-navy text-white font-semibold' : 'text-quiet hover:text-body'"
         >
-          {{ opt[1] }}
+          {{ t(opt[1]) }}
         </button>
       </div>
     </div>
@@ -69,24 +68,24 @@
 
     <EmptyState
       v-else-if="filteredTracks.length === 0 && tracks.length === 0"
-      title="No tracks yet"
-      description="Create a track to start building curriculum."
+      :title="t('admin.curriculum.emptyTitle')"
+      :description="t('admin.curriculum.emptyBody')"
     >
       <template #action>
         <RouterLink
           :to="{ name: 'admin-track-new' }"
           class="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy/90 transition-colors"
         >
-          Create track
+          {{ t('admin.curriculum.createTrack') }}
         </RouterLink>
       </template>
     </EmptyState>
 
     <EmptyState
       v-else-if="filteredTracks.length === 0"
-      title="No tracks match these filters"
-      description="Try a broader search or reset filters."
-      clear-label="Clear all filters"
+      :title="t('admin.curriculum.noMatchTitle')"
+      :description="t('admin.curriculum.noMatchBody')"
+      :clear-label="t('admin.curriculum.clearFilters')"
       @clear="clearFilters"
     />
 
@@ -108,27 +107,27 @@
           <BrandCover v-else :seed="track.slug" />
 
           <!-- Status + audience badges -->
-          <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+          <div class="absolute top-2.5 end-2.5 flex items-center gap-1.5">
             <span
               v-if="track.audience === 'selected'"
-              title="Only visible to selected testers"
+              :title="t('admin.curriculum.betaHint')"
               class="text-xs font-semibold px-2 py-0.5 rounded-md shadow-sm bg-highlight text-on-highlight"
             >
-              Beta
+              {{ t('admin.curriculum.beta') }}
             </span>
             <span
               class="text-xs font-semibold px-2 py-0.5 rounded-md shadow-sm"
               :class="track.is_published ? 'bg-navy text-on-navy' : 'bg-white/95 text-body border border-divider'"
             >
-              {{ track.is_published ? 'Published' : 'Draft' }}
+              {{ t(track.is_published ? 'admin.common.published' : 'admin.common.draft') }}
             </span>
           </div>
 
           <!-- Hover action overlay -->
-          <div class="absolute top-2.5 left-2.5 hidden group-hover:flex gap-1.5">
-            <button v-tooltip.top="track.is_published ? 'Unpublish' : 'Publish'"
+          <div class="absolute top-2.5 start-2.5 hidden group-hover:flex gap-1.5">
+            <button v-tooltip.top="t(track.is_published ? 'admin.common.unpublish' : 'admin.common.publish')"
               @click.stop="togglePublish(track)"
-              :aria-label="track.is_published ? 'Unpublish' : 'Publish'"
+              :aria-label="t(track.is_published ? 'admin.common.unpublish' : 'admin.common.publish')"
               class="min-h-11 min-w-11 w-11 h-11 bg-white/95 rounded-lg shadow-sm flex items-center justify-center text-quiet hover:text-navy transition-colors"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,9 +135,9 @@
                 <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
               </svg>
             </button>
-            <button v-tooltip.top="'Delete track'"
+            <button v-tooltip.top="t('admin.curriculum.deleteTrack')"
               @click.stop="deleteTarget = track"
-              aria-label="Delete track"
+              :aria-label="t('admin.curriculum.deleteTrack')"
               class="min-h-11 min-w-11 w-11 h-11 bg-white/95 rounded-lg shadow-sm flex items-center justify-center text-quiet hover:text-danger transition-colors"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,19 +151,19 @@
         <div class="p-5 flex flex-col flex-1">
           <h3 class="font-semibold text-heading mb-1 truncate text-base">{{ track.title }}</h3>
           <p class="text-sm text-quiet line-clamp-2 mb-4 flex-1 leading-relaxed">
-            {{ track.description || 'No description.' }}
+            {{ track.description || t('admin.curriculum.noDescription') }}
           </p>
 
           <div class="flex items-center justify-between">
             <span class="text-xs text-quiet">
-              {{ subjectCounts[track.slug] !== undefined ? subjectCounts[track.slug] + ' subject' + (subjectCounts[track.slug] !== 1 ? 's' : '') : '…' }}
+              {{ subjectCounts[track.slug] !== undefined ? t('admin.curriculum.subjectCount', subjectCounts[track.slug]) : '…' }}
             </span>
             <RouterLink
               :to="{ name: 'admin-track-detail', params: { slug: track.slug } }"
               class="text-xs font-semibold text-navy hover:text-link-hover flex items-center gap-1 transition-colors"
             >
-              Manage
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {{ t('admin.curriculum.manage') }}
+              <svg class="icon-dir w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
               </svg>
             </RouterLink>
@@ -180,22 +179,21 @@
       @click.self="deleteTarget = null"
     >
       <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
-        <h3 class="font-semibold text-heading mb-2">Delete Track?</h3>
+        <h3 class="font-semibold text-heading mb-2">{{ t('admin.curriculum.deleteHeading') }}</h3>
         <p class="text-sm text-quiet mb-5">
-          "<strong>{{ deleteTarget.title }}</strong>" will be permanently deleted. This cannot be undone.
-          Subjects in this track must be removed first.
+          <template v-for="(part, i) in t('admin.curriculum.deleteBody', { name: '{name}' }).split('{name}')" :key="i"><strong v-if="i">{{ deleteTarget.title }}</strong>{{ part }}</template>
         </p>
         <p v-if="deleteError" class="text-xs text-danger bg-danger-bg border border-danger/40 rounded-lg px-3 py-2 mb-4">
           {{ deleteError }}
         </p>
         <div class="flex gap-3 justify-end">
-          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-body hover:text-heading">Cancel</button>
+          <button @click="deleteTarget = null" class="px-4 py-2 text-sm text-body hover:text-heading">{{ t('admin.common.cancel') }}</button>
           <button
             :disabled="deleting"
             @click="doDelete"
             class="px-4 py-2 bg-danger hover:bg-danger/90 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors min-h-11"
           >
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ t(deleting ? 'admin.common.deleting' : 'admin.common.delete') }}
           </button>
         </div>
       </div>
@@ -205,12 +203,15 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
 import BrandCover from '@/components/common/BrandCover.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { adminApi } from '@/api/admin'
 import EmptyState from '@/components/common/EmptyState.vue'
+
+const { t } = useI18n()
 
 const tracks = ref([])
 const subjectCounts = reactive({})
@@ -269,7 +270,7 @@ async function doDelete() {
     tracks.value = tracks.value.filter(t => t.slug !== deleteTarget.value.slug)
     deleteTarget.value = null
   } catch (e) {
-    deleteError.value = e.response?.data?.detail || 'Could not delete this track. Try again.'
+    deleteError.value = e.response?.data?.detail || t('admin.curriculum.deleteError')
   } finally {
     deleting.value = false
   }
@@ -288,7 +289,7 @@ onMounted(async () => {
       }
     })
   } catch {
-    error.value = 'Could not load tracks. This account needs author access.'
+    error.value = t('admin.curriculum.loadError')
   } finally {
     loading.value = false
   }
