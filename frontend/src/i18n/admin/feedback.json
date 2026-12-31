@@ -1,0 +1,41 @@
+{
+  "en": {
+    "title": "Track Feedback",
+    "description": "Ratings and comments learners left after completing a track.",
+    "emptyTitle": "No feedback yet",
+    "emptyDescription": "Learner feedback from completed tracks will appear here.",
+    "openCurriculum": "Open curriculum",
+    "responses": "{n} responses | {n} response | {n} responses",
+    "recentComments": "Recent comments",
+    "joined": "joined {date}",
+    "deletedUser": "Deleted user",
+    "unknown": "Unknown",
+    "loadError": "Could not load feedback. This account needs Feedback access."
+  },
+  "ar": {
+    "title": "تقييمات المسارات",
+    "description": "التقييمات والتعليقات التي تركها المتعلمون بعد إتمام المسار.",
+    "emptyTitle": "لا توجد تقييمات بعد",
+    "emptyDescription": "ستظهر هنا آراء المتعلمين في المسارات المكتملة.",
+    "openCurriculum": "فتح المنهج",
+    "responses": "عدد الردود: {n}",
+    "recentComments": "أحدث التعليقات",
+    "joined": "انضم في {date}",
+    "deletedUser": "مستخدم محذوف",
+    "unknown": "غير معروف",
+    "loadError": "تعذّر تحميل التقييمات. يحتاج هذا الحساب إلى صلاحية التقييمات."
+  },
+  "sw": {
+    "title": "Maoni ya Njia",
+    "description": "Tathmini na maoni waliyoacha wanafunzi baada ya kukamilisha njia.",
+    "emptyTitle": "Bado hakuna maoni",
+    "emptyDescription": "Maoni ya wanafunzi kuhusu njia zilizokamilishwa yataonekana hapa.",
+    "openCurriculum": "Fungua mtaala",
+    "responses": "Majibu: {n}",
+    "recentComments": "Maoni ya karibuni",
+    "joined": "alijiunga {date}",
+    "deletedUser": "Mtumiaji aliyefutwa",
+    "unknown": "Haijulikani",
+    "loadError": "Imeshindikana kupakia maoni. Akaunti hii inahitaji ruhusa ya Maoni."
+  }
+}

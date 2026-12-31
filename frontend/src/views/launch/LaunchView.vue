@@ -12,9 +12,9 @@
     <main class="launch__main">
       <!-- Left: pitch + countdown -->
       <section class="launch__pitch">
-        <p class="launch__eyebrow">Live launch event</p>
-        <h1 class="launch__title">{{ headline }}</h1>
-        <p class="launch__lead">{{ intro }}</p>
+        <p class="launch__eyebrow">{{ t('eyebrow') }}</p>
+        <h1 class="launch__title">{{ headline || t('headline') }}</h1>
+        <p class="launch__lead">{{ intro || t('intro') }}</p>
 
         <div class="launch__when">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -27,26 +27,26 @@
             <span class="cd__label">{{ u.label }}</span>
           </div>
         </div>
-        <p v-else class="launch__live">The event is live — check the inbox for the join link.</p>
+        <p v-else class="launch__live">{{ t('live') }}</p>
 
         <ul class="launch__points">
-          <li>A guided tour of the curriculum, library and progress tracking</li>
-          <li>The vision: free Islamic learning for the global Ummah</li>
-          <li>Live Q&amp;A — bring your questions</li>
+          <li>{{ t('pointTour') }}</li>
+          <li>{{ t('pointVision') }}</li>
+          <li>{{ t('pointQa') }}</li>
         </ul>
       </section>
 
       <!-- Right: form / thank-you -->
       <section class="launch__form-wrap">
         <div class="launch__card" v-if="!done">
-          <h2 class="launch__card-title">Save your spot</h2>
-          <p class="launch__card-sub">Free to attend. We'll send you the link.</p>
+          <h2 class="launch__card-title">{{ t('formTitle') }}</h2>
+          <p class="launch__card-sub">{{ t('formSub') }}</p>
 
           <form @submit.prevent="submit" class="launch__fields" novalidate>
             <div v-if="errors.general" class="launch__error-banner">{{ errors.general }}</div>
 
             <div>
-              <label for="launch-full_name">Full name</label>
+              <label for="launch-full_name">{{ t('fullName') }}</label>
               <input
                 id="launch-full_name"
                 class="athar-control"
@@ -54,7 +54,7 @@
                 type="text"
                 autocomplete="name"
                 :class="{ '!border-danger': errors.full_name }"
-                placeholder="Enter your name"
+                :placeholder="t('fullNamePlaceholder')"
                 @blur="validateField('full_name')"
                 @input="onFieldInput('full_name')"
               />
@@ -62,15 +62,16 @@
             </div>
 
             <div>
-              <label for="launch-email">Email</label>
+              <label for="launch-email">{{ t('email') }}</label>
               <input
                 id="launch-email"
                 class="athar-control"
                 v-model="form.email"
                 type="email"
+                dir="ltr"
                 autocomplete="email"
                 :class="{ '!border-danger': errors.email }"
-                placeholder="Enter your email"
+                :placeholder="t('emailPlaceholder')"
                 @blur="validateField('email')"
                 @input="onFieldInput('email')"
               />
@@ -78,23 +79,27 @@
             </div>
 
             <div>
-              <label for="launch-phone">WhatsApp number <span>(optional)</span></label>
+              <i18n-t keypath="whatsapp" tag="label" for="launch-phone" scope="parent">
+                <template #optional><span>{{ t('optional') }}</span></template>
+              </i18n-t>
               <input id="launch-phone"
                 class="athar-control"
-                v-model="form.phone" type="tel" autocomplete="tel" placeholder="+91 1234567890" />
+                v-model="form.phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+91 1234567890" />
             </div>
 
             <div>
-              <label for="launch-country">Country / City <span>(optional)</span></label>
+              <i18n-t keypath="country" tag="label" for="launch-country" scope="parent">
+                <template #optional><span>{{ t('optional') }}</span></template>
+              </i18n-t>
               <input id="launch-country"
                 class="athar-control"
-                v-model="form.country" type="text" placeholder="e.g. Punjab, India" />
+                v-model="form.country" type="text" :placeholder="t('countryPlaceholder')" />
             </div>
 
             <button type="submit" class="athar-btn-main w-full" :disabled="loading">
-              {{ loading ? 'Registering…' : 'Register for the launch' }}
+              {{ loading ? t('registering') : t('register') }}
             </button>
-            <p class="launch__fineprint">Details are used only for this event. No spam.</p>
+            <p class="launch__fineprint">{{ t('fineprint') }}</p>
           </form>
         </div>
 
@@ -103,10 +108,10 @@
           <div class="launch__check" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <h2 class="launch__card-title">{{ alreadyRegistered ? "You're already in!" : "You're registered!" }}</h2>
-          <p class="launch__card-sub">{{ successMessage }}</p>
+          <h2 class="launch__card-title">{{ alreadyRegistered ? t('already') : t('registered') }}</h2>
+          <p class="launch__card-sub">{{ successMessage || t('successFallback') }}</p>
           <p class="launch__thanks-when">{{ eventDateLabel }}</p>
-          <RouterLink to="/" class="launch__thanks-link">Explore Athar Al 'Ilm while you wait →</RouterLink>
+          <RouterLink to="/" class="launch__thanks-link">{{ t('explore') }}<span class="icon-dir ms-1 inline-block" aria-hidden="true">→</span></RouterLink>
         </div>
       </section>
     </main>
@@ -118,8 +123,12 @@ import { ref, reactive, computed, onMounted, onUnmounted, onServerPrefetch } fro
 import { eventsApi } from '@/api/events'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
+import { useI18n } from 'vue-i18n'
+import messages from '@/i18n/pages/launch.json'
 import BrandLockup from '@/components/common/BrandLockup.vue'
 import { formatEventLocal } from '@/utils/datetime'
+
+const { t, locale } = useI18n({ messages })
 
 // Page content. The defaults below are only a fallback — the admin-configured
 // values are fetched from the settings API during SSG prerender (so the static
@@ -130,8 +139,8 @@ const SSR_KEY = 'launchSettings'
 const cached = ssr.get(SSR_KEY)
 
 const eventAt = ref(cached?.event_at || '2026-07-15T18:30:00+05:30')   // ISO 8601 with timezone offset
-const headline = ref(cached?.headline || 'Be there when Athar Al \'Ilm goes live.')
-const intro = ref(cached?.intro || 'Join us for the official launch of Athar Al \'Ilm — a free, structured, scholar-verified Islamic learning platform. Register below to get the live link and event reminders.')
+const headline = ref(cached?.headline || '')
+const intro = ref(cached?.intro || '')
 
 function applySettings(s) {
   if (s?.event_at) eventAt.value = s.event_at
@@ -156,11 +165,11 @@ function formatEventLabel(iso) {
   return formatEventLocal(iso)
 }
 
-useSeo({
-  title: 'Live Launch — Register',
-  description: 'Register for the live launch of Athar Al \'Ilm, a free, scholar-verified Islamic learning platform. Get the live link and reminders.',
+useSeo(() => ({
+  title: t('seoTitle'),
+  description: t('seoDescription'),
   url: `${SEO_ORIGIN}/launch`,
-})
+}))
 
 // ── Countdown ──────────────────────────────────────────────────────
 const now = ref(Date.now())
@@ -179,10 +188,10 @@ const ended = computed(() => remaining.value <= 0)
 const countdownUnits = computed(() => {
   const s = Math.floor(remaining.value / 1000)
   return [
-    { label: 'Days',    value: Math.floor(s / 86400) },
-    { label: 'Hours',   value: Math.floor((s % 86400) / 3600) },
-    { label: 'Minutes', value: Math.floor((s % 3600) / 60) },
-    { label: 'Seconds', value: s % 60 },
+    { label: t('days'),    value: Math.floor(s / 86400) },
+    { label: t('hours'),   value: Math.floor((s % 86400) / 3600) },
+    { label: t('minutes'), value: Math.floor((s % 3600) / 60) },
+    { label: t('seconds'), value: s % 60 },
   ].map(u => ({ ...u, value: String(u.value).padStart(2, '0') }))
 })
 
@@ -198,9 +207,9 @@ function resetErrors() { errors.full_name = ''; errors.email = ''; errors.genera
 
 function validateField(field) {
   if (field === 'full_name') {
-    errors.full_name = form.full_name.trim() ? '' : 'Enter a name to continue.'
+    errors.full_name = form.full_name.trim() ? '' : t('nameRequired')
   } else if (field === 'email') {
-    errors.email = form.email.trim() ? '' : 'Enter an email to continue.'
+    errors.email = form.email.trim() ? '' : t('emailRequired')
   }
 }
 
@@ -222,13 +231,13 @@ async function submit() {
       country: form.country.trim(),
     })
     alreadyRegistered.value = !!res.already_registered
-    successMessage.value = res.detail || "You're registered! We'll be in touch with the details."
+    successMessage.value = res.detail || ''
     done.value = true
   } catch (e) {
     const data = e.response?.data || {}
     if (data.full_name) errors.full_name = Array.isArray(data.full_name) ? data.full_name[0] : data.full_name
     if (data.email) errors.email = Array.isArray(data.email) ? data.email[0] : data.email
-    if (!data.full_name && !data.email) errors.general = data.detail || 'Something went wrong. Try again.'
+    if (!data.full_name && !data.email) errors.general = data.detail || t('failed')
   } finally {
     loading.value = false
   }

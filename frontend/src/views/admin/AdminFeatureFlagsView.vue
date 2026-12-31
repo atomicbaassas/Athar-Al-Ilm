@@ -1,7 +1,7 @@
 <template>
   <!-- Pattern: Settings / Configuration -->
   <PageShell class="space-y-8" width="detail">
-    <AdminPageHeader title="Feature Flags" description="Turn features on or off, or roll them out to selected users." />
+    <AdminPageHeader :title="t('admin.featureFlags.title')" :description="t('admin.featureFlags.description')" />
 
     <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
 
@@ -28,23 +28,23 @@
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5"
             :class="row.enabled ? 'bg-navy' : 'bg-field'">
             <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="row.enabled ? 'translate-x-5' : 'translate-x-1.5'" />
+              :class="row.enabled ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
           </button>
         </div>
 
         <!-- Audience -->
         <div v-if="row.enabled" class="mt-4 pt-4 border-t border-divider">
-          <p class="text-xs font-medium text-quiet mb-2">Who can use it</p>
+          <p class="text-xs font-medium text-quiet mb-2">{{ t('admin.featureFlags.audience') }}</p>
           <div class="flex gap-2">
             <button type="button" @click="row.audience = 'all'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
               :class="row.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
-              All users
+              {{ t('admin.featureFlags.allUsers') }}
             </button>
             <button type="button" @click="row.audience = 'selected'"
               class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
               :class="row.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
-              Selected users
+              {{ t('admin.featureFlags.selectedUsers') }}
             </button>
           </div>
 
@@ -54,39 +54,39 @@
               <span v-for="uid in row.allowed_user_ids" :key="uid"
                 class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-2.5 pe-1 py-1">
                 {{ userLabel(uid) }}
-                <button aria-label="Remove user" @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
+                <button :aria-label="t('admin.featureFlags.removeUser')" @click="removeUser(row, uid)" class="w-4 h-4 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
               </span>
             </div>
             <div class="relative">
-              <input aria-label="Search users" v-model="search[row.key]" @input="onSearch(row.key)" type="text"
-                placeholder="Search users by email or name…"
+              <input :aria-label="t('admin.featureFlags.searchLabel')" v-model="search[row.key]" @input="onSearch(row.key)" type="text"
+                :placeholder="t('admin.featureFlags.searchPlaceholder')"
                 class="w-full border border-divider rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
               <div v-if="results[row.key]?.length"
                 class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
-                  class="w-full text-left px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
+                  class="w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                   :class="row.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">
                   <span class="truncate">
                     <span class="text-heading">{{ u.full_name || u.username }}</span>
                     <span class="text-quiet ms-1.5">{{ u.email }}</span>
                   </span>
-                  <span v-if="row.allowed_user_ids.includes(u.id)" class="text-xs text-heading">added</span>
+                  <span v-if="row.allowed_user_ids.includes(u.id)" class="text-xs text-heading">{{ t('admin.featureFlags.added') }}</span>
                 </button>
               </div>
             </div>
-            <p class="text-xs text-quiet mt-1.5">Only these users will see the feature while it's in pre-testing.</p>
+            <p class="text-xs text-quiet mt-1.5">{{ t('admin.featureFlags.onlyThese') }}</p>
           </div>
         </div>
 
         <!-- Save -->
         <div class="mt-4 flex items-center justify-end gap-3">
-          <span v-if="savedKey === row.key" class="text-xs text-heading font-medium">Saved ✓</span>
+          <span v-if="savedKey === row.key" class="text-xs text-heading font-medium">{{ t('admin.common.saved') }} ✓</span>
           <button :disabled="!isDirty(row) || savingKey === row.key" @click="saveFlag(row)"
             class="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
             :class="isDirty(row) ? 'bg-navy hover:bg-navy/90 text-white' : 'bg-panel text-quiet cursor-default'">
-            {{ savingKey === row.key ? 'Saving…' : 'Save' }}
+            {{ savingKey === row.key ? t('admin.common.saving') : t('admin.common.save') }}
           </button>
         </div>
       </div>
@@ -97,8 +97,11 @@
 <script setup>
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
+import { useI18n } from 'vue-i18n'
 import { ref, reactive, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
+
+const { t } = useI18n()
 
 const rows = ref([])
 const loading = ref(true)
@@ -140,7 +143,7 @@ async function load() {
       } catch { /* names just show as … */ }
     }
   } catch {
-    error.value = 'Could not load feature flags. This account needs Feature Flags access.'
+    error.value = t('admin.featureFlags.loadError')
   } finally {
     loading.value = false
   }
@@ -183,7 +186,7 @@ async function saveFlag(row) {
     savedKey.value = row.key
     setTimeout(() => { if (savedKey.value === row.key) savedKey.value = null }, 2500)
   } catch {
-    error.value = 'Could not save that flag.'
+    error.value = t('admin.featureFlags.saveError')
   } finally {
     savingKey.value = null
   }

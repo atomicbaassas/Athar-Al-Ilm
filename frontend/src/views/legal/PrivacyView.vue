@@ -1,78 +1,66 @@
 <template>
   <!-- Pattern: Marketing — legal -->
-  <div dir="ltr">
-    <PageHeader title="Privacy Policy" description="Last updated: 25 June 2026" />
+  <div>
+    <PageHeader :title="t('privacy.title')" :description="t('lastUpdated')" />
     <PageShell width="reading">
     <div class="legal">
 
-      <p>
-        Athar Al 'Ilm ("we", "us", "our") is a free, open-source Islamic learning platform. This Privacy
-        Policy explains what information we collect, how we use it, and the choices you have. By using
-        <a href="https://atharulilm.or.tz">atharulilm.or.tz</a> you agree to this policy.
-      </p>
+      <p v-if="locale !== 'en'"><strong>{{ t('englishPrevails') }}</strong></p>
 
-      <h2>Information we collect</h2>
+      <i18n-t keypath="privacy.intro" tag="p" scope="parent">
+        <template #link><a href="https://atharulilm.or.tz">atharulilm.or.tz</a></template>
+      </i18n-t>
+
+      <h2>{{ t('privacy.collectTitle') }}</h2>
       <ul>
-        <li><strong>Account information</strong> — your email address, username, and (optionally) your full name when you register.</li>
-        <li><strong>Learning data</strong> — your progress, completed lessons, quiz answers, enrolled tracks, and streaks, so we can show your dashboard and track your journey.</li>
-        <li><strong>Usage data</strong> — anonymous analytics about how pages are used, collected via Google Analytics (e.g. pages visited, device and browser type).</li>
-        <li><strong>Technical data</strong> — standard server logs such as IP address and request times, used for security and reliability.</li>
+        <i18n-t keypath="privacy.account" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.accountLabel') }}</strong></template>
+        </i18n-t>
+        <i18n-t keypath="privacy.learning" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.learningLabel') }}</strong></template>
+        </i18n-t>
+        <i18n-t keypath="privacy.usage" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.usageLabel') }}</strong></template>
+        </i18n-t>
+        <i18n-t keypath="privacy.technical" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.technicalLabel') }}</strong></template>
+        </i18n-t>
       </ul>
 
-      <h2>How we use your information</h2>
+      <h2>{{ t('privacy.useTitle') }}</h2>
       <ul>
-        <li>To create and secure your account and keep you signed in.</li>
-        <li>To save and display your learning progress.</li>
-        <li>To understand how the platform is used and improve it.</li>
-        <li>To protect the service against abuse, fraud, and technical issues.</li>
+        <li>{{ t('privacy.useAccount') }}</li>
+        <li>{{ t('privacy.useProgress') }}</li>
+        <li>{{ t('privacy.useImprove') }}</li>
+        <li>{{ t('privacy.useProtect') }}</li>
       </ul>
 
-      <h2>Cookies &amp; local storage</h2>
-      <p>
-        We store your authentication tokens and preferences (such as language and theme) in your
-        browser's local storage so you stay signed in and the site remembers your settings. Google
-        Analytics may set cookies to measure usage. You can clear these at any time through your browser.
-      </p>
+      <h2>{{ t('privacy.cookiesTitle') }}</h2>
+      <p>{{ t('privacy.cookies') }}</p>
 
-      <h2>How your data is stored</h2>
-      <p>
-        Account and learning data is stored in our database, and uploaded files (such as book PDFs and
-        images) are stored on our file storage. Passwords are never stored in plain text — they are
-        hashed. Access to the platform is authenticated with secure tokens (JWT).
-      </p>
+      <h2>{{ t('privacy.storedTitle') }}</h2>
+      <p>{{ t('privacy.stored') }}</p>
 
-      <h2>Sharing your information</h2>
-      <p>
-        We do not sell your personal information. We share data only with the services needed to run the
-        platform — for example Google Analytics (usage measurement) and YouTube (when videos are embedded).
-        These third parties have their own privacy policies.
-      </p>
+      <h2>{{ t('privacy.sharingTitle') }}</h2>
+      <p>{{ t('privacy.sharing') }}</p>
 
-      <h2>Your rights</h2>
+      <h2>{{ t('privacy.rightsTitle') }}</h2>
       <ul>
-        <li>Access and update your basic profile from your account settings.</li>
-        <li>Request deletion of your account and associated data by contacting us.</li>
-        <li>Opt out of analytics by using browser controls or extensions that block Google Analytics.</li>
+        <li>{{ t('privacy.rightAccess') }}</li>
+        <li>{{ t('privacy.rightDelete') }}</li>
+        <li>{{ t('privacy.rightOptOut') }}</li>
       </ul>
 
-      <h2>Children's privacy</h2>
-      <p>
-        Athar Al 'Ilm is intended for general audiences. We do not knowingly collect personal information from
-        children under 13. If you believe a child has provided us information, please contact us and we
-        will remove it.
-      </p>
+      <h2>{{ t('privacy.childrenTitle') }}</h2>
+      <p>{{ t('privacy.children') }}</p>
 
-      <h2>Changes to this policy</h2>
-      <p>
-        We may update this Privacy Policy from time to time. The "last updated" date above will reflect any
-        changes. Continued use of the platform after changes means you accept the updated policy.
-      </p>
+      <h2>{{ t('privacy.changesTitle') }}</h2>
+      <p>{{ t('privacy.changes') }}</p>
 
-      <h2>Contact</h2>
-      <p>
-        Questions about this policy? Email us at
-        <a href="mailto:admin@atharulilm.or.tz">admin@atharulilm.or.tz</a>.
-      </p>
+      <h2>{{ t('contact') }}</h2>
+      <i18n-t keypath="privacy.contact" tag="p" scope="parent">
+        <template #email><a href="mailto:admin@atharulilm.or.tz">admin@atharulilm.or.tz</a></template>
+      </i18n-t>
     </div>
     </PageShell>
   </div>
@@ -80,14 +68,18 @@
 
 <script setup>
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
+import { useI18n } from 'vue-i18n'
+import messages from '@/i18n/pages/legal.json'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 
-useSeo({
-  title: 'Privacy Policy',
-  description: 'How Athar Al \'Ilm collects, uses, and protects your information.',
+const { t, locale } = useI18n({ messages })
+
+useSeo(() => ({
+  title: t('privacy.title'),
+  description: t('privacy.seoDescription'),
   url: `${SEO_ORIGIN}/privacy`,
-})
+}))
 </script>
 
 <style scoped>
