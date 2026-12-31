@@ -1,77 +1,59 @@
 <template>
-  <div
+  <AppDialog
     v-if="show"
-    class="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4 backdrop-blur-sm"
-    @click.self="$emit('close')"
+    :title="t('feedback.trackCompleted')"
+    :close-label="t('feedback.skip')"
+    @close="$emit('close')"
   >
-    <div
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('feedback.trackCompleted')"
-      tabindex="-1"
-      class="bg-card rounded-2xl shadow-2xl max-w-md w-full overflow-hidden focus:outline-none"
-    >
-      <!-- Header -->
-      <div class="px-6 pt-6 pb-2 text-center">
-        <div class="mx-auto w-12 h-12 rounded-full bg-panel flex items-center justify-center mb-3">
-          <svg class="w-6 h-6 text-heading" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
-        </div>
-        <h2 class="text-lg font-semibold text-heading">{{ t('feedback.trackCompleted') }}</h2>
-        <p class="text-sm text-body mt-1">{{ t('feedback.leaveReview') }}</p>
-      </div>
+    <p class="text-center">{{ t('feedback.leaveReview') }}</p>
 
-      <!-- Body -->
-      <div class="px-6 py-4">
-        <p class="text-xs font-medium text-body mb-2 text-center">{{ t('feedback.rating') }}</p>
-        <div class="flex justify-center gap-1.5 mb-4">
-          <button
-            v-for="n in 5" :key="n"
-            type="button"
-            @click="rating = n"
-            @mouseenter="hover = n"
-            @mouseleave="hover = 0"
-            class="transition-transform hover:scale-110"
-          >
-            <svg class="w-9 h-9" :class="(hover || rating) >= n ? 'text-warn' : 'text-faint'"
-              fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
-          </button>
-        </div>
-
-        <textarea
-          v-model="comment"
-          :placeholder="t('feedback.commentPlaceholder')"
-          rows="3"
-          maxlength="2000"
-          class="w-full border border-divider rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-focus resize-none"
-        />
-
-        <p v-if="error" class="text-sm text-danger mt-2">{{ error }}</p>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-6 py-4 border-t border-divider flex items-center justify-between gap-3">
-        <button @click="$emit('close')" class="text-sm text-body hover:text-heading transition-colors">
-          {{ t('feedback.skip') }}
-        </button>
-        <button
-          :disabled="!rating || submitting"
-          @click="submit"
-          class="bg-navy hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed text-on-navy text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
-        >
-          {{ submitting ? t('feedback.sending') : t('feedback.submit') }}
-        </button>
-      </div>
+    <p class="mt-4 text-center font-medium text-heading">{{ t('feedback.rating') }}</p>
+    <div class="mb-4 flex justify-center gap-1" role="group" :aria-label="t('feedback.rating')">
+      <button
+        v-for="n in 5" :key="n"
+        type="button"
+        class="flex h-11 w-11 items-center justify-center rounded-full motion-safe:transition-transform motion-safe:hover:scale-110"
+        :aria-label="String(n)"
+        :aria-pressed="rating === n"
+        @click="rating = n"
+        @mouseenter="hover = n"
+        @mouseleave="hover = 0"
+      >
+        <svg class="h-9 w-9" :class="(hover || rating) >= n ? 'text-warn' : 'text-faint'"
+          fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </svg>
+      </button>
     </div>
-  </div>
+
+    <label for="feedback-comment" class="mb-1.5 block font-medium text-heading">{{ t('feedback.comment') }}</label>
+    <textarea
+      id="feedback-comment"
+      v-model="comment"
+      :placeholder="t('feedback.commentPlaceholder')"
+      rows="3"
+      maxlength="2000"
+      class="athar-control resize-none py-3"
+    />
+
+    <p v-if="error" class="mt-2 text-danger" role="alert">{{ error }}</p>
+
+    <template #actions>
+      <button type="button" class="athar-btn-secondary" @click="$emit('close')">
+        {{ t('feedback.skip') }}
+      </button>
+      <button type="button" class="athar-btn-main" :disabled="!rating || submitting" @click="submit">
+        {{ submitting ? t('feedback.sending') : t('feedback.submit') }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup>
-import { ref, watch, toRef } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { feedbackApi } from '@/api/feedback'
-import { useModalA11y } from '@/composables/useModalA11y'
+import AppDialog from '@/components/common/AppDialog.vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -91,8 +73,6 @@ const error = ref('')
 watch(() => props.show, (open) => {
   if (open) { rating.value = 0; hover.value = 0; comment.value = ''; error.value = ''; submitting.value = false }
 })
-
-useModalA11y(toRef(props, 'show'), () => emit('close'))
 
 async function submit() {
   if (!rating.value) return

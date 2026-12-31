@@ -1,44 +1,18 @@
 <template>
-  <div
+  <AppDialog
     v-if="current"
-    class="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4 backdrop-blur-sm"
-    @click.self="close"
+    class="announce"
+    :title="current.title"
+    :close-label="t('announce.close')"
+    @close="close"
   >
-    <div
-      role="dialog"
-      aria-modal="true"
-      :aria-label="current.title"
-      tabindex="-1"
-      class="bg-card rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden focus:outline-none"
-    >
-      <!-- Header -->
-      <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-divider shrink-0">
-        <h2 class="text-lg font-semibold text-heading">{{ current.title }}</h2>
-        <button
-          @click="close"
-          :aria-label="t('announce.close')"
-          class="shrink-0 -me-1 -mt-1 w-8 h-8 rounded-lg inline-flex items-center justify-center text-faint hover:text-body hover:bg-panel transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Content (scrollable) -->
-      <div class="px-6 py-5 overflow-y-auto">
-        <BlockRenderer :blocks="current.content_blocks || []" />
-      </div>
-
-      <!-- Footer -->
-      <div class="px-6 py-3 border-t border-divider flex justify-end shrink-0">
-        <button
-          @click="close"
-          class="px-5 py-2.5 bg-navy hover:bg-navy/90 text-on-navy text-sm font-semibold rounded-xl transition-colors"
-        >
-          {{ queue.length > 1 ? t('announce.next') : t('announce.close') }}
-        </button>
-      </div>
-    </div>
-  </div>
+    <BlockRenderer :blocks="current.content_blocks || []" />
+    <template #actions>
+      <button type="button" class="athar-btn-main" @click="close">
+        {{ queue.length > 1 ? t('announce.next') : t('announce.close') }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup>
@@ -47,7 +21,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { announcementsApi } from '@/api/announcements'
-import { useModalA11y } from '@/composables/useModalA11y'
+import AppDialog from '@/components/common/AppDialog.vue'
 import BlockRenderer from '@/components/blocks/BlockRenderer.vue'
 
 const route = useRoute()
@@ -93,6 +67,9 @@ watch(
   (ready) => { if (ready) load() },
   { immediate: true },
 )
-
-useModalA11y(current, close)
 </script>
+
+<style scoped>
+/* Announcements hold page blocks, so they get a wider pop-up than the default. */
+.announce :deep([role='dialog']) { max-width: 42rem; }
+</style>

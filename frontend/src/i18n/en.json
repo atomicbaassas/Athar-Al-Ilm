@@ -476,6 +476,7 @@
   "feedback": {
     "trackCompleted": "Track complete! 🎉",
     "leaveReview": "How was it? Your feedback helps us improve.",
+    "comment": "Comment",
     "rating": "Rate this track",
     "commentPlaceholder": "Anything you'd like to share? (optional)",
     "submit": "Send feedback",

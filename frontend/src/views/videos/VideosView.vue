@@ -1,28 +1,17 @@
 <template>
   <!-- Pattern: List / Index -->
+  <PageHeader
+    title="From Our Channel"
+    description="Lectures, lessons, and talks — all in one place."
+  />
   <PageShell>
-    <PageHeader
-      title="From Our Channel"
-      description="Lectures, lessons, and talks — all in one place."
-    />
 
-    <!-- Loading -->
-    <div v-if="loading && videos.length === 0"
-         class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="n in 6" :key="n"
-           class="athar-card animate-pulse overflow-hidden p-0">
-        <div class="aspect-video bg-panel"></div>
-        <div class="p-4 space-y-2">
-          <div class="h-3 bg-panel rounded-full w-full"></div>
-          <div class="h-3 bg-panel rounded-full w-3/4"></div>
-        </div>
-      </div>
-    </div>
+    <AtharLoader v-if="loading && videos.length === 0" label="Loading videos" />
 
     <!-- Error -->
     <div v-else-if="error"
          role="alert"
-         class="bg-danger-bg border border-danger/40 text-danger px-6 py-4 rounded-xl text-sm">
+         class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
       {{ error }}
     </div>
 
@@ -32,7 +21,7 @@
       description="Channel lectures will appear here once they are published."
     >
       <template #action>
-        <RouterLink to="/learn" class="athar-btn-primary">
+        <RouterLink to="/learn" class="athar-btn-main">
           Start learning
         </RouterLink>
       </template>
@@ -44,7 +33,7 @@
         v-for="video in videos"
         :key="video.id"
         :to="{ name: 'video', params: { id: video.id } }"
-        class="athar-card group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        class="athar-card group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-field sm:p-0"
       >
         <!-- Thumbnail -->
         <div class="relative aspect-video overflow-hidden bg-panel">
@@ -52,7 +41,7 @@
             v-if="video.thumbnail"
             :src="video.thumbnail"
             :alt="video.title"
-            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            class="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
             loading="lazy"
           />
           <div v-else class="w-full h-full flex items-center justify-center">
@@ -64,14 +53,14 @@
 
         <!-- Info -->
         <div class="flex flex-1 flex-col gap-2 p-4">
-          <h3 class="text-heading text-sm font-semibold leading-snug line-clamp-2 group-hover:text-heading transition-colors duration-200">
+          <h3 class="line-clamp-2 text-[19px] font-medium leading-snug text-heading" dir="auto">
             {{ video.title }}
           </h3>
           <p v-if="video.description"
-             class="text-body text-xs leading-relaxed line-clamp-2">
+             class="line-clamp-2 text-[15px] leading-relaxed text-body" dir="auto">
             {{ video.description }}
           </p>
-          <p class="mt-auto pt-1 text-xs text-body">{{ formatDate(video.published_at) }}</p>
+          <p class="mt-auto pt-1 text-sm text-quiet">{{ formatDate(video.published_at) }}</p>
         </div>
       </RouterLink>
     </div>
@@ -87,18 +76,7 @@
       </button>
     </div>
 
-    <!-- Load more skeleton -->
-    <div v-if="loading && videos.length > 0"
-         class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="n in 3" :key="n"
-           class="athar-card animate-pulse overflow-hidden p-0">
-        <div class="aspect-video bg-panel"></div>
-        <div class="p-4 space-y-2">
-          <div class="h-3 bg-panel rounded-full w-full"></div>
-          <div class="h-3 bg-panel rounded-full w-3/4"></div>
-        </div>
-      </div>
-    </div>
+    <AtharLoader v-if="loading && videos.length > 0" label="Loading more videos" />
   </PageShell>
 </template>
 
@@ -110,6 +88,7 @@ import { formatDate } from '@/utils/datetime'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 
 useSeo({
   title: 'Videos — Athar Al \'Ilm',

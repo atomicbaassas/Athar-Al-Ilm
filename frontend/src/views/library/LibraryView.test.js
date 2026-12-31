@@ -25,6 +25,7 @@ const mounted = []
 function mountView() {
   const wrapper = mount(LibraryView, {
     global: {
+      directives: { dock: {} },
       stubs: {
         PageShell: { template: '<div><slot /></div>' },
         PageHeader: { props: ['title', 'description'], template: '<header>{{ title }}</header>' },

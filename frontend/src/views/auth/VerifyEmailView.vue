@@ -1,21 +1,21 @@
 <template>
   <!-- Pattern: Form (auth) -->
-  <div class="min-h-screen bg-panel flex items-center justify-center px-4 py-12">
+  <div class="flex min-h-screen items-center justify-center px-5 py-12">
     <div class="w-full max-w-md text-center">
-      <div class="bg-card rounded-2xl shadow-sm border border-divider p-8">
-        <p v-if="state === 'pending'" class="text-body">{{ t('auth.verifyEmail.verifying') }}</p>
+      <div class="athar-card p-8">
+        <AtharLoader v-if="state === 'pending'" :label="t('auth.verifyEmail.verifying')" />
 
         <template v-else-if="state === 'success'">
-          <p class="text-heading text-sm bg-panel border border-divider rounded-lg px-4 py-3">
+          <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
             {{ t('auth.verifyEmail.success') }}
           </p>
-          <RouterLink :to="auth.isLoggedIn ? auth.homePath : '/login'" class="inline-block mt-4 text-heading hover:underline font-medium text-sm">
+          <RouterLink :to="auth.isLoggedIn ? auth.homePath : '/login'" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
             {{ auth.isLoggedIn ? t('auth.verifyEmail.goToDashboard') : t('auth.verifyEmail.goToLogin') }}
           </RouterLink>
         </template>
 
         <template v-else-if="state === 'error'">
-          <p class="text-danger text-sm bg-danger-bg border border-danger/40 rounded-lg px-4 py-3">
+          <p class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
             {{ t('auth.verifyEmail.error') }}
           </p>
         </template>
@@ -29,6 +29,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
