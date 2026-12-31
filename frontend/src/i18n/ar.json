@@ -82,6 +82,8 @@
     "noTranslation": "لا توجد ترجمة بـ{language} لهذا الحديث. يُعرض النص العربي.",
     "searchTopics": "بحث",
     "searchBooks": "بحث",
+    "searchHadith": "ابحث في الحديث",
+    "searchAcrossAllBooks": "ابحث في جميع الكتب",
     "filterNarrations": "تصفية",
     "narrationResults": "الأحاديث",
     "searching": "جارٍ البحث…",

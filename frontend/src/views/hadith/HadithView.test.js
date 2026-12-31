@@ -24,6 +24,17 @@ vi.mock('@/api/ummahHadith', () => ({
     collections: async () => ({ collections: [{ key: 'bukhari', name: 'Sahih al-Bukhari', arabic_name: 'صحيح البخاري', total_hadiths: 100 }] }),
     list: async () => ({ hadiths: [], total_pages: 1 }),
     one: async () => ({ hadithnumber: 5, arabic: 'نص', english: 'Text' }),
+    search: async () => ({ hadiths: [
+      {
+        id: 'bukhari-7',
+        collection: 'bukhari',
+        collection_name: 'Sahih al-Bukhari',
+        hadithnumber: 7,
+        arabic: 'نص',
+        english: 'On fasting',
+        grade: 'Sahih',
+      },
+    ] }),
   },
 }))
 
@@ -122,5 +133,17 @@ describe('HadithView', () => {
     await button(wrapper, 'narration 5').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
+  })
+
+  it('searches hadith text across books and opens a result', async () => {
+    const { wrapper, router } = await mountAt('/hadith')
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Sahih al-Bukhari'))
+    await wrapper.get('input[type="search"]').setValue('fasting')
+    await new Promise(resolve => setTimeout(resolve, 350))
+    await flushPromises()
+    expect(wrapper.text()).toContain('On fasting')
+    await button(wrapper, 'Sahih al-Bukhari, no. 7').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '7' })
   })
 })

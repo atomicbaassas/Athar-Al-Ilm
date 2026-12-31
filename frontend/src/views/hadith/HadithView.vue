@@ -90,6 +90,44 @@
                       />
                     </li>
                   </ul>
+                  <div class="flex gap-2">
+                    <HadithSearchInput
+                      v-model="bookSearchQuery"
+                      class="min-w-0 flex-1"
+                      :label="bookSearchLabel"
+                    />
+                  </div>
+
+                  <div
+                    v-if="bookSearchQuery.trim().length >= 3"
+                    class="space-y-2"
+                    aria-live="polite"
+                  >
+                    <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {{ t('hadith.narrationResults') }}
+                    </h2>
+                    <p v-if="bookSearchLoading" class="text-sm text-gray-500">
+                      {{ t('hadith.searching') }}
+                    </p>
+                    <p v-else-if="bookSearchError" class="text-sm text-red-600">
+                      {{ t('hadith.loadError') }}
+                    </p>
+                    <p v-else-if="!bookSearchResults.length" class="text-sm text-gray-500">
+                      {{ t('hadith.noResults') }}
+                    </p>
+                    <template v-else>
+                      <button
+                        v-for="row in bookSearchResults"
+                        :key="row.id"
+                        type="button"
+                        class="athar-card flex min-h-11 w-full items-center gap-3 text-start hover:border-brand/40"
+                        @click="openBookSearchResult(row)"
+                      >
+                        <HadithCard v-bind="bookSearchCardProps(row)" />
+                      </button>
+                    </template>
+                  </div>
+
                   <p v-else-if="!references.length" class="text-sm text-gray-500">{{ t('hadith.noResults') }}</p>
                   <p v-if="filterTopic" class="text-xs text-gray-500">{{ t('hadith.topicCountNote') }}</p>
                   <HadithCoverCredits :books="books" />
@@ -245,10 +283,12 @@ import HadithSearchInput from './HadithSearchInput.vue'
 import HadithPicker from './HadithPicker.vue'
 import HadithLanguageSelect from './HadithLanguageSelect.vue'
 import HadithCoverCredits from './HadithCoverCredits.vue'
+import HadithCard from './HadithCard.vue'
 import { bookName } from './citations.js'
 import { lastViewed, savedList } from './savedHadith.js'
 import { loadBookIndex, splitByBook } from './topicBooks.js'
 import { createTitleIndex, excerpt, isArabic, matches, normalizeForSearch, parseReference, queryVariants } from './hadithSearch.js'
+import { bookContent, extractNarrator } from './hadithContent.js'
 
 const LANGUAGES = [
   { code: 'en', native: 'English', short: 'EN' },
@@ -416,9 +456,23 @@ const header = computed(() => {
 
 const topicQuery = ref('')
 const bookQuery = ref('')
+const bookSearchQuery = ref('')
+const bookSearchCollection = computed(() => activeBook.value?.key)
 const results = ref([])
 const searchState = ref('ready')
 let searchSeq = 0
+
+const bookSearchResults = ref([])
+const bookSearchLoading = ref(false)
+const bookSearchError = ref(false)
+let bookSearchSeq = 0
+let bookSearchTimer = null
+
+const bookSearchLabel = computed(() =>
+  activeBook.value
+    ? t('hadith.searchHadith', { book: bookName(activeBook.value, language.value) })
+    : t('hadith.searchAcrossAllBooks'),
+)
 
 const searching = computed(() => topicQuery.value.trim().length >= 3)
 
@@ -462,6 +516,30 @@ const bookMatches = computed(() => {
   const found = matchBooks(parseReference(bookQuery.value)?.name ?? bookQuery.value)
   return split.value ? found.filter(b => split.value[b.key]?.size) : found
 })
+
+function bookSearchCardProps(row) {
+  const book = books.value.find(b => b.key === row.collection) || {}
+  const name = row.collection_name || book.name || row.collection
+  return {
+    reference: t(
+      'hadith.bookNumber',
+      { book: bookName({ key: row.collection, name, arabic_name: book.arabic_name }, language), n: row.hadithnumber },
+      { locale: language },
+    ),
+    narrationId: row.id,
+    saveTitle: name,
+    shareUrl: `${window.location.origin}/hadith?mode=books&book=${row.collection}&n=${row.hadithnumber}`,
+    ...bookContent(row),
+    facts: [
+      { label: t('hadith.narratorLabel'), value: extractNarrator(row.english) },
+      { label: t('hadith.sourceLabel'), value: name },
+    ].filter((fact) => fact.value),
+  }
+}
+
+function openBookSearchResult(row) {
+  go({ mode: 'books', book: row.collection, n: String(row.hadithnumber) }, { replace: true })
+}
 
 watch([filterTopic, language], async ([topic, lang]) => {
   const mine = ++splitSeq

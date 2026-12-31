@@ -8,34 +8,59 @@
 
     <div class="flex gap-2">
       <HadithSearchInput v-model="wanted" class="min-w-0 flex-1" :label="t('hadith.goToNumber')" />
+      <HadithSearchInput v-model="bookSearchQuery" class="min-w-0 flex-1" :label="t('hadith.searchHadith')" />
       <slot name="tools" />
     </div>
 
-    <p v-if="number && oneError" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
-      {{ t('hadith.noSuchNarration', { n: number }) }}
-    </p>
-    <p v-else-if="!number && error" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!number && !loading && !items.length" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
-      {{ t('hadith.empty') }}
-    </p>
-    <div v-else-if="!shown" class="athar-card h-96 animate-pulse bg-gray-50" />
-    <HadithCard
-      v-else
-      :key="shown.hadithnumber"
-      :show-explanation="false"
-      v-bind="cardProps(shown)"
-      @next="next"
-      @prev="prevNumber && show(prevNumber)"
-    />
+    <template v-if="searching">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        {{ t('hadith.narrationResults') }}
+      </h2>
+      <p v-if="bookSearchLoading" class="text-sm text-gray-500">{{ t('hadith.searching') }}</p>
+      <p v-else-if="bookSearchError" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
+      <p v-else-if="!bookSearchResults.length" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+        {{ t('hadith.noResults') }}
+      </p>
+      <template v-else>
+        <button
+          v-for="row in bookSearchResults"
+          :key="row.id"
+          type="button"
+          class="athar-card flex min-h-11 w-full items-center gap-3 text-start hover:border-brand/40"
+          @click="emit('open', String(row.hadithnumber))"
+        >
+          <HadithCard v-bind="bookSearchCardProps(row)" />
+        </button>
+      </template>
+    </template>
 
-    <HadithPager
-      v-if="shown || number"
-      :position="position >= 0 && book.total_hadiths ? t('hadith.position', { n: position + 1, total: book.total_hadiths }) : ''"
-      :has-prev="Boolean(prevNumber)"
-      :has-next="Boolean(nextNumber) || canLoadMore"
-      @prev="show(prevNumber)"
-      @next="next"
-    />
+    <template v-else>
+      <p v-if="number && oneError" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+        {{ t('hadith.noSuchNarration', { n: number }) }}
+      </p>
+      <p v-else-if="!number && error" class="text-sm text-red-600">{{ t('hadith.loadError') }}</p>
+      <p v-else-if="!number && !loading && !items.length" class="athar-card border-dashed py-12 text-center text-sm text-gray-500">
+        {{ t('hadith.empty') }}
+      </p>
+      <div v-else-if="!shown" class="athar-card h-96 animate-pulse bg-gray-50" />
+      <HadithCard
+        v-else
+        :key="shown.hadithnumber"
+        :show-explanation="false"
+        v-bind="cardProps(shown)"
+        @next="next"
+        @prev="prevNumber && show(prevNumber)"
+      />
+
+      <HadithPager
+        v-if="shown || number"
+        :position="position >= 0 && book.total_hadiths ? t('hadith.position', { n: position + 1, total: book.total_hadiths }) : ''"
+        :has-prev="Boolean(prevNumber)"
+        :has-next="Boolean(nextNumber) || canLoadMore"
+        @prev="show(prevNumber)"
+        @next="next"
+      />
+    </template>
   </div>
 </template>
 
@@ -46,8 +71,9 @@ import { ummahHadithApi } from '@/api/ummahHadith'
 import HadithCard from './HadithCard.vue'
 import HadithPager from './HadithPager.vue'
 import HadithSearchInput from './HadithSearchInput.vue'
-import { bookContent } from './hadithContent.js'
+import { bookContent, extractNarrator } from './hadithContent.js'
 import { bookName } from './citations.js'
+import { useBookSearch } from './useBookSearch.js'
 
 const props = defineProps({
   book: { type: Object, required: true },
@@ -68,8 +94,16 @@ const error = ref(false)
 const one = ref(null)
 const oneError = ref(false)
 const wanted = ref('')
+const bookSearchQuery = ref('')
+const bookSearchCollection = computed(() => props.book.key)
+const { results: bookSearchResults, loading: bookSearchLoading, error: bookSearchError } = useBookSearch({
+  collection: bookSearchCollection,
+  query: bookSearchQuery,
+})
 let listSeq = 0
 let oneSeq = 0
+
+const searching = computed(() => bookSearchQuery.value.trim().length >= 3)
 
 const listed = number => items.value.findIndex(i => String(i.hadithnumber) === String(number))
 
@@ -127,6 +161,25 @@ function cardProps(item) {
       { label: t('hadith.narratorLabel'), value: arabicOnly ? '' : c.narrator },
       { label: t('hadith.sourceLabel'), value: bookName(props.book, props.language) },
     ].filter(fact => fact.value),
+  }
+}
+
+function bookSearchCardProps(row) {
+  const name = bookName(props.book, props.language)
+  return {
+    reference: t(
+      'hadith.bookNumber',
+      { book: name, n: row.hadithnumber },
+      { locale: props.language },
+    ),
+    narrationId: row.id,
+    saveTitle: name,
+    shareUrl: `${window.location.origin}/hadith?mode=books&book=${props.book.key}&n=${row.hadithnumber}`,
+    ...bookContent(row),
+    facts: [
+      { label: t('hadith.narratorLabel'), value: extractNarrator(row.english) },
+      { label: t('hadith.sourceLabel'), value: name },
+    ].filter((fact) => fact.value),
   }
 }
 

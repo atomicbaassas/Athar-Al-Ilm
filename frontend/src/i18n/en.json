@@ -82,6 +82,8 @@
     "noTranslation": "No {language} translation for this narration. The Arabic text is shown.",
     "searchTopics": "Search",
     "searchBooks": "Search",
+    "searchHadith": "Search hadith text",
+    "searchAcrossAllBooks": "Search across all books",
     "filterNarrations": "Filter",
     "narrationResults": "Narrations",
     "searching": "Searching…",

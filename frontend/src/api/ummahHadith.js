@@ -37,4 +37,11 @@ export const ummahHadithApi = {
     ),
   one: (collection, number) =>
     gatewayGet(`/${encodeURIComponent(collection)}/${encodeURIComponent(number)}`),
+  // UmmahAPI text search within a collection. Omit `collection` to search
+  // across all allowlisted kutub. Minimum 3 characters, max 100.
+  search: ({ collection, q, limit = 20 }) => {
+    const params = [`q=${encodeURIComponent(q)}`, `limit=${Number(limit)}`]
+    if (collection) params.push(`collection=${encodeURIComponent(collection)}`)
+    return gatewayGet(`/search?${params.join('&')}`)
+  },
 }

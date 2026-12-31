@@ -82,6 +82,8 @@
     "noTranslation": "Hakuna tafsiri ya {language} kwa hadithi hii. Maandishi ya Kiarabu yanaonyeshwa.",
     "searchTopics": "Tafuta",
     "searchBooks": "Tafuta",
+    "searchHadith": "Tafuta maandishi ya hadithi",
+    "searchAcrossAllBooks": "Tafuta kwenye vitabu vyote",
     "filterNarrations": "Chuja",
     "narrationResults": "Hadithi",
     "searching": "Inatafuta…",
