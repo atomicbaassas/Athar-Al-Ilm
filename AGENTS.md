@@ -19,7 +19,7 @@ Islamic educational platform on a **Tadabbur MIT fork** (Vue + Django), branded 
 | Salafi JSON proxy | `apps/athar-gateway` (Node 20+, no deps) |
 | Local compose | `docker-compose.dev.yml` |
 | Prod host | Contabo `contabo` + Cloudflare `atharulilm.or.tz` |
-| UX profile | `.ux-profile.md` (Stripe taste, brand `#0B3D2E`, PrimeIcons, Warm & Humancentric) |
+| UX profile | `.ux-profile.md` (navy and marigold, light and dark mode, PrimeIcons, Warm & Humancentric) |
 
 ## UI / UX
 
@@ -27,9 +27,9 @@ Islamic educational platform on a **Tadabbur MIT fork** (Vue + Django), branded 
 - New page → name a `page-patterns` pattern before markup; finish with `ux-audit`.
 - Shared UI helpers: `EmptyState.vue`, `IconButton.vue` (PrimeVue `v-tooltip`), `useFieldErrors.js`.
 - Learner + admin strings: EN / AR / SW (`frontend/src/i18n/`) — EN/AR/SW key parity is tested.
-- **`docs/UI_RULES.md` is binding for layout:** `PageShell` + `PageHeader`, no back buttons or breadcrumbs, spacing scale (`space-y-8` sections, `gap-4` grids, `athar-card`), brand green only (no blue), 44px targets, `BrandCover.vue` for generated covers.
+- **`docs/UI_RULES.md` is binding for layout:** navy `PageHeader` band beside `PageShell`, no back buttons or breadcrumbs, colour roles instead of hex or `dark:`, three pill buttons, 44px targets, `AppDialog`, `AtharLoader`, `BrandCover.vue` for generated covers.
 - Hadith page: Books open first. Wide screens (`lg`) = list panel + reader panel (Topics/Books sections inside the panel, no mode dropdown). Phones = list then its own screen driven by URL query (back gesture returns). One narration per screen with `HadithPager` (prev/next, arrow keys, swipe), `HadeethEnc no. …` header and `Also in` book citations (no chapter: sources lack it). Reference data: regenerate `frontend/src/views/hadith/topicBooks.json` with `node frontend/scripts/hadithBookIndex.mjs` (never hand-edit).
-- Quran `/quran` Reading: `Ayah cards` (Hadith-card style) or `Mushaf` (`views/quran/MushafPage.vue`, real pages from fawazahmed0 `/pages/{n}`). Never alter Quran/Hadith source text (C-SRC). Header menu closes on outside click/Escape; menu icon has no X state.
+- Quran `/quran` Reading: `Ayah cards` (Hadith-card style) or `Mushaf` (`views/quran/MushafPage.vue`, real pages from fawazahmed0 `/pages/{n}`). Never alter Quran/Hadith source text (C-SRC). The header menu closes on outside click/Escape.
 
 ## Commands
 
