@@ -1,6 +1,6 @@
 <template>
   <div id="athar-app">
-    <AppHeader v-if="!route.meta.fullScreen" />
+    <AppHeader v-if="!route.meta.fullScreen && !route.meta.ownHeader" />
     <main
       class="min-h-screen"
       :class="playerBarVisible ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : ''"

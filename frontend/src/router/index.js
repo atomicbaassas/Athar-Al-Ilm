@@ -63,7 +63,7 @@ export const routes = [
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/views/dashboard/DashboardView.vue'),
-    meta: { requiresAuth: true, noindex: true },
+    meta: { requiresAuth: true, noindex: true, ownHeader: true },
   },
 
   // Quran reader (gateway → fawazahmed0/quran-api)
