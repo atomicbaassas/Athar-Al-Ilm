@@ -5,28 +5,28 @@
     <!-- Header -->
     <AdminPageHeader :title="t('admin.translations.title')" :description="t('admin.translations.description')" />
 
-    <div v-if="error" class="bg-danger-bg border border-danger/40 text-danger px-5 py-4 rounded-xl text-sm mb-6">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div class="bg-panel rounded-2xl h-40" />
-      <div class="bg-panel rounded-2xl h-64" />
+      <div class="bg-panel rounded-[14px] h-40" />
+      <div class="bg-panel rounded-[14px] h-64" />
     </div>
 
     <template v-else>
       <!-- Gemini settings -->
-      <section class="bg-white border border-divider rounded-2xl shadow-sm mb-8">
-        <div class="px-5 py-4 border-b border-divider">
+      <section class="athar-card">
+        <div class="mb-3">
           <h2 class="font-semibold text-heading">Gemini</h2>
           <p class="text-xs text-quiet mt-0.5">{{ t('admin.translations.geminiHelp') }}</p>
         </div>
-        <div class="px-5 py-5 grid sm:grid-cols-2 gap-4">
+        <div class="grid sm:grid-cols-2 gap-4">
           <div>
-            <label for="translations-model" class="block text-xs font-medium text-quiet mb-1">{{ t('admin.translations.model') }}</label>
+            <label for="translations-model" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.translations.model') }}</label>
             <input id="translations-model" v-model="form.model" type="text" dir="ltr" placeholder="gemini-flash-lite-latest"
-              class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-quiet mb-1">
+            <label class="block text-sm font-medium text-body mb-1.5">
               {{ t('admin.translations.apiKey') }}
               <span v-if="hasKey" class="text-heading font-normal">
                 {{ t(keySource === 'env' ? 'admin.translations.keySetEnv' : 'admin.translations.keySet', { hint: keyHint }) }}
@@ -35,17 +35,17 @@
             </label>
             <PasswordField :aria-label="t('admin.translations.keyAria')" v-model="keyInput" autocomplete="off" dir="ltr"
               :placeholder="hasKey ? t('admin.translations.replaceKey') : t('admin.translations.pasteKey')"
-              class="w-full border border-divider rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+              class="athar-control" />
             <button v-if="hasKey && keySource === 'admin'" type="button" @click="clearKey = !clearKey"
-              class="mt-1.5 text-xs" :class="clearKey ? 'text-danger font-semibold' : 'text-quiet hover:text-danger'">
+              class="mt-1.5 min-h-11 text-sm" :class="clearKey ? 'text-danger font-semibold' : 'text-quiet hover:text-danger'">
               {{ clearKey ? t('admin.translations.willRemove') : t('admin.translations.removeKey') }}
             </button>
           </div>
           <div class="sm:col-span-2">
             <details>
-              <summary class="text-xs font-medium text-quiet cursor-pointer select-none">{{ t('admin.translations.instructionsSummary') }}</summary>
+              <summary class="min-h-11 content-center text-sm font-medium text-body cursor-pointer select-none">{{ t('admin.translations.instructionsSummary') }}</summary>
               <textarea :aria-label="t('admin.translations.instructions')" v-model="form.system_instruction" rows="6"
-                class="mt-2 w-full border border-divider rounded-xl px-3 py-2.5 text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-navy/40 resize-y min-h-11"></textarea>
+                class="athar-control mt-2 font-mono leading-relaxed resize-y"></textarea>
               <p class="text-xs text-quiet mt-1">{{ t('admin.translations.instructionsHelp') }}</p>
             </details>
           </div>
@@ -53,21 +53,20 @@
       </section>
 
       <!-- Languages list -->
-      <section class="bg-white border border-divider rounded-2xl shadow-sm mb-8">
-        <div class="px-5 py-4 border-b border-divider flex items-center justify-between">
+      <section>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-heading">{{ t('admin.translations.offered') }}</h2>
             <i18n-t keypath="admin.translations.nameHelp" tag="p" class="text-xs text-quiet mt-0.5" scope="global">
               <template #name><span class="font-medium">{{ t('admin.common.name') }}</span></template>
             </i18n-t>
           </div>
-          <button @click="addLanguage" type="button"
-            class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-link-hover transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            {{ t('admin.common.add') }}
+          <button @click="addLanguage" type="button" class="athar-btn-secondary">
+            <i class="pi pi-plus" aria-hidden="true" />{{ t('admin.common.add') }}
           </button>
         </div>
 
+        <div class="rounded-[14px] border border-divider bg-card">
         <div v-if="!languages.length" class="px-5 py-12 text-center text-sm text-quiet">
           {{ t('admin.translations.empty') }}
         </div>
@@ -77,23 +76,23 @@
             <div class="sm:col-span-4">
               <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.common.name') }}</label>
               <input :aria-label="t('admin.translations.nameAria')" v-model="lang.name" type="text" placeholder="Hinglish"
-                class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="athar-control" />
             </div>
             <div class="sm:col-span-3">
               <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.translations.code') }}</label>
               <input :aria-label="t('admin.translations.codeAria')" v-model="lang.code" type="text" dir="ltr" :placeholder="slugify(lang.name) || t('admin.translations.codePlaceholder')"
-                class="w-full border border-divider rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="athar-control font-mono" />
             </div>
             <div class="sm:col-span-3">
               <label class="block text-xs font-medium text-quiet mb-1 sm:hidden">{{ t('admin.translations.nativeName') }}</label>
               <input :aria-label="t('admin.translations.nativeName')" v-model="lang.native_name" type="text" :placeholder="t('admin.translations.nativePlaceholder')"
-                class="w-full border border-divider rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40 min-h-11" />
+                class="athar-control" />
             </div>
             <div class="sm:col-span-2 flex items-center justify-between gap-3">
-              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" :title="t('admin.translations.rtlTitle')">
+              <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.rtlTitle')">
                 <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.rtl') }}
               </label>
-              <label class="inline-flex items-center gap-1.5 text-xs text-quiet cursor-pointer" :title="t('admin.translations.showTitle')">
+              <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.showTitle')">
                 <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.on') }}
               </label>
               <button v-tooltip.top="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
@@ -103,16 +102,16 @@
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- Save bar -->
       <div class="flex flex-wrap items-center gap-3">
-        <button @click="save" :disabled="saving"
-          class="bg-navy hover:bg-navy/90 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors min-h-11">
+        <button type="button" @click="save" :disabled="saving" class="athar-btn-primary">
           {{ saving ? t('admin.common.saving') : t('admin.translations.saveChanges') }}
         </button>
         <span v-if="saved" class="text-sm text-heading font-semibold">{{ t('admin.common.saved') }} ✓</span>
-        <span v-if="saveError" class="text-sm text-danger">{{ saveError }}</span>
+        <span v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</span>
       </div>
     </template>
 
