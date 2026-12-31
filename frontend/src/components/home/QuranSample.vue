@@ -3,7 +3,7 @@
     <div class="pattern-side side end" aria-hidden="true"></div>
     <div class="pattern-side side start" aria-hidden="true"></div>
     <div class="pattern-corner corner" aria-hidden="true"></div>
-    <div class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] py-section">
+    <div class="mx-auto max-w-[1440px] px-gutter py-section">
       <div class="flex flex-wrap items-end justify-between gap-x-14 gap-y-4">
         <h2 class="m-0 max-w-[520px] flex-[1_1_420px] text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-white">{{ t('home.quran.title') }}</h2>
         <p class="m-0 max-w-[480px] flex-[1_1_340px]">{{ t('home.quran.lead') }}</p>

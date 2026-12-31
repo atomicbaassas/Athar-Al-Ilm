@@ -1,5 +1,5 @@
 <template>
-  <section class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] pb-[clamp(40px,4.5vw,64px)] pt-[30px]">
+  <section class="mx-auto max-w-[1440px] px-gutter pb-[clamp(40px,4.5vw,64px)] pt-[30px]">
     <ol v-dock="'prayerTimes'" class="times" :aria-label="t('home.times.label')">
       <li v-for="(row, i) in prayerRows" :key="row.id" class="dock-item min-w-0">
         <button type="button" class="w-full text-start text-heading" :class="{ 'font-semibold': ready && i === prayer }" :aria-pressed="ready && i === prayer ? 'true' : 'false'" @click="emit('pick', i)">

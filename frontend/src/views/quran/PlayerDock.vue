@@ -170,7 +170,7 @@ const {
 </script>
 <style scoped>
 .dock-row {
-  padding-inline: clamp(20px, 7vw, 100px);
+  padding-inline: var(--gutter);
 }
 .dock-btn {
   @apply inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35;

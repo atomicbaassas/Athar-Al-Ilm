@@ -24,6 +24,7 @@ One scale, the same on every screen. No other margins, paddings or gaps between 
 | Where | Class |
 |---|---|
 | Page padding | from `PageShell` only (bottom 56px on phones, 80px above); pages add none |
+| Left and right of a page | `px-gutter` / `var(--gutter)` only: 20px on a small phone to 100px on a wide screen. In the admin area, beside its menu, 20px to 40px |
 | Title band | 32px above and below on phones, 48px on tablets, set by `.title-band` |
 | Above and below a home page section | `py-section` (56px on a phone to 104px on a wide screen); a section that continues the one before it uses only `pb-section` |
 | Band to content | from `PageShell` only (32px) |
@@ -60,8 +61,9 @@ show at least 16px on phones and tablets (`main.css`), or the phone zooms the pa
 ## Admin area
 
 - **Bar:** one 64px bar on every screen width, same colour and bottom line as the logo row of the side menu, so
-  the two read as one. It holds the page title (`AdminPageHeader` sends it there) and one account button
-  (name, language, visit site, sign out). Phones add the menu button.
+  the two read as one. It holds one account button (name, language, visit site, sign out). Phones add the menu
+  button and the logo. Page titles are not in the bar.
+- **Title:** `AdminPageHeader` at the top of the page: title, its description under it, the main button beside them.
 - **Lists:** `AdminPageHeader` with one main button, one toolbar line, then `AdminList` with `AdminRow`. The
   row opens the record. Every other action is in the row's menu with a text label. Nothing appears on hover only.
   State is an `AdminPill`. Figures go in `side`, which phones leave out.

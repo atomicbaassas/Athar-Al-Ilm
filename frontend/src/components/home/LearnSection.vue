@@ -1,5 +1,5 @@
 <template>
-  <section id="learn" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-12 px-[clamp(20px,7vw,100px)] py-section">
+  <section id="learn" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-12 px-gutter py-section">
     <div class="min-w-0 flex-[1_1_340px]">
       <h2 class="m-0 text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.learn.title') }}</h2>
       <template v-if="main">

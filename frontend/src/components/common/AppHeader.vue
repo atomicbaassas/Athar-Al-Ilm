@@ -1,7 +1,7 @@
 <template>
   <header
     ref="headerRef"
-    class="mx-auto box-border flex max-w-[1440px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-[clamp(20px,7vw,100px)] py-[18px]"
+    class="mx-auto box-border flex max-w-[1440px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-gutter py-[18px]"
   >
     <BrandLockup />
 

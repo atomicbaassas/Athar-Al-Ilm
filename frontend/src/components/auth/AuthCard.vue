@@ -1,6 +1,6 @@
 <!-- The one card behind log in, sign up and the password pages: navy title area, form, link strip. -->
 <template>
-  <div class="flex min-h-[calc(100vh-80px)] items-start justify-center px-4 py-10 sm:px-5 sm:py-14">
+  <div class="flex min-h-[calc(100vh-80px)] items-start justify-center px-gutter py-10 sm:py-14">
     <section class="w-full max-w-[460px] overflow-hidden rounded-[20px] border border-divider bg-card shadow-[0_18px_50px_-24px_rgb(6_18_56/0.35)]">
       <header class="relative isolate overflow-hidden bg-band px-6 py-7 text-on-band sm:px-9 sm:py-8">
         <div class="auth-motif pattern-corner" aria-hidden="true" />

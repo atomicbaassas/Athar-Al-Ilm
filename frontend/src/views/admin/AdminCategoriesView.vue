@@ -1,6 +1,6 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageShell class="space-y-8" width="reading">
+  <PageShell class="space-y-8" width="list">
 
     <AdminPageHeader :title="t('admin.categories.title')" :description="t('admin.categories.description')">
       <template #actions>

@@ -21,16 +21,19 @@
 
 /* Shared learner parts. Sizes follow the approved design. */
 @layer components {
+  /* The one side gap. The admin area has its menu beside it, so its gap stops growing sooner. */
+  :root { --gutter: clamp(20px, 7vw, 100px); }
+  .admin-area { --gutter: clamp(20px, 3vw, 40px); }
   .page-shell {
     @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-14 sm:pb-20;
-    padding-inline: clamp(20px, 7vw, 100px);
+    padding-inline: var(--gutter);
   }
   .page-shell--detail > * { max-width: 60rem; margin-inline: auto; }
   .page-shell--reading > * { max-width: 48rem; margin-inline: auto; }
-  /* Admin pages sit beside their own menu and keep the compact layout. */
-  .admin-area .page-shell { @apply max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8; }
-  .admin-area .page-shell--detail { @apply max-w-4xl; }
-  .admin-area .page-shell--reading { @apply max-w-3xl; }
+  /* Admin pages fill the space beside the menu, so both sides line up with the bar above. */
+  .admin-area .page-shell { @apply max-w-none pb-16 pt-6 sm:pt-8; }
+  .admin-area .page-shell > * { @apply mx-0 max-w-none; }
+  @media (min-width: 1024px) { .admin-area select.athar-control { @apply text-sm; } }
 
   /* Names and titles typed in English keep their own direction on the Arabic admin pages. */
   .admin-area :is(.truncate, [class*='line-clamp'], textarea, input[type='text'], input:not([type])) { unicode-bidi: plaintext; }
@@ -76,7 +79,7 @@
 
   .title-band {
     @apply mx-auto box-border max-w-[1440px] py-8 sm:py-12;
-    padding-inline: clamp(20px, 7vw, 100px);
+    padding-inline: var(--gutter);
   }
   .title-band--tabs { padding-bottom: 0; }
   @media (min-width: 1161px) {

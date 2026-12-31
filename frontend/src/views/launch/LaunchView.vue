@@ -271,14 +271,14 @@ async function submit() {
 .launch__bar {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem);
+  padding: 1.25rem var(--gutter);
 }
 .launch__main {
   position: relative; z-index: 1;
   display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
   max-width: 1200px; margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem) 4rem;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 4rem;
   min-height: calc(100svh - 6rem);
 }
 

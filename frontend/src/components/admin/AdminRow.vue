@@ -10,7 +10,7 @@
         <component
           :is="to ? RouterLink : 'button'"
           v-bind="to ? { to } : { type: 'button' }"
-          class="min-w-0 max-w-full truncate text-start font-medium text-heading after:absolute after:inset-0"
+          class="min-w-0 max-w-full line-clamp-2 text-start sm:block sm:truncate font-medium text-heading after:absolute after:inset-0"
           @click="$emit('open')"
         >{{ title }}</component>
         <slot name="badges" />

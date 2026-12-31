@@ -1,5 +1,5 @@
 <template>
-  <section class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] pb-section">
+  <section class="mx-auto max-w-[1440px] px-gutter pb-section">
     <h2 class="mb-8 mt-0 text-4xl font-medium leading-tight tracking-[-0.015em] text-heading">{{ t('home.status.title') }}</h2>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-x-10 gap-y-9">
       <div v-for="(edge, key) in COLUMNS" :key="key" class="border-t-[6px] pt-[18px]" :class="edge">

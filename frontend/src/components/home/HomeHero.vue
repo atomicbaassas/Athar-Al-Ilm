@@ -38,7 +38,7 @@ defineExpose({ pick: (i) => art.value?.pick(i) })
 
 <style scoped>
 .scene { position: relative; isolation: isolate; overflow: hidden; background: #061238; color: #FFFFFF; }
-.scene-text { position: relative; max-width: 1440px; margin: 0 auto; min-height: 500px; padding: 44px clamp(20px, 7vw, 100px) 150px; }
+.scene-text { position: relative; max-width: 1440px; margin: 0 auto; min-height: 500px; padding: 44px var(--gutter) 150px; }
 .words { max-width: min(700px, 50vw); }
 /* The drawing is not mirrored, so in Arabic the words stay on its empty side. */
 [dir='rtl'] .words { margin-right: auto; margin-left: 0; }

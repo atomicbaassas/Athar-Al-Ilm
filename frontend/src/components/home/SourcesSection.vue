@@ -1,5 +1,5 @@
 <template>
-  <section id="sources" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-10 px-[clamp(20px,7vw,100px)] py-section">
+  <section id="sources" class="mx-auto flex max-w-[1440px] flex-wrap gap-x-20 gap-y-10 px-gutter py-section">
     <div class="min-w-0 flex-[1_1_340px]">
       <h2 class="m-0 text-5xl font-medium leading-[1.15] tracking-[-0.02em] text-heading">{{ t('home.sources.title') }}</h2>
       <p class="mb-3 mt-5">{{ t('home.sources.lead') }}</p>

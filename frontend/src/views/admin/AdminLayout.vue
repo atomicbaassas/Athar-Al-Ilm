@@ -271,7 +271,7 @@
     </Transition>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex h-16 shrink-0 items-center gap-2 border-b border-white/15 bg-side-menu px-4 sm:px-6">
+      <header class="flex h-16 shrink-0 items-center gap-2 border-b border-white/15 bg-side-menu px-gutter">
         <button
           type="button"
           class="-ms-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-band hover:bg-white/10 hover:text-white md:hidden"
@@ -281,10 +281,10 @@
         >
           <i class="pi pi-bars text-xl" aria-hidden="true" />
         </button>
-        <!-- Filled by AdminPageHeader. -->
-        <div id="admin-title" class="min-w-0 flex-1" />
+        <BrandLockup on-band to="/admin" class="md:hidden" />
         <AdminMenu
           v-if="auth.user"
+          class="ms-auto"
           :label="t('admin.layout.account')"
           trigger-class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1.5 text-sm font-medium text-white hover:bg-white/10"
         >
@@ -313,7 +313,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import '@/i18n/admin'
-import { ref, computed, onMounted, onUnmounted, provide } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useFeaturesStore } from '@/stores/features'
@@ -327,8 +327,6 @@ const router   = useRouter()
 const auth     = useAuthStore()
 const features = useFeaturesStore()
 const { t } = useI18n()
-
-provide('adminTitleBar', true)
 
 const displayName = computed(() => auth.user?.full_name || auth.user?.email || '')
 const firstName = computed(() => displayName.value.split(' ')[0])

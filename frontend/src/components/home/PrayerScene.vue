@@ -66,7 +66,7 @@ defineExpose({ pick: (i) => engine?.pick(i) })
 .s-far { fill: var(--far); } .s-mosque { fill: var(--mosque); } .s-win { fill: var(--win); } .s-wall { fill: var(--wall); } .s-open { fill: var(--open); } .s-palm { fill: var(--palm); } .s-floor { fill: var(--floor); }
 .m-robe { fill: var(--robe); } .m-robe2 { fill: var(--robe2); } .m-sleeve { fill: var(--sleeve); } .m-sleeve2 { fill: var(--sleeve2); } .m-line { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linecap: round; } .m-skin { fill: #6B3F26; } .m-skin2 { fill: #5A341F; }
 .land path, .m-part { transition: fill 2.2s ease, stroke 2.2s ease; }
-.now { position: absolute; z-index: 1; right: max(clamp(20px, 7vw, 100px), calc(50% - 720px)); top: 28px; display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 22px; border-radius: 999px; background: rgba(4,12,34,.62); color: #FFFFFF; font-size: 16px; }
+.now { position: absolute; z-index: 1; right: max(var(--gutter), calc(50% - 720px)); top: 28px; display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 22px; border-radius: 999px; background: rgba(4,12,34,.62); color: #FFFFFF; font-size: 16px; }
 .toggle { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #020A24; display: grid; place-items: center; }
 @media (max-width: 1100px) { .sun { width: 60px; height: 60px; margin-left: 4px; } .man { left: 62%; width: 310px; } }
 @media (max-width: 760px) {

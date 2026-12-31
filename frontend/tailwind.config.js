@@ -41,6 +41,8 @@ export default {
       // Space above and below a full-width section on the home page.
       spacing: {
         section: 'clamp(3.5rem, 7vw, 6.5rem)',
+        // Space at the left and right of every page (set in main.css).
+        gutter: 'var(--gutter)',
       },
       transitionDuration: {
         '400': '400ms',

@@ -109,7 +109,7 @@
     </ConfirmDelete>
 
     <!-- The add and edit form: a pop-up over this list (routes admin-book-new / admin-book-edit). -->
-    <RouterView @saved="load" @close="router.push({ name: 'admin-library' })" />
+    <RouterView @saved="load" @close="router.replace({ name: 'admin-library' })" />
 
   </PageShell>
 </template>

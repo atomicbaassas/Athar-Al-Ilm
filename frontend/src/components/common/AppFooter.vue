@@ -1,6 +1,6 @@
 <template>
   <footer class="bg-footer text-on-band">
-    <div class="mx-auto max-w-[1440px] px-[clamp(20px,7vw,100px)] pb-10 pt-12 text-base">
+    <div class="mx-auto max-w-[1440px] px-gutter pb-10 pt-12 text-base">
       <div class="flex flex-col gap-x-14 gap-y-6 min-[1141px]:flex-row min-[1141px]:items-center min-[1141px]:justify-between">
         <BrandLockup on-band />
         <nav :aria-label="t('nav.footer')" class="grid grid-cols-2 gap-x-7 font-medium sm:flex sm:flex-wrap">
