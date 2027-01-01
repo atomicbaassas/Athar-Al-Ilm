@@ -988,7 +988,7 @@ onBeforeUnmount(() => {
 }
 .scope-btn { min-height: 44px; min-width: 44px; }
 .size-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus;
 }
 .size-btn { font-size: 0.875rem; }
 
@@ -1040,7 +1040,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .recitation-studio :focus-visible {
-  outline: 2px solid rgb(var(--highlight));
+  outline: 2px solid rgb(var(--focus));
   outline-offset: 2px;
 }
 .transport-circle {
