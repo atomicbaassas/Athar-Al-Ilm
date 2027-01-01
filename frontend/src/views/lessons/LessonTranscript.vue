@@ -61,7 +61,7 @@
           <button
             v-if="row.start !== null"
             type="button"
-            class="transcript-time -my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium tabular-nums"
+            class="transcript-time -my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-sm font-medium tabular-nums"
             :class="isCurrentAudio && rowKey(row, idx) === activeKey ? 'text-hit' : 'text-body hover:text-heading'"
             :aria-label="t('lesson.transcriptJump', { time: formatAudioTime(row.start) })"
             :title="t('lesson.transcriptJump', { time: formatAudioTime(row.start) })"

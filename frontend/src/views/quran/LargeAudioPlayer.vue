@@ -17,7 +17,7 @@
         </button>
         <button
           type="button"
-          class="flex min-h-11 min-w-11 flex-1 flex-col justify-center rounded-lg px-1.5 text-start hover:bg-panel"
+          class="flex min-h-11 min-w-11 flex-1 flex-col justify-center rounded-control px-1.5 text-start hover:bg-panel"
           :aria-label="t('quran.openStudio')"
           :title="t('quran.openStudio')"
           @click="openStudioFromMini"
@@ -162,14 +162,14 @@
                   <div class="inline-flex rounded-xl bg-panel p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
                     <button
                       type="button"
-                      class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
+                      class="scope-btn rounded-control px-3 text-xs font-semibold whitespace-nowrap"
                       :class="viewScope === 'single' ? 'bg-card text-heading shadow-sm' : 'text-body'"
                       :aria-pressed="viewScope === 'single' ? 'true' : 'false'"
                       @click="viewScope = 'single'"
                     >{{ t('quran.viewCurrentAyah') }}</button>
                     <button
                       type="button"
-                      class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
+                      class="scope-btn rounded-control px-3 text-xs font-semibold whitespace-nowrap"
                       :class="viewScope === 'all' ? 'bg-card text-heading shadow-sm' : 'text-body'"
                       :aria-pressed="viewScope === 'all' ? 'true' : 'false'"
                       @click="viewScope = 'all'"
@@ -398,11 +398,11 @@
                       <div class="grid grid-cols-2 gap-2">
                         <label class="block text-xs font-medium text-body">
                           {{ t('quran.startAyahLabel') }}
-                          <input v-model.number="rangeStart" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-lg border border-field bg-card text-heading" :aria-label="t('quran.startAyahLabel')">
+                          <input v-model.number="rangeStart" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-control border border-field bg-card text-heading" :aria-label="t('quran.startAyahLabel')">
                         </label>
                         <label class="block text-xs font-medium text-body">
                           {{ t('quran.endAyahLabel') }}
-                          <input v-model.number="rangeEnd" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-lg border border-field bg-card text-heading" :aria-label="t('quran.endAyahLabel')">
+                          <input v-model.number="rangeEnd" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-control border border-field bg-card text-heading" :aria-label="t('quran.endAyahLabel')">
                         </label>
                       </div>
                       <button type="button" class="deck-number-apply min-h-11 min-w-11 w-full rounded-xl border border-highlight px-3 text-xs font-semibold text-highlight" @click="applyRangeDraft">
@@ -1001,7 +1001,7 @@ onBeforeUnmount(() => {
 }
 .scope-btn { min-height: 44px; min-width: 44px; }
 .size-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus;
 }
 .size-btn { font-size: 0.875rem; }
 

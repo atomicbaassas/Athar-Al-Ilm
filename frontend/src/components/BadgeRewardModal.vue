@@ -15,7 +15,7 @@
         </svg>
       </div>
       <p v-if="current.description" class="mt-4">{{ current.description }}</p>
-      <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 rounded-lg border border-highlight bg-warn-bg px-4 py-2 font-medium text-warn">
+      <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 rounded-control border border-highlight bg-warn-bg px-4 py-2 font-medium text-warn">
         <i class="pi pi-gift" aria-hidden="true" />
         {{ current.reward }}
       </div>

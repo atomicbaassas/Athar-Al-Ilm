@@ -112,7 +112,7 @@
             <p v-if="grantMessage" role="status" class="text-xs text-heading">{{ grantMessage }}</p>
             <div v-if="grantQuery.trim()" class="max-h-48 overflow-y-auto space-y-1">
               <p v-if="grantResults.length === 0" class="text-xs text-quiet py-2">{{ t('admin.badges.noUsers') }}</p>
-              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-page">
+              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-control hover:bg-page">
                 <div class="min-w-0">
                   <p class="text-xs font-medium text-heading truncate">{{ u.full_name || u.username }}</p>
                   <p class="text-xs text-quiet truncate">{{ u.email }}</p>

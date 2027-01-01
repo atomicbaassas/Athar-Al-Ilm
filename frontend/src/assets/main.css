@@ -40,7 +40,7 @@
   [dir='rtl'] .admin-area :is(.truncate, [class*='line-clamp']) { text-align: right; }
 
   .athar-control {
-    @apply min-h-[52px] w-full max-w-full rounded-lg border border-field bg-card px-4 text-heading;
+    @apply min-h-[52px] w-full max-w-full rounded-control border border-field bg-card px-4 text-heading;
   }
   /* Pills: main (marigold) for the one main action, primary (navy) for the second, secondary (outlined) for the rest. */
   .athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger {
@@ -52,7 +52,7 @@
   .athar-btn-danger { @apply bg-danger text-on-danger hover:bg-danger/90; }
   .admin-area :is(.athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger) { @apply min-h-11 px-5 text-sm; }
   .athar-card {
-    @apply rounded-[14px] border border-divider bg-card p-5 sm:p-7;
+    @apply rounded-card border border-divider bg-card p-5 sm:p-7;
   }
   .athar-chip {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-field bg-card px-4 font-medium

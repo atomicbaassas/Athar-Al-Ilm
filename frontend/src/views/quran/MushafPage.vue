@@ -9,9 +9,9 @@
     ]"
   >
     <AtharLoader v-if="loading" :style="{ minHeight: `${sheetHeight}px` }" :label="t('quran.pageN', { n: page })" />
-    <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
+    <p v-else-if="error" class="rounded-control bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
 
-    <div v-else class="mushaf-mat rounded-[14px] p-1.5 sm:p-4">
+    <div v-else class="mushaf-mat rounded-card p-1.5 sm:p-4">
       <div
         ref="sheet"
         class="mushaf-sheet relative mx-auto max-w-2xl rounded-[12px] shadow-sm touch-pan-y"
@@ -25,7 +25,7 @@
               <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
               <button
                 type="button"
-                class="mushaf-fs-btn inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-heading hover:bg-panel"
+                class="mushaf-fs-btn inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-heading hover:bg-panel"
                 :title="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
                 :aria-label="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
                 @click="toggleFullscreen"
@@ -40,7 +40,7 @@
               <!-- One surah heading: Arabic name (already carries «سورة») with its English reading underneath. -->
               <div
                 v-if="group.verses[0].verse === 1 || gi > 0"
-                class="mb-5 rounded-lg border border-field bg-panel px-3 py-2.5 text-center"
+                class="mb-5 rounded-control border border-field bg-panel px-3 py-2.5 text-center"
               >
                 <p class="font-arabic leading-loose text-heading mushaf-surah-ar" dir="rtl" lang="ar">
                   {{ surahRow(group.chapter)?.arabicname || surahName(group.chapter) }}
@@ -95,7 +95,7 @@
           min="1"
           max="604"
           inputmode="numeric"
-          class="mushaf-page-input h-11 w-14 rounded-lg bg-card text-center text-base font-medium text-heading outline-none focus-visible:outline focus-visible:outline-2"
+          class="mushaf-page-input h-11 w-14 rounded-control bg-card text-center text-base font-medium text-heading outline-none focus-visible:outline focus-visible:outline-2"
           @keydown.enter.prevent="jumpToPage"
           @blur="jumpToPage"
           @change="jumpToPage"
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
 .mushaf-surah-ar { font-size: 26px; }
 .mushaf-fs-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 .mushaf-pnav {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-control px-3 text-sm font-medium text-heading disabled:opacity-35;
   height: 44px;
   min-width: 44px;
   min-height: 44px;

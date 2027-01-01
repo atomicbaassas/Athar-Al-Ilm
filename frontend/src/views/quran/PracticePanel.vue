@@ -55,7 +55,7 @@
       </div>
 
       <p class="text-sm font-medium text-heading" role="status" aria-live="polite">{{ practiceStatusText }}</p>
-      <p v-if="practiceError" class="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">{{ practiceError }}</p>
+      <p v-if="practiceError" class="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">{{ practiceError }}</p>
 
       <!-- Main voice turn actions directly inside the target card -->
       <div class="flex flex-wrap items-center gap-2 border-t border-divider pt-3">

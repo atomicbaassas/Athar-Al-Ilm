@@ -15,7 +15,7 @@
       <!-- Verse -->
       <div
         v-else-if="block.type === 'verse'"
-        class="bg-panel border-s-4 border-heading rounded-e-[14px] px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-panel border-s-4 border-heading rounded-e-card px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-2xl text-right arabic-text text-heading leading-loose mb-3 font-medium">
           {{ block.body.arabic }}
@@ -29,7 +29,7 @@
       <!-- Hadith -->
       <div
         v-else-if="block.type === 'hadith'"
-        class="bg-warn-bg border-s-4 border-highlight rounded-e-[14px] px-4 py-4 sm:px-6 sm:py-5"
+        class="bg-warn-bg border-s-4 border-highlight rounded-e-card px-4 py-4 sm:px-6 sm:py-5"
       >
         <p class="text-body italic mb-3 leading-relaxed">"{{ block.body.text }}"</p>
         <p class="text-sm text-warn font-medium">— {{ block.body.source }}</p>
@@ -39,7 +39,7 @@
       </div>
 
       <!-- Image -->
-      <figure v-else-if="block.type === 'image'" class="rounded-[14px] overflow-hidden">
+      <figure v-else-if="block.type === 'image'" class="rounded-card overflow-hidden">
         <img :src="block.body.url" :alt="block.body.caption || ''" class="w-full object-cover" />
         <figcaption v-if="block.body.caption" class="text-sm text-center text-body mt-2 px-2">
           {{ block.body.caption }}
@@ -47,7 +47,7 @@
       </figure>
 
       <!-- Video -->
-      <div v-else-if="block.type === 'video'" class="rounded-[14px] overflow-hidden bg-band">
+      <div v-else-if="block.type === 'video'" class="rounded-card overflow-hidden bg-band">
         <div v-if="youtubeId(block.body.url)" class="aspect-video">
           <iframe
             :src="`https://www.youtube.com/embed/${youtubeId(block.body.url)}`"
@@ -78,7 +78,7 @@
       />
 
       <!-- Quiz -->
-      <div v-else-if="block.type === 'quiz'" class="border border-divider rounded-[14px] overflow-hidden">
+      <div v-else-if="block.type === 'quiz'" class="border border-divider rounded-card overflow-hidden">
         <div class="bg-panel px-5 py-4 border-b border-divider">
           <p class="text-sm font-medium text-body mb-1">{{ t('lesson.quickCheck') }}</p>
           <p :id="`quiz-question-${block.order}`" class="font-medium text-heading">{{ block.body.question }}</p>
@@ -91,7 +91,7 @@
             :disabled="quizLocked(block.order)"
             :aria-pressed="quiz.answers[block.order]?.selected_index === idx ? 'true' : 'false'"
             @click="chooseQuiz(block.order, idx)"
-            class="w-full text-start px-4 py-3 rounded-lg border transition-all min-h-11"
+            class="w-full text-start px-4 py-3 rounded-control border transition-all min-h-11"
             :class="quizOptionClass(block.order, idx)"
           >
             <span class="font-medium me-2">{{ ['A', 'B', 'C', 'D'][idx] }}.</span>

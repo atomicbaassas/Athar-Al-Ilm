@@ -92,7 +92,7 @@
             <p class="text-sm font-medium text-body mb-1.5">{{ t('admin.automations.audience') }}</p>
             <div class="flex flex-wrap gap-2">
               <button v-for="[value, key] in AUDIENCES" :key="value" type="button" :aria-pressed="form.audience === value" @click="form.audience = value"
-                class="min-h-11 text-sm font-medium px-3 rounded-lg border transition-colors"
+                class="min-h-11 text-sm font-medium px-3 rounded-control border transition-colors"
                 :class="form.audience === value ? 'border-navy bg-navy text-on-navy' : 'border-divider text-body hover:bg-page'">
                 {{ t(key) }}
               </button>
@@ -112,7 +112,7 @@
                 <input :aria-label="t('admin.automations.searchUsers')" v-model="userSearch" @input="onUserSearch" type="text"
                   :placeholder="t('admin.automations.searchPlaceholder')" class="athar-control" />
                 <div v-if="userResults.length"
-                  class="absolute z-10 mt-1 w-full bg-card border border-divider rounded-[14px] shadow-lg max-h-56 overflow-y-auto">
+                  class="absolute z-10 mt-1 w-full bg-card border border-divider rounded-card shadow-lg max-h-56 overflow-y-auto">
                   <button v-for="u in userResults" :key="u.id" type="button" @click="addUser(u)"
                     class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                     :class="form.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">

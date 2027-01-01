@@ -45,7 +45,7 @@
       <div
         v-else-if="error"
         role="alert"
-        class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
+        class="rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
       >
         {{ error }}
       </div>

@@ -42,9 +42,9 @@ import { useI18n } from 'vue-i18n'
 import { useModalA11y } from '@/composables/useModalA11y'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 
-const SHEET = 'h-[100dvh] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-[14px] sm:border'
+const SHEET = 'h-[100dvh] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-card sm:border'
 const SIZES = {
-  md: 'max-h-[calc(100dvh-2rem)] max-w-lg rounded-[14px] border',
+  md: 'max-h-[calc(100dvh-2rem)] max-w-lg rounded-card border',
   lg: `${SHEET} max-w-3xl`,
   xl: `${SHEET} max-w-6xl`,
 }

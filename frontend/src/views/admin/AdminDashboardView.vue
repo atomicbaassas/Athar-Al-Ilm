@@ -3,16 +3,16 @@
   <PageShell class="space-y-8" width="list">
     <AdminPageHeader :title="t('admin.dashboard.title')" :description="t('admin.dashboard.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <!-- Skeleton -->
     <div v-if="loading" class="space-y-4 animate-pulse">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div v-for="n in 4" :key="n" class="bg-panel rounded-[14px] h-24" />
+        <div v-for="n in 4" :key="n" class="bg-panel rounded-card h-24" />
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-panel rounded-[14px] h-72" />
-        <div class="bg-panel rounded-[14px] h-72" />
+        <div class="bg-panel rounded-card h-72" />
+        <div class="bg-panel rounded-card h-72" />
       </div>
     </div>
 
@@ -46,7 +46,7 @@
         <div class="athar-card">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-heading">{{ t('admin.dashboard.newSignups') }}</h2>
-            <div class="flex rounded-lg border border-divider overflow-hidden text-xs">
+            <div class="flex rounded-control border border-divider overflow-hidden text-xs">
               <button
                 v-for="d in [7, 30, 90]"
                 :key="d"

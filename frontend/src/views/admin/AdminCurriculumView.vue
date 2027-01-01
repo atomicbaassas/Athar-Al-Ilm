@@ -26,7 +26,7 @@
         <option value="draft_first">{{ t('admin.curriculum.sortDraft') }}</option>
       </select>
 
-      <div class="flex overflow-hidden rounded-lg border border-field bg-card text-sm">
+      <div class="flex overflow-hidden rounded-control border border-field bg-card text-sm">
         <button
           v-for="opt in [['all','admin.common.all'], ['published','admin.common.published'], ['draft','admin.curriculum.drafts']]"
           :key="opt[0]"

@@ -20,7 +20,7 @@
 
         <AtharLoader v-else-if="loading" :label="t('memorise.loading')" />
         <div v-else-if="loadError" role="alert">
-          <p class="rounded-lg bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
+          <p class="rounded-control bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
           <button type="button" class="athar-btn-secondary mt-4" @click="load">{{ t('memorise.retry') }}</button>
         </div>
 
@@ -43,11 +43,11 @@
               </button>
             </div>
 
-            <p v-if="saveError" class="mb-4 rounded-lg bg-danger-bg px-6 py-4 text-danger" role="alert">{{ saveError }}</p>
+            <p v-if="saveError" class="mb-4 rounded-control bg-danger-bg px-6 py-4 text-danger" role="alert">{{ saveError }}</p>
 
             <EmptyState v-if="!selected" :title="t('memorise.emptyTitle')" :description="t('memorise.emptyText')" />
             <template v-else-if="detailError">
-              <p role="alert" class="rounded-lg bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
+              <p role="alert" class="rounded-control bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
               <button type="button" class="athar-btn-secondary mt-4" @click="select(selected)">{{ t('memorise.retry') }}</button>
             </template>
             <AtharLoader v-else-if="!current" :label="t('memorise.loading')" />

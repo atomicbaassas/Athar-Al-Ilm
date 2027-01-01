@@ -13,10 +13,10 @@
 
     <div v-if="loadingLesson" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
       <div class="space-y-4 lg:col-span-2">
-        <div class="h-48 rounded-[14px] bg-panel" />
-        <div class="h-64 rounded-[14px] bg-panel" />
+        <div class="h-48 rounded-card bg-panel" />
+        <div class="h-64 rounded-card bg-panel" />
       </div>
-      <div class="h-64 rounded-[14px] bg-panel" />
+      <div class="h-64 rounded-card bg-panel" />
     </div>
 
     <EmptyState
@@ -34,19 +34,19 @@
         <div v-if="isEdit" class="border-b border-divider pb-5">
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" @click="activeLang = ''"
-              class="min-h-11 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+              class="min-h-11 px-3 py-1.5 rounded-control text-sm font-medium transition-colors"
               :class="!activeLang ? 'bg-navy text-white' : 'text-quiet hover:bg-panel'">
               {{ t('admin.lessonEditor.original') }}
             </button>
-            <span v-for="code in translatedCodes" :key="code" class="inline-flex items-center rounded-lg"
+            <span v-for="code in translatedCodes" :key="code" class="inline-flex items-center rounded-control"
               :class="activeLang === code ? 'bg-navy text-white' : 'text-quiet'">
               <button type="button" @click="activeLang = code"
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg ps-3 text-sm font-medium">
+                class="inline-flex min-h-11 items-center gap-1.5 rounded-control ps-3 text-sm font-medium">
                 {{ langName(code) }}
                 <span v-if="translations[code]?.is_outdated" class="text-warn" :title="t('admin.lessonEditor.outdatedDot')">●</span>
               </button>
               <button type="button" @click="askDeleteTranslation(code)"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-lg opacity-70 hover:opacity-100"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-control opacity-70 hover:opacity-100"
                 :aria-label="`${t('admin.lessonEditor.deleteTranslation')}: ${langName(code)}`" :title="t('admin.lessonEditor.deleteTranslation')">
                 <i class="pi pi-times text-xs" aria-hidden="true" />
               </button>
@@ -62,7 +62,7 @@
                 <option v-for="l in availableLangs" :key="l.code" :value="l.code">{{ l.name }}</option>
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
-                class="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
+                class="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-control text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
                 {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.translate') }}
               </button>
@@ -73,7 +73,7 @@
           </div>
 
           <!-- Outdated / translation banner -->
-          <div v-if="activeLang" class="mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs"
+          <div v-if="activeLang" class="mt-3 flex items-center justify-between gap-3 rounded-control px-3 py-2 text-xs"
             :class="translations[activeLang]?.is_outdated ? 'bg-warn-bg text-warn' : 'bg-panel text-heading'">
             <span v-if="translations[activeLang]?.is_outdated">
               {{ t('admin.lessonEditor.outdatedBanner') }}

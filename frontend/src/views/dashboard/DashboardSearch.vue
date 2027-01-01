@@ -2,7 +2,7 @@
 <template>
   <div role="search" class="search relative min-w-0 max-w-[360px] flex-[1_1_300px] max-[799px]:max-w-none" @keydown.esc="text = ''" @focusin="loadLessons">
     <SearchBox v-model="text" :label="t('dashboard.search')" :placeholder="t('dashboard.searchPlaceholder')" />
-    <ul v-if="words" :aria-label="t('dashboard.searchResults')" class="absolute inset-x-0 top-full z-20 mt-2 max-h-[60vh] overflow-y-auto rounded-lg border border-field bg-card py-1.5 text-heading">
+    <ul v-if="words" :aria-label="t('dashboard.searchResults')" class="absolute inset-x-0 top-full z-20 mt-2 max-h-[60vh] overflow-y-auto rounded-control border border-field bg-card py-1.5 text-heading">
       <li v-for="row in rows" :key="row.key">
         <RouterLink :to="row.to" class="flex min-h-12 items-center justify-between gap-4 px-4 py-2 hover:bg-panel focus-visible:bg-panel">
           <span class="min-w-0">

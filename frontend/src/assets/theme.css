@@ -21,6 +21,8 @@
   --footer: 2 10 36; /* #020A24 Footer background */
   --progress: 78 102 128; /* #4E6680 Progress bars */
   --track: 217 225 238; /* #D9E1EE Empty part of progress bars and arches */
+  --rule: 6 18 56; /* #061238 Strong line that opens a list */
+  --band-line: 51 70 107; /* #33466B Lines and the empty part of progress bars on bands */
   --on-highlight: 2 10 36; /* #020A24 Text on the highlight colour */
   --on-navy: 255 255 255; /* #FFFFFF Text on the navy button */
   --link-hover: 78 102 128; /* #4E6680 Links under the mouse */
@@ -53,6 +55,8 @@
   --footer: 5 10 25; /* #050A19 */
   --progress: 143 166 224; /* #8FA6E0 */
   --track: 34 48 94; /* #22305E */
+  --rule: 111 130 188; /* #6F82BC */
+  --band-line: 51 70 107; /* #33466B */
   --on-highlight: 2 10 36; /* #020A24 */
   --on-navy: 6 18 56; /* #061238 */
   --link-hover: 253 185 63; /* #FDB93F */

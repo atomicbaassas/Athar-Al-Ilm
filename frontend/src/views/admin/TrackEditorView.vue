@@ -2,8 +2,8 @@
   <!-- Pattern: Form -->
   <AppDialog size="xl" :title="t(isEdit ? 'admin.trackEditor.editTrack' : 'admin.trackEditor.newTrack')" :close-label="t('admin.common.close')" @close="emit('close')">
     <div v-if="loadingTrack" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
-      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
-      <div class="h-48 rounded-[14px] bg-panel" />
+      <div class="h-64 rounded-card bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-card bg-panel" />
     </div>
 
     <EmptyState
@@ -152,12 +152,12 @@
             <p class="text-xs text-quiet mb-3">{{ t('admin.trackEditor.audienceHint') }}</p>
             <div class="flex gap-2">
               <button type="button" @click="form.audience = 'all'"
-                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
+                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-control border transition-colors"
                 :class="form.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
                 {{ t('admin.trackEditor.allUsers') }}
               </button>
               <button type="button" @click="form.audience = 'selected'"
-                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
+                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-control border transition-colors"
                 :class="form.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
                 {{ t('admin.trackEditor.selectedUsers') }}
               </button>

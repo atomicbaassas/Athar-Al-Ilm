@@ -3,10 +3,10 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader :title="t('admin.featureFlags.title')" :description="t('admin.featureFlags.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-panel rounded-[14px] h-28" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-card h-28" />
     </div>
 
     <div v-else class="space-y-4">
@@ -57,7 +57,7 @@
                 :placeholder="t('admin.featureFlags.searchPlaceholder')"
                 class="athar-control" />
               <div v-if="results[row.key]?.length"
-                class="absolute z-10 mt-1 w-full rounded-[14px] border border-divider bg-card shadow-lg max-h-56 overflow-y-auto">
+                class="absolute z-10 mt-1 w-full rounded-card border border-divider bg-card shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
                   class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                   :class="row.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">

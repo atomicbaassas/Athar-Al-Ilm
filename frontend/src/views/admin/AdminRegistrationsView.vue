@@ -16,10 +16,10 @@
       </template>
     </AdminPageHeader>
 
-    <p v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</p>
+    <p v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</p>
 
     <!-- Event settings (powers the public /launch page) -->
-    <details class="rounded-[14px] border border-divider bg-card" open>
+    <details class="rounded-card border border-divider bg-card" open>
       <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
         <div>
           <h2 class="font-semibold text-heading">{{ t('admin.registrations.eventSettings') }}</h2>
@@ -100,7 +100,7 @@
 
     <!-- Table -->
     <!-- A table, not AdminRow: a registration has nothing to open, and the email is its own link. -->
-    <div v-else class="overflow-x-auto rounded-[14px] border border-divider bg-card">
+    <div v-else class="overflow-x-auto rounded-card border border-divider bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-divider text-xs text-quiet uppercase tracking-wider">
@@ -120,7 +120,7 @@
             <td class="px-4 py-3 text-body hidden md:table-cell">{{ r.country || '—' }}</td>
             <td class="px-4 py-3 text-end text-quiet text-xs hidden lg:table-cell">{{ formatDate(r.created_at) }}</td>
             <td class="px-4 py-3 text-end">
-              <button :title="t('admin.common.delete')" @click="deleteTarget = r" :aria-label="t('admin.common.delete')" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors">
+              <button :title="t('admin.common.delete')" @click="deleteTarget = r" :aria-label="t('admin.common.delete')" class="min-h-11 min-w-11 w-11 h-11 -mx-1 rounded-control inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             </td>

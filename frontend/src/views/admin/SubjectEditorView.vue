@@ -2,8 +2,8 @@
   <!-- Pattern: Form -->
   <AppDialog size="xl" :title="t(isEdit ? 'admin.subjectEditor.editSubject' : 'admin.subjectEditor.newSubject')" :close-label="t('admin.common.close')" @close="emit('close')">
     <div v-if="loadingSubject" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
-      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
-      <div class="h-48 rounded-[14px] bg-panel" />
+      <div class="h-64 rounded-card bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-card bg-panel" />
     </div>
 
     <EmptyState

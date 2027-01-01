@@ -12,7 +12,7 @@
 
     <!-- Skeleton -->
     <div v-if="loading" class="space-y-3 animate-pulse" aria-hidden="true">
-      <div v-for="n in 4" :key="n" class="h-16 rounded-[14px] bg-panel" />
+      <div v-for="n in 4" :key="n" class="h-16 rounded-card bg-panel" />
     </div>
 
     <div v-else-if="loadError" class="text-center py-16 text-quiet">{{ loadError }}</div>
@@ -106,7 +106,7 @@
       <div class="space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-semibold text-body">{{ t('admin.trackDetail.analytics') }}</h2>
-          <div v-if="trackStats" class="flex rounded-lg border border-divider overflow-hidden text-xs">
+          <div v-if="trackStats" class="flex rounded-control border border-divider overflow-hidden text-xs">
             <button
               v-for="d in [7, 30, 90]"
               :key="d"

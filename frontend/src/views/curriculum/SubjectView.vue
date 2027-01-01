@@ -42,7 +42,7 @@
     <AtharLoader v-if="loading" :label="t('subject.opening')" />
 
     <!-- Error -->
-    <div v-else-if="error" class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
+    <div v-else-if="error" class="rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
       {{ error }}
     </div>
 

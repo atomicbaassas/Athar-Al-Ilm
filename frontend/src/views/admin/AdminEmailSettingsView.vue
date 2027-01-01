@@ -3,7 +3,7 @@
   <PageShell class="space-y-8" width="reading">
     <AdminPageHeader :title="t('admin.emailSettings.title')" :description="t('admin.emailSettings.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="animate-pulse space-y-3">
       <div v-for="n in 6" :key="n" class="bg-panel rounded-xl h-12" />

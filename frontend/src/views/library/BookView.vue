@@ -10,7 +10,7 @@
     <div
       v-else-if="error"
       role="alert"
-      class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
+      class="rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
     >
       {{ error }}
     </div>
@@ -44,12 +44,12 @@
                   :key="i"
                   type="button"
                   @click="selectVolume(i)"
-                  class="flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2 text-start transition-colors"
+                  class="flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2 text-start transition-colors"
                   :class="i === selectedIndex
                     ? 'border-highlight bg-highlight text-on-highlight'
                     : 'border-divider text-heading hover:border-field'"
                 >
-                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-medium"
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-sm font-medium"
                         :class="i === selectedIndex ? 'bg-navy text-on-navy' : 'bg-panel text-body'">
                     {{ vol.number }}
                   </span>

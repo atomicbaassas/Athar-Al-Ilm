@@ -5,11 +5,11 @@
     <!-- Header -->
     <AdminPageHeader :title="t('admin.translations.title')" :description="t('admin.translations.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div class="bg-panel rounded-[14px] h-40" />
-      <div class="bg-panel rounded-[14px] h-64" />
+      <div class="bg-panel rounded-card h-40" />
+      <div class="bg-panel rounded-card h-64" />
     </div>
 
     <template v-else>
@@ -66,7 +66,7 @@
           </button>
         </div>
 
-        <div class="rounded-[14px] border border-divider bg-card">
+        <div class="rounded-card border border-divider bg-card">
         <div v-if="!languages.length" class="px-5 py-12 text-center text-sm text-quiet">
           {{ t('admin.translations.empty') }}
         </div>
@@ -96,7 +96,7 @@
                 <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy" /> {{ t('admin.translations.on') }}
               </label>
               <button :title="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
-                class="min-h-11 min-w-11 w-11 h-11 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">
+                class="min-h-11 min-w-11 w-11 h-11 rounded-control inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>

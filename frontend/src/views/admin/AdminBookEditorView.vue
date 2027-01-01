@@ -7,8 +7,8 @@
     @close="emit('close')"
   >
     <div v-if="loadingBook" class="grid grid-cols-1 lg:grid-cols-3 gap-7 animate-pulse">
-      <div class="lg:col-span-2 bg-panel rounded-[14px] h-96" />
-      <div class="bg-panel rounded-[14px] h-80" />
+      <div class="lg:col-span-2 bg-panel rounded-card h-96" />
+      <div class="bg-panel rounded-card h-80" />
     </div>
 
     <EmptyState
@@ -190,7 +190,7 @@
               </div>
 
               <!-- Volume PDF upload -->
-              <div class="border border-dashed border-divider rounded-lg p-3 space-y-2 bg-card">
+              <div class="border border-dashed border-divider rounded-control p-3 space-y-2 bg-card">
                 <p v-if="vol.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(vol.pdf_key) }}</p>
                 <p v-if="volUploading[i]" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
                 <p v-if="volUploaded[i]" class="text-xs text-heading flex items-center gap-1">

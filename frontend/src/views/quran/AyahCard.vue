@@ -46,19 +46,19 @@
       class="quran-actions-menu absolute end-3 z-50 w-60 max-w-[80vw] rounded-xl border border-divider bg-card p-1.5 shadow-lg"
       style="top: 3.75rem"
     >
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayFromHere">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayFromHere">
         <i class="pi pi-play text-sm" aria-hidden="true" />
         {{ t('quran.playFromAyah', { n: ayah.verse }) }}
       </button>
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayOnlyThis">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayOnlyThis">
         <i class="pi pi-volume-up text-sm" aria-hidden="true" />
         {{ t('quran.playOnlyAyah') }}
       </button>
-      <button v-if="!showTafsirButton" type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onReadTafsir">
+      <button v-if="!showTafsirButton" type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onReadTafsir">
         <i class="pi pi-book text-sm" aria-hidden="true" />
         {{ t('quran.tafsir.show') }}
       </button>
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onShareVerse">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onShareVerse">
         <i class="pi pi-share-alt text-sm" aria-hidden="true" />
         {{ t('quran.share') }}
       </button>

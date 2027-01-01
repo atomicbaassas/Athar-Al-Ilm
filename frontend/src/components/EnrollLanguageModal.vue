@@ -7,7 +7,7 @@
       <button
         type="button"
         :aria-pressed="selected === ''"
-        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-start transition-colors"
+        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition-colors"
         :class="selected === '' ? 'border-highlight bg-panel' : 'border-divider hover:border-field'"
         @click="selected = ''"
       >
@@ -24,7 +24,7 @@
         :key="lang.code"
         type="button"
         :aria-pressed="selected === lang.code"
-        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-start transition-colors"
+        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition-colors"
         :class="selected === lang.code ? 'border-highlight bg-panel' : 'border-divider hover:border-field'"
         @click="selected = lang.code"
       >

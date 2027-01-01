@@ -9,7 +9,7 @@
     class="relative isolate flex shrink-0 overflow-hidden"
     :class="[
       `cover-${coverIndex(seed, step)}`,
-      variant === 'thumb' ? 'h-11 w-11 items-center justify-center rounded-lg' : 'h-full w-full min-h-24 flex-col justify-end p-6',
+      variant === 'thumb' ? 'h-11 w-11 items-center justify-center rounded-control' : 'h-full w-full min-h-24 flex-col justify-end p-6',
     ]"
     aria-hidden="true"
   >

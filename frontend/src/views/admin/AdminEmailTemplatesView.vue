@@ -47,7 +47,7 @@
 
       <div class="grid grid-cols-1 gap-7 lg:grid-cols-2">
         <div class="min-w-0 space-y-5">
-          <div v-if="form.slug" class="flex flex-wrap items-center gap-2 bg-panel text-heading text-xs px-3 py-2 rounded-lg">
+          <div v-if="form.slug" class="flex flex-wrap items-center gap-2 bg-panel text-heading text-xs px-3 py-2 rounded-control">
             <span class="font-semibold uppercase tracking-wide">{{ t('admin.emailTemplates.systemTemplate') }}</span>
             <code class="font-mono" dir="ltr">{{ form.slug }}</code>
             <span class="text-heading">{{ t('admin.emailTemplates.systemHint') }}</span>
@@ -95,7 +95,7 @@
                origin) so authored HTML can never run JS in the admin's session. -->
           <div class="space-y-1.5">
             <p class="text-sm font-medium text-body">{{ t('admin.common.preview') }} <span class="text-quiet font-normal">{{ t('admin.emailTemplates.sampleData') }}</span></p>
-            <div class="border border-divider rounded-lg overflow-hidden">
+            <div class="border border-divider rounded-control overflow-hidden">
               <iframe :srcdoc="previewDoc" sandbox="" :title="t('admin.emailTemplates.previewTitle')"
                 class="w-full h-[28rem] border-0 bg-white" />
             </div>

@@ -7,10 +7,10 @@
       <div class="bg-panel rounded-2xl h-40" />
     </div>
 
-    <div v-else-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-else-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <template v-else-if="user">
-      <div v-if="actionError" role="alert" class="flex items-center justify-between gap-3 rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-2 text-sm text-danger">
+      <div v-if="actionError" role="alert" class="flex items-center justify-between gap-3 rounded-card border border-danger/40 bg-danger-bg px-5 py-2 text-sm text-danger">
         <span>{{ actionError }}</span>
         <button type="button" :aria-label="t('admin.common.close')" @click="actionError = ''" class="h-11 w-11 shrink-0 text-danger"><i class="pi pi-times" aria-hidden="true" /></button>
       </div>

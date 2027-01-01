@@ -21,15 +21,15 @@
             <div class="flex-1" />
             <div class="flex items-center gap-1">
               <button type="button" @click="moveBlock(idx, -1)" :aria-label="t('admin.blocks.moveUp')" :disabled="idx === 0"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
               </button>
               <button type="button" @click="moveBlock(idx, 1)" :aria-label="t('admin.blocks.moveDown')" :disabled="idx === blocks.length - 1"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </button>
               <button type="button" @click="removeBlock(idx)" :aria-label="t('admin.blocks.remove')"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-danger hover:bg-danger-bg transition-colors ms-1">
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-danger hover:bg-danger-bg transition-colors ms-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
             </div>
@@ -50,7 +50,7 @@
                 class="w-full font-semibold text-lg text-heading bg-transparent border-0 placeholder:text-quiet" />
               <div class="flex items-center gap-2 text-xs">
                 <span class="text-quiet">{{ t('admin.blocks.size') }}</span>
-                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-lg px-2 py-1 text-xs">
+                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-control px-2 py-1 text-xs">
                   <option value="h1">{{ t('admin.blocks.large') }}</option>
                   <option value="h2">{{ t('admin.blocks.regular') }}</option>
                 </select>
@@ -106,7 +106,7 @@
             <div class="bg-white px-5 py-4 flex items-center gap-2 text-xs">
               <span class="text-quiet">{{ t('admin.blocks.heightLabel') }}</span>
               <input v-model.number="block.body.height" :aria-label="t('admin.blocks.heightAria')" type="number" min="0" max="200"
-                class="w-20 border border-divider rounded-lg px-2 py-1 text-xs" />
+                class="w-20 border border-divider rounded-control px-2 py-1 text-xs" />
             </div>
           </template>
         </div>
@@ -120,7 +120,7 @@
     <!-- Add block pills -->
     <div class="flex flex-wrap gap-2 pt-3">
       <button v-for="type in EMAIL_BLOCK_TYPES" :key="type.value" type="button" @click="addBlock(type.value)"
-        class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
+        class="flex items-center gap-1.5 px-3 py-2 rounded-control border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
         <svg class="w-3.5 h-3.5 shrink-0 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="type.icon" /></svg>
         + {{ t(type.labelKey) }}
       </button>

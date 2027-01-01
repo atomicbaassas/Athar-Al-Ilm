@@ -25,15 +25,15 @@
           <div class="flex-1" />
           <div v-if="allowStructure" class="flex items-center gap-1">
             <button type="button" @click="moveBlock(idx, -1)" :aria-label="t('admin.blocks.moveUp')" :disabled="idx === 0"
-              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
             </button>
             <button type="button" @click="moveBlock(idx, 1)" :aria-label="t('admin.blocks.moveDown')" :disabled="idx === blocks.length - 1"
-              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <button type="button" @click="removeBlock(idx)" :aria-label="t('admin.blocks.remove')"
-              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-danger hover:bg-danger-bg transition-colors ms-1">
+              class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-danger hover:bg-danger-bg transition-colors ms-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
@@ -189,7 +189,7 @@
     <!-- Add block pills -->
     <div v-if="allowStructure" class="flex flex-wrap gap-2 pt-2">
       <button v-for="type in BLOCK_TYPES" :key="type.value" type="button" @click="addBlock(type.value)"
-        class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
+        class="flex items-center gap-1.5 px-3 py-2 rounded-control border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
         <svg class="w-3.5 h-3.5 shrink-0 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="type.icon" /></svg>
         + {{ t(type.labelKey) }}
       </button>

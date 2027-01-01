@@ -61,7 +61,7 @@
           id="learn-filters"
           role="dialog"
           :aria-label="t('curriculum.filters')"
-          class="absolute end-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-4 rounded-[14px] border border-divider bg-card p-4 shadow-lg"
+          class="absolute end-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-4 rounded-card border border-divider bg-card p-4 shadow-lg"
         >
           <div>
             <label for="learn-sort" class="mb-1.5 block font-medium text-body">{{ t('curriculum.sortLabel') }}</label>
@@ -90,7 +90,7 @@
           <div v-if="activeFilterCount || sortOrder !== 'default'" class="flex justify-end">
             <button
               type="button"
-              class="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-heading hover:underline touch-manipulation"
+              class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-heading hover:underline touch-manipulation"
               @click="resetFilters"
             >
               {{ t('curriculum.resetFilters') }}
@@ -106,7 +106,7 @@
     <div
       v-else-if="error"
       role="alert"
-      class="mt-7 rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
+      class="mt-7 rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
     >
       {{ error }}
     </div>

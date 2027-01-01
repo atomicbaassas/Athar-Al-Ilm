@@ -73,7 +73,7 @@
           :aria-expanded="fullOpen ? 'true' : 'false'"
           @click="fullOpen = true"
         >
-          <img src="/icons/player-artwork-192.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-lg ring-1 ring-white/10" aria-hidden="true" />
+          <img src="/icons/player-artwork-192.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-control ring-1 ring-white/10" aria-hidden="true" />
           <span class="min-w-0 flex-1 leading-[1.35]">
             <span class="block truncate font-medium text-white">{{ player.current.title }}</span>
             <span v-if="player.current.speaker" class="block truncate text-xs text-on-band">{{ player.current.speaker }}</span>

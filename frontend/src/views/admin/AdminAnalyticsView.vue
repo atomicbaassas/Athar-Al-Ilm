@@ -20,11 +20,11 @@
 
     <!-- Loading -->
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-panel rounded-[14px] h-14" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-card h-14" />
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
+    <div v-else-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
       {{ error }}
     </div>
 
@@ -37,7 +37,7 @@
           <p class="text-xs text-quiet mt-0.5">{{ t('admin.analytics.clickHint') }}</p>
         </div>
 
-        <div class="overflow-hidden rounded-[14px] border border-divider bg-card">
+        <div class="overflow-hidden rounded-card border border-divider bg-card">
         <div v-if="stats.length === 0" class="px-5 py-10 text-center text-quiet text-sm">
           {{ t('admin.analytics.noData') }}
         </div>
@@ -82,8 +82,8 @@
       <template v-else>
         <!-- Detail loading -->
         <div v-if="detailLoading" class="space-y-3 animate-pulse">
-          <div class="bg-panel rounded-[14px] h-20" />
-          <div class="bg-panel rounded-[14px] h-40" />
+          <div class="bg-panel rounded-card h-20" />
+          <div class="bg-panel rounded-card h-40" />
         </div>
 
         <template v-else-if="detail">
@@ -98,7 +98,7 @@
           </div>
 
           <!-- Quiz blocks -->
-          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm rounded-[14px] border border-divider bg-card">
+          <div v-if="Object.keys(detail.quiz_stats).length === 0" class="text-center py-10 text-quiet text-sm rounded-card border border-divider bg-card">
             {{ t('admin.analytics.noAttempts') }}
           </div>
 
@@ -106,7 +106,7 @@
             <div
               v-for="(quiz, blockOrder) in detail.quiz_stats"
               :key="blockOrder"
-              class="overflow-hidden rounded-[14px] border border-divider bg-card"
+              class="overflow-hidden rounded-card border border-divider bg-card"
             >
               <!-- Quiz header -->
               <div class="bg-page px-5 py-4 border-b border-divider">
@@ -163,11 +163,11 @@
         <p class="text-xs text-quiet mt-0.5">{{ t('admin.analytics.speedHint') }}</p>
       </div>
 
-      <div v-if="speedError" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
+      <div v-if="speedError" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
         {{ t('admin.analytics.speedError') }}
       </div>
-      <div v-else-if="!speed" class="bg-panel rounded-[14px] h-24 animate-pulse" />
-      <div v-else-if="speed.length === 0" class="rounded-[14px] border border-divider bg-card px-5 py-10 text-center text-quiet text-sm">
+      <div v-else-if="!speed" class="bg-panel rounded-card h-24 animate-pulse" />
+      <div v-else-if="speed.length === 0" class="rounded-card border border-divider bg-card px-5 py-10 text-center text-quiet text-sm">
         {{ t('admin.analytics.speedNoData') }}
       </div>
 

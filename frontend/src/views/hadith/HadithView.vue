@@ -123,7 +123,7 @@
           <button
             v-if="!query.saved && lastViewed"
             type="button"
-            class="min-h-11 rounded-lg border border-divider bg-card px-4 py-3 text-start"
+            class="min-h-11 rounded-control border border-divider bg-card px-4 py-3 text-start"
             @click="go({ id: lastViewed.id })"
           >
             <span class="block text-sm">{{ t('hadith.continueReading') }}</span>

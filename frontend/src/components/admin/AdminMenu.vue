@@ -13,7 +13,7 @@
     </button>
     <div
       v-if="open"
-      class="absolute end-0 z-30 w-max min-w-52 max-w-[80vw] rounded-[14px] border border-divider bg-card p-1.5 text-body shadow-lg"
+      class="absolute end-0 z-30 w-max min-w-52 max-w-[80vw] rounded-card border border-divider bg-card p-1.5 text-body shadow-lg"
       :class="up ? 'bottom-full mb-1' : 'top-full mt-1'"
       @click="shut()"
     >

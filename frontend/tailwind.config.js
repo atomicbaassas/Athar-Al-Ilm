@@ -38,6 +38,11 @@ export default {
         '6xl': fluid(32, 50, '1.15'),
         '7xl': fluid(38, 72, '1.05'),
       },
+      // The two corners: cards and pop-ups, then buttons, fields and rows inside them.
+      borderRadius: {
+        card: '14px',
+        control: '8px',
+      },
       // Space above and below a full-width section on the home page.
       spacing: {
         section: 'clamp(3.5rem, 7vw, 6.5rem)',
@@ -68,6 +73,8 @@ export default {
         'footer': role('footer'),
         'progress': role('progress'),
         'track': role('track'),
+        'rule': role('rule'),
+        'band-line': role('band-line'),
         'on-highlight': role('on-highlight'),
         'on-navy': role('on-navy'),
         'link-hover': role('link-hover'),

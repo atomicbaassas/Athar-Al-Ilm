@@ -6,7 +6,7 @@
         <AtharLoader v-if="state === 'pending'" :label="t('auth.verifyEmail.verifying')" />
 
         <template v-else-if="state === 'success'">
-          <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+          <p class="rounded-control border border-divider bg-panel px-4 py-3 text-heading">
             {{ t('auth.verifyEmail.success') }}
           </p>
           <RouterLink :to="auth.isLoggedIn ? auth.homePath : '/login'" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
@@ -15,7 +15,7 @@
         </template>
 
         <template v-else-if="state === 'error'">
-          <p class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+          <p class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
             {{ t('auth.verifyEmail.error') }}
           </p>
         </template>

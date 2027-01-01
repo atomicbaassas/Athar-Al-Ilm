@@ -5,7 +5,7 @@
       <template v-if="main">
         <p class="mb-0 mt-5">{{ main.speaker ? t('home.learn.lead', { track: main.name, speaker: main.speaker, n: main.subjects.length }) : main.description }}</p>
         <RouterLink :to="`/learn/${main.slug}`" class="athar-btn-primary mt-7 min-h-[56px] whitespace-normal px-7 text-lg">{{ t('home.learn.start', { track: main.name }) }}</RouterLink>
-        <div v-for="track in others" :key="track.slug" class="mt-12 rounded-lg bg-panel px-[26px] py-6">
+        <div v-for="track in others" :key="track.slug" class="mt-12 rounded-control bg-panel px-[26px] py-6">
           <h3 class="m-0 text-xl font-medium leading-[1.35] text-heading">{{ track.name }}</h3>
           <p class="mb-2 mt-1.5" lang="sw">{{ track.description }}</p>
           <RouterLink :to="`/learn/${track.slug}`" class="inline-flex min-h-11 items-center font-medium text-heading underline underline-offset-4 hover:text-link-hover">{{ t('home.learn.open') }}</RouterLink>
