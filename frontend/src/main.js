@@ -1,13 +1,10 @@
 import { ViteSSG } from 'vite-ssg'
 import { createPinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Aura from '@primevue/themes/aura'
-import Tooltip from 'primevue/tooltip'
 import 'primeicons/primeicons.css'
 
 import App from './App.vue'
 import { routes, scrollBehavior, setupRouterGuards } from './router'
-import { i18n } from './i18n'
+import { i18n, startLocale } from './i18n'
 import { loadGsiScript } from './utils/loadGsiScript'
 import { dock } from './utils/dock'
 import './assets/main.css'
@@ -18,7 +15,10 @@ import './assets/main.css'
 export const createApp = ViteSSG(
   App,
   { routes, scrollBehavior },
-  ({ app, router, initialState }) => {
+  async ({ app, router, initialState }) => {
+    // vite-ssg waits for this before mounting, so the saved language shows from the first paint.
+    await startLocale()
+
     const pinia = createPinia()
     app.use(pinia)
 
@@ -52,13 +52,6 @@ export const createApp = ViteSSG(
     }
 
     app.use(i18n)
-    app.use(PrimeVue, {
-      theme: {
-        preset: Aura,
-        options: { darkModeSelector: '[data-theme="dark"]' },
-      },
-    })
-    app.directive('tooltip', Tooltip)
     app.directive('dock', dock)
 
     setupRouterGuards(router)

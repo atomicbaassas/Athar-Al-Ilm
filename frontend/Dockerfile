@@ -2,7 +2,7 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
@@ -18,7 +18,7 @@ ENV SSG_ALLOW_FALLBACK=$SSG_ALLOW_FALLBACK
 # The SSG build fetches the live sitemap/content at build time, but Docker can't
 # see that changed and would reuse a cached `npm run build`. Passing a unique
 # CACHEBUST each deploy invalidates this layer so the prerender always reflects
-# currently-published content. (npm install above stays cached.)
+# currently-published content. (npm ci above stays cached.)
 ARG CACHEBUST=0
 RUN echo "cachebust=$CACHEBUST" && npm run build
 

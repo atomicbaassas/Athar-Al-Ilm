@@ -74,6 +74,10 @@ jobs:
           SSG_ALLOW_FALLBACK: '1'
         run: npm run build
 
+      - name: Check script size
+        working-directory: frontend
+        run: npm run check:size
+
   # ── Frontend: vitest unit tests ─────────────────────────────────────────────
   frontend-test:
     name: Frontend tests
