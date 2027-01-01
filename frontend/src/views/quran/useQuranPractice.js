@@ -15,6 +15,30 @@ export function useQuranPractice(q) {
   const applyPlaybackRate = (...args) => q.applyPlaybackRate(...args)
   const playVerse = (...args) => q.playVerse(...args)
 
+  const PRACTICE_AUTO_MIC_KEY = 'athar-practice-automic'
+
+  function loadPracticeAutoMic() {
+    try {
+      return localStorage.getItem(PRACTICE_AUTO_MIC_KEY) === 'true'
+    } catch {
+      return false
+    }
+  }
+
+  // Opt-in automatic microphone: off by default so practice never prompts unasked.
+  const practiceAutoMic = ref(loadPracticeAutoMic())
+
+  function setPracticeAutoMic(on) {
+    practiceAutoMic.value = Boolean(on)
+    try {
+      localStorage.setItem(PRACTICE_AUTO_MIC_KEY, practiceAutoMic.value ? 'true' : 'false')
+    } catch { /* storage optional */ }
+    if (!practiceAutoMic.value && practiceAutoRecordTimer) {
+      clearTimeout(practiceAutoRecordTimer)
+      practiceAutoRecordTimer = null
+    }
+  }
+
   const practicePhase = ref('idle')
 
   const practiceError = ref('')
@@ -164,11 +188,19 @@ export function useQuranPractice(q) {
     spanPauseAtMs.value = null
     practiceHeardWords.value = []
     practiceSpokenWord.value = null
-    // Auto-open mic so the learner gets immediate speaking feedback.
-    if (practiceAutoRecordTimer) clearTimeout(practiceAutoRecordTimer)
-    practiceAutoRecordTimer = setTimeout(() => {
-      if (practicePhase.value === 'awaiting_repeat') togglePracticeRecord()
-    }, 350)
+    // Open the mic automatically only when the learner opted in; otherwise wait for an explicit tap.
+    if (practiceAutoRecordTimer) {
+      clearTimeout(practiceAutoRecordTimer)
+      practiceAutoRecordTimer = null
+    }
+    if (practiceAutoMic.value) {
+      practiceAutoRecordTimer = setTimeout(() => {
+        practiceAutoRecordTimer = null
+        if (practicePhase.value === 'awaiting_repeat' && experience.value === 'practice') {
+          togglePracticeRecord()
+        }
+      }, 350)
+    }
   }
 
   function onPracticeListenFinished() {
@@ -194,6 +226,10 @@ export function useQuranPractice(q) {
   }
 
   async function togglePracticeRecord() {
+    if (practiceAutoRecordTimer) {
+      clearTimeout(practiceAutoRecordTimer)
+      practiceAutoRecordTimer = null
+    }
     if (practicePhase.value === 'recording') {
       stopPracticeRecorder(true)
       return
@@ -493,5 +529,7 @@ export function useQuranPractice(q) {
     stopPracticeLevelMeter,
     stopPracticeSpeechRec,
     stopPracticeRecorder,
+    practiceAutoMic,
+    setPracticeAutoMic,
   }
 }

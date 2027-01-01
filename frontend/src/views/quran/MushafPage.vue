@@ -1,113 +1,120 @@
-<!-- One real mushaf page as a printed book page. Arabic text comes verbatim from the source edition. -->
+<!-- One real mushaf page as a quiet printed book page. Arabic text comes verbatim from the source edition. -->
 <template>
   <div
     ref="rootRef"
-    class="space-y-4"
+    class="mushaf space-y-3"
     :class="[
-      isFullscreen && cssFullscreen ? 'mushaf-overlay fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6' : '',
+      isFullscreen && cssFullscreen ? 'mushaf-overlay fixed inset-0 overflow-y-auto p-3 sm:p-6' : '',
       isFullscreen ? 'mushaf-fullscreen' : '',
     ]"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="athar-chip"
-          :class="withTranslation ? 'athar-chip--on' : ''"
-          :aria-pressed="withTranslation ? 'true' : 'false'"
-          @click="withTranslation = !withTranslation"
-        >
-          {{ t('quran.showTranslation') }}
-        </button>
-        <button
-          type="button"
-          class="athar-btn-secondary !min-h-11 text-sm"
-          :aria-pressed="isFullscreen ? 'true' : 'false'"
-          @click="toggleFullscreen"
-        >
-          <i :class="['pi text-xs', isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize']" aria-hidden="true" />
-          {{ t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen') }}
-        </button>
-      </div>
+    <AtharLoader v-if="loading" :style="{ minHeight: `${sheetHeight}px` }" :label="t('quran.pageN', { n: page })" />
+    <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
 
-      <label class="flex items-center gap-2 font-medium text-heading">
-        <span>{{ t('quran.page') }}</span>
+    <div v-else class="mushaf-mat rounded-[14px] p-1.5 sm:p-4">
+      <div
+        ref="sheet"
+        class="mushaf-sheet relative mx-auto max-w-2xl rounded-[12px] shadow-sm touch-pan-y"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
+        <div class="rounded-[10px] border border-field p-4 sm:p-8">
+          <header class="mb-5 flex items-center justify-between border-b border-field text-xs font-medium text-body">
+            <span class="tabular-nums">{{ t('quran.page') }} {{ page }}</span>
+            <span class="flex items-center gap-2">
+              <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
+              <button
+                type="button"
+                class="mushaf-fs-btn inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-heading hover:bg-panel"
+                :title="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
+                :aria-label="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
+                @click="toggleFullscreen"
+              >
+                <i class="pi" :class="isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true" />
+              </button>
+            </span>
+          </header>
+
+          <div class="space-y-6">
+            <section v-for="(group, gi) in groups" :key="group.chapter">
+              <!-- One surah heading: Arabic name (already carries «سورة») with its English reading underneath. -->
+              <div
+                v-if="group.verses[0].verse === 1 || gi > 0"
+                class="mb-5 rounded-lg border border-field bg-panel px-3 py-2.5 text-center"
+              >
+                <p class="font-arabic leading-loose text-heading mushaf-surah-ar" dir="rtl" lang="ar">
+                  {{ surahRow(group.chapter)?.arabicname || surahName(group.chapter) }}
+                </p>
+                <p class="text-xs text-body">{{ surahName(group.chapter) }}</p>
+              </div>
+
+              <p
+                dir="rtl"
+                lang="ar"
+                class="mushaf-arabic break-words text-heading"
+                :style="{ fontSize: sizeStyle.fontSize }"
+              ><template v-for="v in group.verses" :key="v.verse"><span class="verse-run">{{ v.arabic }}</span>{{ ' ' }}<span class="mushaf-end">{{ toArabicDigits(v.verse) }}</span>{{ ' ' }}</template></p>
+
+              <div v-if="withTranslation" class="mt-5 space-y-3 border-t border-field pt-4">
+                <p
+                  v-for="v in group.verses"
+                  :key="v.verse"
+                  class="text-base leading-relaxed text-body"
+                  :dir="translationLang === 'ar' ? 'rtl' : 'ltr'"
+                  :lang="translationLang || 'en'"
+                >
+                  <span class="me-1.5 text-xs font-semibold tabular-nums text-heading">{{ group.chapter }}:{{ v.verse }}</span>
+                  {{ v.translation }}
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- One slim book footer: page turns live here (never above and below the page twice). -->
+    <nav class="mushaf-pager flex items-center justify-between rounded-xl bg-panel px-1 text-heading" :aria-label="t('quran.pagesNav')">
+      <button
+        type="button"
+        class="mushaf-pnav"
+        :disabled="page <= 1"
+        :aria-label="t('quran.prevPage')"
+        @click="turnPage(-1)"
+      >
+        <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
+        <span class="pager-label">{{ t('quran.prevPage') }}</span>
+      </button>
+
+      <span class="flex items-center gap-2 text-xs tabular-nums text-body" dir="ltr">
+        <label for="mushaf-page-input" class="sr-only">{{ t('quran.page') }}</label>
         <input
+          id="mushaf-page-input"
           v-model.number="pageInput"
           type="number"
           min="1"
           max="604"
           inputmode="numeric"
-          class="athar-control !w-24 text-center font-normal"
+          class="mushaf-page-input h-11 w-14 rounded-lg bg-card text-center text-base font-medium text-heading outline-none focus-visible:outline focus-visible:outline-2"
           @keydown.enter.prevent="jumpToPage"
+          @blur="jumpToPage"
           @change="jumpToPage"
-        />
-      </label>
-    </div>
-
-    <AtharLoader v-if="loading" :style="{ minHeight: `${sheetHeight}px` }" :label="t('quran.pageN', { n: page })" />
-    <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
-
-    <div v-else ref="sheet" class="mushaf-mat rounded-[14px] p-2.5 sm:p-5">
-        <div
-          class="mushaf-sheet relative mx-auto max-w-2xl rounded-lg p-2.5 sm:p-3 shadow-sm touch-pan-y"
-          @touchstart.passive="onTouchStart"
-          @touchend.passive="onTouchEnd"
         >
-          <div class="rounded border-2 border-field px-3 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-5">
-            <header class="mb-5 flex items-center justify-between gap-3 rounded-md border border-field bg-panel px-3 py-2 text-sm font-medium text-heading">
-              <span><bdi>{{ firstGroupSurahName }}</bdi></span>
-              <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
-              <span class="tabular-nums">{{ page }}</span>
-            </header>
+        <span aria-hidden="true">/ 604</span>
+        <span class="sr-only mushaf-count tabular-nums" aria-live="polite">{{ page }} / 604</span>
+      </span>
 
-            <div class="space-y-5">
-              <section v-for="(group, gi) in groups" :key="group.chapter">
-                <div
-                  v-if="group.verses[0].verse === 1 || gi > 0"
-                  class="mb-4 rounded border border-field bg-panel px-3 py-2 text-center"
-                >
-                  <p class="font-arabic text-lg sm:text-xl font-semibold text-heading" dir="rtl" lang="ar">
-                    {{ surahArabic(group.chapter) }}
-                  </p>
-                  <p class="text-sm text-body">{{ surahName(group.chapter) }}</p>
-                </div>
-
-                <p
-                  dir="rtl"
-                  lang="ar"
-                  class="mushaf-arabic leading-[2.4] text-heading break-words"
-                  :class="sizeClass"
-                  
-                ><span v-for="v in group.verses" :key="v.verse" class="verse-run">{{ v.arabic + " " + "\u200F" + "(" + toArabicDigits(v.verse) + ")" + "\u200F" }} </span></p>
-
-                <div v-if="withTranslation" class="mt-4 space-y-2.5 border-t border-field pt-4">
-                  <p v-for="v in group.verses" :key="v.verse" class="text-base leading-relaxed text-body" :dir="translationLang === 'ar' ? 'rtl' : 'ltr'" :lang="translationLang || 'en'">
-                    <span class="me-1.5 text-sm font-semibold tabular-nums text-heading">{{ group.chapter }}:{{ v.verse }}</span>
-                    {{ v.translation }}
-                  </p>
-                </div>
-              </section>
-            </div>
-
-            <footer class="mt-6 text-center text-sm font-semibold tabular-nums text-heading">
-              {{ toArabicDigits(page) }}
-            </footer>
-          </div>
-        </div>
-      </div>
-
-      <nav class="sticky z-10 flex items-center justify-between gap-2 rounded-lg border border-divider bg-card p-2 shadow-sm" :class="docked && !isFullscreen ? 'bottom-[92px]' : 'bottom-3'" :aria-label="t('quran.pagesNav')">
-        <button type="button" class="athar-btn-secondary !gap-1.5 !px-3 sm:!px-6" :disabled="page <= 1" @click="emit('update:page', page - 1)">
-          <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
-          {{ t('quran.prevPage') }}
-        </button>
-        <span class="text-sm tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
-        <button type="button" class="athar-btn-secondary !gap-1.5 !px-3 sm:!px-6" :disabled="page >= 604" @click="emit('update:page', page + 1)">
-          {{ t('quran.nextPage') }}
-          <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
-        </button>
-      </nav>
+      <button
+        type="button"
+        class="mushaf-pnav"
+        :disabled="page >= 604"
+        :aria-label="t('quran.nextPage')"
+        @click="turnPage(1)"
+      >
+        <span class="pager-label">{{ t('quran.nextPage') }}</span>
+        <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
+      </button>
+    </nav>
   </div>
 </template>
 
@@ -124,7 +131,7 @@ const props = defineProps({
   surahs: { type: Array, default: () => [] },
   arabicSize: { type: Number, default: 1 },
   translationLang: { type: String, default: 'en' },
-  /** The player dock is showing, so the page bar sits above it. */
+  /** Kept for callers that pass whether the player is visible. */
   docked: { type: Boolean, default: false },
 })
 
@@ -133,26 +140,23 @@ const emit = defineEmits(['update:page'])
 const { t } = useI18n({ useScope: 'global' })
 
 const rawGroups = ref([])
-const loading = ref(false)
+const loading = ref(true)
 const error = ref(false)
-const withTranslation = ref(false)
+// A printed Mushaf page opens in Arabic alone unless the reader asks for translation here.
+const withTranslation = computed(() => props.translationLang !== 'none')
+const groups = computed(() => rawGroups.value)
 const pageInput = ref(props.page)
 let requestSeq = 0
 
-const groups = computed(() => withTranslation.value ? rawGroups.value : rawGroups.value.map(g => ({ ...g, verses: g.verses.map(v => ({ ...v, translation: '' })) })))
-const sizeClass = computed(() => ['text-[1.3rem] sm:text-[1.45rem]', 'text-[1.5rem] sm:text-[1.75rem]', 'text-[1.75rem] sm:text-[2rem]'][props.arabicSize])
+// Arabic reading sizes grow with the reader's A−/A+ choice, not with a breakpoint pair.
+const MUSHAF_SIZES = ['1.4rem', '1.65rem', '1.95rem']
+const sizeStyle = computed(() => ({ fontSize: MUSHAF_SIZES[Math.min(2, Math.max(0, props.arabicSize))] }))
 
 const firstChapter = computed(() => rawGroups.value[0]?.chapter || 1)
 const firstVerse = computed(() => rawGroups.value[0]?.verses?.[0]?.verse || 1)
-const firstGroupSurahName = computed(() => {
-  const s = props.surahs.find(row => Number(row.chapter) === Number(firstChapter.value))
-  return s ? (s.englishname || s.name) : `${t('quran.title')} ${firstChapter.value}`
-})
 const juz = computed(() => juzForPosition(props.juzRefs, firstChapter.value, firstVerse.value))
 
-const groupText = group => group.verses.map(v => `${v.arabic} (${toArabicDigits(v.verse)})`).join(' ') 
 const surahRow = chapter => props.surahs.find(row => Number(row.chapter) === Number(chapter))
-const surahArabic = chapter => (surahRow(chapter) ? `سورة ${surahRow(chapter).arabicname}` : '')
 const surahName = chapter => {
   const s = surahRow(chapter)
   return s ? `${chapter}. ${s.englishname || s.name}` : ''
@@ -168,7 +172,8 @@ async function load() {
   loading.value = true
   error.value = false
   try {
-    const trEdition = QURAN_EDITIONS[props.translationLang] || QURAN_EDITIONS.en
+    const lang = props.translationLang === 'none' ? 'en' : props.translationLang
+    const trEdition = QURAN_EDITIONS[lang] || QURAN_EDITIONS.en
     const [ar, tr] = await Promise.all([
       quranApi.getPage(QURAN_EDITIONS.ar.id, props.page),
       withTranslation.value ? quranApi.getPage(trEdition.id, props.page) : Promise.resolve(null),
@@ -183,13 +188,19 @@ async function load() {
   }
 }
 
+function turnPage(delta) {
+  const current = Math.min(604, Math.max(1, Number(props.page) || 1))
+  const next = current + delta
+  if (next >= 1 && next <= 604) emit('update:page', next)
+}
+
 function jumpToPage() {
   const n = Number(pageInput.value)
   if (n >= 1 && n <= 604) emit('update:page', n)
   else pageInput.value = props.page
 }
 
-// In a right-to-left book the next page is turned from left to right.
+// In a right-to-left book a swipe to the right turns the next page.
 let sx = 0
 let sy = 0
 function onTouchStart(e) {
@@ -202,8 +213,7 @@ function onTouchEnd(e) {
   const dx = p.clientX - sx
   const dy = p.clientY - sy
   if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-  // Swiping right advances an Arabic book.
-  emit('update:page', dx > 0 ? props.page + 1 : props.page - 1)
+  turnPage(dx > 0 ? 1 : -1)
 }
 
 const rootRef = ref(null)
@@ -215,6 +225,7 @@ async function toggleFullscreen() {
   if (isFullscreen.value) {
     isFullscreen.value = false
     cssFullscreen.value = false
+    document.body.style.overflow = prevBodyOverflow
     if (document.fullscreenElement) {
       try { await document.exitFullscreen() } catch { /* already exiting */ }
     }
@@ -252,23 +263,32 @@ watch(isFullscreen, (on) => {
 })
 
 function onKey(e) {
-  if (e.key === 'Escape' && isFullscreen.value && cssFullscreen.value) {
+  if (e.defaultPrevented) return
+  if (e.key === 'Escape' && isFullscreen.value) {
+    const wasCss = cssFullscreen.value
     isFullscreen.value = false
     cssFullscreen.value = false
+    document.body.style.overflow = prevBodyOverflow
+    if (!wasCss && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {})
+    }
     return
   }
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-  if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return
-  e.preventDefault()
-  // ArrowRight = forward in Arabic reading direction.
+  if (e.target?.closest?.('input, textarea, select, button, [contenteditable], [role="menu"]')) return
   const delta = e.key === 'ArrowRight' ? 1 : -1
-  emit('update:page', props.page + delta)
+  const current = Math.min(604, Math.max(1, Number(props.page) || 1))
+  const next = current + delta
+  if (next < 1 || next > 604) return
+  e.preventDefault()
+  emit('update:page', next)
 }
 
 watch([() => props.page, withTranslation, () => props.translationLang], () => {
   pageInput.value = props.page
   load()
 }, { immediate: true })
+
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)
@@ -281,9 +301,8 @@ onBeforeUnmount(() => {
 })
 </script>
 
-
 <style>
-.mushaf-overlay { background: #ece6d6; }
+.mushaf-overlay { background: #ece6d6; z-index: 80; }
 .mushaf-fullscreen:fullscreen { background: #ece6d6; overflow-y: auto; padding: 1rem 1.25rem 1.5rem; }
 [data-theme='dark'] .mushaf-overlay,
 [data-theme='dark'] .mushaf-fullscreen:fullscreen { background: rgb(var(--page)); }
@@ -295,15 +314,68 @@ onBeforeUnmount(() => {
 .mushaf-sheet {
   --heading: 6 18 56;
   --body: 63 74 107;
-  --field: 191 176 138;
-  --panel: 243 237 222;
+  --field: 202 188 152;
+  --panel: 244 239 225;
+  --divider: 218 207 178;
   background: #fdfbf4;
+  padding: 6px;
 }
 :global([data-theme='dark'] .mushaf-mat) { background: #2b2718; }
-:global([data-theme='dark'] .mushaf-sheet) { background: #efe8d6; }
+:global([data-theme='dark'] .mushaf-sheet) { background: #f5f1e6; }
 .verse-run {
-  display: inline;
   unicode-bidi: isolate;
   font-family: 'Amiri Quran', 'Traditional Arabic', serif;
 }
+.mushaf-arabic {
+  font-family: 'Amiri Quran', 'Traditional Arabic', serif;
+  line-height: 2.25;
+  text-align: right;
+}
+/* Clean circular surah-marker ring: predictable in every browser, centred for 1–3 digits alike. */
+.mushaf-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.45em;
+  height: 1.45em;
+  border: 1.2px solid #9c7c3c;
+  border-radius: 999px;
+  font-family: 'Amiri Quran', 'Traditional Arabic', serif;
+  font-size: 0.56em;
+  line-height: 1;
+  color: #7d5e22;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.mushaf-surah-ar { font-size: 26px; }
+.mushaf-fs-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.mushaf-pnav {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.mushaf-pnav .pager-label { display: none; }
+@media (min-width: 640px) {
+  .mushaf-pnav .pager-label { display: inline; }
+}
+.mushaf-count.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+@media (max-width: 380px) {
+  .mushaf-pager button { padding-inline: 0.625rem !important; }
+}
+
+.mushaf-page-input { height: 44px; width: 3.5rem; font-size: 16px; }
+:deep(input[type='number']) { font-size: 16px; }
 </style>

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'
+import { MEDIA_ARTWORK, setPositionStateSafe } from '@/utils/mediaArtwork'
 import {
   SPEEDS,
   listenedPercent,
@@ -33,6 +34,8 @@ export const usePlayerStore = defineStore('player', () => {
 
   let el = null
   let lastPersist = 0
+  let lastPosSync = 0
+  let pendingSeek = null
   let switching = false
   const blocked = new Set()
   const pending = new Set()
@@ -80,9 +83,17 @@ export const usePlayerStore = defineStore('player', () => {
     lastPersist = 0
     switching = true
     syncMediaMetadata(item)
+    syncMediaSession()
     if (!el) return
     el.src = item.url
     el.play().catch(() => {})
+  }
+
+  function playIndex(at) {
+    const idx = Number(at)
+    if (idx < 0 || idx >= queue.value.length) return
+    flush()
+    load(idx)
   }
 
   function playQueue(items, startIndex = 0) {
@@ -133,11 +144,29 @@ export const usePlayerStore = defineStore('player', () => {
     seek((el?.currentTime || 0) + delta)
   }
 
+  function setSpeed(rate) {
+    if (!SPEEDS.includes(rate)) return
+    speed.value = rate
+    if (el) el.playbackRate = rate
+    saveSpeed(rate)
+    syncPositionState(true)
+  }
+
   function cycleSpeed() {
-    const next = SPEEDS[(SPEEDS.indexOf(speed.value) + 1) % SPEEDS.length]
-    speed.value = next
-    if (el) el.playbackRate = next
-    saveSpeed(next)
+    setSpeed(SPEEDS[(SPEEDS.indexOf(speed.value) + 1) % SPEEDS.length] ?? SPEEDS[0])
+  }
+
+  // Jump straight to a moment in a lesson (e.g. tapping a transcript paragraph timestamp).
+  function playAt(item, seconds) {
+    if (!item?.url) return
+    if (current.value?.url === item.url && duration.value > 0) {
+      seek(seconds)
+      play()
+      return
+    }
+    pendingSeek = Math.max(0, Number(seconds) || 0)
+    queue.value = [item]
+    load(0)
   }
 
   function close() {
@@ -169,6 +198,17 @@ export const usePlayerStore = defineStore('player', () => {
     el.playbackRate = speed.value
     rememberAudioDuration(item.url, duration.value)
     listenVersion.value++
+    if (pendingSeek != null) {
+      const target = Math.min(Math.max(0, pendingSeek), duration.value)
+      pendingSeek = null
+      el.currentTime = target
+      position.value = target
+      resumedAt.value = target
+      lastPersist = target
+      persist(target)
+      syncPositionState(true)
+      return
+    }
     const resume = resumeSeconds(loadPosition(item.url), duration.value)
     if (!resume) return
     el.currentTime = resume
@@ -181,6 +221,7 @@ export const usePlayerStore = defineStore('player', () => {
     const item = current.value
     if (!el || !item) return
     position.value = el.currentTime
+    syncPositionState()
     if (duration.value && el.currentTime / duration.value >= COMPLETE_AT) markListened(item)
     if (Math.abs(el.currentTime - lastPersist) < 5) return
     lastPersist = el.currentTime
@@ -200,6 +241,7 @@ export const usePlayerStore = defineStore('player', () => {
   function onPause() {
     playing.value = false
     setPlaybackState('paused')
+    syncPositionState(true)
     flush()
   }
 
@@ -258,8 +300,22 @@ export const usePlayerStore = defineStore('player', () => {
     if (!session || !item || typeof MediaMetadata === 'undefined') return
     session.metadata = new MediaMetadata({
       title: item.title,
-      artist: item.speaker || '',
-      album: "Athar Al 'Ilm",
+      artist: item.speaker || "Athar Al 'Ilm",
+      album: item.trackTitle || item.subjectTitle || "Athar Al 'Ilm — Audio lessons",
+      artwork: MEDIA_ARTWORK,
+    })
+  }
+
+  function syncPositionState(force = false) {
+    const session = mediaSession()
+    if (!session || duration.value <= 0) return
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (!force && now - lastPosSync < 1000) return
+    lastPosSync = now
+    setPositionStateSafe(session, {
+      position: position.value,
+      duration: duration.value,
+      playbackRate: speed.value,
     })
   }
 
@@ -301,11 +357,15 @@ export const usePlayerStore = defineStore('player', () => {
     listenVersion,
     attach,
     playQueue,
+    playIndex,
+    playAt,
     play,
     toggle,
     next,
     prev,
     seek,
+    seekBy,
+    setSpeed,
     cycleSpeed,
     close,
     progressFor,

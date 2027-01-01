@@ -134,7 +134,8 @@
         "ease": "تيسير",
         "trust": "توكل"
       },
-      "verseMissing": "تعذّر تحميل هذه الآية من مصدر نص القرآن. افتحها في القارئ بدلاً من ذلك."
+      "verseMissing": "تعذّر تحميل هذه الآية من مصدر نص القرآن. افتحها في القارئ بدلاً من ذلك.",
+      "filterAll": "الكل"
     },
     "experience": {
       "label": "التجربة",
@@ -209,7 +210,43 @@
       "mushaf": "المصحف"
     },
     "fullScreen": "ملء الشاشة",
-    "exitFullScreen": "إنهاء ملء الشاشة"
+    "exitFullScreen": "إنهاء ملء الشاشة",
+    "listClose": "إغلاق",
+    "jumpOpen": "فتح",
+    "displaySettings": "النص والعرض",
+    "playbackTools": "أدوات التشغيل",
+    "cardsShort": "بطاقات",
+    "surahSearch": "ابحث في السور",
+    "goToJuz": "اذهب إلى الجزء",
+    "goToPage": "اذهب إلى الصفحة",
+    "goToSurah": "اختر السورة",
+    "verseActions": "إجراءات الآية {n}",
+    "playFromAyah": "التشغيل من الآية {n}",
+    "playOnlyAyah": "شغّل هذه الآية فقط",
+    "practiceTarget": "تدريب الآية {n}",
+    "practiceClearedHint": "أُنجزت في هذه الجلسة",
+    "showContext": "إظهار الآيات المجاورة",
+    "hideContext": "إخفاء الآيات المجاورة",
+    "autoMicLabel": "فتح الميكروفون تلقائياً بعد التلاوة",
+    "memoriseChoose": "اختر السورة",
+    "collapsePlayer": "طيّ المشغّل",
+    "expandPlayer": "توسيع المشغّل",
+    "viewCurrentAyah": "الحالية",
+    "viewAllAyat": "كل الآيات",
+    "arabicWith": "العربية مع",
+    "repeatLabel": "التكرار",
+    "repeatOff": "بدون تكرار",
+    "repeatAyah": "تكرار الآية",
+    "repeatSurah": "تكرار السورة",
+    "repeatRange": "تكرار المدى أ–ب",
+    "startAyahLabel": "بداية الآية",
+    "endAyahLabel": "نهاية الآية",
+    "applyRange": "تطبيق المدى",
+    "openStudio": "افتح استوديو التلاوة",
+    "closeStudio": "إغلاق المشغّل الكامل",
+    "minimizeStudio": "التصغير إلى الشريط",
+    "openSurahs": "افتح قائمة السور",
+    "timerOff": "إيقاف المؤقت"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",
@@ -464,7 +501,11 @@
     "transcriptTitle": "النص",
     "transcriptDraftNote": "نص تفريغ آلي أولي — قد يحتوي على أخطاء؛ التسجيل هو الأصل.",
     "transcriptDownload": "تنزيل النص",
-    "transcriptPrint": "طباعة النشرة"
+    "transcriptPrint": "طباعة النشرة",
+    "transcriptJump": "استمع ابتداءً من {time}",
+    "transcriptSearchLabel": "ابحث في النص",
+    "clearSearch": "امسح البحث",
+    "transcriptNoMatch": "لا توجد نتائج في هذا النص"
   },
   "dashboard": {
     "search": "بحث",
@@ -666,7 +707,14 @@
     "close": "إغلاق المشغّل",
     "continueListening": "متابعة الاستماع",
     "stoppedAt": "توقفت عند {time}",
-    "openLesson": "فتح الدرس"
+    "openLesson": "فتح الدرس",
+    "expand": "افتح المشغّل بملء الشاشة",
+    "collapse": "تصغير المشغّل",
+    "nowPlaying": "قيد التشغيل الآن",
+    "skipBack": "رجوع 15 ثانية",
+    "skipForward": "تقدّم 15 ثانية",
+    "queue": "قائمة الدروس",
+    "queueCount": "{n} من {total} في القائمة"
   },
   "memorise": {
     "title": "الحفظ",

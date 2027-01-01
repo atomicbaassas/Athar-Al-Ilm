@@ -7,7 +7,7 @@
         <h2 id="dua-heading" class="mb-3 text-xl font-medium text-heading">
           {{ t('contributors.duaTitle') }}
         </h2>
-        <p class="mb-3 font-arabic text-[26px] leading-loose text-heading sm:text-[30px]" dir="rtl" lang="ar">
+        <p class="mb-3 font-arabic text-[28px] leading-loose text-heading" dir="rtl" lang="ar">
           {{ t('contributors.duaArabic') }}
         </p>
         <p class="mb-2 leading-relaxed text-body">

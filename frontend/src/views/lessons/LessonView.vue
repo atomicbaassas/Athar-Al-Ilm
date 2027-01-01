@@ -127,6 +127,8 @@
           :title="lesson.title"
           :subject="lesson.subject_title"
           :summary="lesson.summary"
+          :audio-url="lessonAudioUrl"
+          @seek="onTranscriptSeek"
         />
 
         <!-- 25% gate (unauthenticated) -->
@@ -280,6 +282,7 @@ import { useBadgesStore } from '@/stores/badges'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'
 import { useFeaturesStore } from '@/stores/features'
+import { usePlayerStore } from '@/stores/player'
 import { useSsrDataStore } from '@/stores/ssrData'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import { stripSiteBrand } from '@/utils/stripSiteBrand'
@@ -295,6 +298,37 @@ const { t } = useI18n()
 const ssrKey = `lesson:${route.params.lessonSlug}`
 // Hydrate from the prerendered snapshot when present (matches the static HTML).
 const lesson = ref(ssr.get(ssrKey))
+const player = usePlayerStore()
+const lessonAudioUrl = computed(() => {
+  const blocks = lesson.value?.content_blocks || []
+  const audio = blocks.find(b => b && b.type === 'audio' && b.body && b.body.url)
+  return audio ? String(audio.body.url) : ''
+})
+
+function onTranscriptSeek(seconds) {
+  const l = lesson.value
+  if (!l || seconds == null) return
+  const url = lessonAudioUrl.value
+  if (!url) {
+    const inlineAudio = document.querySelector('audio:not([aria-hidden="true"]):not(.hidden)')
+    if (inlineAudio) {
+      try { inlineAudio.currentTime = Number(seconds) || 0 } catch { /* metadata pending */ }
+      inlineAudio.play?.().catch(() => {})
+    }
+    return
+  }
+  player.playAt({
+    slug: l.slug,
+    title: l.title,
+    url,
+    speaker: lessonSpeaker(l.content_blocks || [], l.title || ''),
+    trackSlug: l.track_slug || '',
+    subjectSlug: l.subject_slug || '',
+    trackTitle: l.track_title || '',
+    subjectTitle: l.subject_title || '',
+  }, Number(seconds) || 0)
+}
+
 const loading = ref(lesson.value == null)
 const answered = ref(false)
 const error = ref('')

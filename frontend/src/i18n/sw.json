@@ -85,7 +85,7 @@
     "title": "Qurani",
     "subtitle": "Soma, jifunze, au sikiliza — Kiarabu na tafsiri na usomaji.",
     "optionsMore": "Chaguo zaidi",
-    "translation": "Tafsiri",
+    "translation": "Tafsiri (lugha)",
     "arabicOnly": "Kiarabu pekee",
     "loadingSurah": "Inafungua {name}",
     "loadingSurahs": "Inapakia sura…",
@@ -134,7 +134,8 @@
         "ease": "Urahisi",
         "trust": "Tawakali"
       },
-      "verseMissing": "Aya hii haikuweza kupakiwa kutoka chanzo cha maandishi ya Qurani. Ifungue kwenye msomaji badala yake."
+      "verseMissing": "Aya hii haikuweza kupakiwa kutoka chanzo cha maandishi ya Qurani. Ifungue kwenye msomaji badala yake.",
+      "filterAll": "Zote"
     },
     "experience": {
       "label": "Uzoefu",
@@ -209,7 +210,43 @@
       "mushaf": "Mushaf"
     },
     "fullScreen": "Skrini nzima",
-    "exitFullScreen": "Ondoka skrini nzima"
+    "exitFullScreen": "Ondoka skrini nzima",
+    "listClose": "Funga",
+    "jumpOpen": "Fungua",
+    "displaySettings": "Maandishi na mtazamo",
+    "playbackTools": "Zana za kucheza",
+    "cardsShort": "Kadi",
+    "surahSearch": "Tafuta sura",
+    "goToJuz": "Nenda kwenye Juz",
+    "goToPage": "Nenda kwenye ukurasa",
+    "goToSurah": "Nenda kwenye sura",
+    "verseActions": "Chaguo za aya {n}",
+    "playFromAyah": "Cheza kuanzia aya {n}",
+    "playOnlyAyah": "Cheza aya hii pekee",
+    "practiceTarget": "Mazoezi ya aya {n}",
+    "practiceClearedHint": "Imekamilika katika kipindi hiki",
+    "showContext": "Onyesha aya zinazozunguka",
+    "hideContext": "Ficha aya zinazozunguka",
+    "autoMicLabel": "Fungua maikrofoni kiotomatiki",
+    "memoriseChoose": "Chagua sura",
+    "collapsePlayer": "Punguza kicheza",
+    "expandPlayer": "Panua kicheza",
+    "viewCurrentAyah": "Sasa",
+    "viewAllAyat": "Aya zote",
+    "arabicWith": "Kiarabu na",
+    "repeatLabel": "Kurudia",
+    "repeatOff": "Bila kurudia",
+    "repeatAyah": "Rudia aya",
+    "repeatSurah": "Rudia sura",
+    "repeatRange": "Rudia kipimo A–B",
+    "startAyahLabel": "Aya ya kuanza",
+    "endAyahLabel": "Aya ya mwisho",
+    "applyRange": "Tumia kipimo",
+    "openStudio": "Fungua usomaji kamili",
+    "closeStudio": "Funga kicheza kamili",
+    "minimizeStudio": "Punguza kicheza",
+    "openSurahs": "Fungua orodha ya sura",
+    "timerOff": "Zima kipima"
   },
   "home": {
     "startLearning": "Anza kujifunza",
@@ -464,7 +501,11 @@
     "transcriptTitle": "Maandishi",
     "transcriptDraftNote": "Maandishi ya awali ya ASR — yanaweza kuwa na makosa; sauti ni chanzo.",
     "transcriptDownload": "Pakua maandishi",
-    "transcriptPrint": "Chapisha handout"
+    "transcriptPrint": "Chapisha handout",
+    "transcriptJump": "Cheza kuanzia {time}",
+    "transcriptSearchLabel": "Tafuta maandishi",
+    "clearSearch": "Futa utafutizi",
+    "transcriptNoMatch": "Hakuna maneno yanayolingana"
   },
   "dashboard": {
     "search": "Tafuta",
@@ -666,7 +707,14 @@
     "close": "Funga kicheza",
     "continueListening": "Endelea kusikiliza",
     "stoppedAt": "Ulisimama saa {time}",
-    "openLesson": "Fungua somo"
+    "openLesson": "Fungua somo",
+    "expand": "Fungua kicheza kamili",
+    "collapse": "Punguza kicheza",
+    "nowPlaying": "Inacheza sasa",
+    "skipBack": "Rudi sekunde 15",
+    "skipForward": "Songa sekunde 15",
+    "queue": "Mfululizo wa masomo",
+    "queueCount": "{n} kati ya {total} kwenye mfululizo"
   },
   "memorise": {
     "title": "Kuhifadhi",

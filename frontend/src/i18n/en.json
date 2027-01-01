@@ -134,7 +134,8 @@
         "ease": "Ease",
         "trust": "Trust"
       },
-      "verseMissing": "This verse could not be loaded from the Quran text source. Open it in the reader instead."
+      "verseMissing": "This verse could not be loaded from the Quran text source. Open it in the reader instead.",
+      "filterAll": "All"
     },
     "experience": {
       "label": "Experience",
@@ -209,7 +210,43 @@
       "mushaf": "Mushaf"
     },
     "fullScreen": "Full screen",
-    "exitFullScreen": "Exit full screen"
+    "exitFullScreen": "Exit full screen",
+    "listClose": "Close",
+    "jumpOpen": "Open",
+    "displaySettings": "Text and view",
+    "playbackTools": "Playback tools",
+    "cardsShort": "Cards",
+    "surahSearch": "Search surahs",
+    "goToJuz": "Go to Juz",
+    "goToPage": "Go to page",
+    "goToSurah": "Go to surah",
+    "verseActions": "Ayah {n} actions",
+    "playFromAyah": "Play from ayah {n}",
+    "playOnlyAyah": "Play only this ayah",
+    "practiceTarget": "Practice ayah {n}",
+    "practiceClearedHint": "Cleared this session",
+    "showContext": "Show context ayahs",
+    "hideContext": "Hide context ayahs",
+    "autoMicLabel": "Automatically open microphone after reciter",
+    "memoriseChoose": "Choose surah",
+    "collapsePlayer": "Collapse player",
+    "expandPlayer": "Expand player",
+    "viewCurrentAyah": "Current",
+    "viewAllAyat": "All verses",
+    "arabicWith": "Arabic with",
+    "repeatLabel": "Repeat",
+    "repeatOff": "Off",
+    "repeatAyah": "Repeat ayah",
+    "repeatSurah": "Repeat surah",
+    "repeatRange": "Range A–B",
+    "startAyahLabel": "Start ayah",
+    "endAyahLabel": "End ayah",
+    "applyRange": "Apply range",
+    "openStudio": "Open Recitation Studio",
+    "closeStudio": "Close full player",
+    "minimizeStudio": "Minimize to mini bar",
+    "openSurahs": "Open surah list",
+    "timerOff": "Off"
   },
   "home": {
     "startLearning": "Start learning",
@@ -464,7 +501,11 @@
     "transcriptTitle": "Transcript",
     "transcriptDraftNote": "Draft ASR transcript — may contain errors; the audio is the source.",
     "transcriptDownload": "Download transcript",
-    "transcriptPrint": "Print handout"
+    "transcriptPrint": "Print handout",
+    "transcriptJump": "Play from {time}",
+    "transcriptSearchLabel": "Search transcript",
+    "clearSearch": "Clear search",
+    "transcriptNoMatch": "No matching lines in this transcript"
   },
   "dashboard": {
     "search": "Search",
@@ -666,7 +707,14 @@
     "close": "Close player",
     "continueListening": "Continue listening",
     "stoppedAt": "Stopped at {time}",
-    "openLesson": "Open lesson"
+    "openLesson": "Open lesson",
+    "expand": "Open full player",
+    "collapse": "Minimize player",
+    "nowPlaying": "Now playing",
+    "skipBack": "Back 15 seconds",
+    "skipForward": "Forward 15 seconds",
+    "queue": "Lesson queue",
+    "queueCount": "{n} of {total} in queue"
   },
   "memorise": {
     "title": "Memorising",

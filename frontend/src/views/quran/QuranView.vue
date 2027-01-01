@@ -1,172 +1,172 @@
 <template>
   <!-- Pattern: Split Pane -->
-  <div class="quran-page overflow-x-clip">
-    <PageHeader :title="t('quran.title')" :description="experienceHint">
+  <div class="quran-page overflow-x-clip" :class="{ 'quran-page--docked': reserveFloatingBottom }">
+    <PageHeader :title="t('quran.title')">
       <template #tabs>
         <QuranTabs :active="experience" @select="setExperience" />
       </template>
     </PageHeader>
 
-    <PageShell class="!pb-[60px] !pt-[30px]">
-      <div class="flex flex-wrap items-end gap-3">
-        <label v-if="modes.player" class="min-w-0 flex-[1_1_300px] font-medium text-heading">
-          {{ t('quran.reciterLabel') }}
-          <select id="quran-reciter" v-model="reciterId" class="athar-control mt-1.5 block font-normal">
-            <option v-for="r in visibleReciters" :key="r.id" :value="r.id">
-              {{ locale === 'ar' ? r.labelAr : r.label }}
-            </option>
-          </select>
-        </label>
-        <label class="flex-[0_1_220px] font-medium text-heading">
-          {{ t('quran.translation') }}
-          <select
-            id="quran-translation"
-            class="athar-control mt-1.5 block font-normal"
-            :value="translationLang"
-            @change="setTranslationLang($event.target.value)"
-          >
-            <option value="en" lang="en">English</option>
-            <option value="sw" lang="sw">Kiswahili</option>
-            <option value="none">{{ t('quran.arabicOnly') }}</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          class="athar-btn-secondary !w-[52px] !px-0"
-          :class="optionsOpen ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
-          :aria-expanded="optionsOpen ? 'true' : 'false'"
-          :aria-label="t('quran.optionsMore')"
-          :title="t('quran.optionsMore')"
-          @click="optionsOpen = !optionsOpen"
-        >
-          <i class="pi pi-sliders-h" aria-hidden="true" />
-        </button>
-        <RouterLink to="/quran/dua" class="athar-btn-secondary no-underline">{{ t('quran.dua.nav') }}</RouterLink>
-      </div>
-
-      <div
-        v-if="optionsOpen"
-        class="mt-3 rounded-lg border border-divider bg-card p-3"
-        role="group"
-        :aria-label="t('quran.modes.label')"
-      >
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="m in modeButtons"
-            :key="m.key"
-            type="button"
-            class="athar-chip"
-            :class="modes[m.key] ? 'athar-chip--on' : ''"
-            :aria-pressed="modes[m.key] ? 'true' : 'false'"
-            @click="toggleMode(m.key)"
-          >
-            {{ m.label }}
-          </button>
-        </div>
-        <p v-if="modes.wordSync && modes.player" class="mt-2 text-sm text-faint text-pretty">
-          {{ t('quran.modes.wordSyncHint') }}
-        </p>
-      </div>
+    <PageShell class="quran-shell">
       <p class="sr-only" role="status" aria-live="polite">{{ liveStatus }}</p>
+      <p
+        v-if="shareCopied"
+        class="fixed left-1/2 top-24 z-[75] -translate-x-1/2 whitespace-nowrap rounded-full bg-navy px-4 py-2 text-sm font-medium text-on-navy shadow-lg"
+        role="status"
+      >{{ t('quran.shareCopied') }}</p>
 
-      <div class="mt-[30px] flex flex-wrap items-start gap-x-14 gap-y-9">
+      <div class="mt-2.5 flex flex-wrap items-start gap-x-12 gap-y-6 lg:mt-5">
         <SurahList />
 
-        <section class="min-h-screen min-w-0 flex-[2.6_1_520px]">
-          <AtharLoader v-if="infoLoading && !selectedChapter" :label="t('quran.loadingSurahs')" />
-          <p v-else-if="!selectedChapter" class="py-24 text-center text-faint">
-            {{ t('quran.pickSurah') }}
-          </p>
-          <div v-else>
-            <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 class="min-w-0 text-3xl font-medium leading-tight text-heading" >
-                <bdi>{{ [activeSurah?.name, activeSurah?.englishname].filter(Boolean).join(', ') }}</bdi>
-              </h2>
-              <div class="-my-2 flex items-center gap-2">
-                <p v-if="activeSurah" class="me-2">{{ activeSurah.revelation }}, {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}</p>
-                <button
-                  type="button"
-                  class="quran-round"
-                  :aria-label="t('quran.prevSurah')"
-                  :disabled="selectedChapter <= 1"
-                  @click="goSurah(-1)"
-                >
-                  <i class="pi pi-chevron-left text-sm rtl:rotate-180" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="quran-round"
-                  :aria-label="t('quran.nextSurah')"
-                  :disabled="selectedChapter >= 114"
-                  @click="goSurah(1)"
-                >
-                  <i class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
-                </button>
-              </div>
-            </header>
-
-            <!-- The heading and its buttons stay put while another surah opens. -->
-            <AtharLoader
-              v-if="ayahLoading"
-              :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
-            />
-            <p v-else-if="ayahError" role="alert" class="mt-3.5 rounded-lg bg-danger-bg px-6 py-4 text-danger">
-              {{ ayahError }}
-            </p>
-            <template v-else>
-              <p v-if="audioError" class="mt-3 text-danger" role="alert">{{ audioError }}</p>
-              <p v-if="timingError" class="mt-3 text-warn">{{ timingError }}</p>
-              <p v-if="shareCopied" class="mt-3 text-heading" role="status">{{ t('quran.shareCopied') }}</p>
-
-              <!-- Reading: ayah rows or a printed Mushaf page -->
-              <div v-if="experience === 'read'" class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex gap-2" role="tablist" :aria-label="t('quran.readView.label')">
-                  <button
-                    v-for="view in READ_VIEWS"
-                    :key="view"
-                    type="button"
-                    role="tab"
-                    class="athar-chip"
-                    :class="readView === view ? 'athar-chip--on' : ''"
-                    :aria-selected="readView === view"
-                    @click="setReadView(view)"
-                  >
-                    {{ t(`quran.readView.${view}`) }}
-                  </button>
-                </div>
-                <div class="flex gap-2" role="group" :aria-label="t('quran.arabicSize')">
-                  <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 0" :aria-label="t('quran.smallerText')" @click="stepQuranSize(-1)">A−</button>
-                  <button type="button" class="athar-chip disabled:opacity-40" :disabled="quranArSize === 2" :aria-label="t('quran.largerText')" @click="stepQuranSize(1)">A+</button>
-                </div>
-              </div>
-
-              <MushafPage
-                v-if="experience === 'read' && readView === 'mushaf'"
-                class="mt-3.5"
-                :page="mushafPage"
-                :page-refs="pageRefs"
-                :juz-refs="juzRefs"
-                :surahs="surahs"
-                :arabic-size="quranArSize"
-                :docked="modes.player"
-                :translation-lang="translationLang === 'none' ? 'en' : translationLang"
-                @update:page="setMushafPage"
-              />
-              <ol
-                v-else
-                class="quran-ayahs mt-3.5 touch-pan-y"
-                @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
-                @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
-              >
-                <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
-              </ol>
-            </template>
+        <section class="min-h-[45vh] min-w-0 flex-[2.6_1_320px]">
+          <!-- Top selector bar only: Surah (mobile) and Reading translation. -->
+          <div
+            class="flex items-center gap-2"
+            :class="experience === 'read' ? 'mb-2.5 lg:mb-3' : 'mb-2.5 lg:hidden'"
+            v-show="!studioOwnsSurahPicker"
+          >
+            <div id="quran-surah-slot" class="flex min-w-0 flex-1 items-center lg:hidden" />
+            <label v-if="experience === 'read'" for="quran-translation" class="sr-only">{{ t('quran.translation') }}</label>
+            <select
+              v-if="experience === 'read'"
+              id="quran-translation"
+              class="athar-control quran-select !h-11 !min-h-11 w-[116px] shrink-0 text-sm font-medium sm:w-44"
+              :value="showTranslation ? translationLang : 'none'"
+              @change="setTranslationLang($event.target.value)"
+            >
+              <option value="en" lang="en">English</option>
+              <option value="sw" lang="sw">Kiswahili</option>
+              <option value="none">{{ t('quran.arabicOnly') }}</option>
+            </select>
           </div>
+          <AtharLoader v-if="!selectedChapter && infoLoading" class="min-h-[300px]" :label="t('quran.loadingSurahs')" />
+          <template v-else>
+          <div v-if="showSurahHeader" class="flex min-h-11 items-center justify-between gap-2">
+            <div class="flex min-w-0 items-baseline gap-2 overflow-hidden">
+              <h2 class="shrink-0 text-xl font-medium leading-tight text-heading">
+                <bdi>{{ activeSurah?.name || '' }}</bdi>
+              </h2>
+              <p v-if="activeSurah" class="shrink-0 text-xs text-body">
+                {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}
+              </p>
+            </div>
+            <div v-if="experience !== 'practice'" class="flex shrink-0 items-center">
+              <button
+                type="button"
+                class="quran-snav"
+                :aria-label="t('quran.prevSurah')"
+                :disabled="selectedChapter <= 1"
+                @click="goSurah(-1)"
+              >
+                <i class="pi pi-chevron-left text-sm rtl:rotate-180" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="quran-snav"
+                :aria-label="t('quran.nextSurah')"
+                :disabled="selectedChapter >= 114"
+                @click="goSurah(1)"
+              >
+                <i class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Spacious in-page large player for Listening & Learning: toggles/actions live inside it. -->
+          <LargeAudioPlayer v-if="experience === 'learn' || experience === 'listen'" class="mt-3" />
+
+          <!-- Reading-only strip: Cards/Mushaf, Tafsir (off by default) and size. -->
+          <div v-if="experience === 'read'" class="mt-2 flex flex-nowrap items-center justify-between gap-2">
+            <div
+              class="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-panel p-0.5"
+              role="tablist"
+              :aria-label="t('quran.readView.label')"
+            >
+              <button
+                v-for="view in READ_VIEWS"
+                :key="view"
+                type="button"
+                role="tab"
+                class="read-seg-btn min-h-11 shrink-0 rounded-lg px-2.5 font-medium"
+                :class="readView === view ? 'bg-card font-semibold text-heading shadow-sm' : 'text-body'"
+                :aria-selected="readView === view"
+                @click="setReadView(view)"
+              >
+                {{ view === 'cards' ? t('quran.cardsShort') : t('quran.readView.mushaf') }}
+              </button>
+            </div>
+
+            <div class="ms-auto flex shrink-0 flex-nowrap items-center gap-1.5">
+              <button
+                v-if="readView !== 'mushaf'"
+                type="button"
+                class="min-h-11 min-w-11 shrink-0 rounded-lg border-b-2 px-2 text-sm font-medium"
+                :class="modes.tafsir ? 'border-highlight text-heading' : 'border-transparent text-body'"
+                :aria-pressed="modes.tafsir"
+                @click="toggleMode('tafsir')"
+              >
+                {{ t('quran.tafsir.label') }}
+              </button>
+              <div class="inline-flex h-11 shrink-0 items-center rounded-xl bg-panel text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
+                <button
+                  type="button"
+                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
+                  :disabled="quranArSize === 0"
+                  :aria-label="t('quran.smallerText')"
+                  @click="stepQuranSize(-1)"
+                >A−</button>
+                <button
+                  type="button"
+                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
+                  :disabled="quranArSize === 2"
+                  :aria-label="t('quran.largerText')"
+                  @click="stepQuranSize(1)"
+                >A+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- The heading and its buttons stay put while another surah opens. -->
+          <AtharLoader
+            v-if="ayahLoading"
+            class="mt-2 min-h-[300px]"
+            :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
+          />
+          <p v-else-if="ayahError" role="alert" class="mt-3 rounded-lg bg-danger-bg px-5 py-4 text-sm text-danger">
+            {{ ayahError }}
+          </p>
+          <template v-else>
+            <p v-if="audioError" class="mt-3 text-sm text-danger" role="alert">{{ audioError }}</p>
+            <p v-if="timingError" class="mt-3 text-sm text-warn">{{ timingError }}</p>
+
+            <PracticePanel v-if="experience === 'practice'" />
+            <MushafPage
+              v-else-if="experience === 'read' && readView === 'mushaf'"
+              class="mt-3"
+              :page="mushafPage"
+              :page-refs="pageRefs"
+              :juz-refs="juzRefs"
+              :surahs="surahs"
+              :arabic-size="quranArSize"
+              :docked="modes.player"
+              :translation-lang="translationLang"
+              @update:page="setMushafPage"
+            />
+            <ol
+              v-else-if="showExternalAyahList"
+              class="quran-ayahs mt-4 touch-pan-y"
+              @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
+              @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
+            >
+              <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
+            </ol>
+          </template>
+          </template>
         </section>
       </div>
     </PageShell>
 
-    <PlayerDock />
+    <PlayerDock v-if="modes.player && experience !== 'learn' && experience !== 'listen'" />
 
     <audio
       ref="audioEl"
@@ -182,18 +182,20 @@
 </template>
 
 <style scoped>
-.quran-page {
-  --strong: var(--heading);
+.quran-shell { padding-top: 0.75rem; padding-bottom: 4rem; }
+.quran-page--docked .quran-shell { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+.quran-select {
+  padding-inline-start: 0.625rem;
+  padding-inline-end: 1.85rem !important;
+  font-size: 1rem;
+  text-overflow: ellipsis;
 }
-:global([data-theme='dark'] .quran-page) {
-  --strong: 111 130 188; /* #6F82BC: the design's softer line in dark */
+.quran-snav {
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel disabled:opacity-35;
+  border: 1px solid transparent;
 }
-.quran-ayahs {
-  border-top: 1px solid rgb(var(--strong));
-}
-.quran-round {
-  @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-field bg-card text-heading disabled:opacity-40;
-}
+.quran-snav:hover { border-color: rgb(var(--divider)); }
+.read-seg-btn { font-size: 0.875rem; }
 </style>
 
 <script setup>
@@ -207,27 +209,28 @@ import MushafPage from './MushafPage.vue'
 import QuranTabs from './QuranTabs.vue'
 import SurahList from './SurahList.vue'
 import AyahCard from './AyahCard.vue'
+import PracticePanel from './PracticePanel.vue'
 import PlayerDock from './PlayerDock.vue'
+import LargeAudioPlayer from './LargeAudioPlayer.vue'
+import { studioSurface } from './studioSurface'
 import { useQuranAudio, useQuranPlayback } from './useQuranAudio'
 import { useQuranNavigation } from './useQuranNavigation'
 import { useQuranPractice } from './useQuranPractice'
 import { useQuranShare } from './useQuranShare'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
-  experienceFromModes,
   loadSavedExperience,
   loadSavedModes,
   loadSavedReciterId,
   loadSavedTranslation,
   modesForExperience,
+  QURAN_EXPERIENCES,
   QURAN_RECITERS,
-  reciterHasTiming,
   resolveInitialModes,
   saveExperience,
   saveModes,
   saveReciterId,
   saveTranslation,
-  wordSyncReciters,
 } from '@/api/quran'
 import { savePosition } from '@/api/quranPosition'
 
@@ -258,7 +261,7 @@ useSeo(() => {
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Athar Al \'Ilm', item: `${SEO_ORIGIN}/` },
+            { '@type': 'ListItem', position: 1, name: 'Athar Al\'Ilm', item: `${SEO_ORIGIN}/` },
             { '@type': 'ListItem', position: 2, name: title, item: url },
           ],
         },
@@ -267,18 +270,48 @@ useSeo(() => {
   }
 })
 
-// "Practise" links ask for a mode; otherwise the last one used.
-const boot = route.query.mode === 'practice'
-  ? { experience: 'practice', modes: modesForExperience('practice') }
-  : resolveInitialModes(loadSavedExperience(), loadSavedModes())
-const modes = reactive({ ...boot.modes })
-const experience = ref(boot.experience)
+const OVERRIDES_KEY = 'athar-quran-tab-overrides'
+const TOGGLEABLE_MODES = ['player', 'wordSync', 'tafsir', 'compact']
+
+function loadTabOverrides() {
+  if (typeof localStorage === 'undefined') return {}
+  try {
+    const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}')
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+const tabOverrides = ref(loadTabOverrides())
+
+// Only Word highlight persists per tab: Tafsir always boots OFF and Studio owns player visibility.
+function overridesForTab(exp) {
+  const patch = tabOverrides.value[exp]
+  const clean = {}
+  if (patch && typeof patch === 'object' && typeof patch.wordSync === 'boolean') {
+    clean.wordSync = patch.wordSync
+  }
+  return clean
+}
+
+function modesWithOverrides(exp) {
+  return { ...modesForExperience(exp), ...overridesForTab(exp) }
+}
+
+// Boot identity: ?tab= → legacy ?mode= → saved experience; per-tab overrides layer on top.
+const queryTab = QURAN_EXPERIENCES.includes(route.query.tab) ? route.query.tab : null
+const queryMode = QURAN_EXPERIENCES.includes(route.query.mode) ? route.query.mode : null
+const bootResolved = resolveInitialModes(loadSavedExperience(), loadSavedModes())
+const initialExperience = queryTab || queryMode || bootResolved.experience
+const modes = reactive(modesWithOverrides(initialExperience))
+const experience = ref(initialExperience)
 saveModes(modes)
 saveExperience(experience.value)
 
 const translationLang = ref(loadSavedTranslation())
 const reciterId = ref(loadSavedReciterId())
-const showTranslation = computed(() => translationLang.value !== 'none')
+const showTranslation = computed(() => Boolean(modes.translation) && translationLang.value !== 'none')
 const optionsOpen = ref(false)
 
 // One bag shared by the reader composables and child components.
@@ -299,7 +332,6 @@ const {
   audioError,
   timingError,
   chapterTiming,
-  activeReciter,
   READ_VIEWS,
   readView,
   quranArSize,
@@ -313,7 +345,6 @@ const {
   pageRefs,
   surahs,
   selectedChapter,
-  infoLoading,
   ayahLoading,
   ayahError,
   activeSurah,
@@ -340,62 +371,76 @@ const {
   onAudioEnded,
   onAudioError,
   loadTafsir,
+  infoLoading,
+  dockToolsOpen,
 } = q
-mushafPage.value = Number(route.query.page) || 1
+if (route.query.page) mushafPage.value = Number(route.query.page) || 1
 
-const experienceHint = computed(() => {
-  if (experience.value === 'read') return t('quran.experience.readHint')
-  if (experience.value === 'listen') return t('quran.experience.listenHint')
-  if (experience.value === 'practice') return t('quran.experience.practiceHint')
-  if (experience.value === 'custom') return t('quran.experience.customHint')
-  return t('quran.experience.learnHint')
-})
-
-const modeButtons = computed(() => [
-  { key: 'player', label: t('quran.modes.player') },
-  { key: 'wordSync', label: t('quran.modes.wordSync') },
-  { key: 'tafsir', label: t('quran.modes.tafsir') },
-  // translation: owned by EN/SW/AR header toggle
-  { key: 'compact', label: t('quran.modes.compact') },
-])
-
-const visibleReciters = computed(() =>
-  modes.wordSync ? wordSyncReciters() : QURAN_RECITERS,
-)
+const showSurahHeader = computed(() => (
+  experience.value === 'read'
+  || experience.value === 'practice'
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
+const studioOwnsSurahPicker = computed(() => (
+  (experience.value === 'learn' || experience.value === 'listen')
+  && studioSurface[experience.value] !== 'mini'
+))
+const showExternalAyahList = computed(() => (
+  experience.value === 'read'
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
+const reserveFloatingBottom = computed(() => (
+  (modes.player && experience.value !== 'learn' && experience.value !== 'listen')
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
 
 function applyModePatch(patch) {
   Object.assign(modes, patch)
   saveModes(modes)
 }
 
-function setExperience(exp) {
+function safeReplace(query) {
+  try {
+    Promise.resolve(router.replace({ query })).catch(() => {})
+  } catch {
+    /* ignore */
+  }
+}
+
+function setExperience(exp, { fromRoute = false } = {}) {
+  if (!QURAN_EXPERIENCES.includes(exp)) return
+  const wasPractice = experience.value === 'practice'
   experience.value = exp
   saveExperience(exp)
-  applyModePatch(modesForExperience(exp))
-  syncReciterForWordSync()
-  if (exp !== 'practice') resetPracticeState()
-  else {
+  applyModePatch(modesWithOverrides(exp))
+  optionsOpen.value = false
+  // Repeat range belongs to Studio playback, never recitation practice or a fresh tab entry.
+  q.setRepeatMode?.('off')
+  if (wasPractice || exp !== 'practice') resetPracticeState()
+  if (exp === 'practice') {
     practicePhase.value = 'idle'
     practiceError.value = ''
   }
   if (!modes.player) stopAudio()
   if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
-}
-
-function syncReciterForWordSync() {
-  if (!modes.wordSync) return
-  if (!reciterHasTiming(activeReciter.value)) {
-    reciterId.value = wordSyncReciters()[0]?.id || QURAN_RECITERS[0].id
-    saveReciterId(reciterId.value)
-  }
+  if (fromRoute) return
+  const query = { ...route.query, tab: exp }
+  delete query.mode
+  if (!(exp === 'read' && readView.value === 'mushaf')) delete query.page
+  safeReplace(query)
 }
 
 function toggleMode(key) {
+  if (!TOGGLEABLE_MODES.includes(key)) return
   modes[key] = !modes[key]
   saveModes(modes)
-  experience.value = experienceFromModes(modes)
-  if (experience.value !== 'custom') saveExperience(experience.value)
-  syncReciterForWordSync()
+  if (key === 'wordSync') {
+    tabOverrides.value = {
+      ...tabOverrides.value,
+      [experience.value]: { ...overridesForTab(experience.value), wordSync: Boolean(modes[key]) },
+    }
+    try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(tabOverrides.value)) } catch { /* ignore */ }
+  }
   if (key === 'player' && !modes.player) stopAudio()
   if (key === 'wordSync' && isPlaying.value && playingVerse.value) {
     chapterTiming.value = null
@@ -409,29 +454,50 @@ function toggleMode(key) {
 function setTranslationLang(lang) {
   translationLang.value = lang
   modes.translation = lang !== 'none'
+  saveModes(modes)
 }
+
+watch(() => route.query.tab, (val) => {
+  if (QURAN_EXPERIENCES.includes(val) && val !== experience.value) setExperience(val, { fromRoute: true })
+})
 
 // Used by the child components.
 Object.assign(q, {
   setExperience,
+  setTranslationLang,
+  toggleMode,
 })
 provide('quranReader', q)
 
 function onKeydown(e) {
+  if (e.code === 'Escape') {
+    let closed = false
+    if (dockToolsOpen.value) {
+      dockToolsOpen.value = false
+      closed = true
+    }
+    if (optionsOpen.value) {
+      optionsOpen.value = false
+      closed = true
+    }
+    if (closed) return
+  }
+  if (e.target?.closest?.('[role="menu"], [role="menuitem"], [role="menuitemradio"]')) return
   const tag = (e.target?.tagName || '').toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return
+  if (experience.value === 'practice') return
   if (e.code === 'Space' && modes.player) {
+    if (e.target?.closest?.('button, [role="button"]')) return
     e.preventDefault()
     toggleStickyPlay()
     return
   }
-  if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && experience.value === 'read' && readView.value === 'mushaf') return
+  const canStep = modes.player && !(experience.value === 'read' && readView.value === 'mushaf')
+  if (!canStep) return
   if (e.code === 'ArrowLeft') {
     e.preventDefault()
     stepAyah(-1)
-    return
-  }
-  if (e.code === 'ArrowRight') {
+  } else if (e.code === 'ArrowRight') {
     e.preventDefault()
     stepAyah(1)
   }
@@ -460,7 +526,12 @@ watch(playingVerse, (verse) => {
 })
 
 onMounted(() => {
-  syncReciterForWordSync()
+  if (route.query.mode || route.query.tab !== experience.value || (!(experience.value === 'read' && readView.value === 'mushaf') && route.query.page)) {
+    const query = { ...route.query, tab: experience.value }
+    delete query.mode
+    if (!(experience.value === 'read' && readView.value === 'mushaf')) delete query.page
+    safeReplace(query)
+  }
   loadInfo()
   window.addEventListener('keydown', onKeydown)
 })

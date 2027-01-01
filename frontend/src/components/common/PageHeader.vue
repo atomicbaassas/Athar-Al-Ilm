@@ -11,7 +11,7 @@
       <div v-if="$slots.actions" class="mt-6 flex flex-wrap items-center gap-3">
         <slot name="actions" />
       </div>
-      <div v-if="$slots.tabs" class="mt-[30px] flex gap-1 overflow-x-auto min-[1161px]:mt-auto">
+      <div v-if="$slots.tabs" class="no-scrollbar -mx-2 mt-[22px] flex gap-1 overflow-x-auto px-2 min-[1161px]:mt-auto">
         <slot name="tabs" />
       </div>
     </div>
