@@ -44,6 +44,17 @@ export function useQuranNavigation(q) {
     mushafPage.value = clamped
     const chapter = chapterForPage(pageRefs.value, clamped)
     if (chapter && chapter !== selectedChapter.value) selectedChapter.value = chapter
+    q.router?.replace({
+      query: { ...q.route.query, page: String(clamped), surah: String(chapter || selectedChapter.value) },
+    }).catch(() => {})
+  }
+
+  function pageForLocation(chapter, verse) {
+    const row = (pageRefs.value || []).find(r => (
+      (r.start.chapter < chapter || (r.start.chapter === chapter && r.start.verse <= verse))
+      && (r.end.chapter > chapter || (r.end.chapter === chapter && r.end.verse >= verse))
+    ))
+    return row ? Number(row.page) : firstPageOfChapter(pageRefs.value, chapter)
   }
 
   // Swipe between surahs on cards (mirrored in RTL).
@@ -134,18 +145,43 @@ export function useQuranNavigation(q) {
     selectChapter(next)
   }
 
+  function jumpToLocation(chapter, verse, page) {
+    if (!chapter) return
+    if (experience.value === 'read' && readView.value === 'mushaf') {
+      if (page) {
+        setMushafPage(page)
+      } else {
+        mushafPage.value = pageForLocation(chapter, verse) || mushafPage.value
+        q.router?.replace({ query: { ...q.route.query, page: String(mushafPage.value), surah: String(chapter) } }).catch(() => {})
+      }
+      selectedChapter.value = chapter
+    } else if (chapter !== selectedChapter.value) {
+      pendingScrollVerse.value = verse || 1
+      selectChapter(chapter)
+    } else if (verse) {
+      scrollToVerse(verse)
+      savePosition(chapter, verse)
+    }
+  }
+
   function goJuz() {
     const n = Number(jumpJuz.value)
     if (!n || n < 1 || n > 30) return
-    const chapter = chapterForJuz(juzRefs.value, n)
-    if (chapter) selectChapter(chapter)
+    const ref = (juzRefs.value || []).find(r => Number(r.juz) === n)
+    const chapter = ref?.start?.chapter || chapterForJuz(juzRefs.value, n)
+    const verse = Number(ref?.start?.verse) || 1
+    jumpToLocation(Number(chapter), verse)
+    jumpJuz.value = null
   }
 
   function goPage() {
     const n = Number(jumpPage.value)
     if (!n || n < 1 || n > 604) return
-    const chapter = chapterForPage(pageRefs.value, n)
-    if (chapter) selectChapter(chapter)
+    const ref = (pageRefs.value || []).find(r => Number(r.page) === n)
+    const chapter = Number(ref?.start?.chapter) || chapterForPage(pageRefs.value, n)
+    const verse = Number(ref?.start?.verse) || 1
+    jumpToLocation(chapter, verse, n)
+    jumpPage.value = null
   }
 
   async function loadInfo() {

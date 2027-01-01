@@ -1,51 +1,66 @@
 <template>
-  <header
-    ref="headerRef"
-    class="mx-auto box-border flex max-w-[1440px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-gutter py-[18px]"
-  >
-    <BrandLockup />
-
-    <button
-      type="button"
-      class="inline-flex min-h-11 items-center rounded-full border border-field bg-card px-[18px] font-medium text-heading min-[1141px]:hidden"
-      :aria-expanded="menuOpen"
-      aria-controls="site-menu"
-      @click="menuOpen = !menuOpen"
-    >
-      {{ t('nav.menu') }}
-    </button>
-
+  <header class="pointer-events-none sticky top-0 z-50 bg-page px-3 pt-3 sm:px-6">
+    <div class="mx-auto max-w-[1440px]">
     <div
-      id="site-menu"
-      class="min-[1141px]:flex min-[1141px]:flex-1 min-[1141px]:flex-row min-[1141px]:items-center min-[1141px]:justify-between min-[1141px]:gap-8"
-      :class="menuOpen ? 'flex basis-full flex-col items-stretch gap-1 min-[1141px]:basis-0' : 'hidden'"
+      ref="headerRef"
+      class="pointer-events-auto box-border flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-2xl border border-divider bg-card px-4 py-3 shadow-md sm:px-6"
     >
-      <nav :aria-label="t('nav.mainNav')" class="flex flex-col text-base font-medium min-[1141px]:flex-row min-[1141px]:gap-[clamp(16px,2.1vw,30px)]">
-        <RouterLink
-          v-for="link in links"
-          :key="link.to"
-          :to="link.to"
-          class="flex min-h-11 items-center whitespace-nowrap text-heading hover:text-link-hover"
-          :class="{ 'shadow-[inset_0_-3px_0_#FDB93F]': route.path === link.to || route.path.startsWith(`${link.to}/`) }"
-        >
-          {{ t(link.label) }}
-        </RouterLink>
-      </nav>
+      <!-- The brand + menu toggle always sit on one row on a phone. -->
+      <BrandLockup class="max-w-full flex-1 min-[1141px]:flex-none" />
 
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-base font-medium min-[1141px]:flex-nowrap">
-        <ThemeToggle />
-        <LanguageSelect />
-        <RouterLink
-          v-if="auth.isLoggedIn"
-          to="/dashboard"
-          class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90"
-          :aria-label="auth.firstName ? `${auth.firstName}, ${t('nav.myDashboard')}` : undefined"
+      <button
+        type="button"
+        class="athar-btn-secondary !min-h-11 shrink-0 !px-4 min-[1141px]:hidden"
+        :aria-expanded="menuOpen"
+        aria-controls="site-menu"
+        @click="menuOpen = !menuOpen"
+      >
+        {{ t('nav.menu') }}
+      </button>
+
+      <div
+        id="site-menu"
+        class="min-w-0 min-[1141px]:flex min-[1141px]:flex-1 min-[1141px]:flex-row min-[1141px]:items-center min-[1141px]:justify-between min-[1141px]:gap-6"
+        :class="menuOpen ? 'flex basis-full flex-col items-stretch gap-3 border-t border-divider pt-3 min-[1141px]:basis-0 min-[1141px]:border-0 min-[1141px]:pt-0' : 'hidden'"
+      >
+        <nav
+          :aria-label="t('nav.mainNav')"
+          class="flex flex-col text-base font-medium min-[1141px]:flex-row min-[1141px]:items-center min-[1141px]:justify-center min-[1141px]:gap-[clamp(14px,2vw,28px)]"
         >
-          <i class="pi pi-user text-sm" aria-hidden="true" />
-          <span class="max-w-[10rem] truncate" dir="auto">{{ auth.firstName || t('nav.myDashboard') }}</span>
-        </RouterLink>
-        <RouterLink v-else id="login-btn" data-guest to="/login" class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90">{{ t('nav.login') }}</RouterLink>
+          <RouterLink
+            v-for="link in links"
+            :key="link.to"
+            :to="link.to"
+            class="flex min-h-11 items-center whitespace-nowrap rounded-xl px-3.5 text-heading hover:bg-panel hover:text-link-hover min-[1141px]:rounded-none min-[1141px]:px-0 min-[1141px]:hover:bg-transparent"
+            :class="{ '!bg-panel min-[1141px]:!bg-transparent': isActive(link) }"
+            @click="menuOpen = false"
+          >
+            <span :class="{ 'border-b-2 border-highlight pb-0.5': isActive(link) }">{{ t(link.label) }}</span>
+          </RouterLink>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-base font-medium min-[1141px]:flex-nowrap">
+          <ThemeToggle />
+          <LanguageSelect />
+          <RouterLink
+            v-if="auth.isLoggedIn"
+            to="/dashboard"
+            class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90"
+            :aria-label="auth.firstName ? `${auth.firstName}, ${t('nav.myDashboard')}` : undefined"
+          >
+            <i class="pi pi-user text-sm" aria-hidden="true" />
+            <span class="max-w-[10rem] truncate" dir="auto">{{ auth.firstName || t('nav.myDashboard') }}</span>
+          </RouterLink>
+          <RouterLink
+            v-else
+            id="login-btn"
+            data-guest
+            to="/login"
+            class="flex min-h-11 items-center whitespace-nowrap rounded-full bg-navy px-5 text-on-navy hover:bg-navy/90"
+          >{{ t('nav.login') }}</RouterLink>
+        </div>
       </div>
+    </div>
     </div>
   </header>
 </template>
@@ -71,6 +86,10 @@ const links = computed(() => [
   ...(auth.can('videos') ? [{ to: '/videos', label: 'nav.videos' }] : []),
   ...(auth.hasAdminAccess ? [{ to: '/admin', label: 'nav.admin' }] : []),
 ])
+
+function isActive(link) {
+  return route.path === link.to || route.path.startsWith(`${link.to}/`)
+}
 
 // The folded menu closes on route change, outside click or Escape.
 const menuOpen = ref(false)

@@ -1,13 +1,13 @@
 <template>
   <div
     v-if="modes.player"
-    class="quran-dock sticky bottom-0 z-40 bg-band pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-white"
+    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-2xl border border-divider bg-band text-white shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
     :class="experience === 'practice' && practicePhase === 'recording' && practiceSpeaking ? 'practice-panel--live' : ''"
     role="region"
     :aria-label="experience === 'practice' ? t('quran.experience.practice') : t('quran.listen')"
   >
     <div
-      class="absolute inset-x-0 top-0 h-1 overflow-hidden"
+      class="h-1 w-full overflow-hidden bg-white/10"
       role="progressbar"
       :aria-valuenow="Math.round(experience === 'practice' && practicePhase === 'recording' ? practiceLevel * 100 : progressPct)"
       aria-valuemin="0"
@@ -23,84 +23,71 @@
       />
     </div>
 
-    <div class="dock-row mx-auto max-w-[1440px]">
-      <div v-if="experience === 'practice'" class="mb-2 space-y-0.5 text-sm leading-snug text-on-band">
-        <p>{{ t('quran.practice.advisory') }}</p>
-        <p v-if="practiceServerAdvisory" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
+    <div v-if="experience === 'practice'" class="space-y-0.5 border-b border-white/10 px-4 py-2 text-xs leading-snug text-on-band">
+      <p class="line-clamp-2">{{ t('quran.practice.advisory') }}</p>
+      <p v-if="practiceServerAdvisory" class="truncate" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
+    </div>
+
+    <!-- Extra tools open above the transport row so the play button never jumps. -->
+    <div v-if="dockToolsOpen" class="flex flex-wrap items-center gap-2 border-b border-white/10 px-3.5 py-2.5 sm:px-4">
+      <button
+        type="button"
+        class="dock-pill dock-speed-mobile !px-3 tabular-nums"
+        :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`"
+        @click="cycleSpeed"
+      >
+        {{ playbackSpeed }}×
+      </button>
+      <button
+        type="button"
+        class="dock-pill px-4"
+        :class="abLoop.start ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
+        :aria-label="abLabel"
+        @click="setAbMarker"
+      >
+        {{ abLabel }}
+      </button>
+      <button type="button" class="dock-pill px-4" :aria-label="sleepLabel" @click="cycleSleep">
+        {{ sleepLabel }}
+      </button>
+    </div>
+
+    <div class="flex min-w-0 items-center gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+      <button
+        type="button"
+        class="quran-play-btn inline-flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full disabled:opacity-40 sm:h-[52px] sm:w-[52px]"
+        :class="dockPrimaryIsMic && practicePhase === 'recording'
+          ? ['practice-mic bg-coral text-white', practiceSpeaking ? 'practice-mic--hot' : '']
+          : 'bg-highlight text-on-highlight'"
+        :aria-label="dockPrimaryLabel"
+        :disabled="!dockPrimaryEnabled"
+        @click="onDockPrimary"
+      >
+        <i v-if="dockPrimaryIsMic" class="pi pi-microphone text-lg" aria-hidden="true" />
+        <svg v-else class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+          <path v-else d="M8 5v14l11-7L8 5z" />
+        </svg>
+      </button>
+
+      <div
+        class="min-w-0 flex-1 px-1 leading-[1.38]"
+        :role="experience === 'practice' ? 'status' : undefined"
+        :aria-live="experience === 'practice' && practicePhase === 'recording' ? 'assertive' : 'polite'"
+      >
+        <p class="dock-title truncate font-medium">{{ stickyTitle }}</p>
+        <p
+          class="dock-sub truncate"
+          :class="practiceError && experience === 'practice' ? 'text-highlight' : 'text-on-band'"
+        >
+          {{ dockSubtitle }}
+        </p>
       </div>
 
-      <div class="flex min-w-0 items-center gap-2 sm:gap-[18px]">
+      <div class="flex shrink-0 items-center gap-0.5">
         <button
           type="button"
-          class="quran-play-btn inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full disabled:opacity-40"
-          :class="dockPrimaryIsMic && practicePhase === 'recording'
-            ? ['practice-mic bg-coral text-white', practiceSpeaking ? 'practice-mic--hot' : '']
-            : 'bg-highlight text-on-highlight'"
-          :aria-label="dockPrimaryLabel"
-          :disabled="!dockPrimaryEnabled"
-          @click="onDockPrimary"
-        >
-          <i v-if="dockPrimaryIsMic" class="pi pi-microphone text-lg" aria-hidden="true" />
-          <svg v-else class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-            <path v-else d="M8 5v14l11-7L8 5z" />
-          </svg>
-        </button>
-
-        <div
-          class="min-w-0 flex-1 leading-[1.4]"
-          :role="experience === 'practice' ? 'status' : undefined"
-          :aria-live="experience === 'practice' && practicePhase === 'recording' ? 'assertive' : 'polite'"
-        >
-          <p class="truncate font-medium">{{ stickyTitle }}</p>
-          <p
-            class="truncate text-sm"
-            :class="practiceError && experience === 'practice' ? 'text-highlight' : 'text-on-band'"
-          >
-            {{ dockSubtitle }}
-          </p>
-        </div>
-
-        <div class="flex shrink-0 items-center">
-          <button
-            type="button"
-            class="dock-btn max-sm:!hidden"
-            :aria-label="t('quran.prevAyah')"
-            :disabled="!playingVerse || playingVerse <= 1 || practiceBlocksNav"
-            @click="stepAyah(-1)"
-          >
-            <i class="pi pi-chevron-left text-sm rtl:rotate-180" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="dock-btn max-sm:!hidden"
-            :aria-label="t('quran.nextAyah')"
-            :disabled="!playingVerse || playingVerse >= ayahs.length || !canAdvancePractice"
-            @click="stepAyah(1)"
-          >
-            <i class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="dock-btn"
-            :class="dockToolsOpen ? 'bg-white/15' : ''"
-            :aria-expanded="dockToolsOpen ? 'true' : 'false'"
-            :aria-label="t('quran.optionsMore')"
-            @click="dockToolsOpen = !dockToolsOpen"
-          >
-            <i class="pi pi-ellipsis-h" aria-hidden="true" />
-          </button>
-        </div>
-
-        <button type="button" class="dock-pill min-w-[52px] shrink-0 tabular-nums" dir="ltr" :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`" @click="cycleSpeed">
-          {{ playbackSpeed }}×
-        </button>
-      </div>
-
-      <div v-if="dockToolsOpen" class="mt-2 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="dock-btn sm:!hidden"
+          class="dock-btn"
           :aria-label="t('quran.prevAyah')"
           :disabled="!playingVerse || playingVerse <= 1 || practiceBlocksNav"
           @click="stepAyah(-1)"
@@ -109,7 +96,7 @@
         </button>
         <button
           type="button"
-          class="dock-btn sm:!hidden"
+          class="dock-btn"
           :aria-label="t('quran.nextAyah')"
           :disabled="!playingVerse || playingVerse >= ayahs.length || !canAdvancePractice"
           @click="stepAyah(1)"
@@ -118,17 +105,25 @@
         </button>
         <button
           type="button"
-          class="dock-pill px-4"
-          :class="abLoop.start ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
-          :aria-label="abLabel"
-          @click="setAbMarker"
+          class="dock-btn"
+          :class="dockToolsOpen ? 'bg-white/15' : ''"
+          :aria-expanded="dockToolsOpen ? 'true' : 'false'"
+          :aria-label="t('quran.optionsMore')"
+          @click="dockToolsOpen = !dockToolsOpen"
         >
-          {{ abLabel }}
-        </button>
-        <button type="button" class="dock-pill px-4" :aria-label="sleepLabel" @click="cycleSleep">
-          {{ sleepLabel }}
+          <i class="pi pi-ellipsis-h" aria-hidden="true" />
         </button>
       </div>
+
+      <button
+        type="button"
+        class="dock-pill dock-speed min-w-[48px] shrink-0 tabular-nums"
+        dir="ltr"
+        :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`"
+        @click="cycleSpeed"
+      >
+        {{ playbackSpeed }}×
+      </button>
     </div>
   </div>
 </template>
@@ -169,15 +164,24 @@ const {
 } = inject('quranReader')
 </script>
 <style scoped>
-.dock-row {
-  padding-inline: var(--gutter);
-}
+.quran-dock { bottom: max(12px, env(safe-area-inset-bottom)); }
 .dock-btn {
   @apply inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35;
 }
 .dock-pill {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full;
-  border: 1px solid #4E6680;
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-quiet text-sm font-normal;
+}
+.dock-speed { display: none; }
+.dock-speed-mobile { display: inline-flex; }
+@media (min-width: 640px) {
+  .dock-speed { display: inline-flex; }
+  .dock-speed-mobile { display: none; }
+}
+.dock-title { font-size: 0.9375rem; }
+.dock-sub { font-size: 0.875rem; }
+@media (min-width: 640px) {
+  .dock-title { font-size: 1.0625rem; }
+  .dock-sub { font-size: 0.9375rem; }
 }
 .quran-dock :focus-visible {
   outline-color: rgb(var(--highlight));
@@ -189,7 +193,7 @@ const {
 
 .practice-panel--live {
   outline: 2px solid rgb(var(--highlight));
-  outline-offset: -2px;
+  outline-offset: -3px;
 }
 
 @keyframes practice-mic-pulse {
@@ -198,8 +202,6 @@ const {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .practice-mic--hot {
-    animation: none;
-  }
+  .practice-mic--hot { animation: none; }
 }
 </style>

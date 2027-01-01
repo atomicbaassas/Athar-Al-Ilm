@@ -20,7 +20,7 @@
     />
 
     <div
-      class="lg:sticky lg:top-4"
+      class="lg:sticky lg:top-28"
       :class="surahDrawerOpen
         ? 'absolute inset-x-0 top-full z-50 mt-1 rounded-lg border border-divider bg-page p-3 shadow-xl lg:border-0 lg:p-0 lg:shadow-none'
         : 'hidden lg:block'"
@@ -33,10 +33,10 @@
         <li v-for="s in filteredSurahs" :key="s.chapter" class="border-b border-divider">
           <button
             type="button"
-            class="flex w-full items-center gap-3.5 px-6 text-start"
+            class="flex w-full items-center gap-3 px-4 text-start"
             :class="selectedChapter === s.chapter
-              ? 'my-1 min-h-[54px] rounded-full bg-highlight text-on-highlight'
-              : 'min-h-[62px] text-heading hover:text-link-hover'"
+              ? 'my-1 min-h-[52px] rounded-xl bg-highlight text-on-highlight'
+              : 'min-h-[58px] rounded-xl text-heading hover:bg-panel'"
             :aria-current="selectedChapter === s.chapter ? 'true' : undefined"
             @click="selectChapter(s.chapter)"
           >

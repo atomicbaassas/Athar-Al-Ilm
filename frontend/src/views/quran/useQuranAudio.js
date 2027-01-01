@@ -124,8 +124,7 @@ export function useQuranAudio(q) {
     if (!activeSurah.value) return t('quran.pickSurah')
     const name = activeSurah.value.name || activeSurah.value.englishname
     if (playingVerse.value) {
-      const wordBit = activeWordIndex.value ? ` · w${activeWordIndex.value}` : ''
-      return `${name} · ${selectedChapter.value}:${playingVerse.value}${wordBit}`
+      return `${name} · ${selectedChapter.value}:${playingVerse.value}`
     }
     return name
   })

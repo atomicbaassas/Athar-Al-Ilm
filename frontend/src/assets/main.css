@@ -61,6 +61,20 @@
   .athar-chip--on {
     @apply border-highlight bg-highlight text-on-highlight;
   }
+  /* Phones: 15px pill/control labels stop one-word labels from crowding into extra rows.
+     Utilities like .text-xs still win for tighter places (small chips, icon labels). */
+  @media (max-width: 760px) {
+    .athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger {
+      font-size: 0.9375rem;
+      padding-inline: 1.25rem;
+    }
+    .athar-chip {
+      font-size: 0.9375rem;
+      padding-inline: 0.875rem;
+    }
+  }
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 
   /* Patterns. Never behind Quran text. */
   .pattern-band {

@@ -7,8 +7,8 @@
           <span class="time-row">
             <span class="dock-grow mini" aria-hidden="true" :style="{ background: SKY[row.id] }"></span>
             <span class="min-w-0">
-              <span class="block text-[clamp(14px,1.3vw,18px)] leading-[1.3]">{{ t(`home.prayer.${row.id}`) }}</span>
-              <time class="block text-[clamp(17px,2vw,28px)] leading-tight" :datetime="ready ? row.at.toISOString() : undefined">
+              <span class="block text-xs leading-[1.3]">{{ t(`home.prayer.${row.id}`) }}</span>
+              <time class="block whitespace-nowrap text-base tabular-nums leading-tight" :datetime="ready ? row.at.toISOString() : undefined">
                 <template v-if="ready">{{ clock(row.at).time }}<span class="sr-only"> {{ clock(row.at).period }}</span></template>
                 <template v-else>–:––</template>
               </time>
