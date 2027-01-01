@@ -24,7 +24,7 @@ Amend this file when a rule must change. Code that violates an active contract i
 
 ## C-DEP — Deploy
 
-1. `git push` ≠ production. Contabo scripts or explicit ssh deploy required.
+1. A push to `main` deploys production after its tests pass (`.github/workflows/deploy.yml`). To deploy by hand, run `deploy/contabo/deploy-tadabbur.sh`.
 2. Nginx owns :80/:443. Apps bind loopback. Cloudflare Full (Strict) + Origin CA.
 3. Production app is the Tadabbur compose stack on Contabo (`/opt/athar-tadabbur` → `127.0.0.1:8080`). Do not deploy LearnHouse / `ghcr.io/learnhouse/*` / legacy `ghcr.io/atomicbaassas/athar-al-ilm` images.
 4. Gateway deploy: `deploy/contabo/deploy-gateway.sh`; secrets on host under `/root/.athar-secrets/`.
