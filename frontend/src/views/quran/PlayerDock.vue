@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="modes.player"
-    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-2xl border border-divider bg-card text-heading shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
+    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-card border border-divider bg-card text-heading shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
     :class="experience === 'practice' && practicePhase === 'recording' && practiceSpeaking ? 'practice-panel--live' : ''"
     role="region"
     :aria-label="experience === 'practice' ? t('quran.experience.practice') : t('quran.listen')"

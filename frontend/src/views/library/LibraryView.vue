@@ -80,7 +80,7 @@
           :to="{ name: 'book', params: { slug: book.slug } }"
           class="dock-item block"
         >
-          <div class="relative aspect-[3/4] overflow-hidden rounded-e-[12px] rounded-s-[4px]">
+          <div class="relative aspect-[3/4] overflow-hidden rounded-e-card rounded-s-control">
             <!-- Real cover; its title is printed under it, so the picture is decorative -->
             <img
               v-if="hasCover(book)"

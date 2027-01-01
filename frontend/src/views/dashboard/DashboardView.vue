@@ -39,7 +39,7 @@
                   <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M5 1.5v15l12-7.5z" /></svg>
                 </RouterLink>
                 <div v-if="featured.audio" class="min-w-0 flex-1">
-                  <div v-if="listened.percent !== null" role="progressbar" :aria-label="t('dashboard.lessonProgress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="listened.percent" class="h-2 overflow-hidden rounded bg-band-line">
+                  <div v-if="listened.percent !== null" role="progressbar" :aria-label="t('dashboard.lessonProgress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="listened.percent" class="h-2 overflow-hidden rounded-control bg-band-line">
                     <div class="h-full bg-highlight" :style="{ width: `${listened.percent}%` }" />
                   </div>
                   <p class="mt-2 flex justify-between gap-3">
@@ -122,7 +122,7 @@
                     <span class="font-medium text-heading">{{ surahName(row.surah) }}</span>
                     <span>{{ row.memorised ? t('dashboard.memorisedOf', { done: row.memorised, total: row.total }) : t('dashboard.notStarted', { n: row.total }) }}</span>
                   </p>
-                  <div role="progressbar" :aria-label="surahName(row.surah)" aria-valuemin="0" :aria-valuemax="row.total" :aria-valuenow="row.memorised" class="h-3 overflow-hidden rounded-md bg-track">
+                  <div role="progressbar" :aria-label="surahName(row.surah)" aria-valuemin="0" :aria-valuemax="row.total" :aria-valuenow="row.memorised" class="h-3 overflow-hidden rounded-control bg-track">
                     <div class="h-full bg-progress" :style="{ width: `${(row.memorised / row.total) * 100}%` }" />
                   </div>
                 </div>
@@ -174,7 +174,7 @@
             </p>
             <ol :aria-label="t('dashboard.weekLabel')" class="grid grid-cols-7 gap-1.5 text-center text-xs">
               <li v-for="day in days" :key="day.name" class="min-w-0" :class="day.today ? 'font-semibold text-heading' : ''" :aria-current="day.today ? 'date' : undefined">
-                <span aria-hidden="true" class="mb-1.5 block h-9 rounded-md" :class="day.box" />
+                <span aria-hidden="true" class="mb-1.5 block h-9 rounded-control" :class="day.box" />
                 {{ day.name }}<span class="sr-only">: {{ t('dashboard.lessonCount', day.count) }}</span>
               </li>
             </ol>
@@ -438,7 +438,7 @@ onMounted(() => {
 .phone-brand { font-size: 18px; }
 .phone-brand :deep(svg) { width: 32px; height: 32px; }
 .panel-title { font-size: theme('fontSize.2xl[0]'); font-weight: 500; line-height: 1.3; color: rgb(var(--heading)); }
-.hero { position: relative; min-height: 190px; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 34px; margin-top: 26px; overflow: hidden; border-radius: 16px; padding: clamp(22px, 2.4vw, 34px); background: rgb(var(--band)); color: rgb(var(--on-band)); }
+.hero { position: relative; min-height: 190px; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 34px; margin-top: 26px; overflow: hidden; @apply rounded-card; padding: clamp(22px, 2.4vw, 34px); background: rgb(var(--band)); color: rgb(var(--on-band)); }
 .hero-motif { position: absolute; z-index: -1; right: 0; top: 0; width: 126px; height: 124px; transform: scaleY(-1); }
 [dir='rtl'] .hero-motif { right: auto; left: 0; transform: scale(-1); }
 @media (min-width: 800px) { .hero { min-height: 216px; } }

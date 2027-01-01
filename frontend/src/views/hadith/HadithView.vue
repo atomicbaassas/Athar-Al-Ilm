@@ -97,7 +97,7 @@
                       <span class="line-clamp-2 font-medium text-heading">{{ row.title }}</span>
                       <span v-if="row.excerpt" class="mt-1 block text-sm">
                         <template v-for="(part, i) in row.excerpt" :key="i">
-                          <mark v-if="part.hit" class="rounded bg-highlight text-on-highlight">{{ part.text }}</mark>
+                          <mark v-if="part.hit" class="rounded-control bg-highlight text-on-highlight">{{ part.text }}</mark>
                           <template v-else>{{ part.text }}</template>
                         </template>
                       </span>

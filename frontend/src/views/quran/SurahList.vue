@@ -28,7 +28,7 @@
       id="quran-surah-drawer-panel"
       class="surah-panel"
       :class="surahDrawerOpen
-        ? 'fixed inset-x-3 top-20 z-[55] rounded-2xl border border-divider bg-page p-3 shadow-xl lg:sticky lg:top-28 lg:z-auto lg:block lg:w-auto lg:flex-[1_1_280px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
+        ? 'fixed inset-x-3 top-20 z-[55] rounded-card border border-divider bg-page p-3 shadow-xl lg:sticky lg:top-28 lg:z-auto lg:block lg:w-auto lg:flex-[1_1_280px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
         : 'hidden lg:block lg:w-auto lg:flex-[1_1_280px]'"
     >
       <div class="mb-2 flex items-center justify-between gap-2 lg:mb-3">
@@ -44,7 +44,7 @@
         </button>
       </div>
 
-      <div class="mb-3 flex items-center gap-1 rounded-xl bg-panel p-1" role="group" :aria-label="t('quran.surahs')">
+      <div class="mb-3 flex items-center gap-1 rounded-control bg-panel p-1" role="group" :aria-label="t('quran.surahs')">
         <button
           v-for="panel in PICKER_PANELS"
           :key="panel.key"
@@ -70,8 +70,8 @@
               type="button"
               class="flex min-h-[52px] w-full items-center gap-3 px-3 text-start"
               :class="selectedChapter === s.chapter
-                ? 'my-0.5 rounded-xl border-s-2 border-highlight bg-panel/60 font-semibold text-heading'
-                : 'rounded-xl border-s-2 border-transparent text-heading hover:bg-panel'"
+                ? 'my-0.5 rounded-control border-s-2 border-highlight bg-panel/60 font-semibold text-heading'
+                : 'rounded-control border-s-2 border-transparent text-heading hover:bg-panel'"
               :aria-current="selectedChapter === s.chapter ? 'true' : undefined"
               @click="selectChapter(s.chapter)"
             >

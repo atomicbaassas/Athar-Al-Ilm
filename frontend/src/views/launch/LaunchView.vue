@@ -297,7 +297,7 @@ async function submit() {
   display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.75rem;
   font-weight: 500; color: #fff;
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 1rem;
+  padding: 0.6rem 1rem; @apply rounded-control; font-size: 1rem;
 }
 .launch__when svg { width: 1.15rem; height: 1.15rem; color: rgb(var(--highlight)); }
 
@@ -305,7 +305,7 @@ async function submit() {
 .cd {
   display: flex; flex-direction: column; align-items: center; min-width: 4rem;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 0.85rem; padding: 0.85rem 0.5rem;
+  @apply rounded-control; padding: 0.85rem 0.5rem;
 }
 .cd__num { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .cd__label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; color: rgb(var(--on-band)); margin-top: 0.45rem; }
@@ -320,7 +320,7 @@ async function submit() {
 
 /* Form card */
 .launch__card {
-  background: rgb(var(--card)); color: rgb(var(--body)); border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: rgb(var(--card)); color: rgb(var(--body)); @apply rounded-card; padding: clamp(1.5rem, 3vw, 2.25rem);
   box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
 }
 .launch__card-title { font-size: theme('fontSize.2xl[0]'); font-weight: 500; color: rgb(var(--heading)); }
@@ -329,7 +329,7 @@ async function submit() {
 .launch__fields label { display: block; font-weight: 500; color: rgb(var(--heading)); margin-bottom: 0.35rem; }
 .launch__fields label span { color: rgb(var(--faint)); font-weight: 400; }
 .launch__err { color: rgb(var(--danger)); font-size: 0.9375rem; margin-top: 0.3rem; }
-.launch__error-banner { background: rgb(var(--danger-bg)); border: 1px solid rgb(var(--danger) / 0.4); color: rgb(var(--danger)); padding: 0.7rem 0.9rem; border-radius: 8px; }
+.launch__error-banner { background: rgb(var(--danger-bg)); border: 1px solid rgb(var(--danger) / 0.4); color: rgb(var(--danger)); padding: 0.7rem 0.9rem; @apply rounded-control; }
 .launch__fineprint { text-align: center; font-size: 0.875rem; color: rgb(var(--faint)); margin-top: 0.25rem; }
 
 /* Thank-you */

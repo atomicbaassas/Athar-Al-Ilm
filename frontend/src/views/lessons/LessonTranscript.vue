@@ -55,7 +55,7 @@
         v-for="(row, idx) in visibleRows"
         :key="`${row.start ?? idx}-${idx}`"
         class="py-4 first:pt-5 last:pb-1"
-        :class="rowKey(row, idx) === activeKey ? 'rounded-xl bg-panel/55 px-3 -mx-3' : ''"
+        :class="rowKey(row, idx) === activeKey ? 'rounded-control bg-panel/55 px-3 -mx-3' : ''"
       >
         <div class="flex items-baseline gap-3 sm:gap-4">
           <button
@@ -73,7 +73,7 @@
 
           <p dir="auto" class="min-w-0 flex-1 text-base leading-[1.85] text-heading">
             <template v-for="(part, pi) in partsFor(row.text)" :key="pi">
-              <mark v-if="part.hit" class="rounded px-0.5 bg-highlight/60 text-heading">{{ part.text }}</mark>
+              <mark v-if="part.hit" class="rounded-control px-0.5 bg-highlight/60 text-heading">{{ part.text }}</mark>
               <span v-else>{{ part.text }}</span>
             </template>
           </p>
