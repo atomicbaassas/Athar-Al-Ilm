@@ -155,6 +155,44 @@
       </template>
 
     </template>
+
+    <!-- Page speed: loads and fails on its own, apart from the lesson table -->
+    <section v-if="!selectedLesson" data-test="speed" aria-labelledby="speed-title">
+      <div class="mb-3">
+        <h2 id="speed-title" class="font-semibold text-heading">{{ t('admin.analytics.speed') }}</h2>
+        <p class="text-xs text-quiet mt-0.5">{{ t('admin.analytics.speedHint') }}</p>
+      </div>
+
+      <div v-if="speedError" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">
+        {{ t('admin.analytics.speedError') }}
+      </div>
+      <div v-else-if="!speed" class="bg-panel rounded-[14px] h-24 animate-pulse" />
+      <div v-else-if="speed.length === 0" class="rounded-[14px] border border-divider bg-card px-5 py-10 text-center text-quiet text-sm">
+        {{ t('admin.analytics.speedNoData') }}
+      </div>
+
+      <div v-else class="grid gap-4 sm:grid-cols-2">
+        <div v-for="row in speed" :key="row.device" class="athar-card">
+          <h3 class="font-semibold text-heading text-sm mb-3">{{ t(`admin.analytics.${row.device}`) }}</h3>
+          <dl class="space-y-3">
+            <div v-for="m in METRICS" :key="m.key" class="flex items-start justify-between gap-3">
+              <dt class="text-xs text-quiet">{{ t(`admin.analytics.${m.key}`) }}</dt>
+              <dd class="text-end">
+                <template v-if="row[m.key].count">
+                  <p class="font-semibold text-heading">{{ m.format(row[m.key].p75) }}</p>
+                  <p class="text-xs" :class="row[m.key].p75 <= m.target ? 'text-body' : 'text-danger'">
+                    <i :class="['pi', row[m.key].p75 <= m.target ? 'pi-check-circle' : 'pi-exclamation-triangle']" aria-hidden="true" />
+                    {{ t(row[m.key].p75 <= m.target ? 'admin.analytics.meets' : 'admin.analytics.misses', { target: m.format(m.target) }) }}
+                  </p>
+                  <p class="text-xs text-quiet">{{ t('admin.analytics.samples', { n: row[m.key].count }) }}</p>
+                </template>
+                <p v-else class="text-xs text-quiet">{{ t('admin.analytics.notMeasured') }}</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
   </PageShell>
 </template>
 
@@ -164,6 +202,7 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { ref, onMounted } from 'vue'
 import { progressApi } from '@/api/progress'
+import { vitalsApi } from '@/api/vitals'
 import { percentOf, fillWidth } from '@/utils/chartData'
 
 const { t } = useI18n()
@@ -174,6 +213,24 @@ const error = ref('')
 const selectedLesson = ref(null)
 const detail = ref(null)
 const detailLoading = ref(false)
+const speed = ref(null)
+const speedError = ref(false)
+
+// Targets for the 75th percentile of visits.
+const METRICS = [
+  { key: 'lcp', target: 2500, format: v => t('admin.analytics.seconds', { n: v / 1000 }) },
+  { key: 'inp', target: 200, format: v => t('admin.analytics.milliseconds', { n: v }) },
+  { key: 'cls', target: 0.1, format: v => String(v) },
+]
+
+async function loadSpeed() {
+  try {
+    const { results } = await vitalsApi.getAdmin()
+    speed.value = results.filter(row => row.page === 'all').sort((a, b) => b.device.localeCompare(a.device))
+  } catch {
+    speedError.value = true
+  }
+}
 
 function answerDistribution(quiz) {
   // Return ordered by index 0,1,2,3
@@ -206,6 +263,8 @@ async function loadDetail(slug) {
     detailLoading.value = false
   }
 }
+
+onMounted(loadSpeed)
 
 onMounted(async () => {
   try {
