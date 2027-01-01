@@ -1,8 +1,5 @@
 import { ViteSSG } from 'vite-ssg'
 import { createPinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Aura from '@primevue/themes/aura'
-import Tooltip from 'primevue/tooltip'
 import 'primeicons/primeicons.css'
 
 import App from './App.vue'
@@ -52,13 +49,6 @@ export const createApp = ViteSSG(
     }
 
     app.use(i18n)
-    app.use(PrimeVue, {
-      theme: {
-        preset: Aura,
-        options: { darkModeSelector: '[data-theme="dark"]' },
-      },
-    })
-    app.directive('tooltip', Tooltip)
     app.directive('dock', dock)
 
     setupRouterGuards(router)

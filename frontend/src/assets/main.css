@@ -206,14 +206,6 @@ select:disabled {
   }
 }
 
-/* PrimeVue injects `.pi { font-size: var(--p-icon-size) }`, which silently beats
-   Tailwind's size utilities. Restate them one class more specific. */
-.pi.text-xs { font-size: theme('fontSize.xs[0]'); }
-.pi.text-sm { font-size: theme('fontSize.sm[0]'); }
-.pi.text-base { font-size: theme('fontSize.base[0]'); }
-.pi.text-lg { font-size: theme('fontSize.lg[0]'); }
-.pi.text-xl { font-size: theme('fontSize.xl[0]'); }
-.pi.text-2xl { font-size: theme('fontSize.2xl[0]'); }
-.pi.text-3xl { font-size: theme('fontSize.3xl[0]'); }
-.pi.text-4xl { font-size: theme('fontSize.4xl[0]'); }
-.pi.text-5xl { font-size: theme('fontSize.5xl[0]'); }
+@layer components {
+  .pi { font-size: 1rem; }
+}
