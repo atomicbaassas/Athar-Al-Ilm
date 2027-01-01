@@ -75,6 +75,7 @@ export default {
         'faint': role('faint'),
         'danger': role('danger'),
         'danger-bg': role('danger-bg'),
+        'on-danger': role('on-danger'),
         'warn': role('warn'),
         'warn-bg': role('warn-bg'),
         coral: '#C8403A',

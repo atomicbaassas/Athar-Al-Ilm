@@ -49,7 +49,7 @@
   .athar-btn-main { @apply bg-highlight text-on-highlight hover:bg-highlight/90; }
   .athar-btn-primary { @apply bg-navy text-on-navy hover:bg-navy/90; }
   .athar-btn-secondary { @apply border border-field bg-card text-heading hover:border-heading; }
-  .athar-btn-danger { @apply bg-danger text-white hover:bg-danger/90; }
+  .athar-btn-danger { @apply bg-danger text-on-danger hover:bg-danger/90; }
   .admin-area :is(.athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger) { @apply min-h-11 px-5 text-sm; }
   .athar-card {
     @apply rounded-[14px] border border-divider bg-card p-5 sm:p-7;
