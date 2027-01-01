@@ -86,12 +86,7 @@
         <div class="space-y-5 lg:border-s lg:border-divider lg:ps-7">
           <div class="flex min-h-11 items-center justify-between gap-3">
             <p class="text-sm font-medium text-body">{{ t(form.is_published ? 'admin.common.published' : 'admin.common.draft') }}</p>
-            <button type="button" role="switch" :aria-checked="form.is_published" :aria-label="t('admin.common.published')" @click="form.is_published = !form.is_published"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-              :class="form.is_published ? 'bg-navy' : 'bg-field'">
-              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
-            </button>
+            <AdminSwitch v-model="form.is_published" :label="t('admin.common.published')" />
           </div>
 
           <div class="space-y-5">
@@ -170,6 +165,7 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

@@ -130,17 +130,7 @@
               <label class="block text-sm font-medium text-body">{{ t('admin.bookEditor.multiVolume') }}</label>
               <p class="text-xs text-quiet mt-0.5">{{ t('admin.bookEditor.multiVolumeHint') }}</p>
             </div>
-            <button
-              type="button"
-              role="switch" :aria-checked="multiVolume" :aria-label="t('admin.bookEditor.multiVolume')" @click="toggleMultiVolume"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-1"
-              :class="multiVolume ? 'bg-navy' : 'bg-field'"
-            >
-              <span
-                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="multiVolume ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
-              />
-            </button>
+            <AdminSwitch :model-value="multiVolume" @update:model-value="toggleMultiVolume" class="-mt-1.5" :label="t('admin.bookEditor.multiVolume')" />
           </div>
 
           <div v-if="multiVolume" class="space-y-3 mt-4">
@@ -362,6 +352,7 @@
 </template>
 
 <script setup>
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

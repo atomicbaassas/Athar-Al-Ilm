@@ -195,17 +195,7 @@
               <p class="text-sm font-medium text-body">{{ t('admin.common.published') }}</p>
               <p class="text-xs text-quiet mt-0.5">{{ t('admin.lessonEditor.publishedHint') }}</p>
             </div>
-            <button
-              type="button"
-              role="switch" :aria-checked="form.status === 'published'" :aria-label="t('admin.common.published')" @click="toggleStatus"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-              :class="form.status === 'published' ? 'bg-navy' : 'bg-field'"
-            >
-              <span
-                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.status === 'published' ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
-              />
-            </button>
+            <AdminSwitch :model-value="form.status === 'published'" @update:model-value="toggleStatus" :label="t('admin.common.published')" />
           </div>
 
           <div class="pt-1 border-t border-divider space-y-1">
@@ -290,6 +280,7 @@
 </template>
 
 <script setup>
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 import AdminPill from '@/components/admin/AdminPill.vue'
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'

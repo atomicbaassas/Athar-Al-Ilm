@@ -24,12 +24,7 @@
           </div>
 
           <!-- Enabled toggle -->
-          <button type="button" role="switch" :aria-checked="row.enabled" :aria-label="row.name || row.key" @click="row.enabled = !row.enabled"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5"
-            :class="row.enabled ? 'bg-navy' : 'bg-field'">
-            <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-              :class="row.enabled ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
-          </button>
+          <AdminSwitch v-model="row.enabled" class="-mt-2" :label="row.name || row.key" />
         </div>
 
         <!-- Audience -->
@@ -91,6 +86,7 @@
 </template>
 
 <script setup>
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import { useI18n } from 'vue-i18n'

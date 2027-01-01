@@ -58,7 +58,9 @@
               @click="loadDetail(row.lesson_slug)"
               class="border-b border-divider last:border-0 hover:bg-page cursor-pointer transition-colors"
             >
-              <td class="px-5 py-3 font-medium text-heading font-mono text-xs">{{ row.lesson_slug }}</td>
+              <td class="px-5 py-3 font-medium text-heading font-mono text-xs">
+                <button type="button" class="-my-3 min-h-11 text-start" @click.stop="loadDetail(row.lesson_slug)">{{ row.lesson_slug }}</button>
+              </td>
               <td class="px-5 py-3 text-end">
                 <span class="inline-flex items-center justify-center bg-navy/10 text-navy text-xs font-semibold rounded-full px-2.5 py-0.5 min-w-[2rem]">
                   {{ row.completion_count }}
