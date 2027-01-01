@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { mockApi } from './mocks.js'
 
 /** Each page, with the content that shows it has finished loading. */
 export const PAGES = [
@@ -21,4 +22,26 @@ export async function settled(page, ready) {
   await expect(page.locator('html[data-waiting]')).toHaveCount(0)
   await expect(page.locator('[role="status"] img')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
+}
+
+const byPath = (path) => PAGES.find((p) => p.path === path)
+
+/** Every page in both modes (admin is light only), then four in Arabic. */
+export const CASES = [
+  ...['light', 'dark'].flatMap((theme) => PAGES
+    .filter((entry) => !(entry.admin && theme === 'dark'))
+    .map((entry) => ({ entry, theme }))),
+  // Fixture content is not translated, so each page waits for the same content.
+  ...['/', '/quran?tab=learn', '/hadith', '/dashboard'].map((path) => ({ entry: byPath(path), theme: 'light', locale: 'ar' })),
+].map((one) => ({ ...one, title: `${one.entry.path} ${one.locale ? 'Arabic' : one.theme}` }))
+
+export async function visit(page, { entry, theme, locale }) {
+  await mockApi(page, entry)
+  await page.addInitScript(([theme, locale]) => {
+    localStorage.setItem('theme', theme)
+    if (locale) localStorage.setItem('athar-locale', locale)
+  }, [theme, locale])
+  await page.goto(entry.path)
+  await settled(page, entry.ready)
+  if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 }

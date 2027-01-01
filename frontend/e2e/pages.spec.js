@@ -1,23 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { PAGES, settled } from './helpers.js'
-import { mockApi } from './mocks.js'
+import { CASES, visit } from './helpers.js'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
-async function check(page, { path, ready, signedIn, admin }, { theme, locale }) {
+async function check(page, one) {
   const errors = []
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
   page.on('pageerror', (error) => errors.push(error.message))
-  await mockApi(page, { signedIn, admin })
-  await page.addInitScript(([theme, locale]) => {
-    localStorage.setItem('theme', theme)
-    if (locale) localStorage.setItem('athar-locale', locale)
-  }, [theme, locale])
-
-  await page.goto(path)
-  await settled(page, ready)
-  if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await visit(page, one)
 
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   // Only the rule and the elements, so a failure is readable.
@@ -31,15 +22,4 @@ async function check(page, { path, ready, signedIn, admin }, { theme, locale }) 
   expect.soft(errors, 'console errors').toEqual([])
 }
 
-for (const theme of ['light', 'dark']) {
-  for (const entry of PAGES) {
-    if (entry.admin && theme === 'dark') continue
-    test(`${entry.path} ${theme}`, ({ page }) => check(page, entry, { theme }))
-  }
-}
-
-// Fixture content is not translated, so each page waits for the same content.
-for (const path of ['/', '/quran?tab=learn', '/hadith', '/dashboard']) {
-  const entry = PAGES.find((p) => p.path === path)
-  test(`${path} Arabic`, ({ page }) => check(page, entry, { theme: 'light', locale: 'ar' }))
-}
+for (const one of CASES) test(one.title, ({ page }) => check(page, one))
