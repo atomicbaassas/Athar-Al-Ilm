@@ -62,6 +62,8 @@ export function chartOptions({ yBeginAtZero = true } = {}) {
   return {
     responsive: true,
     maintainAspectRatio: false,
+    // A canvas is out of reach of the CSS that stops motion for people who asked for less.
+    ...(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches && { animation: false }),
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
