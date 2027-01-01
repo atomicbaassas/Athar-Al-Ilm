@@ -146,7 +146,7 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
-.controls { border-top: 1px solid #33466B; }
+.controls { border-top: 1px solid rgb(var(--band-line)); }
 .side { position: absolute; z-index: -1; top: 50%; width: 236px; height: 356px; margin-top: -178px; }
 .side.end { right: 0; }
 .side.start { left: 0; transform: scaleX(-1); }

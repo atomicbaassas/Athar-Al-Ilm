@@ -27,10 +27,8 @@ const legacy = {
     'src/components/common/TrackCover.vue',
     'src/components/home/HomeHero.vue',
     'src/components/home/JoinSection.vue',
-    'src/components/home/LearnSection.vue',
     'src/components/home/PrayerScene.vue',
     'src/components/home/QuranSample.vue',
-    'src/components/home/SourcesSection.vue',
     'src/views/dashboard/DashboardView.vue',
   ],
   'athar/no-outline-none': [

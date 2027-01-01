@@ -39,7 +39,7 @@
                   <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M5 1.5v15l12-7.5z" /></svg>
                 </RouterLink>
                 <div v-if="featured.audio" class="min-w-0 flex-1">
-                  <div v-if="listened.percent !== null" role="progressbar" :aria-label="t('dashboard.lessonProgress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="listened.percent" class="h-2 overflow-hidden rounded bg-[#33466B]">
+                  <div v-if="listened.percent !== null" role="progressbar" :aria-label="t('dashboard.lessonProgress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="listened.percent" class="h-2 overflow-hidden rounded bg-band-line">
                     <div class="h-full bg-highlight" :style="{ width: `${listened.percent}%` }" />
                   </div>
                   <p class="mt-2 flex justify-between gap-3">
