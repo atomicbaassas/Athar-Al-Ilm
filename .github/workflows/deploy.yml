@@ -69,7 +69,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -101,7 +101,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -109,9 +109,56 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Run lint
+        working-directory: frontend
+        run: npm run lint
+
       - name: Run vitest
         working-directory: frontend
         run: npx vitest run
+
+  # ── Frontend: browser and accessibility tests (Playwright) ─────────────────
+  e2e:
+    name: Browser and accessibility tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    env:
+      HOME: /root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: /api/v1
+          SSG_ALLOW_FALLBACK: '1'
+        run: npm run build
+
+      - name: Run browser tests
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
 
   # ── athar-cli: node --test (no dependencies, no network) ────────────────────
   cli-test:
@@ -123,7 +170,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Run checks
         working-directory: apps/athar-cli
@@ -139,7 +186,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Run checks
         working-directory: apps/athar-gateway
@@ -148,7 +195,7 @@ jobs:
   # ── 2. SSH into server: pull code, build images, restart stack ───────────────
   deploy:
     name: Deploy to production
-    needs: [backend-test, frontend-build, frontend-test, cli-test, gateway-test]
+    needs: [backend-test, frontend-build, frontend-test, e2e, cli-test, gateway-test]
     runs-on: ubuntu-latest
 
     steps:
