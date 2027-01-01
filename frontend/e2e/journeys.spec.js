@@ -50,7 +50,10 @@ test('an ayah is marked memorised', async ({ page }) => {
   await open(page, '/quran/memorise')
   const ayah = page.locator('[data-ayah="1"]')
   const before = await ayah.getAttribute('aria-label')
+  // The mark shows before it is saved, so wait for the save before the reload.
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/memorise/1/'))
   await ayah.click()
+  await saved
   await expect(ayah).toHaveClass(/ayah--memorised/)
   await expect(ayah).not.toHaveAttribute('aria-label', before)
 

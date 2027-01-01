@@ -22,6 +22,14 @@ export async function settled(page, ready) {
   await expect(page.locator('html[data-waiting]')).toHaveCount(0)
   await expect(page.locator('[role="status"] img')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
+  // Names and numbers still arriving: axe reads text that is replaced while it runs as missing.
+  await page.evaluate(() => new Promise((done) => {
+    let timer = setTimeout(done, 300)
+    new MutationObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(done, 300)
+    }).observe(document.body, { childList: true, characterData: true, subtree: true })
+  }))
 }
 
 const byPath = (path) => PAGES.find((p) => p.path === path)
