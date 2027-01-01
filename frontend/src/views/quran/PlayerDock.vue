@@ -1,13 +1,13 @@
 <template>
   <div
     v-if="modes.player"
-    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-2xl border border-divider bg-band text-white shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
+    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-2xl border border-divider bg-card text-heading shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
     :class="experience === 'practice' && practicePhase === 'recording' && practiceSpeaking ? 'practice-panel--live' : ''"
     role="region"
     :aria-label="experience === 'practice' ? t('quran.experience.practice') : t('quran.listen')"
   >
     <div
-      class="h-1 w-full overflow-hidden bg-white/10"
+      class="h-1 w-full overflow-hidden bg-track"
       role="progressbar"
       :aria-valuenow="Math.round(experience === 'practice' && practicePhase === 'recording' ? practiceLevel * 100 : progressPct)"
       aria-valuemin="0"
@@ -24,9 +24,9 @@
     </div>
 
     <!-- Extra tools open above the transport row so the play button never jumps. -->
-    <div v-if="dockToolsOpen" class="flex flex-wrap items-center gap-2 border-b border-white/10 px-3.5 py-2.5 sm:px-4">
-      <p v-if="experience === 'practice'" class="w-full text-xs leading-snug text-on-band">{{ t('quran.practice.advisory') }}</p>
-      <p v-if="experience === 'practice' && practiceServerAdvisory" class="w-full truncate text-xs text-on-band" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
+    <div v-if="dockToolsOpen" class="flex flex-wrap items-center gap-2 border-b border-divider px-3.5 py-2.5 sm:px-4">
+      <p v-if="experience === 'practice'" class="w-full text-xs leading-snug text-body">{{ t('quran.practice.advisory') }}</p>
+      <p v-if="experience === 'practice' && practiceServerAdvisory" class="w-full truncate text-xs text-body" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
       <button
         type="button"
         class="dock-pill dock-speed-mobile !px-3 tabular-nums"
@@ -39,7 +39,7 @@
         v-if="experience !== 'practice'"
         type="button"
         class="dock-pill px-4"
-        :class="abLoop.start ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
+        :class="abLoop.start ? '!border-highlight text-focus' : ''"
         :aria-label="abLabel"
         @click="setAbMarker"
       >
@@ -76,7 +76,7 @@
         <p class="dock-title truncate font-medium">{{ stickyTitle }}</p>
         <p
           class="dock-sub truncate"
-          :class="practiceError && experience === 'practice' ? 'text-highlight' : 'text-on-band'"
+          :class="practiceError && experience === 'practice' ? 'text-danger' : 'text-body'"
         >
           {{ dockSubtitle }}
         </p>
@@ -105,7 +105,7 @@
         <button
           type="button"
           class="dock-btn"
-          :class="dockToolsOpen ? 'bg-white/15' : ''"
+          :class="dockToolsOpen ? 'bg-panel text-heading' : ''"
           :aria-expanded="dockToolsOpen ? 'true' : 'false'"
           :aria-label="t('quran.playbackTools')"
           :title="t('quran.playbackTools')"
@@ -166,10 +166,10 @@ const {
 <style scoped>
 .quran-dock { bottom: max(12px, env(safe-area-inset-bottom)); }
 .dock-btn {
-  @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-35;
+  @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel disabled:opacity-35;
 }
 .dock-pill {
-  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-quiet px-3 text-sm font-normal;
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-field px-3 text-sm font-normal text-heading;
 }
 .dock-speed { display: none; }
 .dock-speed-mobile { display: inline-flex; }

@@ -2,7 +2,7 @@
 <template>
   <div class="recitation-studio-mount">
     <!-- Mini bar surface: the only thing rendered for 'mini' -->
-    <div v-if="surface === 'mini'" class="studio-mini fixed inset-x-3 z-40 mx-auto max-w-2xl rounded-2xl bg-band px-3 py-2.5 text-white shadow-xl ring-1 ring-white/15" role="region" :aria-label="t('quran.listen')">
+    <div v-if="surface === 'mini'" class="studio-mini fixed inset-x-3 z-40 mx-auto max-w-2xl rounded-2xl bg-card px-3 py-2.5 text-heading shadow-xl ring-1 ring-divider" role="region" :aria-label="t('quran.listen')">
       <div class="flex items-center gap-2" dir="auto">
         <button
           type="button"
@@ -17,13 +17,13 @@
         </button>
         <button
           type="button"
-          class="flex min-h-11 min-w-11 flex-1 flex-col justify-center rounded-lg px-1.5 text-start hover:bg-white/10"
+          class="flex min-h-11 min-w-11 flex-1 flex-col justify-center rounded-lg px-1.5 text-start hover:bg-panel"
           :aria-label="t('quran.openStudio')"
           :title="t('quran.openStudio')"
           @click="openStudioFromMini"
         >
-          <span class="block w-full truncate text-xs font-semibold text-white">{{ miniTitle }}</span>
-          <span class="block w-full truncate text-xs text-on-band">{{ miniSubtitle }}</span>
+          <span class="block w-full truncate text-xs font-semibold text-heading">{{ miniTitle }}</span>
+          <span class="block w-full truncate text-xs text-body">{{ miniSubtitle }}</span>
         </button>
         <button type="button" class="mini-button" :aria-label="t('quran.prevAyah')" :title="t('quran.prevAyah')" @click="onStep(-1)">
           <i class="pi pi-chevron-left rtl:rotate-180" aria-hidden="true" />
@@ -36,7 +36,7 @@
         </button>
       </div>
       <!-- Single slim progress hairline on mini (no verse scrub duplication). -->
-      <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+      <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true">
         <div class="h-full rounded-full bg-highlight" :style="{ width: `${clampedProgress}%` }" />
       </div>
     </div>
@@ -50,10 +50,10 @@
         :role="surface === 'fullscreen' ? 'dialog' : 'region'"
         :aria-modal="surface === 'fullscreen' ? 'true' : undefined"
         :aria-label="surface === 'fullscreen' ? (t('quran.fullScreen') || t('quran.listen')) : t('quran.listen')"
-        class="recitation-studio bg-band text-white outline-none"
+        class="recitation-studio outline-none"
         :class="surface === 'fullscreen'
-          ? 'studio-fullscreen recitation-studio--full fixed inset-0 z-50 flex flex-col overflow-hidden shadow-lg'
-          : 'studio-inline recitation-studio--inline overflow-hidden rounded-2xl shadow-lg ring-1 ring-divider'"
+          ? 'studio-fullscreen recitation-studio--full fixed inset-0 z-50 flex flex-col overflow-hidden bg-page text-heading shadow-lg'
+          : 'studio-inline recitation-studio--inline overflow-hidden rounded-2xl bg-panel text-body shadow-md ring-1 ring-divider'"
       >
         <!-- 1. Top header band -->
         <div :class="surface === 'fullscreen' ? 'mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col' : ''">
@@ -69,7 +69,7 @@
                 <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
               </button>
               <select
-                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-white/25 bg-card px-3 text-heading outline-none focus:border-highlight"
+                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-field bg-card px-3 text-heading outline-none focus:border-focus"
                 :value="selectedChapterValue"
                 :dir="locale === 'ar' ? 'rtl' : 'ltr'"
                 :aria-label="t('quran.surahs')"
@@ -89,7 +89,7 @@
             </div>
 
             <div class="mt-0.5 flex min-h-11 items-center justify-between gap-2">
-              <p v-if="metaPage || metaJuz || verseCount" class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-xs text-on-band">
+              <p v-if="metaPage || metaJuz || verseCount" class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-xs text-body">
                 <template v-if="metaPage"><span>{{ t('quran.page') }} {{ metaPage }}</span><span aria-hidden="true">·</span></template>
                 <template v-if="metaJuz"><span>{{ t('quran.juz') }} {{ metaJuz }}</span><span aria-hidden="true">·</span></template>
                 <span class="whitespace-nowrap">{{ verseCount }} {{ t('quran.ayahs') }}</span>
@@ -127,7 +127,7 @@
                 <button
                   v-else
                   type="button"
-                  class="studio-close-btn inline-flex min-h-11 w-auto items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-white hover:bg-white/10"
+                  class="studio-close-btn inline-flex min-h-11 w-auto items-center gap-1.5 rounded-xl border border-field bg-card px-2.5 text-xs font-semibold text-heading hover:border-highlight"
                   :aria-label="t('quran.closeStudio')"
                   :title="t('quran.closeStudio')"
                   @click="minimizeToBar"
@@ -159,18 +159,18 @@
                 </label>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="inline-flex rounded-xl bg-card p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
+                  <div class="inline-flex rounded-xl bg-panel p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
                     <button
                       type="button"
                       class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
-                      :class="viewScope === 'single' ? 'bg-panel text-heading ring-1 ring-divider' : 'text-body'"
+                      :class="viewScope === 'single' ? 'bg-card text-heading shadow-sm' : 'text-body'"
                       :aria-pressed="viewScope === 'single' ? 'true' : 'false'"
                       @click="viewScope = 'single'"
                     >{{ t('quran.viewCurrentAyah') }}</button>
                     <button
                       type="button"
                       class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
-                      :class="viewScope === 'all' ? 'bg-panel text-heading ring-1 ring-divider' : 'text-body'"
+                      :class="viewScope === 'all' ? 'bg-card text-heading shadow-sm' : 'text-body'"
                       :aria-pressed="viewScope === 'all' ? 'true' : 'false'"
                       @click="viewScope = 'all'"
                     >{{ t('quran.viewAllAyat') }}</button>
@@ -285,7 +285,7 @@
                 :title="t('quran.nowPlaying')"
                 @input="onSeek(Number($event.target.value) / 10)"
               >
-              <div class="flex items-center justify-between text-xs font-medium text-on-band tabular-nums">
+              <div class="flex items-center justify-between text-xs font-medium text-body tabular-nums">
                 <span dir="ltr">{{ selectedChapterValue }}:{{ playingNow || displayedVerses[0]?.verse || 1 }}</span>
                 <span>{{ Math.round(clampedProgress) }}%</span>
               </div>
@@ -316,7 +316,7 @@
                       <path v-else d="M8 5v14l11-7L8 5z" />
                     </svg>
                   </button>
-                  <span class="mt-1 text-xs font-medium text-on-band">{{ isPlayingNow ? t('quran.pause') : t('quran.playSurah') }}</span>
+                  <span class="mt-1 text-xs font-medium text-body">{{ isPlayingNow ? t('quran.pause') : t('quran.playSurah') }}</span>
                 </div>
 
                 <button
@@ -333,10 +333,10 @@
 
               <!-- Reciter selector -->
               <div class="flex items-center gap-3">
-                <label for="quran-reciter" class="shrink-0 text-xs font-semibold text-on-band">{{ t('quran.reciterLabel') }}</label>
+                <label for="quran-reciter" class="shrink-0 text-xs font-semibold text-body">{{ t('quran.reciterLabel') }}</label>
                 <select
                   id="quran-reciter"
-                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-white/25 bg-card text-heading outline-none focus:border-highlight"
+                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-field bg-card text-heading outline-none focus:border-focus"
                   :value="reciterValue"
                   @change="onReciterChange"
                 >
@@ -474,7 +474,7 @@
                 </div>
               </div>
 
-              <p v-if="bag.audioError?.value" class="mt-2 text-center text-xs font-medium text-highlight" role="alert">{{ bag.audioError.value }}</p>
+              <p v-if="bag.audioError?.value" class="mt-2 text-center text-xs font-medium text-danger" role="alert">{{ bag.audioError.value }}</p>
             </div>
           </div>
         </div>
@@ -665,9 +665,7 @@ const enEditionLabel = QURAN_EDITIONS.en.label
 const swEditionLabel = `Kiswahili — ${QURAN_EDITIONS.sw.label.split(' — ')[1]}`
 const tafsirAttrib = "Al-Sa'di"
 function defaultSourceForExp() {
-  if (experience.value === 'listen') return 'none'
-  const lang = unref(bag.translationLang)
-  return lang === 'sw' ? 'sw' : 'en'
+  return 'none'
 }
 const displaySource = ref(defaultSourceForExp())
 watch(experience, () => { displaySource.value = defaultSourceForExp(); rangeEditing.value = false })
@@ -972,10 +970,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .studio-mini { bottom: max(12px, env(safe-area-inset-bottom)); }
 .mini-button {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 text-white hover:text-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
 }
 .header-icon-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white hover:bg-white/10 hover:text-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
 }
 .studio-surah-select {
   height: 44px;
@@ -1046,7 +1044,7 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 .transport-circle {
-  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 text-white hover:border-highlight hover:text-highlight disabled:opacity-35;
+  @apply inline-flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full border border-field bg-card text-heading hover:border-highlight hover:bg-panel disabled:opacity-35;
 }
 .studio-reciter-select {
   height: 44px;
@@ -1055,11 +1053,12 @@ onBeforeUnmount(() => {
   font-size: 1rem;
 }
 .deck-btn {
-  @apply inline-flex min-w-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 px-2.5 text-xs font-semibold text-white touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
+  @apply inline-flex min-w-11 items-center justify-center gap-1.5 rounded-xl border border-field bg-card px-2.5 text-xs font-semibold text-heading touch-manipulation hover:border-highlight;
 }
 .deck-btn--active {
   border-color: rgb(var(--highlight));
-  color: rgb(var(--highlight));
+  background-color: rgb(var(--highlight) / 0.12);
+  color: rgb(var(--focus));
 }
 /* Menus open ABOVE the deck row so they are never covered below small screens. */
 .deck-menu {

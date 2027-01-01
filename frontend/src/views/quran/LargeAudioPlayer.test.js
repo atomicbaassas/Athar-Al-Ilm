@@ -121,7 +121,7 @@ describe('studioSurface shared surface state', () => {
 })
 
 describe('Athar Recitation Studio', () => {
-  it('opens Learning inline with all verses inside player pane, Arabic-with=en translation and Tafsir off', async () => {
+  it('opens Learning inline with all verses inside pane, translations & Tafsir off by default, with opt-in translation', async () => {
     const bag = makeBag('learn', 12)
     await mountStudio(bag)
 
@@ -133,8 +133,16 @@ describe('Athar Recitation Studio', () => {
     expect(bag.loadTafsir).not.toHaveBeenCalled()
     expect(wrapper.findAll('.tafsir-text')).toHaveLength(0)
     const select = wrapper.get('select.studio-source-select')
-    expect(select.element.value).toBe('en')
+    expect(select.element.value).toBe('none')
+    expect(wrapper.findAll('.verse-tr')).toHaveLength(0)
+
+    await select.setValue('en')
+    await settle()
     expect(wrapper.find('.verse-tr').text()).toBe('English meaning 1')
+
+    await select.setValue('none')
+    await settle()
+    expect(wrapper.findAll('.verse-tr')).toHaveLength(0)
     expect(wrapper.find('#quran-reciter').exists()).toBe(true)
     expect(wrapper.findAll('#quran-reciter')).toHaveLength(1)
     expect(wrapper.text()).toContain('Kiswahili —')
