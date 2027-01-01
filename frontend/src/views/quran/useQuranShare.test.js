@@ -62,8 +62,25 @@ describe('useQuranShare canonical tab URLs', () => {
 
   it('clears previous shared message and hides after copy resolves cleanly', async () => {
     const { api } = bundle()
-    await api.copyShare(10)
+    const ok = await api.copyShare(10)
+    expect(ok).toBe(true)
     expect(navigator.clipboard.writeText).toHaveBeenCalled()
     expect(api.shareCopied.value).toBe(true)
+  })
+
+  it('returns false and hides toast when clipboard write fails', async () => {
+    navigator.clipboard.writeText.mockRejectedValueOnce(new Error('denied'))
+    const { api } = bundle()
+    const ok = await api.copyShare(10)
+    expect(ok).toBe(false)
+    expect(api.shareCopied.value).toBe(false)
+  })
+
+  it('keeps route tab from query over experience ref in syncShareQuery', () => {
+    const route = reactive({ query: { surah: '2', tab: 'listen', mode: 'read' } })
+    const { router, api } = bundle({ route, experience: ref('learn') })
+    api.syncShareQuery(7)
+    const { query } = router.replace.mock.calls.at(-1)[0]
+    expect(query).toEqual({ surah: '2', ayah: '7', tab: 'listen' })
   })
 })

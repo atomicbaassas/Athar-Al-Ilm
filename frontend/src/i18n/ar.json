@@ -245,7 +245,8 @@
     "openStudio": "افتح استوديو التلاوة",
     "closeStudio": "إغلاق المشغّل الكامل",
     "minimizeStudio": "التصغير إلى الشريط",
-    "openSurahs": "افتح قائمة السور"
+    "openSurahs": "افتح قائمة السور",
+    "timerOff": "إيقاف المؤقت"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",

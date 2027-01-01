@@ -22,12 +22,12 @@
 
       <p class="practice-arabic break-words font-arabic text-heading" dir="rtl" lang="ar">
         <template v-if="targetAyah.words && targetAyah.words.length">
-          <span
-            v-for="(word, wi) in targetAyah.words"
-            :key="`${targetNumber}-${wi}`"
-            class="quran-word inline rounded px-0.5 transition-colors"
-            :class="wordClass(targetNumber, wi + 1)"
-          >{{ word }}{{ wi < targetAyah.words.length - 1 ? ' ' : '' }}</span>
+          <template v-for="(word, wi) in targetAyah.words" :key="`${targetNumber}-${wi}`">
+            <span
+              class="quran-word inline rounded transition-colors"
+              :class="wordClass(targetNumber, wi + 1)"
+            >{{ word }}</span>{{ wi < targetAyah.words.length - 1 ? ' ' : '' }}
+          </template>
         </template>
         <template v-else>{{ targetAyah.arabic }}</template>
       </p>
@@ -127,7 +127,7 @@
     <div v-if="targetAyah" class="space-y-3">
       <button
         type="button"
-        class="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-body hover:bg-panel hover:text-heading"
+        class="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-body hover:bg-panel hover:text-heading"
         :aria-expanded="showContext ? 'true' : 'false'"
         @click="showContext = !showContext"
       >
@@ -146,7 +146,7 @@
     <div v-if="targetAyah">
       <button
         type="button"
-        class="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-body hover:text-heading"
+        class="inline-flex min-h-11 min-w-11 items-center gap-2 px-2 text-sm font-medium text-body hover:text-heading"
         :aria-expanded="tafsirOpen ? 'true' : 'false'"
         @click="toggleTafsir"
       >
@@ -154,9 +154,9 @@
       </button>
       <div v-if="tafsirOpen" class="rounded-xl border-s-2 border-highlight bg-panel p-4">
         <p class="mb-2 text-xs font-medium text-body">{{ t('quran.tafsir.label') }} · {{ tafsirName }}</p>
-        <AtharLoader v-if="tafsirIsLoading && tafsirIsLoading(targetNumber)" class="!py-3" :label="t('quran.tafsir.loading')" />
-        <p v-else-if="tafsirText && tafsirText(targetNumber)" class="tafsir-arabic font-arabic text-heading" dir="rtl" lang="ar">
-          {{ tafsirText(targetNumber) }}
+        <AtharLoader v-if="isTafsirLoading(targetNumber)" class="!py-3" :label="t('quran.tafsir.loading')" />
+        <p v-else-if="tafsirFor(targetNumber)" class="tafsir-arabic font-arabic text-heading" dir="rtl" lang="ar">
+          {{ tafsirFor(targetNumber) }}
         </p>
         <p v-else class="text-sm text-body">{{ t('quran.tafsir.error') }}</p>
       </div>
@@ -175,7 +175,7 @@
     <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-4">
       <button
         type="button"
-        class="athar-chip max-w-full text-start text-xs"
+        class="athar-chip min-h-11 min-w-11 max-w-full text-start text-sm font-medium"
         :class="{ 'athar-chip--on': practiceAutoMic }"
         :aria-pressed="practiceAutoMic ? 'true' : 'false'"
         @click="toggleAutoMic"
@@ -249,8 +249,10 @@ watch(() => ayahs.value.length, (n) => {
   if (!n || didInitialFocusScroll) return
   didInitialFocusScroll = true
   nextTick(() => {
+    const el = targetCardRef.value
+    if (!el || typeof el.scrollIntoView !== 'function') return
     const reduce = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
-    targetCardRef.value?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
   })
 }, { immediate: true })
 const showContext = ref(false)
@@ -357,6 +359,16 @@ function goTarget(delta) {
   selectedTargetVerse.value = list[nextIndex].verse
 }
 
+function isTafsirLoading(verse) {
+  if (typeof tafsirIsLoading === 'function') return Boolean(tafsirIsLoading(verse))
+  return Boolean(tafsirIsLoading?.value)
+}
+
+function tafsirFor(verse) {
+  if (typeof tafsirText === 'function') return tafsirText(verse) || ''
+  return tafsirText?.value?.[verse] || ''
+}
+
 function toggleTafsir() {
   tafsirOpen.value = !tafsirOpen.value
   if (tafsirOpen.value) loadTafsir?.(targetNumber.value)
@@ -384,9 +396,14 @@ function onTranslationChange(event) {
 
 <style scoped>
 .practice-arabic {
-  font-size: clamp(28px, 7.6vw, 38px);
+  font-size: clamp(28px, 6.8vw, 36px);
   line-height: 2.2;
   text-align: right;
+}
+.practice-arabic .quran-word {
+  font-size: inherit;
+  line-height: inherit;
+  padding-inline: 0;
 }
 .target-card { scroll-margin-top: 7rem; }
 .context-arabic {

@@ -2,7 +2,7 @@
 <template>
   <div
     ref="rootRef"
-    class="space-y-3"
+    class="mushaf space-y-3"
     :class="[
       isFullscreen && cssFullscreen ? 'mushaf-overlay fixed inset-0 overflow-y-auto p-3 sm:p-6' : '',
       isFullscreen ? 'mushaf-fullscreen' : '',
@@ -25,7 +25,7 @@
               <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
               <button
                 type="button"
-                class="-my-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-heading hover:bg-panel"
+                class="mushaf-fs-btn inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-heading hover:bg-panel"
                 :title="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
                 :aria-label="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
                 @click="toggleFullscreen"
@@ -53,13 +53,13 @@
                 lang="ar"
                 class="mushaf-arabic break-words text-heading"
                 :style="{ fontSize: sizeStyle.fontSize }"
-              ><template v-for="v in group.verses" :key="v.verse"><span class="verse-run">{{ v.arabic + ' ' }}</span><span class="mushaf-end">{{ toArabicDigits(v.verse) }}</span>{{ ' ' }}</template></p>
+              ><template v-for="v in group.verses" :key="v.verse"><span class="verse-run">{{ v.arabic }}</span>{{ ' ' }}<span class="mushaf-end">{{ toArabicDigits(v.verse) }}</span>{{ ' ' }}</template></p>
 
               <div v-if="withTranslation" class="mt-5 space-y-3 border-t border-field pt-4">
                 <p
                   v-for="v in group.verses"
                   :key="v.verse"
-                  class="text-base leading-[1.7] text-body"
+                  class="text-base leading-relaxed text-body"
                   :dir="translationLang === 'ar' ? 'rtl' : 'ltr'"
                   :lang="translationLang || 'en'"
                 >
@@ -83,7 +83,7 @@
         @click="turnPage(-1)"
       >
         <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
-        <span class="max-sm:hidden sm:inline">{{ t('quran.prevPage') }}</span>
+        <span class="pager-label">{{ t('quran.prevPage') }}</span>
       </button>
 
       <span class="flex items-center gap-2 text-xs tabular-nums text-body" dir="ltr">
@@ -111,7 +111,7 @@
         :aria-label="t('quran.nextPage')"
         @click="turnPage(1)"
       >
-        <span class="max-sm:hidden sm:inline">{{ t('quran.nextPage') }}</span>
+        <span class="pager-label">{{ t('quran.nextPage') }}</span>
         <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
       </button>
     </nav>
@@ -149,7 +149,7 @@ const pageInput = ref(props.page)
 let requestSeq = 0
 
 // Arabic reading sizes grow with the reader's A−/A+ choice, not with a breakpoint pair.
-const MUSHAF_SIZES = ['1.38rem', '1.62rem', '1.9rem']
+const MUSHAF_SIZES = ['1.4rem', '1.65rem', '1.95rem']
 const sizeStyle = computed(() => ({ fontSize: MUSHAF_SIZES[Math.min(2, Math.max(0, props.arabicSize))] }))
 
 const firstChapter = computed(() => rawGroups.value[0]?.chapter || 1)
@@ -264,13 +264,18 @@ watch(isFullscreen, (on) => {
 
 function onKey(e) {
   if (e.defaultPrevented) return
-  if (e.key === 'Escape' && isFullscreen.value && cssFullscreen.value) {
+  if (e.key === 'Escape' && isFullscreen.value) {
+    const wasCss = cssFullscreen.value
     isFullscreen.value = false
     cssFullscreen.value = false
+    document.body.style.overflow = prevBodyOverflow
+    if (!wasCss && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {})
+    }
     return
   }
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-  if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="menu"]')) return
+  if (e.target?.closest?.('input, textarea, select, button, [contenteditable], [role="menu"]')) return
   const delta = e.key === 'ArrowRight' ? 1 : -1
   const current = Math.min(604, Math.max(1, Number(props.page) || 1))
   const next = current + delta
@@ -345,7 +350,17 @@ onBeforeUnmount(() => {
 }
 
 .mushaf-surah-ar { font-size: 26px; }
-.mushaf-pnav { @apply inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35; }
+.mushaf-fs-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.mushaf-pnav {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.mushaf-pnav .pager-label { display: none; }
+@media (min-width: 640px) {
+  .mushaf-pnav .pager-label { display: inline; }
+}
 .mushaf-count.sr-only {
   position: absolute;
   width: 1px;
@@ -361,5 +376,6 @@ onBeforeUnmount(() => {
   .mushaf-pager button { padding-inline: 0.625rem !important; }
 }
 
-:deep(input[type='number']) { font-size: 1rem; }
+.mushaf-page-input { height: 44px; width: 3.5rem; font-size: 16px; }
+:deep(input[type='number']) { font-size: 16px; }
 </style>

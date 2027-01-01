@@ -1,6 +1,6 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageHeader :title="t('quran.dua.title')" :description="t('quran.dua.subtitle')">
+  <PageHeader :title="t('quran.dua.title')">
     <template #tabs>
       <QuranTabs active="dua" />
     </template>
@@ -34,8 +34,10 @@
             v-for="cat in categoryOptions"
             :key="cat"
             type="button"
-            class="athar-chip"
-            :class="activeCategory === cat ? 'athar-chip--on' : ''"
+            class="athar-chip d-category-chip"
+            :class="activeCategory === cat
+              ? 'border-highlight bg-panel text-heading'
+              : 'bg-card text-body hover:border-highlight'"
             :aria-pressed="activeCategory === cat"
             @click="activeCategory = cat"
           >
@@ -55,7 +57,7 @@
         >
           <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <p class="mb-1 text-xs text-body">
+              <p v-if="activeCategory === 'all'" class="mb-1 text-xs text-body">
                 {{ t(`quran.dua.cat.${item.category}`) }}
               </p>
               <h3 class="text-lg font-medium text-heading">
@@ -80,7 +82,7 @@
             <p
               v-for="(line, i) in item.lines"
               :key="i"
-              class="font-arabic text-[clamp(28px,3vw,36px)] leading-loose text-heading text-start"
+              class="font-arabic dua-arabic text-heading text-start"
             >
               {{ line.arabic }}
               <span class="ms-2 font-sans text-sm text-body" dir="ltr">{{ item.chapter }}:{{ line.verse }}</span>
@@ -88,7 +90,7 @@
           </div>
           <p
             v-if="item.lines[0]?.translation"
-            class="mt-4 text-lg"
+            class="mt-4 text-base text-body"
             dir="ltr"
             lang="en"
           >
@@ -207,3 +209,16 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.d-category-chip {
+  min-height: 44px;
+  min-width: 44px;
+}
+.dua-arabic {
+  font-family: 'Amiri Quran', 'Traditional Arabic', serif;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 2.1;
+  text-align: start;
+}
+</style>

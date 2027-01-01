@@ -1,6 +1,6 @@
 <template>
   <!-- Pattern: Split Pane -->
-  <div class="quran-page overflow-x-clip" :class="{ 'quran-page--docked': modes.player }">
+  <div class="quran-page overflow-x-clip" :class="{ 'quran-page--docked': reserveFloatingBottom }">
     <PageHeader :title="t('quran.title')">
       <template #tabs>
         <QuranTabs :active="experience" @select="setExperience" />
@@ -19,12 +19,16 @@
         <SurahList />
 
         <section class="min-h-[45vh] min-w-0 flex-[2.6_1_320px]">
-          <!-- Top selector bar only: Surah (mobile) and translation. Audio/layout toggles live in mode settings. -->
-          <div class="mb-2.5 flex items-center gap-2 lg:mb-3" :class="{ 'lg:hidden': experience === 'practice' }">
+          <!-- Top selector bar only: Surah (mobile) and Reading translation. -->
+          <div
+            class="flex items-center gap-2"
+            :class="experience === 'read' ? 'mb-2.5 lg:mb-3' : 'mb-2.5 lg:hidden'"
+            v-show="!studioOwnsSurahPicker"
+          >
             <div id="quran-surah-slot" class="flex min-w-0 flex-1 items-center lg:hidden" />
-            <label v-if="experience !== 'practice'" for="quran-translation" class="sr-only">{{ t('quran.translation') }}</label>
+            <label v-if="experience === 'read'" for="quran-translation" class="sr-only">{{ t('quran.translation') }}</label>
             <select
-              v-if="experience !== 'practice'"
+              v-if="experience === 'read'"
               id="quran-translation"
               class="athar-control quran-select !h-11 !min-h-11 w-[116px] shrink-0 text-sm font-medium sm:w-44"
               :value="showTranslation ? translationLang : 'none'"
@@ -37,7 +41,7 @@
           </div>
           <AtharLoader v-if="!selectedChapter && infoLoading" class="min-h-[300px]" :label="t('quran.loadingSurahs')" />
           <template v-else>
-          <div class="flex min-h-11 items-center justify-between gap-2">
+          <div v-if="showSurahHeader" class="flex min-h-11 items-center justify-between gap-2">
             <div class="flex min-w-0 items-baseline gap-2 overflow-hidden">
               <h2 class="shrink-0 text-xl font-medium leading-tight text-heading">
                 <bdi>{{ activeSurah?.name || '' }}</bdi>
@@ -136,35 +140,33 @@
             <p v-if="timingError" class="mt-3 text-sm text-warn">{{ timingError }}</p>
 
             <PracticePanel v-if="experience === 'practice'" />
-            <template v-else>
-              <MushafPage
-                v-if="experience === 'read' && readView === 'mushaf'"
-                class="mt-3"
-                :page="mushafPage"
-                :page-refs="pageRefs"
-                :juz-refs="juzRefs"
-                :surahs="surahs"
-                :arabic-size="quranArSize"
-                :docked="modes.player"
-                :translation-lang="translationLang"
-                @update:page="setMushafPage"
-              />
-              <ol
-                v-else-if="experience === 'read'"
-                class="quran-ayahs mt-2 touch-pan-y"
-                @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
-                @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
-              >
-                <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
-              </ol>
-            </template>
+            <MushafPage
+              v-else-if="experience === 'read' && readView === 'mushaf'"
+              class="mt-3"
+              :page="mushafPage"
+              :page-refs="pageRefs"
+              :juz-refs="juzRefs"
+              :surahs="surahs"
+              :arabic-size="quranArSize"
+              :docked="modes.player"
+              :translation-lang="translationLang"
+              @update:page="setMushafPage"
+            />
+            <ol
+              v-else-if="showExternalAyahList"
+              class="quran-ayahs mt-4 touch-pan-y"
+              @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
+              @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"
+            >
+              <AyahCard v-for="ayah in ayahs" :key="ayah.verse" :ayah="ayah" />
+            </ol>
           </template>
           </template>
         </section>
       </div>
     </PageShell>
 
-    <PlayerDock v-if="experience !== 'learn' && experience !== 'listen'" />
+    <PlayerDock v-if="modes.player && experience !== 'learn' && experience !== 'listen'" />
 
     <audio
       ref="audioEl"
@@ -210,6 +212,7 @@ import AyahCard from './AyahCard.vue'
 import PracticePanel from './PracticePanel.vue'
 import PlayerDock from './PlayerDock.vue'
 import LargeAudioPlayer from './LargeAudioPlayer.vue'
+import { studioSurface } from './studioSurface'
 import { useQuranAudio, useQuranPlayback } from './useQuranAudio'
 import { useQuranNavigation } from './useQuranNavigation'
 import { useQuranPractice } from './useQuranPractice'
@@ -268,7 +271,7 @@ useSeo(() => {
 })
 
 const OVERRIDES_KEY = 'athar-quran-tab-overrides'
-const MODE_KEYS = ['player', 'wordSync', 'tafsir', 'translation', 'compact']
+const TOGGLEABLE_MODES = ['player', 'wordSync', 'tafsir', 'compact']
 
 function loadTabOverrides() {
   if (typeof localStorage === 'undefined') return {}
@@ -282,15 +285,18 @@ function loadTabOverrides() {
 
 const tabOverrides = ref(loadTabOverrides())
 
-function modesWithOverrides(exp) {
-  const base = modesForExperience(exp)
+// Only Word highlight persists per tab: Tafsir always boots OFF and Studio owns player visibility.
+function overridesForTab(exp) {
   const patch = tabOverrides.value[exp]
-  if (!patch || typeof patch !== 'object') return base
   const clean = {}
-  for (const key of MODE_KEYS) {
-    if (key !== 'tafsir' && typeof patch[key] === 'boolean') clean[key] = patch[key]
+  if (patch && typeof patch === 'object' && typeof patch.wordSync === 'boolean') {
+    clean.wordSync = patch.wordSync
   }
-  return { ...base, ...clean }
+  return clean
+}
+
+function modesWithOverrides(exp) {
+  return { ...modesForExperience(exp), ...overridesForTab(exp) }
 }
 
 // Boot identity: ?tab= → legacy ?mode= → saved experience; per-tab overrides layer on top.
@@ -368,7 +374,25 @@ const {
   infoLoading,
   dockToolsOpen,
 } = q
-mushafPage.value = Number(route.query.page) || 1
+if (route.query.page) mushafPage.value = Number(route.query.page) || 1
+
+const showSurahHeader = computed(() => (
+  experience.value === 'read'
+  || experience.value === 'practice'
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
+const studioOwnsSurahPicker = computed(() => (
+  (experience.value === 'learn' || experience.value === 'listen')
+  && studioSurface[experience.value] !== 'mini'
+))
+const showExternalAyahList = computed(() => (
+  experience.value === 'read'
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
+const reserveFloatingBottom = computed(() => (
+  (modes.player && experience.value !== 'learn' && experience.value !== 'listen')
+  || ((experience.value === 'learn' || experience.value === 'listen') && studioSurface[experience.value] === 'mini')
+))
 
 function applyModePatch(patch) {
   Object.assign(modes, patch)
@@ -383,19 +407,23 @@ function safeReplace(query) {
   }
 }
 
-function setExperience(exp) {
+function setExperience(exp, { fromRoute = false } = {}) {
   if (!QURAN_EXPERIENCES.includes(exp)) return
+  const wasPractice = experience.value === 'practice'
   experience.value = exp
   saveExperience(exp)
   applyModePatch(modesWithOverrides(exp))
   optionsOpen.value = false
-  if (exp !== 'practice') resetPracticeState()
-  else {
+  // Repeat range belongs to Studio playback, never recitation practice or a fresh tab entry.
+  q.setRepeatMode?.('off')
+  if (wasPractice || exp !== 'practice') resetPracticeState()
+  if (exp === 'practice') {
     practicePhase.value = 'idle'
     practiceError.value = ''
   }
   if (!modes.player) stopAudio()
   if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
+  if (fromRoute) return
   const query = { ...route.query, tab: exp }
   delete query.mode
   if (!(exp === 'read' && readView.value === 'mushaf')) delete query.page
@@ -403,15 +431,16 @@ function setExperience(exp) {
 }
 
 function toggleMode(key) {
+  if (!TOGGLEABLE_MODES.includes(key)) return
   modes[key] = !modes[key]
   saveModes(modes)
-  const current = tabOverrides.value[experience.value] || {}
-  tabOverrides.value = {
-    ...tabOverrides.value,
-    [experience.value]: { ...current, [key]: Boolean(modes[key]) },
+  if (key === 'wordSync') {
+    tabOverrides.value = {
+      ...tabOverrides.value,
+      [experience.value]: { ...overridesForTab(experience.value), wordSync: Boolean(modes[key]) },
+    }
+    try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(tabOverrides.value)) } catch { /* ignore */ }
   }
-  delete tabOverrides.value[experience.value]?.tafsir
-  try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(tabOverrides.value)) } catch { /* ignore */ }
   if (key === 'player' && !modes.player) stopAudio()
   if (key === 'wordSync' && isPlaying.value && playingVerse.value) {
     chapterTiming.value = null
@@ -429,7 +458,7 @@ function setTranslationLang(lang) {
 }
 
 watch(() => route.query.tab, (val) => {
-  if (QURAN_EXPERIENCES.includes(val) && val !== experience.value) setExperience(val)
+  if (QURAN_EXPERIENCES.includes(val) && val !== experience.value) setExperience(val, { fromRoute: true })
 })
 
 // Used by the child components.
@@ -453,10 +482,12 @@ function onKeydown(e) {
     }
     if (closed) return
   }
+  if (e.target?.closest?.('[role="menu"], [role="menuitem"], [role="menuitemradio"]')) return
   const tag = (e.target?.tagName || '').toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return
   if (experience.value === 'practice') return
   if (e.code === 'Space' && modes.player) {
+    if (e.target?.closest?.('button, [role="button"]')) return
     e.preventDefault()
     toggleStickyPlay()
     return

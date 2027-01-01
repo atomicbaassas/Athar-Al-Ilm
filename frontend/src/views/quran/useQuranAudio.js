@@ -72,6 +72,10 @@ export function useQuranAudio(q) {
 
   const abLoop = reactive({ start: null, end: null })
 
+  const repeatMode = ref('off')
+
+  const speeds = computed(() => QURAN_SPEEDS)
+
   const sleepMinutes = ref(0)
 
   let sleepTimer = null
@@ -82,8 +86,10 @@ export function useQuranAudio(q) {
     return tafsirMap.value[tafsirCacheKey(selectedChapter.value, verse)] || ''
   }
 
+  const tafsirInflight = reactive(new Set())
+
   function tafsirIsLoading(verse) {
-    return tafsirLoadingKey.value === tafsirCacheKey(selectedChapter.value, verse)
+    return tafsirInflight.has(tafsirCacheKey(selectedChapter.value, verse))
   }
 
   const liveStatus = computed(() => {
@@ -352,9 +358,28 @@ export function useQuranAudio(q) {
       return
     }
 
+    const studioRep = experience.value === 'practice' ? 'off' : repeatMode.value
+
+    if (abLoop.start != null && abLoop.end != null && playingVerse.value === abLoop.end && experience.value !== 'practice') {
+      const endVt = chapterTiming.value.verses.find(v => v.verse === abLoop.end)
+      if (endVt && ms >= endVt.timestampTo - 40) {
+        playVerse(abLoop.start, { queue: true })
+        return
+      }
+    }
+
     if (!queueMode.value && playingVerse.value != null) {
       const vt = chapterTiming.value.verses.find(v => v.verse === playingVerse.value)
       if (vt && ms >= vt.timestampTo - 40) {
+        if (studioRep === 'ayah') {
+          el.currentTime = Math.max(0, vt.timestampFrom / 1000)
+          activeWordIndex.value = null
+          progressPct.value = 0
+          applyPlaybackRate()
+          isPlaying.value = true
+          try { Promise.resolve(el.play()).catch(() => {}) } catch { /* optional in tests */ }
+          return
+        }
         if (abLoop.start && abLoop.end && playingVerse.value === abLoop.end && experience.value !== 'practice') {
           playVerse(abLoop.start, { queue: true })
           return
@@ -490,18 +515,125 @@ export function useQuranAudio(q) {
     abLoop.end = null
   }
 
-  function cycleSleep() {
-    const idx = QURAN_SLEEP_MINUTES.indexOf(sleepMinutes.value)
-    sleepMinutes.value = QURAN_SLEEP_MINUTES[(idx + 1) % QURAN_SLEEP_MINUTES.length]
+  function armSleepMinutes(mins) {
     if (sleepTimer) {
       clearTimeout(sleepTimer)
       sleepTimer = null
     }
-    if (sleepMinutes.value > 0) {
+    sleepMinutes.value = mins > 0 ? mins : 0
+    if (mins > 0) {
       sleepTimer = setTimeout(() => {
+        sleepTimer = null
         stopAudio()
         sleepMinutes.value = 0
-      }, sleepMinutes.value * 60 * 1000)
+      }, mins * 60 * 1000)
+    }
+  }
+
+  function setSleep(minutes) {
+    const m = Number(minutes)
+    if (!QURAN_SLEEP_MINUTES.includes(m)) return
+    armSleepMinutes(m)
+  }
+
+  function cycleSleep() {
+    const idx = QURAN_SLEEP_MINUTES.indexOf(sleepMinutes.value)
+    armSleepMinutes(QURAN_SLEEP_MINUTES[(idx + 1) % QURAN_SLEEP_MINUTES.length])
+  }
+
+  function ayahBounds() {
+    const list = ayahs.value.map(a => Number(a.verse)).filter(Number.isFinite)
+    if (!list.length) return { min: 1, max: 1 }
+    return { min: Math.min(...list), max: Math.max(...list) }
+  }
+
+  function setRepeatMode(mode) {
+    const next = ['off', 'ayah', 'surah', 'range'].includes(mode) ? mode : 'off'
+    repeatMode.value = next
+    if (next === 'range') {
+      const { min, max } = ayahBounds()
+      let s = Number(abLoop.start)
+      let e = Number(abLoop.end)
+      if (!Number.isFinite(s) || !Number.isFinite(e) || abLoop.start == null || abLoop.end == null) {
+        s = Math.min(max, Math.max(min, Number(playingVerse.value || ayahs.value[0]?.verse || 1)))
+        e = Math.min(max, s + 4)
+      } else {
+        s = Math.min(max, Math.max(min, Math.round(s)))
+        e = Math.min(max, Math.max(min, Math.round(e)))
+      }
+      abLoop.start = Math.min(s, e)
+      abLoop.end = Math.max(s, e)
+      queueMode.value = true
+      return
+    }
+    // off / ayah / surah never keep legacy A–B markers looping behind their back.
+    abLoop.start = null
+    abLoop.end = null
+  }
+
+  function setAbRange(startVerse, endVerse) {
+    const a = Number(startVerse)
+    const b = Number(endVerse)
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return
+    const { min, max } = ayahBounds()
+    const lo = Math.min(max, Math.max(min, Math.round(Math.min(a, b))))
+    const hi = Math.min(max, Math.max(min, Math.round(Math.max(a, b))))
+    abLoop.start = lo
+    abLoop.end = Math.max(lo, hi)
+    repeatMode.value = 'range'
+    queueMode.value = true
+
+    const verses = ayahs.value.map(x => x.verse)
+    const firstTarget = verses.includes(lo) ? lo : verses[0]
+    if (firstTarget == null) return
+    const el = audioEl.value
+    if (playingVerse.value == null || !el?.src) {
+      playVerse(firstTarget, { queue: true })
+    } else if (playingVerse.value < lo || playingVerse.value > abLoop.end) {
+      playVerse(firstTarget, { queue: true })
+    }
+  }
+
+  const canSeekProgress = computed(() => {
+    if (experience.value === 'practice') return false
+    if (playingVerse.value == null || !audioEl.value) return false
+    if (usingChapterAudio.value === true) {
+      const vt = chapterTiming.value?.verses?.find(v => v.verse === playingVerse.value)
+      return Boolean(
+        vt
+        && Number.isFinite(vt.timestampFrom)
+        && Number.isFinite(vt.timestampTo)
+        && vt.timestampTo - vt.timestampFrom > 0,
+      )
+    }
+    const dur = audioEl.value.duration
+    return Number.isFinite(dur) && dur > 0
+  })
+
+  function seekProgress(percent) {
+    const pct = Number(percent)
+    if (!Number.isFinite(pct) || !canSeekProgress.value) return
+    const clamped = Math.min(100, Math.max(0, pct))
+    const el = audioEl.value
+    if (usingChapterAudio.value && chapterTiming.value) {
+      const vt = chapterTiming.value.verses.find(v => v.verse === playingVerse.value)
+      if (!vt || !(vt.timestampTo - vt.timestampFrom > 0)) return
+      const startS = vt.timestampFrom / 1000
+      const endS = vt.timestampTo / 1000
+      const spanS = endS - startS
+      // Stay at least 60ms inside the span so onTimeUpdate's -40ms gate never ends the ayah.
+      const target = Math.max(startS, Math.min(endS - 0.06, startS + spanS * (clamped / 100)))
+      el.currentTime = target
+      progressPct.value = ((target - startS) / spanS) * 100
+      onTimeUpdate()
+      return
+    }
+    if (Number.isFinite(el.duration) && el.duration > 0) {
+      const raw = (clamped / 100) * el.duration
+      el.currentTime = Math.max(0, Math.min(el.duration - 0.06, raw))
+      progressPct.value = clamped
+      onTimeUpdate()
+      savePosition(selectedChapter.value, playingVerse.value)
     }
   }
 
@@ -562,9 +694,23 @@ export function useQuranAudio(q) {
       onPracticeListenFinished()
       return
     }
+    const studioRep = repeatMode.value
+    if (studioRep === 'ayah' && playingVerse.value != null) {
+      playVerse(playingVerse.value, { queue: false })
+      return
+    }
     if (abLoop.start && abLoop.end) {
       playVerse(abLoop.start, { queue: true })
       return
+    }
+    if (studioRep === 'surah') {
+      const verses = ayahs.value.map(a => a.verse)
+      const first = verses[0]
+      const last = verses[verses.length - 1]
+      if (first != null && (usingChapterAudio.value || !queueMode.value || playingVerse.value == null || playingVerse.value >= last)) {
+        playVerse(first, { queue: true })
+        return
+      }
     }
     if (usingChapterAudio.value) {
       stopAudio()
@@ -594,8 +740,9 @@ export function useQuranAudio(q) {
     // Single-ayah Tafsir can be requested from the ayah menu with the global layer off.
     if (!chapter) return
     const key = tafsirCacheKey(chapter, verse)
-    if (tafsirMap.value[key]) return
+    if (tafsirMap.value[key] || tafsirInflight.has(key)) return
     tafsirLoadingKey.value = key
+    tafsirInflight.add(key)
     try {
       const result = await quranApi.getTafsir(chapter, verse)
       if (selectedChapter.value !== chapter) return
@@ -605,19 +752,33 @@ export function useQuranAudio(q) {
       if (selectedChapter.value !== chapter) return
       tafsirMap.value = { ...tafsirMap.value, [key]: t('quran.tafsir.error') }
     } finally {
+      tafsirInflight.delete(key)
       if (tafsirLoadingKey.value === key) tafsirLoadingKey.value = null
     }
   }
 
   onBeforeUnmount(() => {
-    if (sleepTimer) clearTimeout(sleepTimer)
+    if (sleepTimer) {
+      clearTimeout(sleepTimer)
+      sleepTimer = null
+    }
   })
 
   return {
     playbackSpeed,
+    speed: playbackSpeed,
+    speeds,
     progressPct,
     dockToolsOpen,
     abLoop,
+    repeatMode,
+    sleepMinutes,
+    canSeekProgress,
+    setRepeatMode,
+    setAbRange,
+    setSpeed,
+    setSleep,
+    seekProgress,
     tafsirText,
     tafsirIsLoading,
     liveStatus,

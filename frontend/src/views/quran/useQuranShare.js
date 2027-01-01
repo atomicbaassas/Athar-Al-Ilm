@@ -24,9 +24,11 @@ export function useQuranShare(q) {
       if (shareCopiedTimer) clearTimeout(shareCopiedTimer)
       shareCopiedTimer = setTimeout(() => { shareCopied.value = false }, 2000)
     } catch {
-      /* ignore */
+      syncShareQuery(verse)
+      return false
     }
     syncShareQuery(verse)
+    return true
   }
 
   function syncShareQuery(verse) {

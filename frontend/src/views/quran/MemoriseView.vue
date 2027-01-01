@@ -254,12 +254,20 @@ const nextAyah = computed(() => ayat.value.find((a) => a.state === 'new')?.n)
 
 const practiceTo = computed(() => ({
   path: '/quran',
-  query: { mode: 'practice', surah: selected.value, ayah: nextAyah.value || due.value[0] || 1 },
+  query: {
+    tab: 'practice',
+    surah: String(selected.value),
+    ayah: String(nextAyah.value || due.value[0] || 1),
+  },
 }))
 
 const reviewTo = computed(() => ({
   path: '/quran',
-  query: { mode: 'practice', surah: selected.value, ayah: due.value[0] || 1 },
+  query: {
+    tab: 'practice',
+    surah: String(selected.value),
+    ayah: String(due.value[0] || 1),
+  },
 }))
 
 const finish = computed(() => {

@@ -66,7 +66,7 @@
 
     <!-- Full width Arabic: no side button stealing reading measure on a phone. -->
     <p class="ayah-arabic break-words font-arabic text-heading" :class="sizeClass" dir="rtl" lang="ar">
-      <template v-if="((modes.wordSync && modes.player) || experience === 'practice') && playingVerse === ayah.verse && ayah.words?.length">
+      <template v-if="modes.wordSync && modes.player && playingVerse === ayah.verse && ayah.words?.length">
         <span
           v-for="(word, wi) in ayah.words"
           :key="`${ayah.verse}-${wi}`"
@@ -105,7 +105,7 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import { saveModes } from '@/api/quran'
 import { useAuthStore } from '@/stores/auth'
@@ -149,6 +149,12 @@ const sizeClass = computed(() => (
 const tafsirRequested = ref(false)
 const tafsirOpen = ref(false)
 const showTafsirButton = computed(() => Boolean(modes.tafsir || tafsirRequested.value))
+watch(() => modes.tafsir, (on) => {
+  if (!on) {
+    tafsirOpen.value = false
+    tafsirRequested.value = false
+  }
+})
 function toggleTafsir() {
   tafsirOpen.value = !tafsirOpen.value
   if (tafsirOpen.value) loadTafsir(props.ayah.verse)
@@ -244,19 +250,23 @@ onBeforeUnmount(() => {
   background: rgb(var(--highlight) / 0.1);
 }
 .ayah-icon-btn {
-  @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition-colors;
+  height: 44px;
+  width: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  @apply inline-flex shrink-0 items-center justify-center rounded-full transition-colors;
 }
-.ayah-arabic { line-height: 2.15; text-align: right; }
-.ayah-arabic--compact { font-size: clamp(24px, 6.3vw, 30px); line-height: 2.05; }
-.ayah-arabic--medium { font-size: clamp(27px, 7.2vw, 35px); }
-.ayah-arabic--s0 { font-size: clamp(24px, 6.4vw, 32px); }
-.ayah-arabic--s1 { font-size: clamp(28px, 7.6vw, 38px); }
-.ayah-arabic--s2 { font-size: clamp(34px, 9vw, 48px); }
+.ayah-arabic { display: block; line-height: 2.2; text-align: right; }
+.ayah-arabic--s0 { font-size: clamp(24px, 6.4vw, 32px); line-height: 2.2; }
+.ayah-arabic--s1 { font-size: clamp(28px, 7.6vw, 38px); line-height: 2.2; }
+.ayah-arabic--s2 { font-size: clamp(34px, 9vw, 48px); line-height: 2.2; }
 
 /* Tafsir in Amiri needs at least ~24px to read comfortably (Amiri draws small at body sizes). */
-.tafsir-arabic { font-size: 1.5rem; line-height: 2.15; color: rgb(var(--heading)); }
+.tafsir-arabic { font-size: 1.45rem; line-height: 2.1; color: rgb(var(--heading)); }
 
 .quran-word {
+  font-size: inherit;
+  line-height: inherit;
   transition: color 0.12s ease, background-color 0.12s ease;
 }
 

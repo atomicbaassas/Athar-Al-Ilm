@@ -1,579 +1,1109 @@
-<!-- Large in-page player hub for Listening and Learning. Inspired by Video.js viewport+deck and APlayer lyric sync. -->
+<!-- Athar Recitation Studio: navy meta + scrub + transport + action deck. -->
 <template>
-  <section
-    class="large-player overflow-hidden text-white"
-    :class="collapsed
-      ? 'fixed bottom-3 inset-x-3 z-40 mx-auto max-w-2xl rounded-2xl bg-band shadow-xl sm:bottom-5 sm:left-auto sm:right-6 sm:w-[640px]'
-      : 'rounded-[20px] bg-band shadow-lg ring-1 ring-divider'"
-    role="region"
-    :aria-label="t('quran.listen')"
-  >
-    <!-- Collapsed optional mini bar (only by user choice). -->
-    <div v-if="collapsed" class="flex items-center gap-1.5 p-2">
-      <button
-        type="button"
-        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight"
-        :aria-label="playerPrimaryLabel"
-        @click="onPlayPause"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-          <path v-else d="M8 5v14l11-7L8 5z" />
-        </svg>
-      </button>
-      <div class="min-w-0 flex-1 px-1.5 text-white">
-        <p class="truncate text-sm font-medium">{{ stickyTitle }}</p>
-        <p class="truncate text-xs text-on-band">{{ dockSubtitle }}</p>
-      </div>
-      <button type="button" class="mini-icon-btn" :aria-label="t('quran.prevAyah')" @click="onStep(-1)">
-        <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
-      </button>
-      <button type="button" class="mini-icon-btn" :aria-label="t('quran.nextAyah')" @click="onStep(1)">
-        <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        class="mini-icon-btn"
-        :aria-label="t('quran.expandPlayer')"
-        :title="t('quran.expandPlayer')"
-        @click="collapsed = false"
-      >
-        <i class="pi pi-chevron-up text-sm" aria-hidden="true" />
-      </button>
-    </div>
-
-    <template v-else>
-      <!-- Top eyebrow + transport-friendly collapse tucked cleanly into one slim bar -->
-      <div class="flex items-center justify-between gap-2 px-4 pt-3 text-xs font-medium text-on-band">
-        <span>{{ modeEyebrow }}</span>
+  <div class="recitation-studio-mount">
+    <!-- Mini bar surface: the only thing rendered for 'mini' -->
+    <div v-if="surface === 'mini'" class="studio-mini fixed inset-x-3 z-40 mx-auto max-w-2xl rounded-2xl bg-band px-3 py-2.5 text-white shadow-xl ring-1 ring-white/15" role="region" :aria-label="t('quran.listen')">
+      <div class="flex items-center gap-2" dir="auto">
         <button
           type="button"
-          class="mini-icon-btn -my-2"
-          :aria-label="t('quran.collapsePlayer')"
-          :title="t('quran.collapsePlayer')"
-          @click="collapsed = true"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight"
+          :aria-label="playerPrimaryLabel"
+          @click="onPlayPause"
         >
-          <i class="pi pi-chevron-down text-sm" aria-hidden="true" />
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+            <path v-else d="M8 5v14l11-7L8 5z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="flex min-h-11 min-w-11 flex-1 flex-col justify-center rounded-lg px-1.5 text-start hover:bg-white/10"
+          :aria-label="t('quran.openStudio')"
+          :title="t('quran.openStudio')"
+          @click="openStudioFromMini"
+        >
+          <span class="block w-full truncate text-xs font-semibold text-white">{{ miniTitle }}</span>
+          <span class="block w-full truncate text-xs text-on-band">{{ miniSubtitle }}</span>
+        </button>
+        <button type="button" class="mini-button" :aria-label="t('quran.prevAyah')" :title="t('quran.prevAyah')" @click="onStep(-1)">
+          <i class="pi pi-chevron-left rtl:rotate-180" aria-hidden="true" />
+        </button>
+        <button type="button" class="mini-button" :aria-label="t('quran.nextAyah')" :title="t('quran.nextAyah')" @click="onStep(1)">
+          <i class="pi pi-chevron-right rtl:rotate-180" aria-hidden="true" />
+        </button>
+        <button type="button" class="studio-open-mini mini-button" :aria-label="t('quran.openStudio')" :title="t('quran.openStudio')" @click="openStudioFromMini">
+          <i class="pi pi-chevron-up" aria-hidden="true" />
         </button>
       </div>
-
-      <div class="mx-4 h-1 overflow-hidden rounded-full bg-white/15" role="progressbar" :aria-valuenow="Math.round(clampedProgress)" aria-valuemin="0" aria-valuemax="100" :aria-label="t('quran.nowPlaying')">
-        <div class="h-full rounded-full bg-highlight transition-[width] duration-150" :style="{ width: `${clampedProgress}%` }" />
+      <!-- Single slim progress hairline on mini (no verse scrub duplication). -->
+      <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+        <div class="h-full rounded-full bg-highlight" :style="{ width: `${clampedProgress}%` }" />
       </div>
+    </div>
 
-      <!-- Media / lyric viewport INSIDE the player: Quran verses, translation and tafsir live here. -->
-      <div class="px-4 pt-2">
-        <div class="player-pane bg-card text-body">
-          <!-- Inside-player reader toolbar (view filter + size + share current). -->
-          <div class="pane-toolbar flex items-center justify-between gap-2 border-b border-divider bg-panel px-2 py-1.5">
-            <div class="flex items-center rounded-xl bg-card p-0.5" role="group" :aria-label="t('quran.readView.label')">
+    <!-- One canonical Studio body: rendered in place for inline, moved to body for fullscreen. -->
+    <Teleport to="body" :disabled="surface !== 'fullscreen'">
+      <section
+        v-if="surface !== 'mini'"
+        ref="rootEl"
+        tabindex="-1"
+        :role="surface === 'fullscreen' ? 'dialog' : 'region'"
+        :aria-modal="surface === 'fullscreen' ? 'true' : undefined"
+        :aria-label="surface === 'fullscreen' ? (t('quran.fullScreen') || t('quran.listen')) : t('quran.listen')"
+        class="recitation-studio bg-band text-white outline-none"
+        :class="surface === 'fullscreen'
+          ? 'studio-fullscreen recitation-studio--full fixed inset-0 z-50 flex flex-col overflow-hidden shadow-lg'
+          : 'studio-inline recitation-studio--inline overflow-hidden rounded-2xl shadow-lg ring-1 ring-divider'"
+      >
+        <!-- 1. Top header band -->
+        <div :class="surface === 'fullscreen' ? 'mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col' : ''">
+          <header class="px-4 pt-3 sm:px-5 sm:pt-4">
+            <div class="flex items-center gap-1.5" dir="auto">
               <button
                 type="button"
-                class="mini-seg-btn rounded-lg px-2.5 text-xs font-medium text-body"
-                :class="viewScope === 'single' ? 'bg-panel font-semibold text-heading' : ''"
-                :aria-pressed="viewScope === 'single'"
-                @click="viewScope = 'single'"
-              >{{ t('quran.viewCurrentAyah') }}</button>
-              <button
-                type="button"
-                class="mini-seg-btn rounded-lg px-2.5 text-xs font-medium text-body"
-                :class="viewScope === 'all' ? 'bg-panel font-semibold text-heading' : ''"
-                :aria-pressed="viewScope === 'all'"
-                @click="viewScope = 'all'"
-              >{{ t('quran.viewAllAyat') }}</button>
-            </div>
-
-            <div class="flex items-center gap-0.5" dir="ltr">
-              <button
-                type="button"
-                class="pane-icon-btn"
-                :disabled="sizeIndex <= 0"
-                :aria-label="t('quran.smallerText')"
-                :title="t('quran.arabicSize')"
-                @click="sizeDelta(-1)"
-              >A−</button>
-              <button
-                type="button"
-                class="pane-icon-btn"
-                :disabled="sizeIndex >= 2"
-                :aria-label="t('quran.largerText')"
-                :title="t('quran.arabicSize')"
-                @click="sizeDelta(1)"
-              >A+</button>
-              <button
-                type="button"
-                class="pane-icon-btn"
-                :aria-label="t('quran.share')"
-                :title="t('quran.share')"
-                @click="onShareCurrent"
+                class="header-icon-btn"
+                :aria-label="t('quran.prevSurah')"
+                :title="t('quran.prevSurah')"
+                @click="onStepSurah(-1)"
               >
-                <i class="pi pi-share-alt text-sm text-body" aria-hidden="true" />
+                <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
+              </button>
+              <select
+                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-white/25 bg-card px-3 text-heading outline-none focus:border-highlight"
+                :value="selectedChapterValue"
+                :dir="locale === 'ar' ? 'rtl' : 'ltr'"
+                :aria-label="t('quran.surahs')"
+                @change="onSurahChange"
+              >
+                <option v-for="s in surahOptions" :key="s.chapter" :value="s.chapter">{{ surahLabel(s) }}</option>
+              </select>
+              <button
+                type="button"
+                class="header-icon-btn"
+                :aria-label="t('quran.nextSurah')"
+                :title="t('quran.nextSurah')"
+                @click="onStepSurah(1)"
+              >
+                <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
               </button>
             </div>
-          </div>
 
-          <ol
-            ref="paneRef"
-            class="player-verses relative max-h-[21rem] min-h-[10rem] overflow-y-auto overscroll-contain px-3 py-2"
-            :aria-busy="ayahLoading ? 'true' : 'false'"
-          >
-            <li
-              v-for="a in displayedVerses"
-              :key="a.verse"
-              :id="`ayah-${a.verse}`"
-              :data-player-verse="a.verse"
-              class="player-verse py-2.5"
-              :class="currentClass(a.verse)"
-            >
-              <div class="flex items-start gap-2">
-                <!-- Whole verse click plays from it (lyric-panel tap-to-sync model). -->
+            <div class="mt-0.5 flex min-h-11 items-center justify-between gap-2">
+              <p v-if="metaPage || metaJuz || verseCount" class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-xs text-on-band">
+                <template v-if="metaPage"><span>{{ t('quran.page') }} {{ metaPage }}</span><span aria-hidden="true">·</span></template>
+                <template v-if="metaJuz"><span>{{ t('quran.juz') }} {{ metaJuz }}</span><span aria-hidden="true">·</span></template>
+                <span class="whitespace-nowrap">{{ verseCount }} {{ t('quran.ayahs') }}</span>
+              </p>
+              <div class="flex shrink-0 items-center gap-0.5">
                 <button
                   type="button"
-                  class="player-verse-btn min-w-0 flex-1 rounded-xl px-2 py-1.5 text-start"
-                  :class="playingVerse === a.verse ? 'text-heading' : 'text-heading'"
-                  :aria-label="`${t('quran.playAyah')} ${selectedChapter}:${a.verse}`"
-                  @click="playVerseRow(a.verse)"
+                  class="header-icon-btn"
+                  :aria-label="t('quran.share')"
+                  :title="t('quran.share')"
+                  @click="onShareCurrent"
                 >
-                  <span class="mb-1.5 flex items-center justify-between gap-2 text-xs font-medium tabular-nums text-faint" dir="ltr">
-                    <span>{{ selectedChapter }}:{{ a.verse }}</span>
-                    <span v-if="playingVerse === a.verse" class="text-highlight-player">
-                      <i class="pi text-xs" :class="isPlaying ? 'pi-volume-up' : 'pi-pause'" aria-hidden="true" />
-                    </span>
-                  </span>
-
-                  <span
-                    dir="rtl"
-                    lang="ar"
-                    class="block break-words font-arabic text-heading"
-                    :class="paneArClass"
-                    style="text-align: right"
+                  <i class="pi pi-share-alt text-sm" aria-hidden="true" />
+                </button>
+                <template v-if="surface === 'inline'">
+                  <button
+                    type="button"
+                    class="studio-expand-btn header-icon-btn"
+                    :aria-label="t('quran.openStudio')"
+                    :title="t('quran.openStudio')"
+                    @click="openFullscreen"
                   >
-                    <template v-if="modes.wordSync && modes.player && playingVerse === a.verse && a.words?.length">
-                      <span
-                        v-for="(w, wi) in a.words"
-                        :key="`${a.verse}-${wi}`"
-                        class="quran-word inline rounded px-0.5 transition-colors"
-                        :class="wordClass(a.verse, wi + 1)"
-                      >{{ w }}{{ wi < a.words.length - 1 ? ' ' : '' }}</span>
-                    </template>
-                    <template v-else>{{ a.arabic }}</template>
-                  </span>
-
-                  <span
-                    v-if="showTranslation && a.translation"
-                    class="mt-2 block text-base leading-[1.65] text-body"
-                    :dir="translationLang === 'ar' ? 'rtl' : 'ltr'"
-                    :lang="translationLang"
-                  >{{ a.translation }}</span>
-                </button>
-
-                <!-- Tafsir button only while Tafsir layer is ON (or opened via per-row chip above). -->
+                    <i class="pi pi-window-maximize text-sm" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="header-icon-btn"
+                    :aria-label="t('quran.minimizeStudio')"
+                    :title="t('quran.minimizeStudio')"
+                    @click="minimizeToBar"
+                  >
+                    <i class="pi pi-window-minimize text-sm" aria-hidden="true" />
+                  </button>
+                </template>
                 <button
-                  v-if="modes.tafsir"
+                  v-else
                   type="button"
-                  class="pan-tafsir-btn inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-xs font-semibold"
-                  :class="openTafsirVerse === a.verse ? 'bg-panel text-heading' : 'text-body hover:bg-panel hover:text-heading'"
-                  :aria-expanded="openTafsirVerse === a.verse ? 'true' : 'false'"
-                  :aria-label="`${t('quran.tafsir.label')} ${selectedChapter}:${a.verse}`"
-                  @click="toggleRowTafsir(a.verse)"
+                  class="studio-close-btn inline-flex min-h-11 w-auto items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-white hover:bg-white/10"
+                  :aria-label="t('quran.closeStudio')"
+                  :title="t('quran.closeStudio')"
+                  @click="minimizeToBar"
                 >
-                  <i class="pi" :class="openTafsirVerse === a.verse ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true" />
+                  <i class="pi pi-times text-xs" aria-hidden="true" />
+                  <span class="whitespace-nowrap">{{ t('quran.closeStudio') }}</span>
                 </button>
               </div>
+            </div>
+          </header>
 
-              <!-- Tafsir lives INSIDE this player pane. -->
-              <div v-if="showTafsirHere(a.verse)" class="tafsir-inside mt-2 rounded-xl border-s-2 p-3">
-                <p class="mb-1.5 text-xs font-semibold text-heading">{{ t('quran.tafsir.label') }} · {{ tafsirName }}</p>
-                <AtharLoader v-if="isTafsirLoading(a.verse)" class="!py-3" :label="t('quran.tafsir.loading')" />
-                <p v-else-if="tafsirContent(a.verse)" class="tafsir-arabic font-arabic" dir="rtl" lang="ar">{{ tafsirContent(a.verse) }}</p>
-                <p v-else class="text-sm text-body">{{ t('quran.tafsir.error') }}</p>
+          <!-- 2. Reading viewport: verses, translation and Tafsir live inside here -->
+          <div :class="surface === 'fullscreen' ? 'flex min-h-0 flex-1 flex-col px-3 pt-3 sm:px-5' : 'px-3 pt-3 sm:px-5'">
+            <div class="studio-pane overflow-hidden rounded-2xl border border-divider bg-card text-body" :class="surface === 'fullscreen' ? 'flex min-h-0 flex-1 flex-col' : ''">
+              <!-- Ordered 2-row compact inner toolbar -->
+              <div class="space-y-2 border-b border-divider bg-panel px-3 py-2.5">
+                <label class="block text-xs font-semibold text-body" for="studio-arabic-with">
+                  {{ t('quran.arabicWith') }}
+                  <select id="studio-arabic-with" v-model="displaySource" class="studio-source-select mt-1 block w-full max-w-full rounded-xl border border-field bg-card text-heading outline-none focus:border-highlight" :aria-label="t('quran.arabicWith')">
+                    <option value="none">{{ t('quran.arabicOnly') }}</option>
+                    <optgroup :label="t('quran.translation')">
+                      <option value="en" lang="en">{{ enEditionLabel }}</option>
+                      <option value="sw" lang="sw">{{ swEditionLabel }}</option>
+                    </optgroup>
+                    <optgroup :label="t('quran.tafsir.label')">
+                      <option value="tafsir">{{ t('quran.tafsir.label') }} — {{ tafsirAttrib }}</option>
+                    </optgroup>
+                  </select>
+                </label>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="inline-flex rounded-xl bg-card p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
+                    <button
+                      type="button"
+                      class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
+                      :class="viewScope === 'single' ? 'bg-panel text-heading ring-1 ring-divider' : 'text-body'"
+                      :aria-pressed="viewScope === 'single' ? 'true' : 'false'"
+                      @click="viewScope = 'single'"
+                    >{{ t('quran.viewCurrentAyah') }}</button>
+                    <button
+                      type="button"
+                      class="scope-btn rounded-lg px-3 text-xs font-semibold whitespace-nowrap"
+                      :class="viewScope === 'all' ? 'bg-panel text-heading ring-1 ring-divider' : 'text-body'"
+                      :aria-pressed="viewScope === 'all' ? 'true' : 'false'"
+                      @click="viewScope = 'all'"
+                    >{{ t('quran.viewAllAyat') }}</button>
+                  </div>
+
+                  <div class="flex items-center gap-0.5" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
+                    <button
+                      type="button"
+                      class="size-btn"
+                      :disabled="sizeIndex <= 0"
+                      :aria-label="t('quran.smallerText')"
+                      :title="t('quran.arabicSize')"
+                      @click="onSizeStep(-1)"
+                    >A−</button>
+                    <button
+                      type="button"
+                      class="size-btn"
+                      :disabled="sizeIndex >= 2"
+                      :aria-label="t('quran.largerText')"
+                      :title="t('quran.arabicSize')"
+                      @click="onSizeStep(1)"
+                    >A+</button>
+                  </div>
+                </div>
               </div>
-            </li>
-          </ol>
-        </div>
-      </div>
 
-      <!-- Deck below the viewport: classic Play / Prev / Next inside the same player. -->
-      <div class="px-4 pb-4 pt-3 sm:p-5 sm:pt-3">
-        <div class="flex items-center justify-between gap-2 sm:justify-center sm:gap-8">
-          <button
-            type="button"
-            class="transport-btn"
-            :disabled="prevDisabled"
-            :aria-label="t('quran.prevAyah')"
-            :title="t('quran.prevAyah')"
-            @click="onStep(-1)"
-          >
-            <i class="pi pi-chevron-left rtl:rotate-180" aria-hidden="true" />
-          </button>
+              <p v-if="sourceFetchError" class="border-b border-divider bg-card px-3 py-1.5 text-xs font-semibold text-danger" role="status">{{ sourceFetchError }}</p>
 
-          <div class="flex shrink-0 flex-col items-center">
-            <button
-              type="button"
-              class="inline-flex h-20 w-20 items-center justify-center rounded-full bg-highlight text-on-highlight shadow-lg transition-transform active:scale-[0.98]"
-              :aria-label="playerPrimaryLabel"
-              :title="playerPrimaryLabel"
-              @click="onPlayPause"
-            >
-              <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-                <path v-else d="M8 5v14l11-7L8 5z" />
-              </svg>
-            </button>
-            <span class="mt-1 text-xs font-medium text-on-band">{{ isPlaying ? t('quran.pause') : t('quran.playSurah') }}</span>
+              <ol
+                ref="paneRef"
+                class="studio-verse-scroll relative overflow-y-auto overscroll-contain px-3 py-2 sm:px-4"
+                :aria-busy="bag.ayahLoading?.value ? 'true' : 'false'"
+              >
+                <li v-if="bag.ayahLoading?.value" class="flex min-h-40 items-center justify-center py-6">
+                  <AtharLoader :label="t('quran.listen')" inline />
+                </li>
+                <li v-else-if="bag.ayahError?.value" class="p-4 text-sm text-danger" role="alert">{{ bag.ayahError.value || t('quran.loadError') }}</li>
+
+                <template v-else>
+                  <li
+                    v-for="a in displayedVerses"
+                    :key="a.verse"
+                    :id="`ayah-${a.verse}`"
+                    :data-player-verse="a.verse"
+                    class="studio-verse-item player-verse py-3"
+                    :class="a.verse === playingNow ? 'player-verse--on' : ''"
+                  >
+                    <div class="mx-auto flex max-w-3xl items-start gap-2">
+                      <button
+                        type="button"
+                        class="player-verse-btn min-w-0 flex-1 rounded-xl px-2 py-1 text-start"
+                        :aria-label="`${t('quran.playAyah')} ${selectedChapterValue}:${a.verse}`"
+                        :title="`${t('quran.playAyah')} ${selectedChapterValue}:${a.verse}`"
+                        @click="playVerseRow(a.verse)"
+                      >
+                        <span class="mb-1 flex items-center gap-1.5 text-xs font-medium tabular-nums text-faint" dir="ltr">
+                          <span>{{ selectedChapterValue }}:{{ a.verse }}</span>
+                          <i v-if="a.verse === playingNow" class="pi text-xs text-highlight" :class="isPlayingNow ? 'pi-volume-up' : 'pi-play'" aria-hidden="true" />
+                        </span>
+
+                        <span
+                          dir="rtl"
+                          lang="ar"
+                          class="verse-ar block break-words font-arabic text-heading"
+                          :class="sizeClass"
+                        ><template v-if="showWordsFor(a)"><span
+                          v-for="(w, wi) in a.words"
+                          :key="`${a.verse}-${wi}`"
+                          class="quran-word inline"
+                          :class="wordClassFor(a.verse, wi + 1)"
+                        >{{ w }}{{ wi < a.words.length - 1 ? ' ' : '' }}</span></template><template v-else>{{ a.arabic }}</template></span>
+
+                        <span
+                          v-if="translationFor(a.verse, a.translation)"
+                          class="verse-tr mt-2 block w-full break-words text-body"
+                          :dir="displaySource === 'sw' ? 'ltr' : 'ltr'"
+                          :lang="displaySource"
+                        >{{ translationFor(a.verse, a.translation) }}</span>
+                      </button>
+                    </div>
+
+                    <!-- Tafsir directly inside player WITHOUT outer click or extra mode switch -->
+                    <div
+                      v-if="displaySource === 'tafsir'"
+                      class="tafsir-direct mx-auto mt-2 max-w-3xl rounded-xl border-s-2 bg-panel p-3 text-heading"
+                    >
+                      <p v-if="tafsirContent(a.verse)" class="tafsir-text whitespace-pre-wrap font-arabic" dir="rtl" lang="ar">{{ tafsirContent(a.verse) }}</p>
+                      <AtharLoader v-else :label="t('quran.tafsir.loading')" inline />
+                    </div>
+                  </li>
+                </template>
+              </ol>
+
+              <p v-if="wordSyncUnavailable" class="border-t border-divider bg-card px-3 py-2 text-xs text-body" role="status">
+                {{ t('quran.modes.wordSyncUnavailable') }}
+              </p>
+            </div>
           </div>
 
-          <button
-            type="button"
-            class="transport-btn"
-            :disabled="nextDisabled"
-            :aria-label="t('quran.nextAyah')"
-            :title="t('quran.nextAyah')"
-            @click="onStep(1)"
-          >
-            <i class="pi pi-chevron-right rtl:rotate-180" aria-hidden="true" />
-          </button>
+          <!-- 3. Playback Scrub + Transport + Reciter + Action/Toggle Deck -->
+          <div class="px-3 pb-4 pt-3 sm:px-5">
+            <div class="mx-auto max-w-4xl">
+              <!-- One real interactive range control -->
+              <input
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                class="studio-scrub block w-full accent-highlight"
+                :value="Math.round(clampedProgress * 10)"
+                :aria-label="t('quran.nowPlaying')"
+                :title="t('quran.nowPlaying')"
+                @input="onSeek(Number($event.target.value) / 10)"
+              >
+              <div class="flex items-center justify-between text-xs font-medium text-on-band tabular-nums">
+                <span dir="ltr">{{ selectedChapterValue }}:{{ playingNow || displayedVerses[0]?.verse || 1 }}</span>
+                <span>{{ Math.round(clampedProgress) }}%</span>
+              </div>
 
-          <button
-            type="button"
-            class="speed-pill"
-            :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`"
-            :title="t('quran.speedLabel')"
-            @click="cycleSpeed"
-          >
-            {{ playbackSpeed }}×
-          </button>
+              <!-- Classic transport row -->
+              <div class="my-3 flex items-center justify-center gap-6 sm:gap-10" dir="ltr">
+                <button
+                  type="button"
+                  class="transport-circle"
+                  :disabled="prevDisabled"
+                  :aria-label="t('quran.prevAyah')"
+                  :title="t('quran.prevAyah')"
+                  @click="onStep(-1)"
+                >
+                  <i class="pi pi-chevron-left text-sm" aria-hidden="true" />
+                </button>
+
+                <div class="flex flex-col items-center">
+                  <button
+                    type="button"
+                    class="studio-play-btn inline-flex h-20 w-20 items-center justify-center rounded-full bg-highlight text-on-highlight shadow-lg"
+                    :aria-label="playerPrimaryLabel"
+                    :title="playerPrimaryLabel"
+                    @click="onPlayPause"
+                  >
+                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                      <path v-else d="M8 5v14l11-7L8 5z" />
+                    </svg>
+                  </button>
+                  <span class="mt-1 text-xs font-medium text-on-band">{{ isPlayingNow ? t('quran.pause') : t('quran.playSurah') }}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="transport-circle"
+                  :disabled="nextDisabled"
+                  :aria-label="t('quran.nextAyah')"
+                  :title="t('quran.nextAyah')"
+                  @click="onStep(1)"
+                >
+                  <i class="pi pi-chevron-right text-sm" aria-hidden="true" />
+                </button>
+              </div>
+
+              <!-- Reciter selector -->
+              <div class="flex items-center gap-3">
+                <label for="quran-reciter" class="shrink-0 text-xs font-semibold text-on-band">{{ t('quran.reciterLabel') }}</label>
+                <select
+                  id="quran-reciter"
+                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-white/25 bg-card text-heading outline-none focus:border-highlight"
+                  :value="reciterValue"
+                  @change="onReciterChange"
+                >
+                  <option
+                    v-for="r in reciterOptions"
+                    :key="r.id"
+                    :value="r.id"
+                    :disabled="modes.wordSync && !reciterHasTiming(r)"
+                  >{{ locale === 'ar' ? r.labelAr : r.label }}</option>
+                </select>
+              </div>
+
+              <!-- Action & toggle deck: 2x2 on phones, 4 on sm+ -->
+              <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" dir="auto">
+                <!-- Word highlight toggle -->
+                <button
+                  type="button"
+                  class="studio-word-toggle deck-btn min-h-11"
+                  :class="modes.wordSync ? 'deck-btn--active' : ''"
+                  :aria-pressed="modes.wordSync ? 'true' : 'false'"
+                  :title="t('quran.modes.wordSyncHint')"
+                  @click="toggleWordHighlight"
+                >
+                  <i class="pi pi-align-center text-xs" aria-hidden="true" />
+                  <span class="truncate">{{ t('quran.modes.wordSync') }}</span>
+                </button>
+
+                <!-- Repeat menu -->
+                <div :ref="el => setMenuRoot('repeat', el)" class="studio-menu-root relative min-w-0">
+                  <button
+                    type="button"
+                    class="studio-repeat-trigger deck-menu-trigger deck-btn min-h-11 w-full"
+                    :class="repeatMode !== 'off' ? 'deck-btn--active' : ''"
+                    :aria-label="`${t('quran.repeatLabel')}: ${repeatMenuActiveLabel}`"
+                    :aria-expanded="openMenu === 'repeat' ? 'true' : 'false'"
+                    aria-haspopup="menu"
+                    @click="toggleMenu('repeat')"
+                  >
+                    <i class="pi pi-replay shrink-0 text-xs" aria-hidden="true" />
+                    <span class="truncate">{{ repeatTriggerText }}</span>
+                  </button>
+
+                  <div v-if="openMenu === 'repeat'" class="deck-menu absolute z-50" role="menu" :aria-label="t('quran.repeatLabel')" @keydown="onMenuKeydown">
+                    <button
+                      v-for="opt in repeatOptions"
+                      :key="opt.value"
+                      type="button"
+                      role="menuitemradio"
+                      :aria-checked="repeatMode === opt.value ? 'true' : 'false'"
+                      class="deck-menu-item"
+                      :class="repeatMode === opt.value ? 'text-body-active' : ''"
+                      @click="onRepeatOption(opt.value)"
+                    >
+                      <i class="pi pi-check w-3 text-xs" :class="repeatMode === opt.value ? 'opacity-100' : 'opacity-0'" aria-hidden="true" />
+                      <span class="text-start">{{ opt.label }}</span>
+                    </button>
+
+                    <div v-if="repeatMode === 'range' || rangeEditing" class="mt-1 space-y-2 border-t border-divider pt-2">
+                      <div class="grid grid-cols-2 gap-2">
+                        <label class="block text-xs font-medium text-body">
+                          {{ t('quran.startAyahLabel') }}
+                          <input v-model.number="rangeStart" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-lg border border-field bg-card text-heading" :aria-label="t('quran.startAyahLabel')">
+                        </label>
+                        <label class="block text-xs font-medium text-body">
+                          {{ t('quran.endAyahLabel') }}
+                          <input v-model.number="rangeEnd" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-lg border border-field bg-card text-heading" :aria-label="t('quran.endAyahLabel')">
+                        </label>
+                      </div>
+                      <button type="button" class="deck-number-apply min-h-11 min-w-11 w-full rounded-xl border border-highlight px-3 text-xs font-semibold text-highlight" @click="applyRangeDraft">
+                        {{ t('quran.applyRange') }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Speed menu -->
+                <div :ref="el => setMenuRoot('speed', el)" class="studio-menu-root relative min-w-0">
+                  <button
+                    type="button"
+                    class="studio-speed-trigger deck-menu-trigger deck-btn min-h-11 w-full"
+                    :class="speedValue !== 1 ? 'deck-btn--active' : ''"
+                    :aria-label="`${t('quran.speedLabel')} ${speedValue}×`"
+                    :aria-expanded="openMenu === 'speed' ? 'true' : 'false'"
+                    aria-haspopup="menu"
+                    @click="toggleMenu('speed')"
+                  >
+                    <span class="truncate text-sm font-semibold tabular-nums">{{ t('quran.speed') }} {{ speedValue }}×</span>
+                  </button>
+                  <div v-if="openMenu === 'speed'" class="deck-menu absolute z-50" role="menu" :aria-label="t('quran.speedLabel')" @keydown="onMenuKeydown">
+                    <button
+                      v-for="sp in QURAN_SPEEDS"
+                      :key="sp"
+                      type="button"
+                      role="menuitemradio"
+                      :aria-checked="speedValue === sp ? 'true' : 'false'"
+                      class="deck-menu-item"
+                      :class="speedValue === sp ? 'text-body-active' : ''"
+                      @click="chooseSpeed(sp)"
+                    >
+                      <i class="pi pi-check w-3 text-xs" :class="speedValue === sp ? 'opacity-100' : 'opacity-0'" aria-hidden="true" />
+                      <span class="tabular-nums">{{ sp }}×</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Sleep menu -->
+                <div :ref="el => setMenuRoot('sleep', el)" class="studio-menu-root relative min-w-0">
+                  <button
+                    type="button"
+                    class="studio-sleep-trigger deck-menu-trigger deck-btn min-h-11 w-full"
+                    :class="sleepMinutesValue > 0 ? 'deck-btn--active' : ''"
+                    :aria-label="sleepTriggerAria"
+                    :aria-expanded="openMenu === 'sleep' ? 'true' : 'false'"
+                    aria-haspopup="menu"
+                    @click="toggleMenu('sleep')"
+                  >
+                    <i class="pi pi-clock shrink-0 text-xs" aria-hidden="true" />
+                    <span class="truncate">{{ t('quran.sleep') }}{{ sleepMinutesValue > 0 ? ': ' + t('quran.sleepN', { n: sleepMinutesValue }) : '' }}</span>
+                  </button>
+                  <div v-if="openMenu === 'sleep'" class="deck-menu absolute z-50" role="menu" :aria-label="t('quran.sleep')" @keydown="onMenuKeydown">
+                    <button
+                      v-for="m in QURAN_SLEEP_MINUTES"
+                      :key="m"
+                      type="button"
+                      role="menuitemradio"
+                      :aria-checked="sleepMinutesValue === m ? 'true' : 'false'"
+                      class="deck-menu-item"
+                      :class="sleepMinutesValue === m ? 'text-body-active' : ''"
+                      @click="chooseSleep(m)"
+                    >
+                      <i class="pi pi-check w-3 text-xs" :class="sleepMinutesValue === m ? 'opacity-100' : 'opacity-0'" aria-hidden="true" />
+                      <span>{{ m === 0 ? t('quran.timerOff') : t('quran.sleepN', { n: m }) }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <p v-if="bag.audioError?.value" class="mt-2 text-center text-xs font-medium text-highlight" role="alert">{{ bag.audioError.value }}</p>
+            </div>
+          </div>
         </div>
-
-        <!-- Reciter + toggles/actions all inside the large player -->
-        <label class="mt-3 block text-xs font-medium text-on-band">
-          <span class="sr-only">{{ t('quran.reciterLabel') }}</span>
-          <select
-            id="quran-reciter"
-            class="large-select mt-1 block"
-            :value="reciterId"
-            :aria-label="t('quran.reciterLabel')"
-            @change="onReciterChange"
-          >
-            <option
-              v-for="r in reciterOptions"
-              :key="r.id"
-              :value="r.id"
-              :disabled="modes.wordSync && !reciterHasTiming(r)"
-            >{{ locale === 'ar' ? r.labelAr : r.label }}</option>
-          </select>
-        </label>
-
-        <div class="mt-3 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            class="player-toggle"
-            :class="modes.tafsir ? 'player-toggle--on' : ''"
-            :aria-pressed="modes.tafsir ? 'true' : 'false'"
-            @click="toggleFeature('tafsir')"
-          >
-            <i class="pi pi-book text-xs" aria-hidden="true" />
-            {{ t('quran.tafsir.label') }}
-          </button>
-
-          <button
-            type="button"
-            class="player-toggle"
-            :class="modes.wordSync ? 'player-toggle--on' : ''"
-            :aria-pressed="modes.wordSync ? 'true' : 'false'"
-            :title="modes.wordSync ? t('quran.modes.wordSyncHint') : undefined"
-            @click="toggleFeature('wordSync')"
-          >
-            <i class="pi" :class="modes.wordSync ? 'pi-align-center' : 'pi-align-justify'" aria-hidden="true" />
-            {{ t('quran.modes.wordSync') }}
-          </button>
-
-          <button
-            type="button"
-            class="player-toggle"
-            :class="abLoop.start && abLoop.end ? 'player-toggle--on' : ''"
-            :aria-label="abLabel"
-            :aria-pressed="(abLoop.start && abLoop.end) ? 'true' : 'false'"
-            @click="onAbLoop"
-          >
-            <i class="pi pi-replay text-xs" aria-hidden="true" />
-            <span>{{ abLabel }}</span>
-          </button>
-
-          <button
-            type="button"
-            class="player-toggle"
-            :class="currentSleepLabel !== t('quran.sleepOff') ? 'player-toggle--on' : ''"
-            :aria-label="currentSleepLabel"
-            @click="cycleSleep"
-          >
-            <i class="pi pi-clock text-xs" aria-hidden="true" />
-            {{ currentSleepLabel }}
-          </button>
-
-          <p v-if="audioError" class="col-span-2 text-xs font-medium text-highlight" role="alert">{{ audioError }}</p>
-        </div>
-      </div>
-    </template>
-  </section>
+      </section>
+    </Teleport>
+  </div>
 </template>
 
 <script setup>
-import { computed, inject, nextTick, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, unref, watch } from 'vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
-import { QURAN_RECITERS, reciterHasTiming, saveModes } from '@/api/quran'
+import { useModalA11y } from '@/composables/useModalA11y'
+import {
+  QURAN_EDITIONS,
+  QURAN_RECITERS,
+  QURAN_SLEEP_MINUTES,
+  QURAN_SPEEDS,
+  quranApi,
+  reciterHasTiming,
+  saveModes,
+} from '@/api/quran'
+import { setStudioSurface, studioSurface } from './studioSurface'
+import { quranLocationInfo } from '@/utils/quranLocationMeta'
 
-const bag = inject('quranReader')
-const {
-  t,
-  locale,
-  modes,
-  experience,
-  translationLang,
-  showTranslation,
-  playingVerse,
-  isPlaying,
-  ayahs,
-  selectedChapter,
-  ayahLoading,
-  audioError,
-  reciterId,
-  progressPct,
-  playbackSpeed,
-  abLoop,
-  stickyTitle,
-  dockSubtitle,
-  abLabel,
-  sleepLabel,
-  cycleSpeed,
-  cycleSleep,
-  setAbMarker,
-  toggleStickyPlay,
-  stepAyah,
-  playVerse,
-  copyShare,
-  tafsirText,
-  tafsirIsLoading,
-  tafsirName,
-  loadTafsir,
-  wordClass,
-} = bag
+const bag = inject('quranReader', null) || {}
+const t = bag.t || ((key) => key)
+const locale = computed(() => unref(bag.locale) || 'en')
+const modes = bag.modes || { player: true, wordSync: false, tafsir: false }
+const experience = computed(() => unref(bag.experience) || 'learn')
+const selectedChapter = computed(() => Number(unref(bag.selectedChapter) || 1))
+const selectedChapterValue = selectedChapter
+const ayahs = computed(() => unref(bag.ayahs) || [])
+const playingNow = computed(() => unref(bag.playingVerse))
+const isPlayingNow = computed(() => Boolean(unref(bag.isPlaying)))
+const progressValue = computed(() => Number(unref(bag.progressPct) || 0))
+const clampedProgress = computed(() => Math.min(100, Math.max(0, progressValue.value)))
+const speedValue = computed(() => Number(unref(bag.playbackSpeed) || 1))
+const reciterValue = computed(() => unref(bag.reciterId) || QURAN_RECITERS[0].id)
+const quranArSize = computed(() => unref(bag.quranArSize))
+const sizeIndex = computed(() => Math.min(2, Math.max(0, Number(quranArSize.value ?? 1) || 0)))
+const sizeClass = computed(() => ['pane-ar--0', 'pane-ar--1', 'pane-ar--2'][sizeIndex.value])
+const verseCount = computed(() => ayahs.value.length || Number(bag.activeSurah && unref(bag.activeSurah)?.verses) || 0)
+const maxVerseNumber = computed(() => Math.max(1, ayahs.value.at(-1)?.verse || ayahs.value.length || 286))
 
-const quranArRef = bag.quranArSize
-const collapsed = ref(false)
-const viewScope = ref('all') // 'all' shows surah verses inside scrollable reader pane; 'single' focuses current ayah.
-const openTafsirVerse = ref(null)
-const paneRef = ref(null)
+function expKey() {
+  return experience.value === 'listen' ? 'listen' : 'learn'
+}
+function defaultSurfaceFor(tab) {
+  return tab === 'learn' ? 'inline' : 'fullscreen'
+}
 
+const surface = computed(() => {
+  const val = studioSurface[expKey()]
+  return val === 'inline' || val === 'fullscreen' || val === 'mini' ? val : defaultSurfaceFor(expKey())
+})
+
+const lastLargeSurface = ref(experience.value === 'learn' ? 'inline' : 'fullscreen')
+const openMenu = ref(null)
+const rangeEditing = ref(false)
+watch(surface, (val) => {
+  closeMenu()
+  if (val === 'inline' || val === 'fullscreen') lastLargeSurface.value = val
+}, { immediate: true })
+
+const rootEl = ref(null)
+const modalVisible = computed(() => surface.value === 'fullscreen')
+useModalA11y(modalVisible, () => setStudioSurface(expKey(), 'mini'))
+
+function openFullscreen() {
+  lastLargeSurface.value = 'fullscreen'
+  setStudioSurface(expKey(), 'fullscreen')
+}
+function minimizeToBar() {
+  setStudioSurface(expKey(), 'mini')
+}
+function openStudioFromMini() {
+  const target = lastLargeSurface.value || defaultSurfaceFor(expKey())
+  setStudioSurface(expKey(), target)
+}
+watch(experience, (exp) => {
+  closeMenu()
+  if (surface.value === 'mini') lastLargeSurface.value = defaultSurfaceFor(exp === 'learn' ? 'learn' : 'listen')
+})
+
+// Surah chooser + page / juz metadata
+const surahOptions = computed(() => {
+  const list = unref(bag.surahs) || []
+  if (Array.isArray(list) && list.length) return list
+  return [{ chapter: selectedChapter.value, name: bag.activeSurah && unref(bag.activeSurah) ? (unref(bag.activeSurah).englishname || String(selectedChapter.value)) : String(selectedChapter.value) }]
+})
+function surahLabel(s) {
+  if (locale.value === 'ar' && s?.arabicname) return `${s.arabicname} · ${s.chapter}`
+  return `${s.chapter}. ${s.name || s.englishname}`
+}
+const metaInfo = computed(() => quranLocationInfo({
+  chapter: selectedChapter.value,
+  verse: 1,
+  surahs: unref(bag.surahs) || [],
+  pageRefs: unref(bag.pageRefs) || [],
+  juzRefs: unref(bag.juzRefs) || [],
+}) || {})
+const metaPage = computed(() => metaInfo.value.page)
+const metaJuz = computed(() => metaInfo.value.juz)
+const surahTitleObj = computed(() => {
+  if (bag.activeSurah) {
+    const active = unref(bag.activeSurah)
+    if (active && (active.name || active.englishname)) return active
+  }
+  return surahOptions.value.find(s => Number(s.chapter) === selectedChapter.value) || null
+})
+const surahTitle = computed(() => (locale.value === 'ar' && surahTitleObj.value?.arabicname) ? surahTitleObj.value.arabicname : (surahTitleObj.value?.name || surahTitleObj.value?.englishname || `${t('quran.surahs')} ${selectedChapter.value}`))
+
+// Mini bar
 const reciterOptions = computed(() => QURAN_RECITERS)
-const sizeIndex = computed(() => Number(quranArRef?.value ?? 1))
-const paneArClass = computed(() => ['pane-ar--0', 'pane-ar--1', 'pane-ar--2'][sizeIndex.value] || 'pane-ar--1')
-const modeEyebrow = computed(() => {
-  if (isPlaying.value) return t('quran.nowPlaying')
-  return experience.value === 'learn' ? t('quran.experience.learn') : t('quran.experience.listen')
-})
-const playerPrimaryLabel = computed(() => (isPlaying.value ? t('quran.pause') : t('quran.playSurah')))
-const currentSleepLabel = computed(() => sleepLabel?.value ?? t('quran.sleepOff'))
-const clampedProgress = computed(() => Math.min(100, Math.max(0, Number(progressPct?.value || 0))))
+const activeReciterRow = computed(() => reciterOptions.value.find(r => r.id === reciterValue.value) || reciterOptions.value[0])
+const RECITER_NAMES_AR = computed(() => activeReciterRow.value?.labelAr || activeReciterRow.value?.label || '')
+const miniTitle = computed(() => `${surahTitle.value} · ${t('quran.nowPlaying')} ${playingNow.value || displayedVerses.value[0]?.verse || 1}`)
+const miniSubtitle = computed(() => (locale.value === 'ar' ? RECITER_NAMES_AR.value : activeReciterRow.value?.label) || '')
 
-const focusVerseNumber = computed(() => {
-  if (playingVerse.value != null) return playingVerse.value
-  if (openTafsirVerse.value != null) return openTafsirVerse.value
-  return ayahs.value[0]?.verse || 1
-})
-const displayedVerses = computed(() => {
-  const list = ayahs.value || []
-  if (viewScope.value !== 'single') return list
-  return list.filter(a => a.verse === focusVerseNumber.value)
-})
+// Playback transport
+const playerPrimaryLabel = computed(() => (isPlayingNow.value ? t('quran.pause') : t('quran.playSurah')))
+const prevDisabled = computed(() => Boolean(modes.player && playingNow.value !== null && playingNow.value != null && playingNow.value <= 1))
+const nextDisabled = computed(() => Boolean(modes.player && playingNow.value !== null && playingNow.value != null && playingNow.value >= maxVerseNumber.value))
 
-const prevDisabled = computed(() => (
-  modes.player && playingVerse.value !== null && playingVerse.value <= 1 && experience.value !== 'practice'
-))
-const nextDisabled = computed(() => (
-  modes.player && playingVerse.value !== null && playingVerse.value >= (ayahs.value?.length || 0) && experience.value !== 'practice'
-))
-
-function currentClass(verse) {
-  if (playingVerse.value === verse) return 'player-verse--on'
-  return ''
-}
-function showTafsirHere(verse) {
-  return Boolean(modes.tafsir && openTafsirVerse.value === verse)
-}
-function isTafsirLoading(verse) {
-  return typeof tafsirIsLoading === 'function' ? Boolean(tafsirIsLoading(verse)) : false
-}
-function tafsirContent(verse) {
-  return typeof tafsirText === 'function' ? tafsirText(verse) : ''
-}
 function ensureAudioMode() {
   if (!modes.player) {
     modes.player = true
-    saveModes(modes)
+    try { saveModes(modes) } catch { /* non-fatal */ }
   }
 }
 function onPlayPause() {
   ensureAudioMode()
-  toggleStickyPlay()
+  bag.toggleStickyPlay?.()
 }
 function onStep(delta) {
   ensureAudioMode()
-  stepAyah(delta)
+  bag.stepAyah?.(delta)
 }
 function playVerseRow(verse) {
   ensureAudioMode()
-  playVerse(verse, { queue: experience.value !== 'practice' })
+  bag.playVerse?.(verse, { queue: true })
 }
-function onAbLoop() {
-  ensureAudioMode()
-  setAbMarker()
+function onSeek(percent) {
+  if (typeof bag.seekProgress === 'function') bag.seekProgress(percent)
 }
-function onReciterChange(event) {
-  reciterId.value = event.target.value
-}
-function sizeDelta(d) {
+function onSizeStep(d) {
   bag.stepQuranSize?.(d)
 }
 function onShareCurrent() {
-  const v = playingVerse.value || displayTargetVerse()
-  if (v != null) copyShare?.(v)
+  const v = playingNow.value || displayedVerses.value[0]?.verse || ayahs.value[0]?.verse || 1
+  bag.copyShare?.(v)
+  bag.syncShareQuery?.(v)
 }
-function displayTargetVerse() {
-  return ayahs.value[0]?.verse || null
+function onReciterChange(e) {
+  const next = e?.target?.value
+  if (!next) return
+  if (bag.reciterId) bag.reciterId.value = next
 }
-function toggleFeature(key) {
-  if (key === 'tafsir') {
-    const turningOn = !modes.tafsir
-    if (typeof bag.toggleMode === 'function') bag.toggleMode('tafsir')
-    else { modes.tafsir = !modes.tafsir; saveModes(modes) }
-    if (turningOn) {
-      const v = focusVerseNumber.value
-      openTafsirVerse.value = v
-      loadTafsir?.(v)
-      centerVerseInPane(v)
-    } else {
-      openTafsirVerse.value = null
+function onSurahChange(e) {
+  const n = Number(e?.target?.value)
+  if (!Number.isInteger(n) || n < 1 || n > 114) return
+  if (typeof bag.selectChapter === 'function') bag.selectChapter(n)
+  else if (bag.selectedChapter) bag.selectedChapter.value = n
+}
+function onStepSurah(delta) {
+  if (typeof bag.goSurah === 'function') {
+    const next = selectedChapter.value + delta
+    if (next >= 1 && next <= 114) bag.goSurah(delta)
+    return
+  }
+  const next = Math.min(114, Math.max(1, selectedChapter.value + delta))
+  onSurahChange({ target: { value: next } })
+}
+function toggleWordHighlight() {
+  if (typeof bag.toggleMode === 'function') bag.toggleMode('wordSync')
+  else { modes.wordSync = !modes.wordSync; try { saveModes(modes) } catch { /* ignore */ } }
+}
+const wordSyncUnavailable = computed(() => {
+  if (!modes.wordSync) return false
+  const timingError = bag.timingError ? Boolean(unref(bag.timingError)) : false
+  const unavailableReciter = Boolean(playingNow.value != null) && !reciterHasTiming(reciterValue.value)
+  return Boolean(timingError || unavailableReciter)
+})
+
+// View scope and Arabic-with display source (Tafsir OFF by default)
+const viewScope = ref('all')
+const enEditionLabel = QURAN_EDITIONS.en.label
+const swEditionLabel = `Kiswahili — ${QURAN_EDITIONS.sw.label.split(' — ')[1]}`
+const tafsirAttrib = "Al-Sa'di"
+function defaultSourceForExp() {
+  if (experience.value === 'listen') return 'none'
+  const lang = unref(bag.translationLang)
+  return lang === 'sw' ? 'sw' : 'en'
+}
+const displaySource = ref(defaultSourceForExp())
+watch(experience, () => { displaySource.value = defaultSourceForExp(); rangeEditing.value = false })
+// Explicit typing keeps runtime code simple.
+const translationMaps = reactive({})
+const sourceFetchError = ref('')
+let transReqId = 0
+
+const displayedVerses = computed(() => {
+  const list = ayahs.value || []
+  if (viewScope.value !== 'single') return list
+  const target = playingNow.value || viewFocusVerse.value || list[0]?.verse
+  return list.filter(a => Number(a.verse) === Number(target))
+})
+const viewFocusVerse = computed(() => ayahs.value[0]?.verse || 1)
+
+watch([displaySource, selectedChapter], async ([src, ch]) => {
+  sourceFetchError.value = ''
+  if (src !== 'en' && src !== 'sw') return
+  const key = `${src}:${Number(ch)}`
+  if (translationMaps[key]) return
+  // Reuse already-loaded global map when its language matches: exact same edition API.
+  const globalLang = unref(bag.translationLang) || defaultSourceForExp()
+  if (globalLang === src && ayahs.value.length && ayahs.value.every(a => a.translation)) {
+    const map = {}
+    for (const a of ayahs.value) map[Number(a.verse)] = a.translation
+    translationMaps[key] = map
+    return
+  }
+  const id = ++transReqId
+  try {
+    const payload = await quranApi.getChapter(QURAN_EDITIONS[src].id, Number(ch))
+    if (id !== transReqId || displaySource.value !== src || selectedChapter.value !== Number(ch)) return
+    const map = {}
+    for (const r of payload?.chapter || []) map[Number(r.verse)] = r.text || ''
+    translationMaps[key] = map
+  } catch {
+    if (id === transReqId && displaySource.value === src) {
+      // Stay calm: fall back to warm verse text if it belongs to this language.
+      sourceFetchError.value = ''
     }
-    return
   }
-  if (typeof bag.toggleMode === 'function') {
-    bag.toggleMode(key)
+}, { immediate: true })
+
+function translationFor(verse, warmText) {
+  const src = displaySource.value
+  if (src !== 'en' && src !== 'sw') return ''
+  const key = `${src}:${selectedChapter.value}`
+  const map = translationMaps[key]
+  if (map) return map[Number(verse)] || ''
+  const globalLang = unref(bag.translationLang) || defaultSourceForExp()
+  return globalLang === src ? (warmText || '') : ''
+}
+
+// Active word highlight: plain text exact, only active verse wraps words.
+function showWordsFor(a) {
+  return Boolean(modes.wordSync && modes.player && playingNow.value === a.verse && Array.isArray(a.words) && a.words.length)
+}
+function wordClassFor(verse, wordNumber) {
+  if (typeof bag.wordClass === 'function') {
+    const cls = bag.wordClass(verse, wordNumber)
+    if (cls) return cls
+  }
+  const active = bag.activeWordIndex ? Number(unref(bag.activeWordIndex)) : NaN
+  if (!Number.isNaN(active) && playingNow.value === verse && (active === wordNumber - 1 || active === wordNumber)) return 'quran-word--active'
+  return ''
+}
+
+// Visible-only lazy Tafsir loader (never eager across the whole surah)
+const paneRef = ref(null)
+const requestedTafsir = new Set()
+const tafsirTick = ref(0)
+let tafsirScrollTimer = null
+
+function tafsirContent(verse) {
+  tafsirTick.value // reactive dependency for synchronous test/store writes
+  if (typeof bag.tafsirText !== 'function') return ''
+  try { return bag.tafsirText(Number(verse)) || '' } catch { return '' }
+}
+function tafsirIsLoading(verse) {
+  return typeof bag.tafsirIsLoading === 'function' ? Boolean(bag.tafsirIsLoading(Number(verse))) : false
+}
+
+function requestVisibleTafsir() {
+  if (displaySource.value !== 'tafsir') return
+  const list = displayedVerses.value || []
+  if (!list.length) return
+  const chapter = selectedChapter.value
+  const pane = paneRef.value
+  let versesToLoad = []
+  const pr = pane?.getBoundingClientRect?.()
+  if (pane && pr && pr.height > 0) {
+    versesToLoad = [...pane.querySelectorAll('[data-player-verse]')]
+      .filter((el) => {
+        const r = el.getBoundingClientRect()
+        return r.bottom >= pr.top - 180 && r.top <= pr.bottom + Math.max(pr.height * 0.6, 180)
+      })
+      .map(el => Number(el.dataset.playerVerse))
+      .filter(v => Number.isFinite(v))
   } else {
-    modes[key] = !modes[key]
-    saveModes(modes)
+    // jsdom or pre-layout fallback: bounded first window of ~5 verses (or single view).
+    versesToLoad = list.slice(0, 5).map(a => Number(a.verse))
+  }
+  if (!versesToLoad.length) versesToLoad = list.slice(0, 5).map(a => Number(a.verse))
+
+  let changed = false
+  for (const v of versesToLoad) {
+    const key = `${chapter}:${v}`
+    if (requestedTafsir.has(key)) continue
+    requestedTafsir.add(key)
+    changed = true
+    try { bag.loadTafsir?.(v) } catch { /* each fetch handles own error */ }
+  }
+  if (changed) {
+    nextTick(() => { tafsirTick.value += 1 })
   }
 }
-
-function toggleRowTafsir(verse) {
-  if (openTafsirVerse.value === verse) {
-    openTafsirVerse.value = null
-    return
-  }
-  openTafsirVerse.value = verse
-  loadTafsir?.(verse)
-  centerVerseInPane(verse)
+function onPaneScroll() {
+  if (displaySource.value !== 'tafsir') return
+  if (tafsirScrollTimer) clearTimeout(tafsirScrollTimer)
+  tafsirScrollTimer = setTimeout(() => {
+    tafsirScrollTimer = null
+    requestVisibleTafsir()
+  }, 80)
 }
+let paneHoldUntil = 0
+function holdAutoFollow() {
+  paneHoldUntil = Date.now() + 8000
+}
+watch(paneRef, (el, prev) => {
+  if (prev) {
+    prev.removeEventListener('scroll', onPaneScroll)
+    prev.removeEventListener('wheel', holdAutoFollow)
+    prev.removeEventListener('touchstart', holdAutoFollow)
+    prev.removeEventListener('pointerdown', holdAutoFollow)
+  }
+  if (el) {
+    el.addEventListener('scroll', onPaneScroll, { passive: true })
+    el.addEventListener('wheel', holdAutoFollow, { passive: true })
+    el.addEventListener('touchstart', holdAutoFollow, { passive: true })
+    el.addEventListener('pointerdown', holdAutoFollow, { passive: true })
+  }
+})
+onBeforeUnmount(() => {
+  const el = paneRef.value
+  el?.removeEventListener('wheel', holdAutoFollow)
+  el?.removeEventListener('touchstart', holdAutoFollow)
+  el?.removeEventListener('pointerdown', holdAutoFollow)
+})
 
-// Scroll ONLY the inner player verse pane (never jumps the outer page).
-function centerVerseInPane(verse) {
+// Follow reciting ayah inside the inner pane only — never scrolls the window.
+watch(playingNow, (current) => {
+  if (current == null || surface.value === 'mini' || Date.now() < paneHoldUntil) return
   nextTick(() => {
     const pane = paneRef.value
     if (!pane) return
-    const row = pane.querySelector(`[data-player-verse="${verse}"]`)
+    const row = pane.querySelector(`[data-player-verse="${Number(current)}"]`)
     if (!row) return
-    const paneR = pane.getBoundingClientRect()
-    const rowR = row.getBoundingClientRect()
-    const reduce = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
-    const top = pane.scrollTop + (rowR.top - paneR.top) - (pane.clientHeight - row.offsetHeight) / 2
-    const clamped = Math.max(0, top)
-    if (typeof pane.scrollTo === 'function') pane.scrollTo({ top: clamped, behavior: reduce ? 'auto' : 'smooth' })
-    else pane.scrollTop = clamped
+    const pr = pane.getBoundingClientRect()
+    const rr = row.getBoundingClientRect()
+    if (!pr.height) return
+    const relTop = rr.top - pr.top
+    if (relTop >= pr.height * 0.55 || relTop < 0) {
+      const targetTop = Math.max(0, pane.scrollTop + relTop - pr.height * 0.18)
+      if (typeof pane.scrollTo === 'function') pane.scrollTo({ top: targetTop, behavior: 'smooth' })
+      else pane.scrollTop = targetTop
+    }
   })
+})
+watch([displaySource, viewScope, () => displayedVerses.value, selectedChapter], () => {
+  if (displaySource.value !== 'tafsir') return
+  nextTick(() => {
+    requestVisibleTafsir()
+    // Re-scan after sync test store writes settle, once only for newly visible rows.
+    nextTick(() => requestVisibleTafsir())
+  })
+}, { immediate: true })
+
+// Deck popover menus (single open menu at a time, anchored upward inside deck)
+const menuRoots = {}
+const rangeStart = ref(1)
+const rangeEnd = ref(5)
+
+const repeatMode = computed(() => unref(bag.repeatMode) || 'off')
+const repeatOptions = computed(() => [
+  { value: 'off', label: t('quran.repeatOff') },
+  { value: 'ayah', label: t('quran.repeatAyah') },
+  { value: 'range', label: t('quran.repeatRange') },
+  { value: 'surah', label: t('quran.repeatSurah') },
+])
+const repeatMenuActiveLabel = computed(() => repeatOptions.value.find(o => o.value === repeatMode.value)?.label || t('quran.repeatOff'))
+const repeatTriggerText = computed(() => {
+  if (repeatMode.value === 'off') return `${t('quran.repeatLabel')}: ${t('quran.timerOff')}`
+  return repeatMenuActiveLabel.value
+})
+const sleepMinutesValue = computed(() => Number(unref(bag.sleepMinutes) || 0))
+const sleepTriggerAria = computed(() => `${t('quran.sleep')}: ${sleepMinutesValue.value > 0 ? t('quran.sleepN', { n: sleepMinutesValue.value }) : t('quran.timerOff')}`)
+
+function setMenuRoot(type, el) {
+  if (el) menuRoots[type] = el
+  else delete menuRoots[type]
+}
+function toggleMenu(type) {
+  openMenu.value = openMenu.value === type ? null : type
+  if (openMenu.value === 'repeat' && repeatMode.value === 'range') {
+    syncRangeDraft()
+    rangeEditing.value = true
+  }
+}
+function closeMenu(restoreFocus = false) {
+  const prev = openMenu.value
+  openMenu.value = null
+  rangeEditing.value = false
+  if (restoreFocus && prev && rootEl.value) {
+    nextTick(() => rootEl.value?.querySelector(`.studio-${prev}-trigger`)?.focus())
+  }
+}
+function syncRangeDraft() {
+  const start = Number(rangeStart.value) || Number(playingNow.value || 1)
+  const safeA = Math.min(maxVerseNumber.value, Math.max(1, start))
+  rangeStart.value = safeA
+  if (!Number(rangeEnd.value) || Number(rangeEnd.value) < safeA) {
+    rangeEnd.value = Math.min(maxVerseNumber.value, safeA + 4)
+  }
+}
+function onRepeatOption(value) {
+  if (value === 'range') {
+    const playingV = Number(playingNow.value || displayedVerses.value[0]?.verse || 1)
+    rangeStart.value = Math.min(maxVerseNumber.value, Math.max(1, playingV))
+    rangeEnd.value = Math.min(maxVerseNumber.value, rangeStart.value + 4)
+    rangeEditing.value = true
+    applyRangeDraft(false)
+    return
+  }
+  rangeEditing.value = false
+  if (typeof bag.setRepeatMode === 'function') bag.setRepeatMode(value)
+  closeMenu()
+}
+function applyRangeDraft(shouldClose = true) {
+  let a = Math.round(Number(rangeStart.value))
+  let b = Math.round(Number(rangeEnd.value))
+  if (!Number.isFinite(a) || a < 1) a = 1
+  if (!Number.isFinite(b) || b < a) b = a
+  a = Math.min(maxVerseNumber.value, a)
+  b = Math.min(maxVerseNumber.value, b)
+  rangeStart.value = a
+  rangeEnd.value = b
+  if (typeof bag.setAbRange === 'function') bag.setAbRange(a, b)
+  else if (typeof bag.setRepeatMode === 'function') bag.setRepeatMode('range')
+  if (shouldClose) closeMenu()
+}
+function chooseSpeed(sp) {
+  if (QURAN_SPEEDS.includes(sp)) {
+    if (typeof bag.setSpeed === 'function') bag.setSpeed(sp)
+    else if (bag.playbackSpeed) bag.playbackSpeed.value = sp
+  }
+  closeMenu()
+}
+function chooseSleep(minutes) {
+  if (typeof bag.setSleep === 'function') bag.setSleep(minutes)
+  else if (bag.sleepMinutes) bag.sleepMinutes.value = minutes
+  closeMenu()
 }
 
-watch(playingVerse, (v, prev) => {
-  if (v != null && v !== prev) centerVerseInPane(v)
+function onDocPointerDown(e) {
+  const type = openMenu.value
+  if (!type) return
+  const root = menuRoots[type]
+  if (!root || !root.contains(e.target)) closeMenu()
+}
+function onDocKeyDown(e) {
+  if (!openMenu.value) return
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation()
+    closeMenu(true)
+  }
+}
+function onMenuKeydown(e) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  e.preventDefault()
+  const items = [...(e.currentTarget?.querySelectorAll('[role="menuitemradio"]') || [])]
+  if (!items.length) return
+  const idx = items.indexOf(document.activeElement)
+  const next = e.key === 'ArrowDown' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length
+  items[next]?.focus()
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocPointerDown, true)
+  document.addEventListener('keydown', onDocKeyDown, true)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocPointerDown, true)
+  document.removeEventListener('keydown', onDocKeyDown, true)
+  paneRef.value?.removeEventListener('scroll', onPaneScroll)
+  if (tafsirScrollTimer) clearTimeout(tafsirScrollTimer)
 })
 </script>
 
 <style scoped>
-.player-pane {
-  overflow: hidden;
-  border: 1px solid rgb(var(--divider));
-  border-radius: 16px;
+.studio-mini { bottom: max(12px, env(safe-area-inset-bottom)); }
+.mini-button {
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 text-white hover:text-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
 }
-.pane-toolbar :deep(button) {
-  font-size: 0.875rem;
+.header-icon-btn {
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white hover:bg-white/10 hover:text-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
 }
-.mini-seg-btn {
+.studio-surah-select {
+  height: 44px;
   min-height: 44px;
-  white-space: nowrap;
+  font-size: 1rem;
 }
-.pane-icon-btn {
-  @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35;
+.studio-source-select {
+  height: 44px;
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  font-size: 1rem;
+}
+.scope-btn { min-height: 44px; min-width: 44px; }
+.size-btn {
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
+}
+.size-btn { font-size: 0.875rem; }
+
+.studio-verse-scroll {
+  max-height: clamp(240px, 38vh, 380px);
+}
+.recitation-studio--full .studio-verse-scroll {
+  flex: 1 1 auto;
+  min-height: 160px;
+  max-height: none;
 }
 .player-verse {
   border-inline-start: 3px solid transparent;
-  margin-inline: -2px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .player-verse--on {
   background-color: rgb(var(--highlight) / 0.14);
   border-inline-start-color: rgb(var(--highlight));
 }
-.player-verse-btn {
-  min-height: 44px;
-}
 .player-verse-btn:hover {
-  background-color: rgb(var(--panel) / 0.65);
+  background-color: rgb(var(--panel) / 0.55);
 }
-.text-highlight-player {
-  color: rgb(var(--focus));
-}
-.pane-ar--0 { font-size: clamp(24px, 6.2vw, 32px); line-height: 2.1; }
-.pane-ar--1 { font-size: clamp(28px, 7.2vw, 36px); line-height: 2.15; }
-.pane-ar--2 { font-size: clamp(33px, 8.6vw, 46px); line-height: 2.15; }
-
-.tafsir-inside {
-  background-color: rgb(var(--panel));
+.verse-ar { text-align: right; }
+.pane-ar--0 { font-size: clamp(24px, 6.2vw, 32px); line-height: 2.05; }
+.pane-ar--1 { font-size: clamp(28px, 7.2vw, 36px); line-height: 2.1; }
+.pane-ar--2 { font-size: clamp(33px, 8.6vw, 46px); line-height: 2.1; }
+.verse-tr { font-size: 1rem; line-height: 1.7; }
+.tafsir-direct {
   border-color: rgb(var(--highlight));
+}
+.tafsir-text {
+  font-size: 1.45rem;
+  line-height: 2.05;
   color: rgb(var(--heading));
 }
-.tafsir-arabic {
-  font-size: 1.45rem;
-  line-height: 2.1;
-  color: rgb(var(--heading));
+.quran-word {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.quran-word--active {
+  background-color: rgb(var(--highlight) / 0.28);
+  border-radius: 6px;
 }
 
-.transport-btn {
-  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 text-white hover:text-highlight disabled:opacity-35;
-}
-.speed-pill {
-  @apply inline-flex h-11 min-w-12 shrink-0 items-center justify-center rounded-full border border-white/30 text-sm font-medium tabular-nums text-white hover:text-highlight;
-}
-.mini-icon-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight;
-}
-.large-select {
-  @apply w-full rounded-xl text-heading;
+.studio-scrub {
   height: 44px;
   min-height: 44px;
-  background-color: rgb(var(--card));
-  border: 1px solid rgb(var(--quiet));
-  padding-inline: 0.75rem 2rem;
+  cursor: pointer;
+}
+.recitation-studio :focus-visible {
+  outline: 2px solid rgb(var(--highlight));
+  outline-offset: 2px;
+}
+.transport-circle {
+  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 text-white hover:border-highlight hover:text-highlight disabled:opacity-35;
+}
+.studio-reciter-select {
+  height: 44px;
+  min-height: 44px;
+  padding-inline: 0.75rem;
   font-size: 1rem;
 }
-.player-toggle {
-  @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 px-3 text-sm font-medium text-white touch-manipulation;
+.deck-btn {
+  @apply inline-flex min-w-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 px-2.5 text-xs font-semibold text-white touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-highlight;
 }
-.player-toggle--on {
+.deck-btn--active {
   border-color: rgb(var(--highlight));
   color: rgb(var(--highlight));
 }
-
-/* Fit the natural page survey without bars touching inner text. */
-.large-player :focus-visible {
+/* Menus open ABOVE the deck row so they are never covered below small screens. */
+.deck-menu {
+  bottom: calc(100% + 8px);
+  inset-inline-start: 0;
+  min-width: 15rem;
+  max-width: min(21rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  border: 1px solid rgb(var(--divider));
+  background-color: rgb(var(--card));
+  padding: 0.375rem;
+  color: rgb(var(--heading));
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.32);
+}
+.deck-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 0.65rem;
+  border-radius: 10px;
+  text-align: start;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--body));
+}
+.deck-menu-item:hover {
+  background-color: rgb(var(--panel));
+  color: rgb(var(--heading));
+}
+.deck-menu-item[aria-checked="true"] {
+  background-color: rgb(var(--highlight) / 0.14);
+  color: rgb(var(--heading));
+}
+.deck-menu :focus-visible {
   outline-color: rgb(var(--focus));
+}
+.deck-number-input {
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 0.5rem;
+  font-size: 1rem;
 }
 </style>

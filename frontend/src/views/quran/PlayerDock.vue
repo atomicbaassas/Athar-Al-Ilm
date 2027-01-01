@@ -53,7 +53,7 @@
     <div class="flex min-w-0 items-center gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
       <button
         type="button"
-        class="quran-play-btn inline-flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full disabled:opacity-40 sm:h-[52px] sm:w-[52px]"
+        class="quran-play-btn inline-flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
         :class="dockPrimaryIsMic && practicePhase === 'recording'
           ? ['practice-mic bg-coral text-white', practiceSpeaking ? 'practice-mic--hot' : '']
           : 'bg-highlight text-on-highlight'"
@@ -117,7 +117,7 @@
 
       <button
         type="button"
-        class="dock-pill dock-speed min-w-[48px] shrink-0 tabular-nums"
+        class="dock-pill dock-speed min-w-11 shrink-0 tabular-nums"
         dir="ltr"
         :aria-label="`${t('quran.speedLabel')} ${playbackSpeed}×`"
         @click="cycleSpeed"
@@ -166,10 +166,10 @@ const {
 <style scoped>
 .quran-dock { bottom: max(12px, env(safe-area-inset-bottom)); }
 .dock-btn {
-  @apply inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35;
+  @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-35;
 }
 .dock-pill {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-quiet text-sm font-normal;
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-quiet px-3 text-sm font-normal;
 }
 .dock-speed { display: none; }
 .dock-speed-mobile { display: inline-flex; }

@@ -245,7 +245,8 @@
     "openStudio": "Open Recitation Studio",
     "closeStudio": "Close full player",
     "minimizeStudio": "Minimize to mini bar",
-    "openSurahs": "Open surah list"
+    "openSurahs": "Open surah list",
+    "timerOff": "Off"
   },
   "home": {
     "startLearning": "Start learning",
