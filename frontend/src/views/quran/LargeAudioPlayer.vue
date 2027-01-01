@@ -541,6 +541,19 @@ watch(surface, (val) => {
 
 const rootEl = ref(null)
 const modalVisible = computed(() => surface.value === 'fullscreen')
+// The full-screen player covers the page, so nothing behind it may be tabbed to or read out.
+// Announcement and badge pop-ups sit beside these two and stay usable.
+function setBehindInert(on) {
+  if (typeof document === 'undefined') return
+  for (const el of document.querySelectorAll('#athar-app > header, #athar-app > main')) el.inert = on
+}
+// Before useModalA11y: the page must be usable again when focus goes back to it, and still be
+// focused when the opener is remembered.
+watch(modalVisible, async (on) => {
+  if (on) await nextTick()
+  setBehindInert(modalVisible.value)
+}, { immediate: true })
+onBeforeUnmount(() => setBehindInert(false))
 useModalA11y(modalVisible, () => setStudioSurface(expKey(), 'mini'))
 
 function openFullscreen() {

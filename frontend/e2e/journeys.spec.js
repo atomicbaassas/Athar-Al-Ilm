@@ -57,3 +57,12 @@ test('an ayah is marked memorised', async ({ page }) => {
   await page.reload()
   await expect(ayah).toHaveClass(/ayah--memorised/)
 })
+
+test('the page behind the full-screen player is out of reach until it closes', async ({ page }) => {
+  await open(page, '/quran?tab=listen')
+  const behind = page.locator('#athar-app > main')
+  await expect(behind).toHaveAttribute('inert')
+
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(behind).not.toHaveAttribute('inert')
+})
