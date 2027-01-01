@@ -1058,7 +1058,7 @@ onBeforeUnmount(() => {
 .deck-btn--active {
   border-color: rgb(var(--highlight));
   background-color: rgb(var(--highlight) / 0.12);
-  color: rgb(var(--focus));
+  color: rgb(var(--heading));
 }
 /* Menus open ABOVE the deck row so they are never covered below small screens. */
 .deck-menu {
