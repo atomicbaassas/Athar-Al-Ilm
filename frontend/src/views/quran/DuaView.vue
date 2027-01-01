@@ -1,6 +1,10 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageHeader :title="t('quran.dua.title')" :description="t('quran.dua.subtitle')" />
+  <PageHeader :title="t('quran.dua.title')" :description="t('quran.dua.subtitle')">
+    <template #tabs>
+      <QuranTabs active="dua" />
+    </template>
+  </PageHeader>
   <PageShell width="reading" class="overflow-x-clip">
 
     <div class="space-y-8">
@@ -25,19 +29,33 @@
         <h2 class="mb-1 text-2xl font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
         <p class="mb-3 text-sm">{{ t('quran.dua.fromQuranNote') }}</p>
 
+        <div class="mb-4 flex flex-wrap gap-2" role="group" :aria-label="t('quran.dua.filterAll')">
+          <button
+            v-for="cat in categoryOptions"
+            :key="cat"
+            type="button"
+            class="athar-chip"
+            :class="activeCategory === cat ? 'athar-chip--on' : ''"
+            :aria-pressed="activeCategory === cat"
+            @click="activeCategory = cat"
+          >
+            {{ cat === 'all' ? t('quran.dua.filterAll') : t(`quran.dua.cat.${cat}`) }}
+          </button>
+        </div>
+
         <AtharLoader v-if="loading" :label="t('quran.dua.loading')" />
         <div v-else-if="error" class="rounded-lg bg-danger-bg px-4 py-3 text-danger">
           {{ error }}
         </div>
         <ul v-else class="space-y-4">
         <li
-          v-for="item in resolved"
+          v-for="item in filteredResolved"
           :key="item.id"
           class="athar-card"
         >
           <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <p class="mb-1 text-sm font-medium text-body">
+              <p class="mb-1 text-xs text-body">
                 {{ t(`quran.dua.cat.${item.category}`) }}
               </p>
               <h3 class="text-lg font-medium text-heading">
@@ -45,7 +63,7 @@
               </h3>
             </div>
             <RouterLink
-              :to="{ name: 'quran', query: { surah: item.chapter, ayah: item.verse } }"
+              :to="{ name: 'quran', query: { surah: String(item.chapter), ayah: String(item.verse), tab: 'read' } }"
               class="inline-flex min-h-11 shrink-0 items-center text-base font-medium text-heading underline underline-offset-4"
             >
               {{ t('quran.dua.openInReader') }}
@@ -91,6 +109,7 @@ import { RouterLink } from 'vue-router'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
+import QuranTabs from './QuranTabs.vue'
 import { quranApi, QURAN_EDITIONS } from '@/api/quran'
 import duaCatalog from '@/data/quran-duas.json'
 
@@ -131,6 +150,13 @@ useSeo(() => {
 const loading = ref(true)
 const error = ref('')
 const resolved = ref([])
+const activeCategory = ref('all')
+const categoryOptions = ['all', 'protection', 'evening', 'knowledge', 'ease', 'trust']
+const filteredResolved = computed(() => (
+  activeCategory.value === 'all'
+    ? resolved.value
+    : resolved.value.filter(item => item.category === activeCategory.value)
+))
 
 const hisnHref = computed(() => {
   const slug = duaCatalog._meta?.hisn?.slug || 'hisn-al-muslim'

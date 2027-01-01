@@ -457,6 +457,13 @@ export function useQuranAudio(q) {
       && !['clear', 'idle', 'awaiting_repeat'].includes(practicePhase.value)) {
       return
     }
+    if (playingVerse.value == null) {
+      const first = ayahs.value[0]?.verse || 1
+      playVerse(first, {
+        queue: experience.value === 'practice' ? false : delta > 0 ? true : queueMode.value,
+      })
+      return
+    }
     const current = playingVerse.value || 1
     const next = current + delta
     if (!ayahs.value.some(a => a.verse === next)) return
@@ -584,7 +591,8 @@ export function useQuranAudio(q) {
 
   async function loadTafsir(verse) {
     const chapter = selectedChapter.value
-    if (!chapter || !modes.tafsir) return
+    // Single-ayah Tafsir can be requested from the ayah menu with the global layer off.
+    if (!chapter) return
     const key = tafsirCacheKey(chapter, verse)
     if (tafsirMap.value[key]) return
     tafsirLoadingKey.value = key

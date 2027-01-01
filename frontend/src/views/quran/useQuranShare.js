@@ -1,7 +1,8 @@
 import { onBeforeUnmount, ref } from 'vue'
+import { QURAN_EXPERIENCES } from '@/api/quran'
 
 export function useQuranShare(q) {
-  const { router, selectedChapter, ayahs } = q
+  const { router, route, experience, selectedChapter, ayahs } = q
 
   const shareCopied = ref(false)
 
@@ -30,13 +31,26 @@ export function useQuranShare(q) {
 
   function syncShareQuery(verse) {
     if (!selectedChapter.value) return
-    router.replace({
-      name: 'quran',
-      query: {
-        surah: String(selectedChapter.value),
-        ...(verse ? { ayah: String(verse) } : {}),
-      },
-    })
+    const current = route?.query || {}
+    const query = { surah: String(selectedChapter.value) }
+    if (verse) query.ayah = String(verse)
+
+    const tab = QURAN_EXPERIENCES.includes(current.tab)
+      ? current.tab
+      : (QURAN_EXPERIENCES.includes(experience?.value) ? experience.value : (QURAN_EXPERIENCES.includes(current.mode) ? current.mode : null))
+    if (tab) query.tab = tab
+
+    const inMushaf = experience?.value === 'read' && q.readView?.value === 'mushaf'
+    if (inMushaf) {
+      const page = Number(q.mushafPage?.value) || Number(current.page)
+      if (page >= 1) query.page = String(page)
+    }
+
+    try {
+      Promise.resolve(router.replace({ name: 'quran', query })).catch(() => {})
+    } catch {
+      /* ignore */
+    }
   }
 
   onBeforeUnmount(() => {

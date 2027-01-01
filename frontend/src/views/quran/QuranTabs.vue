@@ -13,6 +13,14 @@
       {{ t(`quran.experience.${mode}`) }}
     </button>
     <RouterLink
+      to="/quran/dua"
+      class="quran-tab"
+      :class="{ 'quran-tab--on': active === 'dua' }"
+      :aria-current="active === 'dua' ? 'page' : undefined"
+    >
+      {{ t('quran.dua.nav') }}
+    </RouterLink>
+    <RouterLink
       to="/quran/memorise"
       class="quran-tab"
       :class="{ 'quran-tab--on': active === 'memorise' }"
@@ -30,7 +38,7 @@ import { useRouter, RouterLink } from 'vue-router'
 import { modesForExperience, saveExperience, saveModes } from '@/api/quran'
 
 const props = defineProps({
-  /** read | learn | listen | practice | memorise (anything else selects none). */
+  /** read | learn | listen | practice | dua | memorise (anything else selects none). */
   active: { type: String, required: true },
 })
 const emit = defineEmits(['select'])
@@ -41,10 +49,10 @@ const nav = ref(null)
 
 // The reader takes `select`; any other page saves the mode and opens the reader in it.
 function choose(mode) {
-  if (props.active !== 'memorise') return emit('select', mode)
+  if (props.active !== 'memorise' && props.active !== 'dua') return emit('select', mode)
   saveExperience(mode)
   saveModes(modesForExperience(mode))
-  router.push('/quran')
+  router.push({ path: '/quran', query: { tab: mode } })
 }
 
 function bringActiveIntoView() {

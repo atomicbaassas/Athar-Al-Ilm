@@ -23,13 +23,10 @@
       />
     </div>
 
-    <div v-if="experience === 'practice'" class="space-y-0.5 border-b border-white/10 px-4 py-2 text-xs leading-snug text-on-band">
-      <p class="line-clamp-2">{{ t('quran.practice.advisory') }}</p>
-      <p v-if="practiceServerAdvisory" class="truncate" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
-    </div>
-
     <!-- Extra tools open above the transport row so the play button never jumps. -->
     <div v-if="dockToolsOpen" class="flex flex-wrap items-center gap-2 border-b border-white/10 px-3.5 py-2.5 sm:px-4">
+      <p v-if="experience === 'practice'" class="w-full text-xs leading-snug text-on-band">{{ t('quran.practice.advisory') }}</p>
+      <p v-if="experience === 'practice' && practiceServerAdvisory" class="w-full truncate text-xs text-on-band" dir="ltr" lang="en">{{ practiceServerAdvisory }}</p>
       <button
         type="button"
         class="dock-pill dock-speed-mobile !px-3 tabular-nums"
@@ -39,6 +36,7 @@
         {{ playbackSpeed }}×
       </button>
       <button
+        v-if="experience !== 'practice'"
         type="button"
         class="dock-pill px-4"
         :class="abLoop.start ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
@@ -47,7 +45,7 @@
       >
         {{ abLabel }}
       </button>
-      <button type="button" class="dock-pill px-4" :aria-label="sleepLabel" @click="cycleSleep">
+      <button v-if="experience !== 'practice'" type="button" class="dock-pill px-4" :aria-label="sleepLabel" @click="cycleSleep">
         {{ sleepLabel }}
       </button>
     </div>
@@ -89,7 +87,7 @@
           type="button"
           class="dock-btn"
           :aria-label="t('quran.prevAyah')"
-          :disabled="!playingVerse || playingVerse <= 1 || practiceBlocksNav"
+          :disabled="(experience !== 'practice' && playingVerse !== null && playingVerse <= 1) || practiceBlocksNav"
           @click="stepAyah(-1)"
         >
           <i class="pi pi-chevron-left text-sm rtl:rotate-180" aria-hidden="true" />
@@ -98,7 +96,8 @@
           type="button"
           class="dock-btn"
           :aria-label="t('quran.nextAyah')"
-          :disabled="!playingVerse || playingVerse >= ayahs.length || !canAdvancePractice"
+          :disabled="(experience !== 'practice' && playingVerse !== null && playingVerse >= ayahs.length) || (experience === 'practice' && (playingVerse === null || !canAdvancePractice))"
+          :title="experience === 'practice' && !canAdvancePractice ? t('quran.practice.locked') : undefined"
           @click="stepAyah(1)"
         >
           <i class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
@@ -108,7 +107,8 @@
           class="dock-btn"
           :class="dockToolsOpen ? 'bg-white/15' : ''"
           :aria-expanded="dockToolsOpen ? 'true' : 'false'"
-          :aria-label="t('quran.optionsMore')"
+          :aria-label="t('quran.playbackTools')"
+          :title="t('quran.playbackTools')"
           @click="dockToolsOpen = !dockToolsOpen"
         >
           <i class="pi pi-ellipsis-h" aria-hidden="true" />

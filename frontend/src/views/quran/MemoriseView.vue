@@ -1,7 +1,7 @@
 <template>
   <!-- Pattern: detail with side panel -->
   <div class="memorise overflow-x-clip">
-    <PageHeader :title="t('quran.title')" :description="t('memorise.subtitle')">
+    <PageHeader :title="t('quran.experience.memorise')">
       <template #tabs>
         <QuranTabs active="memorise" />
       </template>
@@ -24,34 +24,25 @@
           <button type="button" class="athar-btn-secondary mt-4" @click="load">{{ t('memorise.retry') }}</button>
         </div>
 
-        <div v-else class="flex flex-wrap items-start gap-x-16 gap-y-11">
-          <section class="min-w-0 flex-[1_1_290px]">
-            <h2 class="mb-4 text-2xl font-medium text-heading">{{ t('memorise.yourSurahs') }}</h2>
-            <ul>
-              <li v-for="s in rows" :key="s.surah">
-                <button
-                  type="button"
-                  class="surah-card"
-                  :class="s.surah === selected ? 'surah-card--on' : 'border-b border-divider'"
-                  :aria-current="s.surah === selected ? 'true' : undefined"
-                  @click="select(s.surah)"
+        <div v-else class="flex flex-wrap items-start gap-x-12 gap-y-8">
+          <!-- Detail first in DOM so phones get the current record immediately above the surah list. -->
+          <section class="order-1 min-w-0 flex-[1_1_100%] lg:order-2 lg:flex-[2.6_1_520px]">
+            <div class="mb-5 flex flex-wrap items-end gap-3 lg:hidden">
+              <label class="min-w-0 flex-1 text-xs font-medium text-body">
+                <span class="mb-1 block">{{ t('quran.memoriseChoose') }}</span>
+                <select
+                  class="athar-control min-h-11 text-sm"
+                  :value="selected || ''"
+                  @change="select(Number($event.target.value))"
                 >
-                  <span class="mb-2.5 flex justify-between gap-3" :class="{ 'font-medium': s.surah === selected }">
-                    <bdi class="font-medium" :class="{ 'text-heading': s.surah !== selected }">{{ nameOf(s.surah) }}</bdi>
-                    <span>{{ s.memorised ? t('memorise.ofTotal', { done: s.memorised, total: s.total }) : t('memorise.notStarted') }}</span>
-                  </span>
-                  <span class="surah-track" aria-hidden="true">
-                    <span class="surah-fill" :style="{ width: `${(s.memorised / s.total) * 100}%` }" />
-                  </span>
-                </button>
-              </li>
-            </ul>
-            <button type="button" class="outline-pill mt-5 min-h-[52px] w-full bg-page text-heading" @click="openAdd">
-              {{ t('memorise.addSurah') }}
-            </button>
-          </section>
+                  <option v-for="s in rows" :key="s.surah" :value="s.surah">{{ s.surah }}. {{ nameOf(s.surah) }}</option>
+                </select>
+              </label>
+              <button type="button" class="athar-btn-secondary px-4" @click="openAdd">
+                {{ t('memorise.addSurah') }}
+              </button>
+            </div>
 
-          <section class="min-w-0 flex-[2.6_1_520px]">
             <p v-if="saveError" class="mb-4 rounded-lg bg-danger-bg px-6 py-4 text-danger" role="alert">{{ saveError }}</p>
 
             <EmptyState v-if="!selected" :title="t('memorise.emptyTitle')" :description="t('memorise.emptyText')" />
@@ -63,15 +54,31 @@
             <template v-else>
               <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                 <div>
-                  <h2 class="text-3xl font-medium leading-tight text-heading"><bdi>{{ name }}</bdi></h2>
-                  <p class="mt-1">{{ t('memorise.progress', { done: current.memorised, total: current.total, review: current.review }) }}</p>
+                  <h2 class="text-2xl font-medium leading-tight text-heading"><bdi>{{ name }}</bdi></h2>
+                  <p class="mt-1 text-sm text-body">{{ t('memorise.progress', { done: current.memorised, total: current.total, review: current.review }) }}</p>
                 </div>
-                <RouterLink :to="practiceTo" class="athar-btn-primary no-underline">
-                  {{ nextAyah ? t('memorise.practise', { ayah: nextAyah }) : t('memorise.reviewSurah') }}
-                </RouterLink>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <RouterLink :to="practiceTo" class="athar-btn-main !min-h-11 !px-5 text-sm no-underline">
+                    {{ nextAyah ? t('memorise.practise', { ayah: nextAyah }) : t('memorise.reviewSurah') }}
+                  </RouterLink>
+                  <RouterLink v-if="nextAyah" :to="reviewTo" class="athar-btn-secondary !min-h-11 !px-4 text-sm no-underline">
+                    {{ t('memorise.reviewSurah') }}
+                  </RouterLink>
+                </div>
               </div>
 
-              <ol ref="grid" class="mt-[26px] grid grid-cols-[repeat(auto-fill,minmax(66px,1fr))] gap-3" :aria-label="t('memorise.ayatOf', { name })">
+              <div v-if="due.length" class="mt-5 rounded-xl border border-divider bg-panel px-4 py-3">
+                <h3 class="text-sm font-medium text-heading">{{ t('memorise.dueTitle') }}</h3>
+                <ul class="-mx-1 mt-1 flex max-h-40 flex-wrap gap-2 overflow-y-auto p-1">
+                  <li v-for="n in due" :key="n">
+                    <button type="button" class="athar-chip" :aria-label="t('memorise.stillKnowAyah', { ayah: n })" @click="stillKnow(n)">
+                      {{ t('memorise.ayah', { ayah: n }) }}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <ol ref="grid" class="ayah-grid mt-5 grid gap-3" :aria-label="t('memorise.ayatOf', { name })">
                 <li v-for="a in ayat" :key="a.n">
                   <button
                     type="button"
@@ -86,36 +93,25 @@
                 </li>
               </ol>
 
-              <ul class="mt-5 flex flex-wrap gap-x-7 gap-y-2">
-                <li v-for="state in ['memorised', 'review', 'new']" :key="state" class="flex items-center gap-2.5">
+              <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-body">
+                <li v-for="state in ['memorised', 'review', 'new']" :key="state" class="flex items-center gap-2">
                   <span class="swatch" :class="`ayah--${state}`" aria-hidden="true" />
                   {{ t(`memorise.legend.${state}`) }}
                 </li>
               </ul>
 
-              <div v-if="due.length" class="mt-6">
-                <h3 class="font-medium text-heading">{{ t('memorise.dueTitle') }}</h3>
-                <ul class="-mx-1 mt-1 flex max-h-40 flex-wrap gap-2 overflow-y-auto p-1">
-                  <li v-for="n in due" :key="n">
-                    <button type="button" class="athar-chip" :aria-label="t('memorise.stillKnowAyah', { ayah: n })" @click="stillKnow(n)">
-                      {{ t('memorise.ayah', { ayah: n }) }}
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              <div class="mt-[34px] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[10px] bg-panel px-[26px] py-6">
+              <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl bg-panel px-4 py-4">
                 <div>
                   <h3 class="text-xl font-medium text-heading">{{ t('memorise.goal') }}</h3>
-                  <p class="mt-0.5">{{ finish }}</p>
+                  <p class="mt-0.5 text-sm text-body">{{ finish }}</p>
                 </div>
-                <div role="group" :aria-label="t('memorise.goalGroup')" class="flex gap-2">
+                <div role="group" :aria-label="t('memorise.goalGroup')" class="flex flex-wrap gap-2">
                   <button
                     v-for="g in GOALS"
                     :key="g"
                     type="button"
-                    class="outline-pill min-h-12 min-w-14"
-                    :class="record.goal.value === g ? 'bg-navy text-on-navy' : 'bg-panel text-heading'"
+                    class="athar-chip min-w-12"
+                    :class="{ 'athar-chip--on': record.goal.value === g }"
                     :aria-pressed="record.goal.value === g ? 'true' : 'false'"
                     @click="pickGoal(g)"
                   >
@@ -124,11 +120,40 @@
                 </div>
               </div>
 
-              <p class="mt-5">{{ t('memorise.notice') }}</p>
-              <button type="button" class="mt-2 min-h-11 font-medium text-heading underline underline-offset-4" @click="removing = true">
-                {{ t('memorise.remove', { name }) }}
-              </button>
+              <div class="mt-8 border-t border-divider pt-4">
+                <p class="text-sm text-body">{{ t('memorise.notice') }}</p>
+                <button type="button" class="mt-2 min-h-11 font-medium text-danger underline underline-offset-4" @click="removing = true">
+                  {{ t('memorise.remove', { name }) }}
+                </button>
+              </div>
             </template>
+          </section>
+
+          <section class="order-2 min-w-0 flex-[1_1_100%] lg:order-1 lg:flex-[0_1_290px]">
+            <h2 class="mb-4 text-xl font-medium text-heading">{{ t('memorise.yourSurahs') }}</h2>
+            <ul>
+              <li v-for="s in rows" :key="s.surah">
+                <button
+                  type="button"
+                  class="surah-card"
+                  :class="s.surah === selected ? 'surah-card--active' : 'border-b border-divider'"
+                  :aria-current="s.surah === selected ? 'true' : undefined"
+                  @click="select(s.surah)"
+                >
+                  <span class="mb-2.5 flex justify-between gap-3 text-sm" :class="{ 'font-medium': s.surah === selected }">
+                    <bdi class="font-medium text-heading">{{ nameOf(s.surah) }}</bdi>
+                    <span class="text-body">{{ s.memorised ? t('memorise.ofTotal', { done: s.memorised, total: s.total }) : t('memorise.notStarted') }}</span>
+                  </span>
+                  <ProgressBar
+                    :value="s.total ? (s.memorised / s.total) * 100 : 0"
+                    :label="s.memorised ? t('memorise.ofTotal', { done: s.memorised, total: s.total }) : t('memorise.notStarted')"
+                  />
+                </button>
+              </li>
+            </ul>
+            <button type="button" class="athar-btn-secondary mt-4 w-full" @click="openAdd">
+              {{ t('memorise.addSurah') }}
+            </button>
           </section>
         </div>
       </template>
@@ -160,7 +185,7 @@
       <p>{{ t('memorise.removeText') }}</p>
       <template #actions>
         <button type="button" class="athar-btn-secondary" @click="removing = false">{{ t('memorise.cancel') }}</button>
-        <button type="button" class="athar-btn-primary" @click="removeSurah">{{ t('memorise.removeConfirm') }}</button>
+        <button type="button" class="athar-btn-danger" @click="removeSurah">{{ t('memorise.removeConfirm') }}</button>
       </template>
     </AppDialog>
   </div>
@@ -179,6 +204,7 @@ import AtharLoader from '@/components/common/AtharLoader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
+import ProgressBar from '@/components/common/ProgressBar.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 import QuranTabs from './QuranTabs.vue'
 import { daysLeft, NEXT_STATE, useMemoriseRecord } from './MemoriseRecord'
@@ -229,6 +255,11 @@ const nextAyah = computed(() => ayat.value.find((a) => a.state === 'new')?.n)
 const practiceTo = computed(() => ({
   path: '/quran',
   query: { mode: 'practice', surah: selected.value, ayah: nextAyah.value || due.value[0] || 1 },
+}))
+
+const reviewTo = computed(() => ({
+  path: '/quran',
+  query: { mode: 'practice', surah: selected.value, ayah: due.value[0] || 1 },
 }))
 
 const finish = computed(() => {
@@ -337,47 +368,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.memorise {
-  --strong: var(--heading);
-}
-:global([data-theme='dark'] .memorise) {
-  --strong: 111 130 188; /* #6F82BC: the design's softer line in dark */
-}
-.outline-pill {
-  @apply rounded-full font-medium;
-  border: 1px solid rgb(var(--strong));
-}
 .surah-card {
-  @apply block w-full px-5 py-[18px] text-start;
-  transform-origin: 50% 50%;
-  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+  @apply block w-full rounded-xl px-4 py-3.5 text-start transition-colors;
+  border-inline-start: 3px solid transparent;
 }
-.surah-card--on {
-  @apply rounded-[10px] bg-highlight text-on-highlight;
+.surah-card--active {
+  background: rgb(var(--panel) / 0.7);
+  border-inline-start-color: rgb(var(--highlight));
 }
-.surah-track {
-  @apply block h-2.5 overflow-hidden rounded-[5px] bg-track;
+.surah-card:hover {
+  background-color: rgb(var(--panel) / 0.55);
 }
-.surah-fill {
-  @apply block h-full bg-progress;
-}
-.surah-card--on .surah-track {
-  background: #ffe3ae; /* the empty part on marigold, both modes */
-}
-.surah-card--on .surah-fill {
-  background: #061238;
+.ayah-grid {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
 }
 .ayah {
-  @apply h-[82px] w-full rounded-t-full pt-3.5 text-lg font-medium;
-  position: relative;
+  @apply h-[76px] min-h-11 w-full rounded-t-full pt-3 text-lg font-medium transition-colors;
   border-width: 1px;
   border-style: solid;
-  transform-origin: 50% 100%;
-  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.2s ease;
 }
 .ayah--new {
-  @apply bg-page text-heading;
-  border-color: #6f86a6;
+  @apply bg-card text-heading;
+  border-color: rgb(var(--field));
 }
 .ayah--memorised {
   @apply border-memorised bg-memorised text-white;
@@ -386,39 +398,18 @@ onMounted(() => {
   @apply border-highlight bg-highlight text-on-highlight;
 }
 .swatch {
-  width: 18px;
-  height: 22px;
-  border-radius: 9px 9px 0 0;
+  width: 16px;
+  height: 20px;
+  border-radius: 8px 8px 0 0;
   border-width: 1px;
   border-style: solid;
 }
 @media (hover: hover) {
-  .surah-card:hover {
-    transform: scale(1.04);
-  }
   .ayah:hover {
-    transform: scale(1.14);
-    z-index: 1;
-    box-shadow: 0 6px 14px rgba(8, 20, 50, 0.22);
+    border-color: rgb(var(--heading));
   }
-}
-.ayah:focus-visible {
-  transform: scale(1.14);
-  z-index: 1;
 }
 .ayah:active {
-  transform: scale(1.04);
-}
-@media (prefers-reduced-motion: reduce) {
-  .surah-card,
-  .ayah {
-    transition: none;
-  }
-  .surah-card:hover,
-  .ayah:hover,
-  .ayah:focus-visible,
-  .ayah:active {
-    transform: none;
-  }
+  opacity: 0.88;
 }
 </style>

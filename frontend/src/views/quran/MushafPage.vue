@@ -80,13 +80,13 @@
         class="mushaf-pnav"
         :disabled="page <= 1"
         :aria-label="t('quran.prevPage')"
-        @click="emit('update:page', page - 1)"
+        @click="turnPage(-1)"
       >
         <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
         <span class="max-sm:hidden sm:inline">{{ t('quran.prevPage') }}</span>
       </button>
 
-      <span class="flex items-center gap-2 text-xs tabular-nums text-body" dir="ltr" aria-live="polite">
+      <span class="flex items-center gap-2 text-xs tabular-nums text-body" dir="ltr">
         <label for="mushaf-page-input" class="sr-only">{{ t('quran.page') }}</label>
         <input
           id="mushaf-page-input"
@@ -101,6 +101,7 @@
           @change="jumpToPage"
         >
         <span aria-hidden="true">/ 604</span>
+        <span class="sr-only mushaf-count tabular-nums" aria-live="polite">{{ page }} / 604</span>
       </span>
 
       <button
@@ -108,7 +109,7 @@
         class="mushaf-pnav"
         :disabled="page >= 604"
         :aria-label="t('quran.nextPage')"
-        @click="emit('update:page', page + 1)"
+        @click="turnPage(1)"
       >
         <span class="max-sm:hidden sm:inline">{{ t('quran.nextPage') }}</span>
         <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
@@ -187,6 +188,12 @@ async function load() {
   }
 }
 
+function turnPage(delta) {
+  const current = Math.min(604, Math.max(1, Number(props.page) || 1))
+  const next = current + delta
+  if (next >= 1 && next <= 604) emit('update:page', next)
+}
+
 function jumpToPage() {
   const n = Number(pageInput.value)
   if (n >= 1 && n <= 604) emit('update:page', n)
@@ -206,7 +213,7 @@ function onTouchEnd(e) {
   const dx = p.clientX - sx
   const dy = p.clientY - sy
   if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-  emit('update:page', dx > 0 ? props.page + 1 : props.page - 1)
+  turnPage(dx > 0 ? 1 : -1)
 }
 
 const rootRef = ref(null)
@@ -256,18 +263,20 @@ watch(isFullscreen, (on) => {
 })
 
 function onKey(e) {
+  if (e.defaultPrevented) return
   if (e.key === 'Escape' && isFullscreen.value && cssFullscreen.value) {
     isFullscreen.value = false
     cssFullscreen.value = false
     return
   }
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-  if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return
-  e.preventDefault()
-  // ArrowRight = forward in Arabic reading direction.
+  if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="menu"]')) return
   const delta = e.key === 'ArrowRight' ? 1 : -1
-  if ((delta < 0 && props.page <= 1) || (delta > 0 && props.page >= 604)) return
-  emit('update:page', props.page + delta)
+  const current = Math.min(604, Math.max(1, Number(props.page) || 1))
+  const next = current + delta
+  if (next < 1 || next > 604) return
+  e.preventDefault()
+  emit('update:page', next)
 }
 
 watch([() => props.page, withTranslation, () => props.translationLang], () => {
@@ -337,6 +346,17 @@ onBeforeUnmount(() => {
 
 .mushaf-surah-ar { font-size: 26px; }
 .mushaf-pnav { @apply inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35; }
+.mushaf-count.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
 @media (max-width: 380px) {
   .mushaf-pager button { padding-inline: 0.625rem !important; }
 }
