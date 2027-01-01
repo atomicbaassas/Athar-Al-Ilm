@@ -4,7 +4,7 @@ import 'primeicons/primeicons.css'
 
 import App from './App.vue'
 import { routes, scrollBehavior, setupRouterGuards } from './router'
-import { i18n } from './i18n'
+import { i18n, startLocale } from './i18n'
 import { loadGsiScript } from './utils/loadGsiScript'
 import { dock } from './utils/dock'
 import './assets/main.css'
@@ -15,7 +15,10 @@ import './assets/main.css'
 export const createApp = ViteSSG(
   App,
   { routes, scrollBehavior },
-  ({ app, router, initialState }) => {
+  async ({ app, router, initialState }) => {
+    // vite-ssg waits for this before mounting, so the saved language shows from the first paint.
+    await startLocale()
+
     const pinia = createPinia()
     app.use(pinia)
 
