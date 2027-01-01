@@ -1,10 +1,28 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 import { includedRoutes } from './src/ssg/includedRoutes.js'
 
+// `vite preview` answers /quran with the home file; nginx serves quran/index.html. Do the same.
+const prerenderedPages = {
+  name: 'prerendered-pages',
+  configurePreviewServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const [path, query] = req.url.split('?')
+      if (path !== '/' && !path.includes('.') && existsSync(`dist${path}/index.html`)) {
+        req.url = `${path}/index.html${query ? `?${query}` : ''}`
+      }
+      next()
+    })
+  },
+}
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), prerenderedPages],
+  // e2e/ belongs to Playwright.
+  test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
   define: {
     __VUE_I18N_FULL_INSTALL__: true,
     __VUE_I18N_LEGACY_API__: false,

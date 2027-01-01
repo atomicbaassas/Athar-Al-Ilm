@@ -1,5 +1,9 @@
+from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 
+from rest_framework.parsers import JSONParser
+from rest_framework.permissions import AllowAny
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
@@ -10,6 +14,8 @@ from apps.lessons.models import Lesson, LessonView
 from apps.progress.models import LessonProgress, UserProgress
 from apps.progress.completion import published_lesson_slugs
 from apps.feedback.models import TrackFeedback
+from .models import VitalDaily
+from .vitals import DEVICES, EDGES, PAGES, bucket, p75
 
 
 def _zero_fill_days(counts, num_days):
@@ -185,3 +191,58 @@ class AdminTrackStatsView(APIView):
             'last_opened': last_opened,
             'readers_series': _track_readers_series(track_slug, days),
         })
+
+
+class VitalsView(APIView):
+    """One anonymous page-speed report, added to the day's totals. Authentication is never
+    read, and neither the body nor the address is logged or stored."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [JSONParser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'vitals'
+
+    def post(self, request):
+        data = request.data
+        if not isinstance(data, dict) or data.get('page') not in PAGES or data.get('device') not in DEVICES:
+            return Response({'detail': 'Invalid report.'}, status=400)
+        values = {m: data[m] for m in EDGES if data.get(m) is not None}
+        # The range check also turns away NaN and infinity.
+        if not values or not all(
+            type(v) in (int, float) and 0 <= v <= EDGES[m][-1] for m, v in values.items()
+        ):
+            return Response({'detail': 'Invalid report.'}, status=400)
+
+        day = datetime.now(timezone.utc).date().isoformat()
+        totals = VitalDaily._get_collection()
+        for metric, value in values.items():
+            totals.update_one(
+                {'date': day, 'page': data['page'], 'device': data['device'], 'metric': metric},
+                {'$inc': {f'buckets.{bucket(metric, value)}': 1}},
+                upsert=True,
+            )
+        return Response(status=204)
+
+
+class AdminVitalsView(APIView):
+    """75th percentile and sample count per metric, by page type and device. The page
+    'all' is every page type of that device together."""
+    permission_classes = [section_required('analytics')]
+
+    def get(self, request):
+        days = request.query_params.get('days')
+        try:
+            days = max(1, min(int(days), 90))
+        except (TypeError, ValueError):
+            days = 28
+
+        first_day = (datetime.now(timezone.utc).date() - timedelta(days=days - 1)).isoformat()
+        rows = defaultdict(lambda: defaultdict(Counter))
+        for doc in VitalDaily.objects(date__gte=first_day).as_pymongo():
+            counts = {int(i): n for i, n in doc['buckets'].items()}
+            for page in (doc['page'], 'all'):
+                rows[page, doc['device']][doc['metric']].update(counts)
+        return Response({'days': days, 'results': [
+            {'page': page, 'device': device, **{m: p75(m, metrics.get(m, {})) for m in EDGES}}
+            for (page, device), metrics in sorted(rows.items())
+        ]})

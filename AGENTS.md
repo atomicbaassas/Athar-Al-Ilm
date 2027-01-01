@@ -16,7 +16,7 @@ Islamic educational platform on a **Tadabbur MIT fork** (Vue + Django), branded 
 |---|---|
 | Learner + admin UI | `frontend/` (Vue 3 + Vite) |
 | API / curriculum | `backend/` (Django 5 + DRF + MongoDB) |
-| Salafi JSON proxy | `apps/athar-gateway` (Node 20+, no deps) |
+| Salafi JSON proxy | `apps/athar-gateway` (Node 22 on the server, 24 in CI; no deps) |
 | Local compose | `docker-compose.dev.yml` |
 | Prod host | Contabo `contabo` + Cloudflare `atharulilm.or.tz` |
 | UX profile | `.ux-profile.md` (navy and marigold, light and dark mode, PrimeIcons, Warm & Humancentric) |
