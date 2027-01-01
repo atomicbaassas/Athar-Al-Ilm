@@ -7,6 +7,7 @@ import { routes, scrollBehavior, setupRouterGuards } from './router'
 import { i18n, startLocale } from './i18n'
 import { loadGsiScript } from './utils/loadGsiScript'
 import { dock } from './utils/dock'
+import { startVitals } from './utils/vitals'
 import './assets/main.css'
 
 // vite-ssg drives both the prerender (server) and the hydrated app (client)
@@ -39,6 +40,9 @@ export const createApp = ViteSSG(
     if (!import.meta.env.SSR && import.meta.env.PROD && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'))
     }
+
+    // Real visitors only: anonymous page-speed totals.
+    if (!import.meta.env.SSR && import.meta.env.PROD) startVitals(router)
 
     // After a deploy an open tab asks for page files that no longer exist: load the
     // new version once. The time check stops a reload loop when the file is really gone.
