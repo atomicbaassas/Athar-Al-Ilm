@@ -21,7 +21,7 @@
       <div class="controls mt-[clamp(32px,4vw,52px)] flex flex-wrap items-center gap-x-9 gap-y-6 pt-7">
         <button type="button" class="flex min-h-[56px] items-center gap-3 rounded-full bg-white pe-[26px] ps-[22px] text-lg font-medium text-[#061238]" @click="toggle">
           <AtharLoader v-if="loading" inline :label="t('home.quran.loading')" />
-          <svg v-else width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path :d="playing ? 'M3 2h4v14H3zM11 2h4v14h-4z' : 'M4 1.5v15l12-7.5z'" /></svg>
+          <i v-else :class="playing ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
           {{ t(playing ? 'home.quran.pause' : 'home.quran.play') }}
         </button>
         <div role="group" :aria-label="t('quran.reciterLabel')" class="flex flex-[1_1_560px] flex-wrap gap-x-[22px]">

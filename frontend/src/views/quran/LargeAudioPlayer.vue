@@ -10,10 +10,7 @@
           :aria-label="playerPrimaryLabel"
           @click="onPlayPause"
         >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-            <path v-else d="M8 5v14l11-7L8 5z" />
-          </svg>
+          <i :class="isPlayingNow ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -311,10 +308,7 @@
                     :title="playerPrimaryLabel"
                     @click="onPlayPause"
                   >
-                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-                      <path v-else d="M8 5v14l11-7L8 5z" />
-                    </svg>
+                    <i :class="isPlayingNow ? 'pi pi-pause text-2xl' : 'pi pi-play text-2xl'" aria-hidden="true" />
                   </button>
                   <span class="mt-1 text-xs font-medium text-body">{{ isPlayingNow ? t('quran.pause') : t('quran.playSurah') }}</span>
                 </div>

@@ -7,10 +7,7 @@
     :aria-label="label"
     @click="toggle"
   >
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <template v-if="theme === 'dark'"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" /></template>
-      <path v-else d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z" />
-    </svg>
+    <i class="pi text-lg" :class="theme === 'dark' ? 'pi-sun' : 'pi-moon'" aria-hidden="true" />
   </button>
 </template>
 

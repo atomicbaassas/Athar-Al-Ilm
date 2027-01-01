@@ -17,7 +17,7 @@
         <p class="launch__lead [unicode-bidi:plaintext] rtl:text-right">{{ intro || t('intro') }}</p>
 
         <div class="launch__when">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <i class="pi pi-calendar" aria-hidden="true" />
           <span>{{ eventDateLabel }}</span>
         </div>
 
@@ -106,7 +106,7 @@
         <!-- Thank-you -->
         <div class="launch__card launch__thanks" v-else>
           <div class="launch__check" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <i class="pi pi-check" aria-hidden="true" />
           </div>
           <h2 class="launch__card-title">{{ alreadyRegistered ? t('already') : t('registered') }}</h2>
           <p class="launch__card-sub">{{ successMessage || t('successFallback') }}</p>
@@ -299,7 +299,7 @@ async function submit() {
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
   padding: 0.6rem 1rem; @apply rounded-control; font-size: 1rem;
 }
-.launch__when svg { width: 1.15rem; height: 1.15rem; color: rgb(var(--highlight)); }
+.launch__when .pi { font-size: 1.15rem; color: rgb(var(--highlight)); }
 
 .launch__countdown { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
 .cd {
@@ -338,7 +338,7 @@ async function submit() {
   width: 3.5rem; height: 3.5rem; margin: 0 auto 1.25rem; border-radius: 999px;
   background: rgb(var(--highlight)); color: rgb(var(--on-highlight)); display: flex; align-items: center; justify-content: center;
 }
-.launch__check svg { width: 1.75rem; height: 1.75rem; }
+.launch__check .pi { font-size: 1.5rem; }
 .launch__thanks-when { margin-top: 1rem; font-weight: 500; color: rgb(var(--heading)); }
 .launch__thanks-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 1.5rem; color: rgb(var(--heading)); font-weight: 500; text-decoration: none; }
 .launch__thanks-link:hover { text-decoration: underline; }

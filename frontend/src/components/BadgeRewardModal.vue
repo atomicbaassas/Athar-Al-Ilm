@@ -10,9 +10,7 @@
       <p class="font-medium text-quiet">{{ t('badges.unlocked') }}</p>
       <div ref="medal" class="mx-auto mt-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-panel">
         <img v-if="current.icon_url" :src="current.icon_url" :alt="current.name" class="h-full w-full object-cover" />
-        <svg v-else class="h-12 w-12 text-warn" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/>
-        </svg>
+        <i v-else class="pi pi-trophy text-5xl text-warn" aria-hidden="true" />
       </div>
       <p v-if="current.description" class="mt-4">{{ current.description }}</p>
       <div v-if="current.reward" class="mt-4 inline-flex items-center gap-2 rounded-control border border-highlight bg-warn-bg px-4 py-2 font-medium text-warn">

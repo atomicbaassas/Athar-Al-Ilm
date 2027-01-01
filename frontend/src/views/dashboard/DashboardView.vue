@@ -33,10 +33,10 @@
               <RouterLink v-if="featured.isStart" :to="featured.to" class="athar-btn-main">{{ t('dashboard.startFirst') }}</RouterLink>
               <div v-else class="flex items-center gap-[18px]">
                 <button v-if="featured.audio" type="button" class="play" :aria-label="isPlaying ? t('player.pause') : t('player.play')" @click="toggle">
-                  <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path :d="isPlaying ? 'M3 2h4v14H3zM11 2h4v14h-4z' : 'M5 1.5v15l12-7.5z'" /></svg>
+                  <i :class="isPlaying ? 'pi pi-pause text-xl' : 'pi pi-play text-xl'" aria-hidden="true" />
                 </button>
                 <RouterLink v-else :to="featured.to" class="play" :aria-label="t('player.openLesson')">
-                  <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M5 1.5v15l12-7.5z" /></svg>
+                  <i class="pi pi-play text-xl" aria-hidden="true" />
                 </RouterLink>
                 <div v-if="featured.audio" class="min-w-0 flex-1">
                   <div v-if="listened.percent !== null" role="progressbar" :aria-label="t('dashboard.lessonProgress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="listened.percent" class="h-2 overflow-hidden rounded-control bg-band-line">
