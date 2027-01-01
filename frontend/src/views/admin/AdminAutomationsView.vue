@@ -78,22 +78,12 @@
           </div>
 
           <label v-if="form.delay_hours > 0" class="flex min-h-11 items-center gap-2.5 cursor-pointer">
-            <button type="button" role="switch" :aria-checked="form.recheck_condition" :aria-label="t('admin.automations.recheck')" @click="form.recheck_condition = !form.recheck_condition"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-              :class="form.recheck_condition ? 'bg-navy' : 'bg-field'">
-              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.recheck_condition ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
-            </button>
+            <AdminSwitch v-model="form.recheck_condition" :label="t('admin.automations.recheck')" />
             <span class="text-sm text-body">{{ t('admin.automations.recheck') }}</span>
           </label>
 
           <label class="flex min-h-11 items-center gap-2.5 cursor-pointer">
-            <button type="button" role="switch" :aria-checked="form.is_active" :aria-label="t('admin.common.active')" @click="form.is_active = !form.is_active"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-              :class="form.is_active ? 'bg-navy' : 'bg-field'">
-              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.is_active ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
-            </button>
+            <AdminSwitch v-model="form.is_active" :label="t('admin.common.active')" />
             <span class="text-sm text-body">{{ t('admin.common.active') }}</span>
           </label>
 
@@ -187,6 +177,7 @@
 </template>
 
 <script setup>
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import AdminList from '@/components/admin/AdminList.vue'
 import AdminRow from '@/components/admin/AdminRow.vue'

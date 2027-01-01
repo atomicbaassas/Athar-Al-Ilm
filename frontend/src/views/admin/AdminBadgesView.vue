@@ -78,12 +78,7 @@
               <p class="text-sm font-medium text-body">{{ t('admin.common.active') }}</p>
               <p class="text-xs text-quiet mt-0.5">{{ t('admin.badges.eligible') }}</p>
             </div>
-            <button type="button" role="switch" :aria-checked="form.is_active" :aria-label="t('admin.common.active')" @click="form.is_active = !form.is_active"
-              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-              :class="form.is_active ? 'bg-navy' : 'bg-field'">
-              <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
-                :class="form.is_active ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'" />
-            </button>
+            <AdminSwitch v-model="form.is_active" :label="t('admin.common.active')" />
           </div>
 
           <div>
@@ -149,6 +144,7 @@
 </template>
 
 <script setup>
+import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import AdminList from '@/components/admin/AdminList.vue'
 import AdminRow from '@/components/admin/AdminRow.vue'
