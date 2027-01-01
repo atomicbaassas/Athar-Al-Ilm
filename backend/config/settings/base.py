@@ -120,8 +120,8 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
-    # Per-IP rates for the ScopedRateThrottle on auth endpoints
-    # (apps/users/views.py). Everything else stays unthrottled — the SSG
+    # Per-IP rates for the ScopedRateThrottle on auth endpoints (apps/users/views.py)
+    # and the page-speed reports. Everything else stays unthrottled — the SSG
     # prerender hammers public endpoints from a single IP at build time.
     'DEFAULT_THROTTLE_RATES': {
         'auth-login': '10/min',
@@ -132,6 +132,7 @@ REST_FRAMEWORK = {
         'auth-verify': '30/hour',
         'auth-refresh': '60/min',
         'event-register': '5/hour',
+        'vitals': '10/min',
     },
 }
 
