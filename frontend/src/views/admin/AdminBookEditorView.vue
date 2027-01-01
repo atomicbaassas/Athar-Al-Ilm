@@ -194,9 +194,7 @@
                 <p v-if="vol.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(vol.pdf_key) }}</p>
                 <p v-if="volUploading[i]" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
                 <p v-if="volUploaded[i]" class="text-xs text-heading flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
+                  <i class="pi pi-check text-sm" aria-hidden="true" />
                   {{ t('admin.bookEditor.uploaded') }}
                 </p>
                 <input
@@ -282,9 +280,7 @@
               <p v-if="form.cover_key" class="text-xs text-quiet truncate">{{ fileBasename(form.cover_key) }}</p>
               <p v-if="uploading.cover" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.cover" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="coverInput" type="file" accept="image/*" class="hidden" @change="handleUpload('cover', 'book_cover', $event)" />
@@ -302,9 +298,7 @@
               <p v-if="form.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(form.pdf_key) }}</p>
               <p v-if="uploading.pdf" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.pdf" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="pdfInput" type="file" accept="application/pdf" class="hidden" @change="handleUpload('pdf', 'book_pdf', $event)" />
@@ -325,9 +319,7 @@
               <p v-if="form.audio_key" class="text-xs text-quiet truncate">{{ fileBasename(form.audio_key) }}</p>
               <p v-if="uploading.audio" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.audio" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="audioInput" type="file" accept="audio/*" class="hidden" @change="handleUpload('audio', 'book_audio', $event)" />

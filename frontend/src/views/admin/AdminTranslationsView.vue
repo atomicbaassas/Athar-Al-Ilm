@@ -97,7 +97,7 @@
               </label>
               <button :title="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
                 class="min-h-11 min-w-11 w-11 h-11 rounded-control inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <i class="pi pi-times text-base" aria-hidden="true" />
               </button>
             </div>
           </div>

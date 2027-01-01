@@ -23,7 +23,7 @@
           <div class="text-end shrink-0">
             <div class="flex items-center gap-1.5">
               <span class="text-2xl font-semibold text-heading">{{ row.average.toFixed(1) }}</span>
-              <svg class="w-5 h-5 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <i class="pi pi-star-fill text-xl text-highlight" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -32,7 +32,7 @@
         <div class="space-y-1.5 mb-4">
           <div v-for="n in [5,4,3,2,1]" :key="n" class="flex items-center gap-2 text-xs">
             <span class="w-3 text-quiet">{{ n }}</span>
-            <svg class="w-3 h-3 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <i class="pi pi-star-fill text-xs text-highlight" aria-hidden="true" />
             <div class="flex-1 h-2 bg-panel rounded-full overflow-hidden">
               <div class="h-full bg-highlight rounded-full" :style="{ width: fillWidth(pct(row, n)) }" />
             </div>
@@ -55,7 +55,7 @@
               <span v-if="c.user?.joined_at" class="text-xs text-quiet shrink-0">{{ t('admin.feedback.joined', { date: formatDate(c.user.joined_at) }) }}</span>
             </div>
             <div class="flex items-center gap-1 mb-0.5">
-              <svg v-for="s in c.rating" :key="s" class="w-3 h-3 text-highlight" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <i v-for="s in c.rating" :key="s" class="pi pi-star-fill text-xs text-highlight" aria-hidden="true" />
             </div>
             <p class="text-body break-words">{{ c.comment }}</p>
           </div>
