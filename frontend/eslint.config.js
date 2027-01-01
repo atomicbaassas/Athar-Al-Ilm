@@ -136,7 +136,7 @@ export default [
     files: ['src/**/*.vue'],
     rules: {
       'athar/no-dark-classes': ['error', {
-        selector: 'VAttribute[key.name="class"] VLiteral[value=/(^|\\s)dark:/], VAttribute[key.argument.name="class"] Literal[value=/(^|\\s)dark:/], VAttribute[key.argument.name="class"] TemplateElement[value.raw=/(^|\\s)dark:/]',
+        selector: 'VAttribute[key.name="class"] VLiteral[value=/(^|[\\s:])dark:/], VAttribute[key.argument.name="class"] Literal[value=/(^|[\\s:])dark:/], VAttribute[key.argument.name="class"] TemplateElement[value.raw=/(^|[\\s:])dark:/]',
         message: 'No dark: classes. Use colour roles (bg-card, text-heading) from the theme.',
       }],
       'athar/no-hex-colours': ['error', {
