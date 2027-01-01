@@ -33,6 +33,12 @@ function makeBag(experience = 'learn') {
     toggleStickyPlay: vi.fn(),
     stepAyah: vi.fn(),
     toggleMode: vi.fn((key) => { modes[key] = !modes[key] }),
+    tafsirText: () => '',
+    tafsirIsLoading: () => false,
+    tafsirName: ref("Al-Sa'di"),
+    loadTafsir: vi.fn(),
+    copyShare: vi.fn(),
+    stepQuranSize: vi.fn(),
   }
   return bag
 }
@@ -73,7 +79,7 @@ describe('LargeAudioPlayer hub', () => {
     await mountHub(bag)
 
     const hub = wrapper.get('section[role="region"]')
-    expect(hub.classes()).toContain('rounded-2xl')
+    expect(hub.classes()).toContain('rounded-[20px]')
     expect(hub.find('select#quran-reciter').exists()).toBe(true)
     expect(hub.find('.speed-pill').exists()).toBe(true)
     for (const label of ['Tafsir', 'Word highlight']) {
@@ -90,7 +96,8 @@ describe('LargeAudioPlayer hub', () => {
     expect(wrapper.get('section[role="region"]').classes()).toContain('fixed')
     expect(wrapper.find('select#quran-reciter').exists()).toBe(false)
     await wrapper.find('button[aria-label="Expand player"]').trigger('click')
-    expect(wrapper.get('section[role="region"]').classes()).toContain('rounded-2xl')
+    expect(wrapper.get('section[role="region"]').classes()).toContain('rounded-[20px]')
     expect(wrapper.find('select#quran-reciter').exists()).toBe(true)
+    expect(hub.findAll('.player-verse').length).toBe(7) // verses live INSIDE the large player pane
   })
 })

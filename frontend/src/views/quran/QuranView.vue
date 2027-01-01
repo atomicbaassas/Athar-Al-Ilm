@@ -150,7 +150,7 @@
                 @update:page="setMushafPage"
               />
               <ol
-                v-else
+                v-else-if="experience === 'read'"
                 class="quran-ayahs mt-2 touch-pan-y"
                 @touchstart.passive="experience === 'read' && onSurahTouchStart($event)"
                 @touchend.passive="experience === 'read' && onSurahTouchEnd($event)"

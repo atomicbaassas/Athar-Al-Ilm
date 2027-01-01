@@ -230,7 +230,9 @@
     "autoMicLabel": "Fungua maikrofoni kiotomatiki",
     "memoriseChoose": "Chagua sura",
     "collapsePlayer": "Punguza kicheza",
-    "expandPlayer": "Panua kicheza"
+    "expandPlayer": "Panua kicheza",
+    "viewCurrentAyah": "Sasa",
+    "viewAllAyat": "Aya zote"
   },
   "home": {
     "startLearning": "Anza kujifunza",

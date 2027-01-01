@@ -230,7 +230,9 @@
     "autoMicLabel": "فتح الميكروفون تلقائياً بعد التلاوة",
     "memoriseChoose": "اختر السورة",
     "collapsePlayer": "طيّ المشغّل",
-    "expandPlayer": "توسيع المشغّل"
+    "expandPlayer": "توسيع المشغّل",
+    "viewCurrentAyah": "الحالية",
+    "viewAllAyat": "كل الآيات"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",

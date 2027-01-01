@@ -230,7 +230,9 @@
     "autoMicLabel": "Automatically open microphone after reciter",
     "memoriseChoose": "Choose surah",
     "collapsePlayer": "Collapse player",
-    "expandPlayer": "Expand player"
+    "expandPlayer": "Expand player",
+    "viewCurrentAyah": "Current",
+    "viewAllAyat": "All verses"
   },
   "home": {
     "startLearning": "Start learning",
