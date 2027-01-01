@@ -232,7 +232,20 @@
     "collapsePlayer": "طيّ المشغّل",
     "expandPlayer": "توسيع المشغّل",
     "viewCurrentAyah": "الحالية",
-    "viewAllAyat": "كل الآيات"
+    "viewAllAyat": "كل الآيات",
+    "arabicWith": "العربية مع",
+    "repeatLabel": "التكرار",
+    "repeatOff": "بدون تكرار",
+    "repeatAyah": "تكرار الآية",
+    "repeatSurah": "تكرار السورة",
+    "repeatRange": "تكرار المدى أ–ب",
+    "startAyahLabel": "بداية الآية",
+    "endAyahLabel": "نهاية الآية",
+    "applyRange": "تطبيق المدى",
+    "openStudio": "افتح استوديو التلاوة",
+    "closeStudio": "إغلاق المشغّل الكامل",
+    "minimizeStudio": "التصغير إلى الشريط",
+    "openSurahs": "افتح قائمة السور"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",

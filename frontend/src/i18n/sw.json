@@ -232,7 +232,20 @@
     "collapsePlayer": "Punguza kicheza",
     "expandPlayer": "Panua kicheza",
     "viewCurrentAyah": "Sasa",
-    "viewAllAyat": "Aya zote"
+    "viewAllAyat": "Aya zote",
+    "arabicWith": "Kiarabu na",
+    "repeatLabel": "Kurudia",
+    "repeatOff": "Bila kurudia",
+    "repeatAyah": "Rudia aya",
+    "repeatSurah": "Rudia sura",
+    "repeatRange": "Rudia kipimo A–B",
+    "startAyahLabel": "Aya ya kuanza",
+    "endAyahLabel": "Aya ya mwisho",
+    "applyRange": "Tumia kipimo",
+    "openStudio": "Fungua usomaji kamili",
+    "closeStudio": "Funga kicheza kamili",
+    "minimizeStudio": "Punguza kicheza",
+    "openSurahs": "Fungua orodha ya sura"
   },
   "home": {
     "startLearning": "Anza kujifunza",

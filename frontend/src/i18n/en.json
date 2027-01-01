@@ -232,7 +232,20 @@
     "collapsePlayer": "Collapse player",
     "expandPlayer": "Expand player",
     "viewCurrentAyah": "Current",
-    "viewAllAyat": "All verses"
+    "viewAllAyat": "All verses",
+    "arabicWith": "Arabic with",
+    "repeatLabel": "Repeat",
+    "repeatOff": "Off",
+    "repeatAyah": "Repeat ayah",
+    "repeatSurah": "Repeat surah",
+    "repeatRange": "Range A–B",
+    "startAyahLabel": "Start ayah",
+    "endAyahLabel": "End ayah",
+    "applyRange": "Apply range",
+    "openStudio": "Open Recitation Studio",
+    "closeStudio": "Close full player",
+    "minimizeStudio": "Minimize to mini bar",
+    "openSurahs": "Open surah list"
   },
   "home": {
     "startLearning": "Start learning",
