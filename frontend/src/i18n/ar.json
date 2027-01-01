@@ -134,7 +134,8 @@
         "ease": "تيسير",
         "trust": "توكل"
       },
-      "verseMissing": "تعذّر تحميل هذه الآية من مصدر نص القرآن. افتحها في القارئ بدلاً من ذلك."
+      "verseMissing": "تعذّر تحميل هذه الآية من مصدر نص القرآن. افتحها في القارئ بدلاً من ذلك.",
+      "filterAll": "الكل"
     },
     "experience": {
       "label": "التجربة",
@@ -211,7 +212,23 @@
     "fullScreen": "ملء الشاشة",
     "exitFullScreen": "إنهاء ملء الشاشة",
     "listClose": "إغلاق",
-    "jumpOpen": "فتح"
+    "jumpOpen": "فتح",
+    "displaySettings": "النص والعرض",
+    "playbackTools": "أدوات التشغيل",
+    "cardsShort": "بطاقات",
+    "surahSearch": "ابحث في السور",
+    "goToJuz": "اذهب إلى الجزء",
+    "goToPage": "اذهب إلى الصفحة",
+    "goToSurah": "اختر السورة",
+    "verseActions": "إجراءات الآية {n}",
+    "playFromAyah": "التشغيل من الآية {n}",
+    "playOnlyAyah": "شغّل هذه الآية فقط",
+    "practiceTarget": "تدريب الآية {n}",
+    "practiceClearedHint": "أُنجزت في هذه الجلسة",
+    "showContext": "إظهار الآيات المجاورة",
+    "hideContext": "إخفاء الآيات المجاورة",
+    "autoMicLabel": "فتح الميكروفون تلقائياً بعد التلاوة",
+    "memoriseChoose": "اختر السورة"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",

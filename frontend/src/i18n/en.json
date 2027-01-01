@@ -134,7 +134,8 @@
         "ease": "Ease",
         "trust": "Trust"
       },
-      "verseMissing": "This verse could not be loaded from the Quran text source. Open it in the reader instead."
+      "verseMissing": "This verse could not be loaded from the Quran text source. Open it in the reader instead.",
+      "filterAll": "All"
     },
     "experience": {
       "label": "Experience",
@@ -211,7 +212,23 @@
     "fullScreen": "Full screen",
     "exitFullScreen": "Exit full screen",
     "listClose": "Close",
-    "jumpOpen": "Open"
+    "jumpOpen": "Open",
+    "displaySettings": "Text and view",
+    "playbackTools": "Playback tools",
+    "cardsShort": "Cards",
+    "surahSearch": "Search surahs",
+    "goToJuz": "Go to Juz",
+    "goToPage": "Go to page",
+    "goToSurah": "Go to surah",
+    "verseActions": "Ayah {n} actions",
+    "playFromAyah": "Play from ayah {n}",
+    "playOnlyAyah": "Play only this ayah",
+    "practiceTarget": "Practice ayah {n}",
+    "practiceClearedHint": "Cleared this session",
+    "showContext": "Show context ayahs",
+    "hideContext": "Hide context ayahs",
+    "autoMicLabel": "Automatically open microphone after reciter",
+    "memoriseChoose": "Choose surah"
   },
   "home": {
     "startLearning": "Start learning",

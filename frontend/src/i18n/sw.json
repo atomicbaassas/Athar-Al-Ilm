@@ -134,7 +134,8 @@
         "ease": "Urahisi",
         "trust": "Tawakali"
       },
-      "verseMissing": "Aya hii haikuweza kupakiwa kutoka chanzo cha maandishi ya Qurani. Ifungue kwenye msomaji badala yake."
+      "verseMissing": "Aya hii haikuweza kupakiwa kutoka chanzo cha maandishi ya Qurani. Ifungue kwenye msomaji badala yake.",
+      "filterAll": "Zote"
     },
     "experience": {
       "label": "Uzoefu",
@@ -211,7 +212,23 @@
     "fullScreen": "Skrini nzima",
     "exitFullScreen": "Ondoka skrini nzima",
     "listClose": "Funga",
-    "jumpOpen": "Fungua"
+    "jumpOpen": "Fungua",
+    "displaySettings": "Maandishi na mtazamo",
+    "playbackTools": "Zana za kucheza",
+    "cardsShort": "Kadi",
+    "surahSearch": "Tafuta sura",
+    "goToJuz": "Nenda kwenye Juz",
+    "goToPage": "Nenda kwenye ukurasa",
+    "goToSurah": "Nenda kwenye sura",
+    "verseActions": "Chaguo za aya {n}",
+    "playFromAyah": "Cheza kuanzia aya {n}",
+    "playOnlyAyah": "Cheza aya hii pekee",
+    "practiceTarget": "Mazoezi ya aya {n}",
+    "practiceClearedHint": "Imekamilika katika kipindi hiki",
+    "showContext": "Onyesha aya zinazozunguka",
+    "hideContext": "Ficha aya zinazozunguka",
+    "autoMicLabel": "Fungua maikrofoni kiotomatiki",
+    "memoriseChoose": "Chagua sura"
   },
   "home": {
     "startLearning": "Anza kujifunza",
