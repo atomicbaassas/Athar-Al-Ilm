@@ -477,6 +477,7 @@ function setExperience(exp) {
   if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
   const query = { ...route.query, tab: exp }
   delete query.mode
+  if (!(exp === 'read' && readView.value === 'mushaf')) delete query.page
   safeReplace(query)
 }
 
