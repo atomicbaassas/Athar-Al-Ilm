@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite-ssg build",
+    "check:size": "node scripts/checkBundle.mjs",
     "build:spa": "vite build",
     "preview": "vite preview",
     "test": "vitest"
