@@ -11,8 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
-    "e2e": "playwright test",
-    "e2e:update": "docker run --rm --platform linux/amd64 --ipc=host -v \"$PWD\":/work -v athar-e2e-node-modules:/work/node_modules -w /work -e SSG_ORIGIN=http://127.0.0.1:9 -e SSG_ALLOW_FALLBACK=1 mcr.microsoft.com/playwright:v1.66.1-noble sh -c 'npm ci && npm run build && npx playwright test screenshots --update-snapshots'"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@unhead/vue": "^2.1.15",

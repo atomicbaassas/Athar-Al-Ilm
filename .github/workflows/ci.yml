@@ -130,12 +130,28 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_BASE_URL: /api/v1
+          # The tests use fixed data, so this build must not read the live site.
+          SSG_ORIGIN: http://127.0.0.1:9
           SSG_ALLOW_FALLBACK: '1'
         run: npm run build
 
       - name: Run browser tests
         working-directory: frontend
         run: npm run e2e
+
+      # After an intended change of looks: download "new-screenshots" and commit it (see e2e/screenshots.spec.js).
+      - name: Make new screenshots
+        if: failure()
+        working-directory: frontend
+        run: npx playwright test screenshots --update-snapshots --output=new-results
+
+      - name: Upload new screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-screenshots
+          path: frontend/e2e/screenshots.spec.js-snapshots
+          retention-days: 7
 
       - name: Upload Playwright artifacts
         if: failure()
