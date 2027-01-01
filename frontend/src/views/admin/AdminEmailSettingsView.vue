@@ -62,10 +62,10 @@
           </div>
           <div class="flex items-end gap-4 pb-1">
             <label class="inline-flex min-h-11 items-center gap-2 text-sm text-body">
-              <input v-model="form.use_tls" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> TLS
+              <input v-model="form.use_tls" type="checkbox" class="rounded border-field text-navy" /> TLS
             </label>
             <label class="inline-flex min-h-11 items-center gap-2 text-sm text-body">
-              <input v-model="form.use_ssl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> SSL
+              <input v-model="form.use_ssl" type="checkbox" class="rounded border-field text-navy" /> SSL
             </label>
           </div>
         </div>
