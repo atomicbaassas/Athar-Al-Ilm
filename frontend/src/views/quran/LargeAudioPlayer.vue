@@ -69,7 +69,7 @@
                 <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
               </button>
               <select
-                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-field bg-card px-3 text-heading outline-none focus:border-focus"
+                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-field bg-card px-3 text-heading"
                 :value="selectedChapterValue"
                 :dir="locale === 'ar' ? 'rtl' : 'ltr'"
                 :aria-label="t('quran.surahs')"
@@ -146,7 +146,7 @@
               <div class="space-y-2 border-b border-divider bg-panel px-3 py-2.5">
                 <label class="block text-xs font-semibold text-body" for="studio-arabic-with">
                   {{ t('quran.arabicWith') }}
-                  <select id="studio-arabic-with" v-model="displaySource" class="studio-source-select mt-1 block w-full max-w-full rounded-xl border border-field bg-card text-heading outline-none focus:border-highlight" :aria-label="t('quran.arabicWith')">
+                  <select id="studio-arabic-with" v-model="displaySource" class="studio-source-select mt-1 block w-full max-w-full rounded-xl border border-field bg-card text-heading" :aria-label="t('quran.arabicWith')">
                     <option value="none">{{ t('quran.arabicOnly') }}</option>
                     <optgroup :label="t('quran.translation')">
                       <option value="en" lang="en">{{ enEditionLabel }}</option>
@@ -336,7 +336,7 @@
                 <label for="quran-reciter" class="shrink-0 text-xs font-semibold text-body">{{ t('quran.reciterLabel') }}</label>
                 <select
                   id="quran-reciter"
-                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-field bg-card text-heading outline-none focus:border-focus"
+                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-field bg-card text-heading"
                   :value="reciterValue"
                   @change="onReciterChange"
                 >

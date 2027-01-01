@@ -43,11 +43,11 @@
         <template v-if="block.type === 'text'">
           <div class="bg-white px-5 py-4 space-y-2">
             <textarea :aria-label="t('admin.blocks.text')" v-model="block.body.text" :placeholder="t('admin.blocks.paragraphPlaceholder')" rows="5" :dir="dir"
-              class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
+              class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 placeholder:text-quiet" />
             <div class="flex items-center gap-2 text-xs pt-2 border-t border-divider">
               <span class="text-quiet">{{ t('admin.blocks.sourceLabel') }}</span>
               <input :aria-label="t('admin.blocks.source')" v-model="block.body.source" :placeholder="t('admin.blocks.sourcePlaceholder')"
-                class="flex-1 text-quiet bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+                class="flex-1 text-quiet bg-transparent border-0 placeholder:text-quiet" />
             </div>
           </div>
         </template>
@@ -56,17 +56,17 @@
         <template v-else-if="block.type === 'verse'">
           <div class="bg-panel border-s-4 border-heading px-6 py-5 space-y-3">
             <textarea :aria-label="t('admin.blocks.arabicText')" v-model="block.body.arabic" rows="3" dir="rtl" placeholder="أدخل الآية الكريمة بالتشكيل…"
-              class="w-full text-2xl text-start arabic-text text-heading leading-loose bg-transparent border-0 border-b border-divider focus:outline-none focus:border-heading resize-none pb-2 placeholder:text-quiet" />
+              class="w-full text-2xl text-start arabic-text text-heading leading-loose bg-transparent border-0 border-b border-divider resize-none pb-2 placeholder:text-quiet" />
             <textarea :aria-label="t('admin.blocks.translation')" v-model="block.body.translation" rows="2" :dir="dir" :placeholder="t('admin.blocks.translationPlaceholder')"
-              class="w-full text-body italic text-sm bg-transparent border-0 border-b border-divider focus:outline-none focus:border-heading resize-none pb-2 placeholder:text-quiet" />
+              class="w-full text-body italic text-sm bg-transparent border-0 border-b border-divider resize-none pb-2 placeholder:text-quiet" />
             <div class="flex items-center gap-2 text-xs text-heading font-medium flex-wrap">
               <span class="text-heading">{{ t('admin.blocks.surah') }}</span>
               <input v-model="block.body.surah" :aria-label="t('admin.blocks.surahName')" :placeholder="t('admin.blocks.namePlaceholder')"
-                class="flex-1 min-w-[6rem] bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus text-heading placeholder:text-quiet font-medium" />
+                class="flex-1 min-w-[6rem] bg-transparent border-0 text-heading placeholder:text-quiet font-medium" />
               <span class="text-heading mx-1">·</span>
               <span class="text-heading">{{ t('admin.blocks.ayah') }}</span>
               <input v-model.number="block.body.ayah" :aria-label="t('admin.blocks.ayahNumber')" type="number" placeholder="0"
-                class="w-16 text-end bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus text-heading placeholder:text-quiet" />
+                class="w-16 text-end bg-transparent border-0 text-heading placeholder:text-quiet" />
             </div>
           </div>
         </template>
@@ -75,16 +75,16 @@
         <template v-else-if="block.type === 'hadith'">
           <div class="bg-warn-bg border-s-4 border-warn/40 px-6 py-5 space-y-3">
             <textarea :aria-label="t('admin.blocks.text')" v-model="block.body.text" rows="4" :dir="dir" :placeholder="t('admin.blocks.hadithPlaceholder')"
-              class="w-full text-body italic leading-relaxed bg-transparent border-0 border-b border-warn/40 focus:outline-none focus:border-warn/40 resize-y pb-2 placeholder:text-quiet" />
+              class="w-full text-body italic leading-relaxed bg-transparent border-0 border-b border-warn/40 resize-y pb-2 placeholder:text-quiet" />
             <div class="flex items-center gap-2 text-xs">
               <span class="text-highlight font-medium">—</span>
               <input :aria-label="t('admin.blocks.source')" v-model="block.body.source" :placeholder="t('admin.blocks.hadithSourcePlaceholder')"
-                class="flex-1 text-warn font-medium bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+                class="flex-1 text-warn font-medium bg-transparent border-0 placeholder:text-quiet" />
             </div>
             <div class="flex items-center gap-2 text-xs">
               <span class="text-highlight">{{ t('admin.blocks.narratedBy') }}</span>
               <input :aria-label="t('admin.blocks.narrator')" v-model="block.body.narrator" :placeholder="t('admin.blocks.narratorPlaceholder')"
-                class="flex-1 text-warn bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+                class="flex-1 text-warn bg-transparent border-0 placeholder:text-quiet" />
             </div>
           </div>
         </template>
@@ -101,7 +101,7 @@
             </div>
             <div class="flex gap-2">
               <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.imageUrlPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40" />
+                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
               <button type="button" @click="imageInputRefs[idx]?.click()" :disabled="imageUploading[idx]"
                 class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
                 {{ imageUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
@@ -109,7 +109,7 @@
               <input :ref="el => imageInputRefs[idx] = el" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="handleImageUpload(idx, $event)" />
             </div>
             <input :aria-label="t('admin.blocks.caption')" v-model="block.body.caption" :placeholder="t('admin.blocks.captionPlaceholder')"
-              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
           </div>
         </template>
 
@@ -128,9 +128,9 @@
               <span>{{ t('admin.blocks.videoEmpty') }}</span>
             </div>
             <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.videoUrlPlaceholder')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40" />
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm" />
             <input :aria-label="t('admin.blocks.caption')" v-model="block.body.caption" :placeholder="t('admin.blocks.captionPlaceholder')"
-              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
           </div>
         </template>
 
@@ -145,7 +145,7 @@
             </div>
             <div class="flex gap-2">
               <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.audioUrlPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40" />
+                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
               <button type="button" @click="audioInputRefs[idx]?.click()" :disabled="audioUploading[idx]"
                 class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
                 {{ audioUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
@@ -153,11 +153,11 @@
               <input :ref="el => audioInputRefs[idx] = el" type="file" accept="audio/mpeg,audio/ogg,audio/opus,audio/wav,audio/mp4" class="hidden" @change="handleAudioUpload(idx, $event)" />
             </div>
             <input :aria-label="t('admin.blocks.speaker')" v-model="block.body.speaker" :placeholder="t('admin.blocks.speakerPlaceholder')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40" />
+              class="w-full border border-divider rounded-xl px-3 py-2 text-sm" />
             <input :aria-label="t('admin.blocks.caption')" v-model="block.body.caption" :placeholder="t('admin.blocks.captionPlaceholder')"
-              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
             <input :aria-label="t('admin.blocks.source')" v-model="block.body.source" :placeholder="t('admin.blocks.attributionPlaceholder')"
-              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+              class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
           </div>
         </template>
 
@@ -166,20 +166,20 @@
           <div class="bg-page px-5 py-4 border-b border-divider">
             <p class="text-xs font-semibold text-quiet uppercase tracking-wide mb-2">{{ t('admin.blocks.quickCheck') }}</p>
             <input :aria-label="t('admin.blocks.question')" v-model="block.body.question" :dir="dir" :placeholder="t('admin.blocks.questionPlaceholder')"
-              class="w-full font-medium text-heading bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus text-base placeholder:text-quiet" />
+              class="w-full font-medium text-heading bg-transparent border-0 text-base placeholder:text-quiet" />
           </div>
           <div class="bg-white px-4 py-4 space-y-2">
             <div v-for="(opt, oi) in (block.body.options || ['', '', '', ''])" :key="oi" class="flex items-center gap-2.5">
               <input type="radio" :name="`quiz-correct-${idx}`" :value="oi" v-model="block.body.correct" class="accent-navy shrink-0" :title="t('admin.blocks.markCorrect')" />
               <input :value="opt" @input="setOption(block, oi, $event.target.value)" :aria-label="t('admin.blocks.option', { letter: ['A', 'B', 'C', 'D'][oi] })" :placeholder="t('admin.blocks.option', { letter: ['A', 'B', 'C', 'D'][oi] })"
-                class="flex-1 px-3 py-2.5 rounded-xl border text-sm transition-all focus:outline-none focus:ring-1"
-                :class="block.body.correct === oi ? 'border-heading bg-navy text-on-navy focus:ring-focus' : 'border-divider text-body hover:border-field focus:ring-navy/30 placeholder:text-quiet'" />
+                class="flex-1 px-3 py-2.5 rounded-xl border text-sm transition-all"
+                :class="block.body.correct === oi ? 'border-heading bg-navy text-on-navy' : 'border-divider text-body hover:border-field placeholder:text-quiet'" />
             </div>
             <p class="text-xs text-quiet mt-1 ms-6">{{ t('admin.blocks.radioHint') }}</p>
           </div>
           <div class="bg-white px-4 pb-4">
             <textarea :aria-label="t('admin.blocks.explanation')" v-model="block.body.explanation" rows="2" :dir="dir" :placeholder="t('admin.blocks.explanationPlaceholder')"
-              class="w-full text-sm text-heading bg-panel border border-divider rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+              class="w-full text-sm text-heading bg-panel border border-divider rounded-xl px-3 py-2 resize-none placeholder:text-quiet" />
           </div>
         </template>
 

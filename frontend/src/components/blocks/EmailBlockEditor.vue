@@ -39,7 +39,7 @@
           <template v-if="block.type === 'text'">
             <div class="bg-white px-5 py-4">
               <textarea :aria-label="t('admin.blocks.text')" v-model="block.body.text" :placeholder="t('admin.blocks.paragraphPlaceholder')" rows="4"
-                class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-quiet" />
+                class="w-full text-body leading-relaxed text-base resize-y bg-transparent border-0 placeholder:text-quiet" />
             </div>
           </template>
 
@@ -47,10 +47,10 @@
           <template v-else-if="block.type === 'header'">
             <div class="bg-white px-5 py-4 space-y-2">
               <input :aria-label="t('admin.blocks.text')" v-model="block.body.text" :placeholder="t('admin.blocks.headingPlaceholder')"
-                class="w-full font-semibold text-lg text-heading bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+                class="w-full font-semibold text-lg text-heading bg-transparent border-0 placeholder:text-quiet" />
               <div class="flex items-center gap-2 text-xs">
                 <span class="text-quiet">{{ t('admin.blocks.size') }}</span>
-                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-navy/40">
+                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-lg px-2 py-1 text-xs">
                   <option value="h1">{{ t('admin.blocks.large') }}</option>
                   <option value="h2">{{ t('admin.blocks.regular') }}</option>
                 </select>
@@ -70,7 +70,7 @@
               </div>
               <div class="flex gap-2">
                 <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.imageUrlPlaceholder')"
-                  class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40" />
+                  class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
                 <button type="button" @click="imageInputRefs[idx]?.click()" :disabled="imageUploading[idx]"
                   class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
                   {{ imageUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
@@ -78,9 +78,9 @@
                 <input :ref="el => imageInputRefs[idx] = el" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="handleImageUpload(idx, $event)" />
               </div>
               <input :aria-label="t('admin.blocks.alt')" v-model="block.body.alt" :placeholder="t('admin.blocks.altPlaceholder')"
-                class="w-full text-xs text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+                class="w-full text-xs text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
               <input :aria-label="t('admin.blocks.linkAddress')" v-model="block.body.link" type="url" dir="ltr" :placeholder="t('admin.blocks.linkPlaceholder')"
-                class="w-full text-xs text-quiet border-0 border-b border-dashed border-divider pb-1 focus:outline-none focus:border-field bg-transparent placeholder:text-quiet" />
+                class="w-full text-xs text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
             </div>
           </template>
 
@@ -88,9 +88,9 @@
           <template v-else-if="block.type === 'button'">
             <div class="bg-white px-5 py-4 space-y-2">
               <input :aria-label="t('admin.blocks.buttonLabel')" v-model="block.body.label" :placeholder="t('admin.blocks.buttonLabelPlaceholder')"
-                class="w-full font-medium text-heading bg-transparent border-0 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet" />
+                class="w-full font-medium text-heading bg-transparent border-0 placeholder:text-quiet" />
               <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" dir="ltr" :placeholder="t('admin.blocks.buttonUrlPlaceholder', { tag: '{{verify_url}}' })"
-                class="w-full text-sm text-navy font-mono bg-transparent border-0 border-t border-divider pt-2 focus:outline-none focus:rounded-sm focus:ring-1 focus:ring-focus placeholder:text-quiet placeholder:font-sans" />
+                class="w-full text-sm text-navy font-mono bg-transparent border-0 border-t border-divider pt-2 placeholder:text-quiet placeholder:font-sans" />
             </div>
           </template>
 
@@ -106,7 +106,7 @@
             <div class="bg-white px-5 py-4 flex items-center gap-2 text-xs">
               <span class="text-quiet">{{ t('admin.blocks.heightLabel') }}</span>
               <input v-model.number="block.body.height" :aria-label="t('admin.blocks.heightAria')" type="number" min="0" max="200"
-                class="w-20 border border-divider rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-navy/40" />
+                class="w-20 border border-divider rounded-lg px-2 py-1 text-xs" />
             </div>
           </template>
         </div>
