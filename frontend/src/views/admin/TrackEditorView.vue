@@ -81,10 +81,10 @@
               <img
                 v-if="thumbnailValid"
                 :src="form.thumbnail_url"
-                class="rounded-xl aspect-video object-cover w-full mb-2"
+                class="rounded-control aspect-video object-cover w-full mb-2"
                 :alt="t('admin.trackEditor.thumbnailAlt')"
               />
-              <div v-else class="mb-2 rounded-xl aspect-video bg-page border border-divider flex items-center justify-center">
+              <div v-else class="mb-2 rounded-control aspect-video bg-page border border-divider flex items-center justify-center">
                 <span class="text-xs text-quiet">{{ t('admin.common.preview') }}</span>
               </div>
               <label class="inline-flex min-h-11 items-center text-xs font-medium text-navy hover:underline cursor-pointer">
@@ -104,10 +104,10 @@
               <img
                 v-if="thumbnailValid"
                 :src="form.thumbnail_url"
-                class="rounded-xl aspect-video object-cover w-full mt-2"
+                class="rounded-control aspect-video object-cover w-full mt-2"
                 :alt="t('admin.trackEditor.thumbnailAlt')"
               />
-              <div v-else class="mt-2 rounded-xl aspect-video bg-page border border-divider flex items-center justify-center">
+              <div v-else class="mt-2 rounded-control aspect-video bg-page border border-divider flex items-center justify-center">
                 <span class="text-xs text-quiet">{{ t('admin.common.preview') }}</span>
               </div>
             </div>
@@ -178,7 +178,7 @@
                   :placeholder="t('admin.trackEditor.searchUsersPlaceholder')"
                   class="athar-control" />
                 <div v-if="userResults.length"
-                  class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                  class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-card shadow-lg max-h-56 overflow-y-auto">
                   <button v-for="u in userResults" :key="u.id" type="button" @click="addUser(u)"
                     class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                     :class="form.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">

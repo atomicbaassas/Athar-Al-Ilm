@@ -17,7 +17,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-sm font-semibold text-heading">{{ row.label }}</h2>
-              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-panel text-quiet">{{ row.owner_section }}</span>
+              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-control bg-panel text-quiet">{{ row.owner_section }}</span>
               <code class="text-xs text-quiet">{{ row.key }}</code>
             </div>
             <p class="text-xs text-quiet mt-1 [unicode-bidi:plaintext] rtl:text-right">{{ row.description }}</p>

@@ -75,7 +75,7 @@
 
     <!-- Loading -->
     <div v-if="loading" class="space-y-2 animate-pulse">
-      <div v-for="n in 8" :key="n" class="bg-panel rounded-xl h-14" />
+      <div v-for="n in 8" :key="n" class="bg-panel rounded-control h-14" />
     </div>
 
     <!-- Empty -->

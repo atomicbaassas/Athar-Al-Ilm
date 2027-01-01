@@ -90,10 +90,10 @@
             </div>
             <div class="sm:col-span-2 flex items-center justify-between gap-3">
               <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.rtlTitle')">
-                <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy" /> {{ t('admin.translations.rtl') }}
+                <input v-model="lang.rtl" type="checkbox" class="rounded-control border-field text-navy" /> {{ t('admin.translations.rtl') }}
               </label>
               <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.showTitle')">
-                <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy" /> {{ t('admin.translations.on') }}
+                <input v-model="lang.enabled" type="checkbox" class="rounded-control border-field text-navy" /> {{ t('admin.translations.on') }}
               </label>
               <button :title="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
                 class="min-h-11 min-w-11 w-11 h-11 rounded-control inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">

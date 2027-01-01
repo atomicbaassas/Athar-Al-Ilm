@@ -120,7 +120,7 @@
         </div>
 
         <div v-if="loadingStats" class="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-          <div v-for="n in 4" :key="n" class="bg-panel rounded-2xl h-24" />
+          <div v-for="n in 4" :key="n" class="bg-panel rounded-card h-24" />
         </div>
 
         <template v-else-if="trackStats">
@@ -159,7 +159,7 @@
           </div>
         </template>
 
-        <div v-else class="text-sm text-quiet py-6 text-center border-2 border-dashed border-divider rounded-2xl">
+        <div v-else class="text-sm text-quiet py-6 text-center border-2 border-dashed border-divider rounded-card">
           {{ t('admin.trackDetail.analyticsError') }}
         </div>
       </div>

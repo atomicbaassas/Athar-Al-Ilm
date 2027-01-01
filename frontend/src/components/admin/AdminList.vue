@@ -5,7 +5,7 @@
     <div v-if="loading && !count" class="divide-y divide-divider rounded-card border border-divider bg-card" aria-hidden="true">
       <div v-for="n in 5" :key="n" class="flex h-[72px] animate-pulse items-center gap-4 px-4 sm:px-5">
         <div class="h-10 w-10 rounded-control bg-panel" />
-        <div class="h-4 w-1/3 rounded bg-panel" />
+        <div class="h-4 w-1/3 rounded-control bg-panel" />
       </div>
     </div>
     <EmptyState v-else-if="!count && filtered" :title="noMatchTitle" :description="noMatchText" :clear-label="clearLabel" @clear="$emit('clear')" />
