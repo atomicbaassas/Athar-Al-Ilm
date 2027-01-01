@@ -39,7 +39,7 @@ Any behavior that is harassing, discriminatory, or harmful will result in remova
 ## Ways to Contribute
 
 ### 💻 Developers
-- **Frontend** — Vue.js 3, Vite, Tailwind CSS, PrimeVue
+- **Frontend** — Vue.js 3, Vite, Tailwind CSS
 - **Backend** — Django 5, Django REST Framework, MongoEngine
 - **Infrastructure** — Docker, Nginx, Celery, Redis, MinIO
 - **AI/ML** (Phase 3+) — RAG pipelines, LLM fine-tuning on Islamic corpus
@@ -117,7 +117,7 @@ tadabbur/
 │   │   └── ...
 │   ├── config/         # Django settings, URLs, WSGI
 │   └── requirements.txt
-├── frontend/           # Vue.js 3 + Vite + Tailwind + PrimeVue
+├── frontend/           # Vue.js 3 + Vite + Tailwind
 │   ├── src/
 │   │   ├── components/
 │   │   ├── views/

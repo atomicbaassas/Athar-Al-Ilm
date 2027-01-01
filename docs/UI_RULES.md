@@ -4,7 +4,7 @@ Binding for every screen, alongside `.ux-profile.md` and `.agents/skills/`. Wher
 
 1. **One container.** `PageShell` (1440px with fluid side space; `detail` 960px and `reading` 768px columns inside it). No other page widths or page padding. Admin pages use the same component and keep their compact widths (`.admin-area` in `main.css`).
 2. **One header.** `PageHeader`: the navy title band, full width, placed beside `PageShell`, not inside it. Title, one line, optional tabs on its bottom edge. No back buttons, breadcrumbs, eyebrows or hand-built headings.
-3. **Pill buttons in three kinds.** `athar-btn-main` (marigold) for the one main action, `athar-btn-primary` (navy) for the second, `athar-btn-secondary` (outlined) for the rest. One verb per action: "Start", "Continue", "Play all". Destructive actions use `athar-btn-danger` (red, white text).
+3. **Pill buttons in three kinds.** `athar-btn-main` (marigold) for the one main action, `athar-btn-primary` (navy) for the second, `athar-btn-secondary` (outlined) for the rest. One verb per action: "Start", "Continue", "Play all". Destructive actions use `athar-btn-danger` (red; its text uses the `on-danger` role).
 4. **Say each thing once.** One status per item, one progress display per screen section, no repeated figures or repeated sentences on every row.
 5. **One card** (`athar-card`, 14px corners; the sign-in card in `AuthCard.vue` has 20px); rows in a list share one frame with hairline dividers. No nested boxes or decorative gradients (the sunrise arches and prayer sky are the exceptions).
 6. **One progress component:** `ProgressBar` with a single "n of N" label. At zero, show text only.
