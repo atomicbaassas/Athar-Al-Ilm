@@ -312,7 +312,7 @@ Your donation funds:
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Vue.js 3 (Composition API), Vite, Tailwind CSS, PrimeVue, Pinia |
+| Frontend | Vue.js 3 (Composition API), Vite, Tailwind CSS, Pinia |
 | Backend | Django 5, Django REST Framework |
 | Auth | Custom JWT via PyJWT (MongoEngine-compatible) |
 | Database | MongoDB via MongoEngine ODM |
