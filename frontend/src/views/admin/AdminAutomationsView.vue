@@ -152,7 +152,7 @@
                   <p class="text-xs text-quiet">{{ formatDate(s.sent_at || s.scheduled_for || s.created_at) }}</p>
                   <p v-if="s.reason" class="text-xs text-danger truncate mt-0.5">{{ reasonLabel(s.reason) }}</p>
                 </div>
-                <span class="text-xs font-medium px-2 py-0.5 rounded-md shrink-0" :class="statusClass(s.status)">{{ statusLabel(s.status) }}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-control shrink-0" :class="statusClass(s.status)">{{ statusLabel(s.status) }}</span>
               </div>
             </div>
           </div>

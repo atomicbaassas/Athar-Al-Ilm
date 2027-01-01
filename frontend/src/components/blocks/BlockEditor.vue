@@ -7,14 +7,14 @@
 
     <!-- Block list -->
     <div class="space-y-3">
-      <div v-if="blocks.length === 0" class="text-center text-quiet text-sm py-10 border-2 border-dashed border-divider rounded-2xl">
+      <div v-if="blocks.length === 0" class="text-center text-quiet text-sm py-10 border-2 border-dashed border-divider rounded-card">
         {{ t('admin.blocks.empty') }}
       </div>
 
       <div
         v-for="(block, idx) in blocks"
         :key="idx"
-        class="border rounded-2xl overflow-hidden shadow-sm border-divider"
+        class="border rounded-card overflow-hidden shadow-sm border-divider"
       >
         <!-- Block header -->
         <div class="flex items-center gap-3 px-4 py-2.5 border-b border-divider bg-page">
@@ -26,15 +26,15 @@
           <div v-if="allowStructure" class="flex items-center gap-1">
             <button type="button" @click="moveBlock(idx, -1)" :aria-label="t('admin.blocks.moveUp')" :disabled="idx === 0"
               class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+              <i class="pi pi-chevron-up text-sm" aria-hidden="true" />
             </button>
             <button type="button" @click="moveBlock(idx, 1)" :aria-label="t('admin.blocks.moveDown')" :disabled="idx === blocks.length - 1"
               class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              <i class="pi pi-chevron-down text-sm" aria-hidden="true" />
             </button>
             <button type="button" @click="removeBlock(idx)" :aria-label="t('admin.blocks.remove')"
               class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-danger hover:bg-danger-bg transition-colors ms-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              <i class="pi pi-times text-sm" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -92,18 +92,18 @@
         <!-- IMAGE -->
         <template v-else-if="block.type === 'image'">
           <div class="bg-white p-4 space-y-3">
-            <div v-if="block.body.url" class="rounded-xl overflow-hidden border border-divider">
+            <div v-if="block.body.url" class="rounded-control overflow-hidden border border-divider">
               <img :src="block.body.url" :alt="block.body.caption || ''" class="w-full object-cover max-h-72" />
             </div>
-            <div v-else class="rounded-xl border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
+            <div v-else class="rounded-control border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
               <svg class="w-8 h-8 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               <span>{{ t('admin.blocks.imageEmpty') }}</span>
             </div>
             <div class="flex gap-2">
               <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.imageUrlPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
+                class="flex-1 border border-divider rounded-control px-3 py-2 text-sm" />
               <button type="button" @click="imageInputRefs[idx]?.click()" :disabled="imageUploading[idx]"
-                class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
+                class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-control hover:bg-navy/5 disabled:opacity-60 transition-colors">
                 {{ imageUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
               </button>
               <input :ref="el => imageInputRefs[idx] = el" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="handleImageUpload(idx, $event)" />
@@ -116,19 +116,19 @@
         <!-- VIDEO -->
         <template v-else-if="block.type === 'video'">
           <div class="bg-white p-4 space-y-3">
-            <div v-if="youtubeId(block.body.url)" class="rounded-xl overflow-hidden bg-footer aspect-video">
+            <div v-if="youtubeId(block.body.url)" class="rounded-control overflow-hidden bg-footer aspect-video">
               <iframe :src="`https://www.youtube.com/embed/${youtubeId(block.body.url)}`" class="w-full h-full" frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen />
             </div>
-            <div v-else-if="block.body.url" class="rounded-xl overflow-hidden bg-footer">
+            <div v-else-if="block.body.url" class="rounded-control overflow-hidden bg-footer">
               <video controls class="w-full aspect-video"><source :src="block.body.url" /></video>
             </div>
-            <div v-else class="rounded-xl border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
+            <div v-else class="rounded-control border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
               <svg class="w-8 h-8 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               <span>{{ t('admin.blocks.videoEmpty') }}</span>
             </div>
             <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.videoUrlPlaceholder')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm" />
+              class="w-full border border-divider rounded-control px-3 py-2 text-sm" />
             <input :aria-label="t('admin.blocks.caption')" v-model="block.body.caption" :placeholder="t('admin.blocks.captionPlaceholder')"
               class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
           </div>
@@ -140,20 +140,20 @@
             <audio v-if="block.body.url" controls preload="metadata" class="w-full">
               <source :src="block.body.url" />
             </audio>
-            <div v-else class="rounded-xl border-2 border-dashed border-divider bg-panel h-24 flex items-center justify-center text-heading text-sm">
+            <div v-else class="rounded-control border-2 border-dashed border-divider bg-panel h-24 flex items-center justify-center text-heading text-sm">
               {{ t('admin.blocks.audioEmpty') }}
             </div>
             <div class="flex gap-2">
               <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.audioUrlPlaceholder')"
-                class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
+                class="flex-1 border border-divider rounded-control px-3 py-2 text-sm" />
               <button type="button" @click="audioInputRefs[idx]?.click()" :disabled="audioUploading[idx]"
-                class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
+                class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-control hover:bg-navy/5 disabled:opacity-60 transition-colors">
                 {{ audioUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
               </button>
               <input :ref="el => audioInputRefs[idx] = el" type="file" accept="audio/mpeg,audio/ogg,audio/opus,audio/wav,audio/mp4" class="hidden" @change="handleAudioUpload(idx, $event)" />
             </div>
             <input :aria-label="t('admin.blocks.speaker')" v-model="block.body.speaker" :placeholder="t('admin.blocks.speakerPlaceholder')"
-              class="w-full border border-divider rounded-xl px-3 py-2 text-sm" />
+              class="w-full border border-divider rounded-control px-3 py-2 text-sm" />
             <input :aria-label="t('admin.blocks.caption')" v-model="block.body.caption" :placeholder="t('admin.blocks.captionPlaceholder')"
               class="w-full text-xs text-center text-quiet border-0 border-b border-dashed border-divider pb-1 bg-transparent placeholder:text-quiet" />
             <input :aria-label="t('admin.blocks.source')" v-model="block.body.source" :placeholder="t('admin.blocks.attributionPlaceholder')"
@@ -172,14 +172,14 @@
             <div v-for="(opt, oi) in (block.body.options || ['', '', '', ''])" :key="oi" class="flex items-center gap-2.5">
               <input type="radio" :name="`quiz-correct-${idx}`" :value="oi" v-model="block.body.correct" class="accent-navy shrink-0" :title="t('admin.blocks.markCorrect')" />
               <input :value="opt" @input="setOption(block, oi, $event.target.value)" :aria-label="t('admin.blocks.option', { letter: ['A', 'B', 'C', 'D'][oi] })" :placeholder="t('admin.blocks.option', { letter: ['A', 'B', 'C', 'D'][oi] })"
-                class="flex-1 px-3 py-2.5 rounded-xl border text-sm transition-all"
+                class="flex-1 px-3 py-2.5 rounded-control border text-sm transition-all"
                 :class="block.body.correct === oi ? 'border-heading bg-navy text-on-navy' : 'border-divider text-body hover:border-field placeholder:text-quiet'" />
             </div>
             <p class="text-xs text-quiet mt-1 ms-6">{{ t('admin.blocks.radioHint') }}</p>
           </div>
           <div class="bg-white px-4 pb-4">
             <textarea :aria-label="t('admin.blocks.explanation')" v-model="block.body.explanation" rows="2" :dir="dir" :placeholder="t('admin.blocks.explanationPlaceholder')"
-              class="w-full text-sm text-heading bg-panel border border-divider rounded-xl px-3 py-2 resize-none placeholder:text-quiet" />
+              class="w-full text-sm text-heading bg-panel border border-divider rounded-control px-3 py-2 resize-none placeholder:text-quiet" />
           </div>
         </template>
 

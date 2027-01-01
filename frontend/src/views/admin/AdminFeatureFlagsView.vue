@@ -17,7 +17,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-sm font-semibold text-heading">{{ row.label }}</h2>
-              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-panel text-quiet">{{ row.owner_section }}</span>
+              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-control bg-panel text-quiet">{{ row.owner_section }}</span>
               <code class="text-xs text-quiet">{{ row.key }}</code>
             </div>
             <p class="text-xs text-quiet mt-1 [unicode-bidi:plaintext] rtl:text-right">{{ row.description }}</p>
@@ -48,7 +48,7 @@
                 class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-3">
                 {{ userLabel(uid) }}
                 <button :aria-label="t('admin.featureFlags.removeUser')" @click="removeUser(row, uid)" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <i class="pi pi-times text-xs" aria-hidden="true" />
                 </button>
               </span>
             </div>

@@ -67,9 +67,7 @@
                 </span>
               </td>
               <td class="px-5 py-3 text-end text-quiet hover:text-navy transition-colors">
-                <svg class="w-4 h-4 inline icon-dir" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
+                <i class="pi pi-chevron-right text-base icon-dir" aria-hidden="true" />
               </td>
             </tr>
           </tbody>

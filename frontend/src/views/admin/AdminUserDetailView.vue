@@ -3,8 +3,8 @@
   <PageShell class="space-y-8" width="detail">
 
     <div v-if="loading" class="space-y-4 animate-pulse">
-      <div class="bg-panel rounded-2xl h-28" />
-      <div class="bg-panel rounded-2xl h-40" />
+      <div class="bg-panel rounded-card h-28" />
+      <div class="bg-panel rounded-card h-40" />
     </div>
 
     <div v-else-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
@@ -19,7 +19,7 @@
 
       <div class="athar-card">
         <div class="flex items-start gap-4">
-          <span class="w-14 h-14 rounded-2xl bg-navy/15 text-navy text-xl font-semibold flex items-center justify-center shrink-0">
+          <span class="w-14 h-14 rounded-control bg-navy/15 text-navy text-xl font-semibold flex items-center justify-center shrink-0">
             {{ (user.full_name || user.email).charAt(0).toUpperCase() }}
           </span>
           <div class="min-w-0 flex-1">
@@ -36,19 +36,19 @@
 
         <!-- Quick stats -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-          <div class="bg-page rounded-xl px-4 py-3">
+          <div class="bg-page rounded-control px-4 py-3">
             <p class="text-2xl font-semibold text-heading">{{ user.lessons_completed }}</p>
             <p class="text-xs text-quiet">{{ t('admin.users.lessonsDone') }}</p>
           </div>
-          <div class="bg-page rounded-xl px-4 py-3">
+          <div class="bg-page rounded-control px-4 py-3">
             <p class="text-2xl font-semibold text-heading">{{ user.current_streak }}</p>
             <p class="text-xs text-quiet">{{ t('admin.users.currentStreak') }}</p>
           </div>
-          <div class="bg-page rounded-xl px-4 py-3">
+          <div class="bg-page rounded-control px-4 py-3">
             <p class="text-2xl font-semibold text-heading">{{ user.longest_streak }}</p>
             <p class="text-xs text-quiet">{{ t('admin.users.longestStreak') }}</p>
           </div>
-          <div class="bg-page rounded-xl px-4 py-3">
+          <div class="bg-page rounded-control px-4 py-3">
             <p class="text-2xl font-semibold text-heading">{{ user.enrolled_tracks.length }}</p>
             <p class="text-xs text-quiet">{{ t('admin.users.enrolledTracks') }}</p>
           </div>

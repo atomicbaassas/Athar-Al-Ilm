@@ -104,7 +104,7 @@
           <!-- SEO -->
           <div class="space-y-5 border-t border-divider pt-5">
             <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+              <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
               {{ t('admin.subjectEditor.seoHeading') }}
             </h3>
             <p class="text-xs text-quiet -mt-1">{{ t('admin.subjectEditor.seoHint') }}</p>

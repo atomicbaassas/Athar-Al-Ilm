@@ -63,7 +63,7 @@
               </select>
               <button type="button" @click="generateTranslation" :disabled="generating || !genLang"
                 class="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-control text-sm font-semibold bg-navy hover:bg-navy/90 disabled:opacity-50 text-white transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>
+                <i class="pi pi-sparkles text-sm" aria-hidden="true" />
                 {{ generating ? t('admin.lessonEditor.translating') : t('admin.lessonEditor.translate') }}
               </button>
             </template>
@@ -215,7 +215,7 @@
         <!-- SEO -->
         <div class="space-y-5 border-t border-divider pt-5">
           <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+            <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
             {{ t('admin.lessonEditor.seo') }}
           </h3>
           <p class="text-xs text-quiet -mt-1">{{ t('admin.lessonEditor.seoHint') }}</p>
