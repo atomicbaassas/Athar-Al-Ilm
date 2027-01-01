@@ -318,7 +318,8 @@ export function modesForExperience(exp) {
     // Word sync required so wrong-span re-read can seek segment clocks.
     return { player: true, wordSync: true, tafsir: false, translation: true, compact: false }
   }
-  return { player: true, wordSync: true, tafsir: true, translation: true, compact: false }
+  // Learning: reciter + sync on; Tafsir is on demand via the player toggle, never on by default.
+  return { player: true, wordSync: true, tafsir: false, translation: true, compact: false }
 }
 
 /** True only after muaalem reports no errors for the current ayah. */

@@ -228,7 +228,9 @@
     "showContext": "إظهار الآيات المجاورة",
     "hideContext": "إخفاء الآيات المجاورة",
     "autoMicLabel": "فتح الميكروفون تلقائياً بعد التلاوة",
-    "memoriseChoose": "اختر السورة"
+    "memoriseChoose": "اختر السورة",
+    "collapsePlayer": "طيّ المشغّل",
+    "expandPlayer": "توسيع المشغّل"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",

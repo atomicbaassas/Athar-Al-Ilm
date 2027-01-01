@@ -228,7 +228,9 @@
     "showContext": "Show context ayahs",
     "hideContext": "Hide context ayahs",
     "autoMicLabel": "Automatically open microphone after reciter",
-    "memoriseChoose": "Choose surah"
+    "memoriseChoose": "Choose surah",
+    "collapsePlayer": "Collapse player",
+    "expandPlayer": "Expand player"
   },
   "home": {
     "startLearning": "Start learning",

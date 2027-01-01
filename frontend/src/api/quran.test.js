@@ -114,7 +114,7 @@ describe('word timing helpers', () => {
 
   it('maps experience presets for read/learn/listen/practice', () => {
     expect(modesForExperience('read').player).toBe(false)
-    expect(modesForExperience('learn').tafsir).toBe(true)
+    expect(modesForExperience('learn').tafsir).toBe(false)
     expect(modesForExperience('listen').wordSync).toBe(true)
     expect(modesForExperience('practice').wordSync).toBe(true)
     expect(modesForExperience('practice').tafsir).toBe(false)
@@ -123,7 +123,10 @@ describe('word timing helpers', () => {
   })
 
   it('resolveInitialModes prefers experience over stale saved modes', () => {
-    expect(resolveInitialModes('learn', { ...DEFAULT_QURAN_MODES, tafsir: false }).modes.tafsir).toBe(true)
+    expect(resolveInitialModes('learn', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
+    expect(resolveInitialModes('listen', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
+    expect(resolveInitialModes('practice', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
+    expect(resolveInitialModes('read', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
     expect(resolveInitialModes('read', DEFAULT_QURAN_MODES).modes.player).toBe(false)
     expect(resolveInitialModes('listen', DEFAULT_QURAN_MODES).modes.translation).toBe(false)
     expect(resolveInitialModes('practice', DEFAULT_QURAN_MODES).modes.player).toBe(true)
@@ -134,7 +137,10 @@ describe('word timing helpers', () => {
     expect(experienceFromModes(listen)).toBe('listen')
     expect(experienceFromModes({ ...listen, translation: true })).toBe('custom')
     expect(modesEqual(listen, modesForExperience('listen'))).toBe(true)
-    expect(experienceFromModes(modesForExperience('practice'))).toBe('practice')
+    // With Tafsir off by default, Learning and Practice intentionally share the same display flags
+    // (the session coach UI differs, controlled by explicit `experience` state, not mode guessing).
+    expect(modesEqual(modesForExperience('practice'), modesForExperience('learn'))).toBe(true)
+    expect(experienceFromModes(modesForExperience('practice'))).toBe('learn')
   })
 
   it('builds share paths and juz/page chapter jumps', () => {

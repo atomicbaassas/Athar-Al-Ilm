@@ -228,7 +228,9 @@
     "showContext": "Onyesha aya zinazozunguka",
     "hideContext": "Ficha aya zinazozunguka",
     "autoMicLabel": "Fungua maikrofoni kiotomatiki",
-    "memoriseChoose": "Chagua sura"
+    "memoriseChoose": "Chagua sura",
+    "collapsePlayer": "Punguza kicheza",
+    "expandPlayer": "Panua kicheza"
   },
   "home": {
     "startLearning": "Anza kujifunza",
