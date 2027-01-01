@@ -14,7 +14,7 @@
 import { useI18n } from 'vue-i18n'
 
 const COLUMNS = {
-  ready: 'border-heading [[data-theme=dark]_&]:border-[#6F82BC]',
+  ready: 'border-rule',
   building: 'border-[#64BFAE]',
   planned: 'border-divider',
 }

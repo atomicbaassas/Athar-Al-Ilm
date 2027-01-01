@@ -78,7 +78,7 @@
           <!-- Reading-only strip: Cards/Mushaf, Tafsir (off by default) and size. -->
           <div v-if="experience === 'read'" class="mt-2 flex flex-nowrap items-center justify-between gap-2">
             <div
-              class="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-panel p-0.5"
+              class="inline-flex min-h-11 shrink-0 items-center rounded-control bg-panel p-0.5"
               role="tablist"
               :aria-label="t('quran.readView.label')"
             >
@@ -107,7 +107,7 @@
               >
                 {{ t('quran.tafsir.label') }}
               </button>
-              <div class="inline-flex h-11 shrink-0 items-center rounded-xl bg-panel text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
+              <div class="inline-flex h-11 shrink-0 items-center rounded-control bg-panel text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
                 <button
                   type="button"
                   class="size-step inline-flex h-11 w-11 items-center justify-center rounded-control text-sm font-semibold text-body hover:text-heading disabled:opacity-35"

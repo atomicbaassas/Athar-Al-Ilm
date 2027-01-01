@@ -14,7 +14,7 @@
       <RouterLink v-else-if="failed" to="/learn" class="athar-btn-primary mt-7">{{ t('home.startLearning') }}</RouterLink>
     </div>
 
-    <ol v-if="main" lang="sw" class="m-0 min-w-0 flex-[1.7_1_520px] list-none border-t border-heading p-0 [[data-theme=dark]_&]:border-[#6F82BC]">
+    <ol v-if="main" lang="sw" class="m-0 min-w-0 flex-[1.7_1_520px] list-none border-t border-rule p-0">
       <li v-for="(subject, i) in main.subjects" :key="subject.slug" class="border-b border-divider">
         <RouterLink :to="`/learn/${main.slug}/${subject.slug}`" class="flex gap-5 py-[22px] text-heading hover:text-link-hover">
           <span class="flex-[0_0_32px] text-2xl leading-[1.35] text-quiet">{{ i + 1 }}</span>

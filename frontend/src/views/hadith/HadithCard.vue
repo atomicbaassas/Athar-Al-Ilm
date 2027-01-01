@@ -18,7 +18,7 @@
       </div>
     </header>
 
-    <div :key="reference" class="rounded-[10px] border border-divider bg-card px-[clamp(18px,2.6vw,36px)] pb-[30px] pt-[26px]">
+    <div :key="reference" class="rounded-card border border-divider bg-card px-[clamp(18px,2.6vw,36px)] pb-[30px] pt-[26px]">
       <AtharLoader v-if="loading" class="min-h-[300px]" :label="t('hadith.loadingHadith')" />
       <p v-else-if="error" class="py-8 text-center text-danger">{{ error }}</p>
 

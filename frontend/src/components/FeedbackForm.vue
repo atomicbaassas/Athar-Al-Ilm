@@ -19,10 +19,7 @@
         @mouseenter="hover = n"
         @mouseleave="hover = 0"
       >
-        <svg class="h-9 w-9" :class="(hover || rating) >= n ? 'text-warn' : 'text-faint'"
-          fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-        </svg>
+        <i class="pi pi-star-fill text-3xl" :class="(hover || rating) >= n ? 'text-warn' : 'text-faint'" aria-hidden="true" />
       </button>
     </div>
 

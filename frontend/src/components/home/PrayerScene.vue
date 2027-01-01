@@ -12,8 +12,7 @@
     <div class="now">
       <p class="m-0 min-w-[190px]" aria-hidden="true"><span class="font-medium">{{ t(`home.scene.${posture}`) }}</span>, {{ t(`home.scene.${posture}Gloss`) }}</p>
       <button type="button" class="toggle" :aria-label="t(moving ? 'home.scene.pause' : 'home.scene.play')" @click="engine.toggle()">
-        <svg v-if="moving" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"></path></svg>
-        <svg v-else width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 1.8v12.4L14 8z"></path></svg>
+        <i :class="moving ? 'pi pi-pause text-sm' : 'pi pi-play text-sm'" aria-hidden="true" />
       </button>
     </div>
   </div>

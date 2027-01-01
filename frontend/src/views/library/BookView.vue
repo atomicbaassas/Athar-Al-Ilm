@@ -23,7 +23,7 @@
         <!-- ── Info panel ─────────────────────────────────────────── -->
         <div class="order-1 lg:order-2 space-y-4">
           <div class="athar-card">
-            <div class="mx-auto mb-4 aspect-[3/4] max-w-[220px] overflow-hidden rounded-e-[12px] rounded-s-[4px] bg-panel">
+            <div class="mx-auto mb-4 aspect-[3/4] max-w-[220px] overflow-hidden rounded-e-card rounded-s-control bg-panel">
               <img v-if="book.cover_url && !coverBroken" :src="book.cover_url" :alt="book.title"
                    class="w-full h-full object-cover" @error="brokenCoverUrl = book.cover_url" />
               <BrandCover v-else :seed="book.slug || String(book.id)" :title="book.title" icon="pi-book" />

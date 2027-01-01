@@ -74,7 +74,7 @@
     </div>
 
     <!-- One slim book footer: page turns live here (never above and below the page twice). -->
-    <nav class="mushaf-pager flex items-center justify-between rounded-xl bg-panel px-1 text-heading" :aria-label="t('quran.pagesNav')">
+    <nav class="mushaf-pager flex items-center justify-between rounded-control bg-panel px-1 text-heading" :aria-label="t('quran.pagesNav')">
       <button
         type="button"
         class="mushaf-pnav"

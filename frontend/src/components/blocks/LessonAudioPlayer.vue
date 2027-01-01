@@ -8,10 +8,7 @@
         :disabled="!url"
         @click="toggle"
       >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path v-if="playing" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-          <path v-else d="M8 5v14l11-7L8 5z" />
-        </svg>
+        <i :class="playing ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
       </button>
 
       <div class="min-w-0 flex-1">

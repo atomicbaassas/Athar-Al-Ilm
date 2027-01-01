@@ -9,8 +9,7 @@
     :aria-label="label || undefined"
   >
     <div
-      class="h-full rounded-full transition-[width] duration-500 ease-out"
-      :class="percent === 100 ? 'bg-navy' : 'bg-navy'"
+      class="h-full rounded-full bg-progress transition-[width] duration-500 ease-out"
       :style="{ width: width }"
     />
   </div>

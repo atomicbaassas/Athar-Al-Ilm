@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-[1440px]">
     <div
       ref="headerRef"
-      class="pointer-events-auto box-border flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-2xl border border-divider bg-card px-4 py-3 shadow-md sm:px-6"
+      class="pointer-events-auto box-border flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-card border border-divider bg-card px-4 py-3 shadow-md sm:px-6"
     >
       <!-- The brand + menu toggle always sit on one row on a phone. -->
       <BrandLockup class="max-w-full flex-1 min-[1141px]:flex-none" />
@@ -31,7 +31,7 @@
             v-for="link in links"
             :key="link.to"
             :to="link.to"
-            class="flex min-h-11 items-center whitespace-nowrap rounded-xl px-3.5 text-heading hover:bg-panel hover:text-link-hover min-[1141px]:rounded-none min-[1141px]:px-0 min-[1141px]:hover:bg-transparent"
+            class="flex min-h-11 items-center whitespace-nowrap rounded-control px-3.5 text-heading hover:bg-panel hover:text-link-hover min-[1141px]:rounded-none min-[1141px]:px-0 min-[1141px]:hover:bg-transparent"
             @click="menuOpen = false"
           >
             <span :class="{ 'border-b-2 border-highlight pb-0.5': isActive(link) }">{{ t(link.label) }}</span>

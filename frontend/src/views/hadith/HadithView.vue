@@ -42,7 +42,7 @@
           <template v-else>
             <p v-if="filterTopic && splitError" class="text-danger">{{ t('hadith.loadError') }}</p>
             <p v-else-if="filterTopic && !split" role="status">{{ t('hadith.searching') }}</p>
-            <ul v-else-if="bookMatches.length" v-dock="'hadithSpines'" role="list" class="spines border-t border-heading">
+            <ul v-else-if="bookMatches.length" v-dock="'hadithSpines'" role="list" class="border-t border-rule">
               <li v-for="book in bookMatches" :key="book.key" class="dock-item border-b border-divider">
                 <HadithBookRow
                   :book="book"
@@ -97,7 +97,7 @@
                       <span class="line-clamp-2 font-medium text-heading">{{ row.title }}</span>
                       <span v-if="row.excerpt" class="mt-1 block text-sm">
                         <template v-for="(part, i) in row.excerpt" :key="i">
-                          <mark v-if="part.hit" class="rounded bg-highlight text-on-highlight">{{ part.text }}</mark>
+                          <mark v-if="part.hit" class="rounded-control bg-highlight text-on-highlight">{{ part.text }}</mark>
                           <template v-else>{{ part.text }}</template>
                         </template>
                       </span>
@@ -590,8 +590,3 @@ onBeforeUnmount(() => {
   media?.removeEventListener('change', onMedia)
 })
 </script>
-
-<style scoped>
-/* The design's rule above the books is lighter than any colour role in dark mode. */
-:global([data-theme='dark'] .spines) { border-color: #6F82BC; }
-</style>

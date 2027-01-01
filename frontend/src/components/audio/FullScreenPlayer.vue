@@ -42,7 +42,7 @@
       <div class="fs-body mx-auto flex w-full max-w-lg min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-[max(16px,env(safe-area-inset-bottom))]">
         <!-- Elevated brand player artwork card -->
         <div class="fs-art-wrap mx-auto my-auto flex w-full items-center justify-center py-3 sm:py-5">
-          <div class="fs-art w-full overflow-hidden rounded-[28px] ring-1 ring-white/10 shadow-2xl">
+          <div class="fs-art w-full overflow-hidden rounded-card ring-1 ring-white/10 shadow-2xl">
             <img src="/icons/player-artwork-512.png" alt="" class="block h-full w-full" aria-hidden="true" />
           </div>
         </div>
@@ -145,11 +145,11 @@
         <!-- Queue view -->
         <div v-if="queueOpen && queue.length" class="mt-4 shrink-0 space-y-2">
           <p class="px-1 text-xs font-medium text-highlight">{{ t('player.queue') }} ({{ queue.length }})</p>
-          <ol class="max-h-56 overflow-y-auto rounded-2xl border border-white/10 bg-white/5 p-1.5">
+          <ol class="max-h-56 overflow-y-auto rounded-card border border-white/10 bg-white/5 p-1.5">
             <li v-for="(item, i) in queue" :key="`${item.slug}-${i}`">
               <button
                 type="button"
-                class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-start"
+                class="flex min-h-12 w-full items-center gap-3 rounded-control px-3 py-2 text-start"
                 :class="i === player.index ? 'text-highlight' : 'text-white hover:bg-white/5'"
                 :aria-current="i === player.index ? 'true' : undefined"
                 @click="player.playIndex(i)"

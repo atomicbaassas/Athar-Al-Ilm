@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="modes.player"
-    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-2xl border border-divider bg-card text-heading shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
+    class="quran-dock fixed inset-x-3 z-40 overflow-hidden rounded-card border border-divider bg-card text-heading shadow-xl sm:inset-x-6 md:mx-auto md:max-w-[840px]"
     :class="experience === 'practice' && practicePhase === 'recording' && practiceSpeaking ? 'practice-panel--live' : ''"
     role="region"
     :aria-label="experience === 'practice' ? t('quran.experience.practice') : t('quran.listen')"
@@ -62,10 +62,7 @@
         @click="onDockPrimary"
       >
         <i v-if="dockPrimaryIsMic" class="pi pi-microphone text-lg" aria-hidden="true" />
-        <svg v-else class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path v-if="isPlaying" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-          <path v-else d="M8 5v14l11-7L8 5z" />
-        </svg>
+        <i v-else :class="isPlaying ? 'pi pi-pause text-lg' : 'pi pi-play text-lg'" aria-hidden="true" />
       </button>
 
       <div

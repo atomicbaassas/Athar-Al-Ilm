@@ -2,7 +2,7 @@
 <template>
   <div class="recitation-studio-mount">
     <!-- Mini bar surface: the only thing rendered for 'mini' -->
-    <div v-if="surface === 'mini'" class="studio-mini fixed inset-x-3 z-40 mx-auto max-w-2xl rounded-2xl bg-card px-3 py-2.5 text-heading shadow-xl ring-1 ring-divider" role="region" :aria-label="t('quran.listen')">
+    <div v-if="surface === 'mini'" class="studio-mini fixed inset-x-3 z-40 mx-auto max-w-2xl rounded-card bg-card px-3 py-2.5 text-heading shadow-xl ring-1 ring-divider" role="region" :aria-label="t('quran.listen')">
       <div class="flex items-center gap-2" dir="auto">
         <button
           type="button"
@@ -10,10 +10,7 @@
           :aria-label="playerPrimaryLabel"
           @click="onPlayPause"
         >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-            <path v-else d="M8 5v14l11-7L8 5z" />
-          </svg>
+          <i :class="isPlayingNow ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -53,7 +50,7 @@
         class="recitation-studio outline-none"
         :class="surface === 'fullscreen'
           ? 'studio-fullscreen recitation-studio--full fixed inset-0 z-50 flex flex-col overflow-hidden bg-page text-heading shadow-lg'
-          : 'studio-inline recitation-studio--inline overflow-hidden rounded-2xl bg-panel text-body shadow-md ring-1 ring-divider'"
+          : 'studio-inline recitation-studio--inline overflow-hidden rounded-card bg-panel text-body shadow-md ring-1 ring-divider'"
       >
         <!-- 1. Top header band -->
         <div :class="surface === 'fullscreen' ? 'mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col' : ''">
@@ -69,7 +66,7 @@
                 <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
               </button>
               <select
-                class="studio-surah-select min-w-0 flex-1 rounded-xl border border-field bg-card px-3 text-heading"
+                class="studio-surah-select min-w-0 flex-1 rounded-control border border-field bg-card px-3 text-heading"
                 :value="selectedChapterValue"
                 :dir="locale === 'ar' ? 'rtl' : 'ltr'"
                 :aria-label="t('quran.surahs')"
@@ -127,7 +124,7 @@
                 <button
                   v-else
                   type="button"
-                  class="studio-close-btn inline-flex min-h-11 w-auto items-center gap-1.5 rounded-xl border border-field bg-card px-2.5 text-xs font-semibold text-heading hover:border-highlight"
+                  class="studio-close-btn inline-flex min-h-11 w-auto items-center gap-1.5 rounded-control border border-field bg-card px-2.5 text-xs font-semibold text-heading hover:border-highlight"
                   :aria-label="t('quran.closeStudio')"
                   :title="t('quran.closeStudio')"
                   @click="minimizeToBar"
@@ -141,12 +138,12 @@
 
           <!-- 2. Reading viewport: verses, translation and Tafsir live inside here -->
           <div :class="surface === 'fullscreen' ? 'flex min-h-0 flex-1 flex-col px-3 pt-3 sm:px-5' : 'px-3 pt-3 sm:px-5'">
-            <div class="studio-pane overflow-hidden rounded-2xl border border-divider bg-card text-body" :class="surface === 'fullscreen' ? 'flex min-h-0 flex-1 flex-col' : ''">
+            <div class="studio-pane overflow-hidden rounded-card border border-divider bg-card text-body" :class="surface === 'fullscreen' ? 'flex min-h-0 flex-1 flex-col' : ''">
               <!-- Ordered 2-row compact inner toolbar -->
               <div class="space-y-2 border-b border-divider bg-panel px-3 py-2.5">
                 <label class="block text-xs font-semibold text-body" for="studio-arabic-with">
                   {{ t('quran.arabicWith') }}
-                  <select id="studio-arabic-with" v-model="displaySource" class="studio-source-select mt-1 block w-full max-w-full rounded-xl border border-field bg-card text-heading" :aria-label="t('quran.arabicWith')">
+                  <select id="studio-arabic-with" v-model="displaySource" class="studio-source-select mt-1 block w-full max-w-full rounded-control border border-field bg-card text-heading" :aria-label="t('quran.arabicWith')">
                     <option value="none">{{ t('quran.arabicOnly') }}</option>
                     <optgroup :label="t('quran.translation')">
                       <option value="en" lang="en">{{ enEditionLabel }}</option>
@@ -159,7 +156,7 @@
                 </label>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="inline-flex rounded-xl bg-panel p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
+                  <div class="inline-flex rounded-control bg-panel p-0.5 ring-1 ring-divider" role="group" :aria-label="t('quran.readView.label')">
                     <button
                       type="button"
                       class="scope-btn rounded-control px-3 text-xs font-semibold whitespace-nowrap"
@@ -221,7 +218,7 @@
                     <div class="mx-auto flex max-w-3xl items-start gap-2">
                       <button
                         type="button"
-                        class="player-verse-btn min-w-0 flex-1 rounded-xl px-2 py-1 text-start"
+                        class="player-verse-btn min-w-0 flex-1 rounded-control px-2 py-1 text-start"
                         :aria-label="`${t('quran.playAyah')} ${selectedChapterValue}:${a.verse}`"
                         :title="`${t('quran.playAyah')} ${selectedChapterValue}:${a.verse}`"
                         @click="playVerseRow(a.verse)"
@@ -255,7 +252,7 @@
                     <!-- Tafsir directly inside player WITHOUT outer click or extra mode switch -->
                     <div
                       v-if="displaySource === 'tafsir'"
-                      class="tafsir-direct mx-auto mt-2 max-w-3xl rounded-xl border-s-2 bg-panel p-3 text-heading"
+                      class="tafsir-direct mx-auto mt-2 max-w-3xl rounded-control border-s-2 bg-panel p-3 text-heading"
                     >
                       <p v-if="tafsirContent(a.verse)" class="tafsir-text whitespace-pre-wrap font-arabic" dir="rtl" lang="ar">{{ tafsirContent(a.verse) }}</p>
                       <AtharLoader v-else :label="t('quran.tafsir.loading')" inline />
@@ -311,10 +308,7 @@
                     :title="playerPrimaryLabel"
                     @click="onPlayPause"
                   >
-                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path v-if="isPlayingNow" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
-                      <path v-else d="M8 5v14l11-7L8 5z" />
-                    </svg>
+                    <i :class="isPlayingNow ? 'pi pi-pause text-2xl' : 'pi pi-play text-2xl'" aria-hidden="true" />
                   </button>
                   <span class="mt-1 text-xs font-medium text-body">{{ isPlayingNow ? t('quran.pause') : t('quran.playSurah') }}</span>
                 </div>
@@ -336,7 +330,7 @@
                 <label for="quran-reciter" class="shrink-0 text-xs font-semibold text-body">{{ t('quran.reciterLabel') }}</label>
                 <select
                   id="quran-reciter"
-                  class="studio-reciter-select min-w-0 flex-1 rounded-xl border border-field bg-card text-heading"
+                  class="studio-reciter-select min-w-0 flex-1 rounded-control border border-field bg-card text-heading"
                   :value="reciterValue"
                   @change="onReciterChange"
                 >
@@ -405,7 +399,7 @@
                           <input v-model.number="rangeEnd" type="number" min="1" :max="maxVerseNumber" class="deck-number-input mt-0.5 block w-full rounded-control border border-field bg-card text-heading" :aria-label="t('quran.endAyahLabel')">
                         </label>
                       </div>
-                      <button type="button" class="deck-number-apply min-h-11 min-w-11 w-full rounded-xl border border-highlight px-3 text-xs font-semibold text-highlight" @click="applyRangeDraft">
+                      <button type="button" class="deck-number-apply min-h-11 min-w-11 w-full rounded-control border border-highlight px-3 text-xs font-semibold text-highlight" @click="applyRangeDraft">
                         {{ t('quran.applyRange') }}
                       </button>
                     </div>
@@ -983,10 +977,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .studio-mini { bottom: max(12px, env(safe-area-inset-bottom)); }
 .mini-button {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
 }
 .header-icon-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
 }
 .studio-surah-select {
   height: 44px;
@@ -1015,7 +1009,7 @@ onBeforeUnmount(() => {
 }
 .player-verse {
   border-inline-start: 3px solid transparent;
-  border-radius: 14px;
+  @apply rounded-control;
 }
 .player-verse--on {
   background-color: rgb(var(--highlight) / 0.14);
@@ -1044,7 +1038,7 @@ onBeforeUnmount(() => {
 }
 .quran-word--active {
   background-color: rgb(var(--highlight) / 0.28);
-  border-radius: 6px;
+  @apply rounded-control;
 }
 
 .studio-scrub {
@@ -1066,7 +1060,7 @@ onBeforeUnmount(() => {
   font-size: 1rem;
 }
 .deck-btn {
-  @apply inline-flex min-w-11 items-center justify-center gap-1.5 rounded-xl border border-field bg-card px-2.5 text-xs font-semibold text-heading touch-manipulation hover:border-highlight;
+  @apply inline-flex min-w-11 items-center justify-center gap-1.5 rounded-control border border-field bg-card px-2.5 text-xs font-semibold text-heading touch-manipulation hover:border-highlight;
 }
 .deck-btn--active {
   border-color: rgb(var(--highlight));
@@ -1079,7 +1073,7 @@ onBeforeUnmount(() => {
   inset-inline-start: 0;
   min-width: 15rem;
   max-width: min(21rem, calc(100vw - 2rem));
-  border-radius: 14px;
+  @apply rounded-card;
   border: 1px solid rgb(var(--divider));
   background-color: rgb(var(--card));
   padding: 0.375rem;
@@ -1094,7 +1088,7 @@ onBeforeUnmount(() => {
   min-height: 44px;
   min-width: 44px;
   padding-inline: 0.65rem;
-  border-radius: 10px;
+  @apply rounded-control;
   text-align: start;
   font-size: 0.875rem;
   font-weight: 600;
