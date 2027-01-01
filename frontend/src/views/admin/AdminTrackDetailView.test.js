@@ -49,7 +49,6 @@ function mountView(slug = 'old-slug') {
   return mount(AdminTrackDetailView, {
     global: {
       stubs: { RouterLink: true, RouterView: true, Bar: true },
-      directives: { tooltip: {} },
     },
   })
 }

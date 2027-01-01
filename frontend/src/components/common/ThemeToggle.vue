@@ -1,6 +1,6 @@
 <template>
   <button
-    v-tooltip.bottom="label"
+    :title="label"
     type="button"
     class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border"
     :class="onBand ? 'border-quiet text-white' : 'border-field text-heading'"

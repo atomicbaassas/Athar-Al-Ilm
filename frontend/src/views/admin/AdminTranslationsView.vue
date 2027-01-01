@@ -90,12 +90,12 @@
             </div>
             <div class="sm:col-span-2 flex items-center justify-between gap-3">
               <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.rtlTitle')">
-                <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.rtl') }}
+                <input v-model="lang.rtl" type="checkbox" class="rounded border-field text-navy" /> {{ t('admin.translations.rtl') }}
               </label>
               <label class="inline-flex min-h-11 items-center gap-1.5 text-sm text-body cursor-pointer" :title="t('admin.translations.showTitle')">
-                <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy focus:ring-navy/40" /> {{ t('admin.translations.on') }}
+                <input v-model="lang.enabled" type="checkbox" class="rounded border-field text-navy" /> {{ t('admin.translations.on') }}
               </label>
-              <button v-tooltip.top="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
+              <button :title="t('admin.common.remove')" @click="languages.splice(i, 1)" type="button" :aria-label="t('admin.common.remove')"
                 class="min-h-11 min-w-11 w-11 h-11 rounded-lg inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg transition-colors shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>

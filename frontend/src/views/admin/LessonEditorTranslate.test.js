@@ -92,7 +92,7 @@ describe('LessonEditorView translation', () => {
     const wrapper = mount(LessonEditorView, { global: { stubs: { RouterLink: true } } })
     await flushPromises()
 
-    await wrapper.find('button.h-6').trigger('click')
+    await wrapper.find('button[role="switch"]').trigger('click')
     await flushPromises()
     await openFrench(wrapper)
     await retranslateButton(wrapper).trigger('click')
