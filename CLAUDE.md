@@ -26,6 +26,8 @@ Athar Al 'Ilm is a **Tadabbur MIT fork** + Salafi content gateway. Canonical rem
 | `frontend/src/components/common/BrandCover.vue` | Only generated cover (courses, subjects, topics, fallbacks) |
 | `frontend/src/views/hadith/` | Topic/Book panes (`HadithTopicPane`, `HadithBookPane`), `HadithCard`, `HadithPager`, `citations.js` |
 | `frontend/src/views/quran/MushafPage.vue` | Mushaf book-page mode (`/pages/{n}` via gateway) |
+| `frontend/src/views/quran/LargeAudioPlayer.vue` | Athar Recitation Studio (`inline`/`fullscreen`/`mini` surfaces, theme-adaptive roles, verses + lazy Al-Sa'di Tafsir inside pane, translation & Tafsir off by default) |
+| `frontend/src/views/quran/studioSurface.js` | Per-tab Studio surface (`learn`/`listen`: `inline` / `fullscreen` / `mini`) stored in `sessionStorage['athar-quran-studio-surface']` |
 | `backend/` | Django API / curriculum |
 | `deploy/contabo/deploy-tadabbur.sh` | Prod app deploy |
 | `docker-compose.dev.yml` | Local stack |
@@ -48,3 +50,4 @@ Before UI or microcopy work, read `.ux-profile.md`, then the matching domain ski
 Before creating a new page, read `page-patterns` and name the pattern. Do not write page markup until the pattern is named.
 Layouts must pass `viewports` at 375px and 1280px.
 Before finishing UI, run `ux-audit`.
+Skill install root in this repository: `.agents/skills/` — read `.agents/skills/<name>/SKILL.md` when invoking a skill.
