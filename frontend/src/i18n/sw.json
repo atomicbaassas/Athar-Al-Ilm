@@ -209,7 +209,9 @@
       "mushaf": "Mushaf"
     },
     "fullScreen": "Skrini nzima",
-    "exitFullScreen": "Ondoka skrini nzima"
+    "exitFullScreen": "Ondoka skrini nzima",
+    "listClose": "Funga",
+    "jumpOpen": "Fungua"
   },
   "home": {
     "startLearning": "Anza kujifunza",
@@ -464,7 +466,11 @@
     "transcriptTitle": "Maandishi",
     "transcriptDraftNote": "Maandishi ya awali ya ASR — yanaweza kuwa na makosa; sauti ni chanzo.",
     "transcriptDownload": "Pakua maandishi",
-    "transcriptPrint": "Chapisha handout"
+    "transcriptPrint": "Chapisha handout",
+    "transcriptJump": "Cheza kuanzia {time}",
+    "transcriptSearchLabel": "Tafuta maandishi",
+    "clearSearch": "Futa utafutizi",
+    "transcriptNoMatch": "Hakuna maneno yanayolingana"
   },
   "dashboard": {
     "search": "Tafuta",
@@ -666,7 +672,14 @@
     "close": "Funga kicheza",
     "continueListening": "Endelea kusikiliza",
     "stoppedAt": "Ulisimama saa {time}",
-    "openLesson": "Fungua somo"
+    "openLesson": "Fungua somo",
+    "expand": "Fungua kicheza kamili",
+    "collapse": "Punguza kicheza",
+    "nowPlaying": "Inacheza sasa",
+    "skipBack": "Rudi sekunde 15",
+    "skipForward": "Songa sekunde 15",
+    "queue": "Mfululizo wa masomo",
+    "queueCount": "{n} kati ya {total} kwenye mfululizo"
   },
   "memorise": {
     "title": "Kuhifadhi",

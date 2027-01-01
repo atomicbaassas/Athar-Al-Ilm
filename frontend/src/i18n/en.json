@@ -209,7 +209,9 @@
       "mushaf": "Mushaf"
     },
     "fullScreen": "Full screen",
-    "exitFullScreen": "Exit full screen"
+    "exitFullScreen": "Exit full screen",
+    "listClose": "Close",
+    "jumpOpen": "Open"
   },
   "home": {
     "startLearning": "Start learning",
@@ -464,7 +466,11 @@
     "transcriptTitle": "Transcript",
     "transcriptDraftNote": "Draft ASR transcript — may contain errors; the audio is the source.",
     "transcriptDownload": "Download transcript",
-    "transcriptPrint": "Print handout"
+    "transcriptPrint": "Print handout",
+    "transcriptJump": "Play from {time}",
+    "transcriptSearchLabel": "Search transcript",
+    "clearSearch": "Clear search",
+    "transcriptNoMatch": "No matching lines in this transcript"
   },
   "dashboard": {
     "search": "Search",
@@ -666,7 +672,14 @@
     "close": "Close player",
     "continueListening": "Continue listening",
     "stoppedAt": "Stopped at {time}",
-    "openLesson": "Open lesson"
+    "openLesson": "Open lesson",
+    "expand": "Open full player",
+    "collapse": "Minimize player",
+    "nowPlaying": "Now playing",
+    "skipBack": "Back 15 seconds",
+    "skipForward": "Forward 15 seconds",
+    "queue": "Lesson queue",
+    "queueCount": "{n} of {total} in queue"
   },
   "memorise": {
     "title": "Memorising",

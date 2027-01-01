@@ -1,4 +1,5 @@
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { MEDIA_ARTWORK, setPositionStateSafe } from '@/utils/mediaArtwork'
 import {
   QURAN_SLEEP_MINUTES,
   QURAN_SPEEDS,
@@ -334,6 +335,7 @@ export function useQuranAudio(q) {
         const span = Math.max(1, vt.timestampTo - vt.timestampFrom)
         const ms = el.currentTime * 1000
         progressPct.value = Math.min(100, Math.max(0, ((ms - vt.timestampFrom) / span) * 100))
+        syncQuranPositionState(ms)
       }
     } else if (el.duration && Number.isFinite(el.duration)) {
       progressPct.value = Math.min(100, Math.max(0, (el.currentTime / el.duration) * 100))
@@ -498,20 +500,54 @@ export function useQuranAudio(q) {
 
   function updateMediaSession() {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
     const name = activeSurah.value?.englishname || activeSurah.value?.name || 'Quran'
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: playingVerse.value ? `${name} ${selectedChapter.value}:${playingVerse.value}` : name,
-      artist: activeReciter.value.label,
-      album: "Athar Al 'Ilm",
-    })
-    navigator.mediaSession.setActionHandler('play', () => toggleStickyPlay())
-    navigator.mediaSession.setActionHandler('pause', () => {
+    if (typeof MediaMetadata !== 'undefined') {
+      session.metadata = new MediaMetadata({
+        title: playingVerse.value ? `${name} · ${selectedChapter.value}:${playingVerse.value}` : name,
+        artist: activeReciter.value.label,
+        album: "Athar Al 'Ilm · Qur'an",
+        artwork: MEDIA_ARTWORK,
+      })
+    }
+    session.setActionHandler('play', () => toggleStickyPlay())
+    session.setActionHandler('pause', () => {
       audioEl.value?.pause()
       isPlaying.value = false
     })
-    navigator.mediaSession.setActionHandler('previoustrack', () => stepAyah(-1))
-    navigator.mediaSession.setActionHandler('nexttrack', () => stepAyah(1))
+    session.setActionHandler('previoustrack', () => stepAyah(-1))
+    session.setActionHandler('nexttrack', () => stepAyah(1))
+    try {
+      session.setActionHandler('seekto', (details) => {
+        if (Number.isFinite(details?.seekTime) && audioEl.value) {
+          audioEl.value.currentTime = details.seekTime
+          onTimeUpdate()
+        }
+      })
+    } catch { /* optional in browsers */ }
+    session.playbackState = isPlaying.value ? 'playing' : 'paused'
   }
+
+  let lastQuranPosSync = 0
+  function syncQuranPositionState(ms) {
+    const session = typeof navigator !== 'undefined' && navigator.mediaSession ? navigator.mediaSession : null
+    if (!session || !usingChapterAudio.value || !chapterTiming.value || playingVerse.value == null) return
+    const vt = chapterTiming.value.verses.find(v => v.verse === playingVerse.value)
+    if (!vt) return
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (now - lastQuranPosSync < 1000) return
+    lastQuranPosSync = now
+    setPositionStateSafe(session, {
+      position: (ms - vt.timestampFrom) / 1000,
+      duration: Math.max(0.5, (vt.timestampTo - vt.timestampFrom) / 1000),
+      playbackRate: playbackSpeed.value,
+    })
+  }
+
+  watch(isPlaying, (playing) => {
+    const session = typeof navigator !== 'undefined' && navigator.mediaSession ? navigator.mediaSession : null
+    if (session) session.playbackState = playing ? 'playing' : 'paused'
+  })
 
   function onAudioEnded() {
     if (experience.value === 'practice') {

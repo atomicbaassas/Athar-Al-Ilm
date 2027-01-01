@@ -209,7 +209,9 @@
       "mushaf": "المصحف"
     },
     "fullScreen": "ملء الشاشة",
-    "exitFullScreen": "إنهاء ملء الشاشة"
+    "exitFullScreen": "إنهاء ملء الشاشة",
+    "listClose": "إغلاق",
+    "jumpOpen": "فتح"
   },
   "home": {
     "startLearning": "ابدأ التعلّم",
@@ -464,7 +466,11 @@
     "transcriptTitle": "النص",
     "transcriptDraftNote": "نص تفريغ آلي أولي — قد يحتوي على أخطاء؛ التسجيل هو الأصل.",
     "transcriptDownload": "تنزيل النص",
-    "transcriptPrint": "طباعة النشرة"
+    "transcriptPrint": "طباعة النشرة",
+    "transcriptJump": "استمع ابتداءً من {time}",
+    "transcriptSearchLabel": "ابحث في النص",
+    "clearSearch": "امسح البحث",
+    "transcriptNoMatch": "لا توجد نتائج في هذا النص"
   },
   "dashboard": {
     "search": "بحث",
@@ -666,7 +672,14 @@
     "close": "إغلاق المشغّل",
     "continueListening": "متابعة الاستماع",
     "stoppedAt": "توقفت عند {time}",
-    "openLesson": "فتح الدرس"
+    "openLesson": "فتح الدرس",
+    "expand": "افتح المشغّل بملء الشاشة",
+    "collapse": "تصغير المشغّل",
+    "nowPlaying": "قيد التشغيل الآن",
+    "skipBack": "رجوع 15 ثانية",
+    "skipForward": "تقدّم 15 ثانية",
+    "queue": "قائمة الدروس",
+    "queueCount": "{n} من {total} في القائمة"
   },
   "memorise": {
     "title": "الحفظ",

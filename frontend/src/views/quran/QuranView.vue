@@ -8,43 +8,35 @@
     </PageHeader>
 
     <PageShell class="quran-shell">
-      <!-- One compact toolbar row: reciter and translation sit side by side; extra modes behind sliders. -->
-      <div class="flex flex-wrap items-end gap-2.5">
-        <label v-if="modes.player" class="quran-field quran-field--rec min-w-0 font-medium text-body">
-          {{ t('quran.reciterLabel') }}
-          <select id="quran-reciter" v-model="reciterId" class="athar-control quran-select mt-1 font-normal">
+      <!-- One compact reader bar: surah picker · language · more modes (reciter sits here on wide screens / in options on phones). -->
+      <div class="flex items-center gap-2">
+        <div id="quran-surah-slot" class="flex min-w-0 flex-1 lg:hidden" />
+
+        <template v-if="modes.player">
+          <label for="quran-reciter" class="sr-only">{{ t('quran.reciterLabel') }}</label>
+          <select id="quran-reciter" v-model="reciterId" class="athar-control quran-select hidden !h-11 !min-h-11 max-w-xs flex-1 font-normal lg:block">
             <option v-for="r in visibleReciters" :key="r.id" :value="r.id">
               {{ locale === 'ar' ? r.labelAr : r.label }}
             </option>
           </select>
-        </label>
-        <label class="quran-field min-w-0 font-medium text-body">
-          {{ t('quran.translation') }}
-          <select
-            id="quran-translation"
-            class="athar-control quran-select mt-1 font-normal"
-            :value="showTranslation ? translationLang : 'none'"
-            @change="setTranslationLang($event.target.value)"
-          >
-            <option value="en" lang="en">English</option>
-            <option value="sw" lang="sw">Kiswahili</option>
-            <option value="none">{{ t('quran.arabicOnly') }}</option>
-          </select>
-        </label>
-        <button
-          v-if="!modes.player"
-          type="button"
-          class="athar-chip tafsir-top-btn !h-[52px] shrink-0"
-          :class="modes.tafsir ? 'athar-chip--on' : ''"
-          :aria-pressed="modes.tafsir ? 'true' : 'false'"
-          @click="toggleTafsirMode"
+        </template>
+
+        <label for="quran-translation" class="sr-only">{{ t('quran.translation') }}</label>
+        <select
+          id="quran-translation"
+          class="athar-control quran-select !h-11 !min-h-11 w-[116px] shrink-0 text-sm font-medium sm:w-44"
+          :value="showTranslation ? translationLang : 'none'"
+          @change="setTranslationLang($event.target.value)"
         >
-          {{ t('quran.tafsir.label') }}
-        </button>
+          <option value="en" lang="en">English</option>
+          <option value="sw" lang="sw">Kiswahili</option>
+          <option value="none">{{ t('quran.arabicOnly') }}</option>
+        </select>
+
         <button
           type="button"
-          class="athar-btn-secondary !h-[52px] !w-[52px] shrink-0 !px-0"
-          :class="optionsOpen ? '!border-highlight !bg-highlight !text-on-highlight' : ''"
+          class="athar-btn-secondary !h-11 !min-h-11 !w-11 shrink-0 !px-0"
+          :class="optionsOpen ? '!border-highlight text-heading' : ''"
           :aria-expanded="optionsOpen ? 'true' : 'false'"
           :aria-label="t('quran.optionsMore')"
           :title="t('quran.optionsMore')"
@@ -60,7 +52,15 @@
         role="group"
         :aria-label="t('quran.modes.label')"
       >
-        <div class="flex flex-wrap gap-2">
+        <label v-if="modes.player" class="mb-3 block text-xs font-medium text-body lg:hidden">
+          {{ t('quran.reciterLabel') }}
+          <select id="quran-reciter-mobile" v-model="reciterId" class="athar-control quran-select mt-1 block font-normal">
+            <option v-for="r in visibleReciters" :key="r.id" :value="r.id">
+              {{ locale === 'ar' ? r.labelAr : r.label }}
+            </option>
+          </select>
+        </label>
+        <div class="flex flex-wrap items-center gap-2">
           <button
             v-for="m in modeButtons"
             :key="m.key"
@@ -82,27 +82,26 @@
       </div>
       <p class="sr-only" role="status" aria-live="polite">{{ liveStatus }}</p>
 
-      <div class="mt-4 flex flex-wrap items-start gap-x-14 gap-y-4 lg:mt-6 lg:gap-y-8">
+      <div class="mt-2.5 flex flex-wrap items-start gap-x-12 gap-y-6 lg:mt-5">
         <SurahList />
 
-        <section class="min-h-[45vh] min-w-0 flex-[2.6_1_520px]">
+        <section class="min-h-[45vh] min-w-0 flex-[2.6_1_320px]">
           <AtharLoader v-if="!selectedChapter && infoLoading" class="min-h-[300px]" :label="t('quran.loadingSurahs')" />
           <template v-else>
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="quran-surah-title font-medium leading-tight text-heading">
+          <div class="flex min-h-11 items-center justify-between gap-2">
+            <div class="flex min-w-0 items-baseline gap-2 overflow-hidden">
+              <h2 class="shrink-0 text-xl font-medium leading-tight text-heading">
                 <bdi>{{ activeSurah?.name || '' }}</bdi>
               </h2>
-              <p v-if="activeSurah" class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm text-body">
-                <span v-if="activeSurah.arabicname" class="quran-arabic-meta font-arabic leading-snug text-heading" dir="rtl" lang="ar">{{ activeSurah.arabicname }}</span>
-                <span>{{ activeSurah.englishname }}</span>
-                <span class="whitespace-nowrap text-body" dir="auto">{{ activeSurah.revelation }} · {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}</span>
+              <p v-if="activeSurah" class="min-w-0 text-xs text-body">
+                <span class="sm:hidden">{{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}</span>
+                <span class="hidden sm:inline"><span dir="auto">{{ activeSurah.englishname }}</span> · {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}</span>
               </p>
             </div>
-            <div class="flex shrink-0 gap-1.5">
+            <div class="flex shrink-0 items-center">
               <button
                 type="button"
-                class="quran-round"
+                class="quran-snav"
                 :aria-label="t('quran.prevSurah')"
                 :disabled="selectedChapter <= 1"
                 @click="goSurah(-1)"
@@ -111,7 +110,7 @@
               </button>
               <button
                 type="button"
-                class="quran-round"
+                class="quran-snav"
                 :aria-label="t('quran.nextSurah')"
                 :disabled="selectedChapter >= 114"
                 @click="goSurah(1)"
@@ -135,16 +134,16 @@
             <p v-if="timingError" class="mt-3 text-sm text-warn">{{ timingError }}</p>
             <p v-if="shareCopied" class="mt-3 text-sm font-medium text-heading" role="status">{{ t('quran.shareCopied') }}</p>
 
-            <!-- One clean study strip: view or play, tafsir on demand, and Arabic size. -->
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-              <div v-if="experience === 'read'" class="inline-flex items-center rounded-full border border-field bg-card p-1" role="tablist" :aria-label="t('quran.readView.label')">
+            <!-- One quiet study strip: view / play and Arabic size on one compact line (no gradient of boxed buttons). -->
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <div v-if="experience === 'read'" class="inline-flex min-h-11 items-center rounded-xl bg-panel p-0" role="tablist" :aria-label="t('quran.readView.label')">
                 <button
                   v-for="view in READ_VIEWS"
                   :key="view"
                   type="button"
                   role="tab"
-                  class="read-seg-btn min-h-10 rounded-full font-medium"
-                  :class="readView === view ? 'bg-highlight text-on-highlight' : 'text-heading'"
+                  class="read-seg-btn min-h-11 rounded-lg font-medium"
+                  :class="readView === view ? 'bg-card font-semibold text-heading shadow-sm' : 'text-body'"
                   :aria-selected="readView === view"
                   @click="setReadView(view)"
                 >
@@ -162,17 +161,17 @@
               </button>
 
               <div class="ms-auto flex items-center gap-1.5">
-                <div class="inline-flex items-center rounded-full border border-field bg-card text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
+                <div class="inline-flex h-11 items-center rounded-xl bg-panel text-heading border border-transparent" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
                   <button
                     type="button"
-                    class="size-step inline-flex h-11 w-11 items-center justify-center rounded-s-full border-e border-field text-sm font-semibold disabled:opacity-40"
+                    class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
                     :disabled="quranArSize === 0"
                     :aria-label="t('quran.smallerText')"
                     @click="stepQuranSize(-1)"
                   >A−</button>
                   <button
                     type="button"
-                    class="size-step inline-flex h-11 w-11 items-center justify-center rounded-e-full text-sm font-semibold disabled:opacity-40"
+                    class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
                     :disabled="quranArSize === 2"
                     :aria-label="t('quran.largerText')"
                     @click="stepQuranSize(1)"
@@ -184,7 +183,7 @@
             <!-- Reading: ayah rows or a printed Mushaf page -->
             <MushafPage
               v-if="experience === 'read' && readView === 'mushaf'"
-              class="mt-4"
+              class="mt-3"
               :page="mushafPage"
               :page-refs="pageRefs"
               :juz-refs="juzRefs"
@@ -224,30 +223,22 @@
 </template>
 
 <style scoped>
-.quran-shell { padding-top: 0.875rem; padding-bottom: 4rem; }
-.quran-surah-title { font-size: 1.3125rem; }
-.quran-arabic-meta { font-size: 1.25rem; }
-@media (min-width: 640px) { .quran-surah-title { font-size: 1.5rem; } }
+.quran-shell { padding-top: 0.75rem; padding-bottom: 4rem; }
 .quran-page--docked .quran-shell { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
-.quran-field { font-size: 0.875rem; flex: 1 1 180px; max-width: 380px; min-width: 0; }
-.quran-field--rec { flex: 1.25 1 210px; max-width: 460px; }
-@media (max-width: 639px) {
-  .quran-field, .quran-field--rec { flex: 1 1 0; max-width: none; }
-}
-.quran-arabic-meta { font-size: 1.4rem; }
 .quran-select {
-  padding-inline-start: 0.75rem;
-  padding-inline-end: 2.25rem !important;
+  padding-inline-start: 0.625rem;
+  padding-inline-end: 1.85rem !important;
   font-size: 1rem;
   text-overflow: ellipsis;
 }
-.quran-round {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-field bg-card text-heading disabled:opacity-40;
+.quran-snav {
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel disabled:opacity-35;
+  border: 1px solid transparent;
 }
+.quran-snav:hover { border-color: rgb(var(--divider)); }
 .read-seg-btn { font-size: 0.875rem; padding-inline: 0.875rem; }
-.tafsir-top-btn { font-size: 0.875rem; padding-inline: 0.875rem; }
 @media (min-width: 640px) {
-  .read-seg-btn { font-size: 0.9375rem; padding-inline: 0.875rem; }
+  .read-seg-btn { font-size: 0.9375rem; padding-inline: 1.125rem; }
 }
 </style>
 
@@ -456,13 +447,6 @@ function toggleMode(key) {
   if (key === 'tafsir' && modes.tafsir && playingVerse.value) {
     loadTafsir(playingVerse.value)
   }
-}
-
-// Quick tafsir button keeps the current Reading/Learning/Listening tab (never labels it "custom").
-function toggleTafsirMode() {
-  modes.tafsir = !modes.tafsir
-  saveModes(modes)
-  if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
 }
 
 function setTranslationLang(lang) {

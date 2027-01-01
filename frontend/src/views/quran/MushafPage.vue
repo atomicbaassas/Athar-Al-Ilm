@@ -8,43 +8,6 @@
       isFullscreen ? 'mushaf-fullscreen' : '',
     ]"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <label class="flex items-center gap-2.5 text-sm font-medium text-heading">
-        <span>{{ t('quran.page') }}</span>
-        <input
-          v-model.number="pageInput"
-          type="number"
-          min="1"
-          max="604"
-          inputmode="numeric"
-          class="mushaf-page-input athar-control !h-11 !min-h-11 !w-20 text-center font-normal"
-          @keydown.enter.prevent="jumpToPage"
-          @change="jumpToPage"
-        >
-      </label>
-
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="athar-chip !min-h-11"
-          :class="withTranslation ? 'athar-chip--on' : ''"
-          :aria-pressed="withTranslation ? 'true' : 'false'"
-          @click="withTranslation = !withTranslation"
-        >
-          {{ t('quran.translation') }}
-        </button>
-        <button
-          type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-field bg-card text-heading"
-          :title="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
-          :aria-label="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
-          @click="toggleFullscreen"
-        >
-          <i :class="['pi', isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize']" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-
     <AtharLoader v-if="loading" :style="{ minHeight: `${sheetHeight}px` }" :label="t('quran.pageN', { n: page })" />
     <p v-else-if="error" class="rounded-lg bg-danger-bg px-5 py-6 text-danger">{{ t('quran.loadError') }}</p>
 
@@ -56,9 +19,20 @@
         @touchend.passive="onTouchEnd"
       >
         <div class="rounded-[10px] border border-field p-4 sm:p-8">
-          <header class="mb-5 flex items-center justify-between border-b border-field pb-3 text-xs font-medium text-body">
+          <header class="mb-5 flex items-center justify-between border-b border-field text-xs font-medium text-body">
             <span class="tabular-nums">{{ t('quran.page') }} {{ page }}</span>
-            <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
+            <span class="flex items-center gap-2">
+              <span class="tabular-nums">{{ juz ? `${t('quran.juz')} ${juz}` : '' }}</span>
+              <button
+                type="button"
+                class="-my-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-heading hover:bg-panel"
+                :title="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
+                :aria-label="t(isFullscreen ? 'quran.exitFullScreen' : 'quran.fullScreen')"
+                @click="toggleFullscreen"
+              >
+                <i class="pi" :class="isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true" />
+              </button>
+            </span>
           </header>
 
           <div class="space-y-6">
@@ -99,25 +73,44 @@
       </div>
     </div>
 
-    <!-- Pager sits below the sheet so it never covers Arabic lines. -->
-    <nav class="mushaf-pager flex items-center justify-between gap-2 rounded-xl border border-divider bg-card p-2" :aria-label="t('quran.pagesNav')">
+    <!-- One slim book footer: page turns live here (never above and below the page twice). -->
+    <nav class="mushaf-pager flex items-center justify-between rounded-xl bg-panel px-1 text-heading" :aria-label="t('quran.pagesNav')">
       <button
         type="button"
-        class="athar-btn-secondary !min-h-11 !gap-1 !px-3"
+        class="mushaf-pnav"
         :disabled="page <= 1"
+        :aria-label="t('quran.prevPage')"
         @click="emit('update:page', page - 1)"
       >
         <i class="pi pi-chevron-left text-xs rtl:rotate-180" aria-hidden="true" />
-        <span>{{ t('quran.prevPage') }}</span>
+        <span class="max-sm:hidden sm:inline">{{ t('quran.prevPage') }}</span>
       </button>
-      <span class="mushaf-count shrink-0 tabular-nums text-body" aria-live="polite">{{ page }} / 604</span>
+
+      <span class="flex items-center gap-2 text-xs tabular-nums text-body" dir="ltr" aria-live="polite">
+        <label for="mushaf-page-input" class="sr-only">{{ t('quran.page') }}</label>
+        <input
+          id="mushaf-page-input"
+          v-model.number="pageInput"
+          type="number"
+          min="1"
+          max="604"
+          inputmode="numeric"
+          class="mushaf-page-input h-11 w-14 rounded-lg bg-card text-center text-base font-medium text-heading outline-none focus-visible:outline focus-visible:outline-2"
+          @keydown.enter.prevent="jumpToPage"
+          @blur="jumpToPage"
+          @change="jumpToPage"
+        >
+        <span aria-hidden="true">/ 604</span>
+      </span>
+
       <button
         type="button"
-        class="athar-btn-secondary !min-h-11 !gap-1 !px-3"
+        class="mushaf-pnav"
         :disabled="page >= 604"
+        :aria-label="t('quran.nextPage')"
         @click="emit('update:page', page + 1)"
       >
-        <span>{{ t('quran.nextPage') }}</span>
+        <span class="max-sm:hidden sm:inline">{{ t('quran.nextPage') }}</span>
         <i class="pi pi-chevron-right text-xs rtl:rotate-180" aria-hidden="true" />
       </button>
     </nav>
@@ -149,7 +142,7 @@ const rawGroups = ref([])
 const loading = ref(true)
 const error = ref(false)
 // A printed Mushaf page opens in Arabic alone unless the reader asks for translation here.
-const withTranslation = ref(false)
+const withTranslation = computed(() => props.translationLang !== 'none')
 const groups = computed(() => rawGroups.value)
 const pageInput = ref(props.page)
 let requestSeq = 0
@@ -282,9 +275,6 @@ watch([() => props.page, withTranslation, () => props.translationLang], () => {
   load()
 }, { immediate: true })
 
-watch(() => props.translationLang, (lang) => {
-  if (lang === 'none') withTranslation.value = false
-})
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)
@@ -346,9 +336,7 @@ onBeforeUnmount(() => {
 }
 
 .mushaf-surah-ar { font-size: 26px; }
-.mushaf-pager span { white-space: nowrap; }
-.mushaf-count { font-size: 0.875rem; }
-@media (min-width: 640px) { .mushaf-count { font-size: 0.9375rem; } }
+.mushaf-pnav { @apply inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-heading disabled:opacity-35; }
 @media (max-width: 380px) {
   .mushaf-pager button { padding-inline: 0.625rem !important; }
 }

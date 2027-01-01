@@ -10,7 +10,7 @@
           :key="item.to"
           :to="item.to"
           class="dock-item item"
-          :class="item.to === '/dashboard' ? 'bg-highlight text-on-highlight' : 'text-white'"
+          :class="item.to === '/dashboard' ? 'item--accent font-semibold' : 'text-white'"
           :aria-current="item.to === '/dashboard' ? 'page' : undefined"
         >
           <svg class="dock-grow shrink-0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path :d="item.icon" /></svg>
@@ -68,6 +68,8 @@ function logout() {
 .brand :deep(svg) { width: 34px; height: 34px; color: #FDB93F; }
 .menu { display: flex; flex-direction: column; gap: 4px; }
 .item { display: flex; min-height: 48px; align-items: center; gap: 14px; border-radius: 999px; padding: 0 14px; }
+/* Only the icon stroke and label take the accent colour — never the whole icon container. */
+.item--accent, .item--accent:hover { color: #FDB93F; }
 .tools :deep(button) { width: 46px; height: 46px; border-color: #4E6680; }
 .tools :deep(select) { width: 100%; min-height: 46px; border-color: #4E6680; }
 .foot-link { display: flex; min-height: 44px; align-items: center; padding: 0 14px; font-weight: 500; color: #fff; }

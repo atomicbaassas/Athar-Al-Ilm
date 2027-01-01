@@ -32,7 +32,6 @@
             :key="link.to"
             :to="link.to"
             class="flex min-h-11 items-center whitespace-nowrap rounded-xl px-3.5 text-heading hover:bg-panel hover:text-link-hover min-[1141px]:rounded-none min-[1141px]:px-0 min-[1141px]:hover:bg-transparent"
-            :class="{ '!bg-panel min-[1141px]:!bg-transparent': isActive(link) }"
             @click="menuOpen = false"
           >
             <span :class="{ 'border-b-2 border-highlight pb-0.5': isActive(link) }">{{ t(link.label) }}</span>

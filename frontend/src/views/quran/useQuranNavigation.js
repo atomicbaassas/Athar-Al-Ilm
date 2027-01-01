@@ -147,6 +147,7 @@ export function useQuranNavigation(q) {
 
   function jumpToLocation(chapter, verse, page) {
     if (!chapter) return
+    surahDrawerOpen.value = false
     if (experience.value === 'read' && readView.value === 'mushaf') {
       if (page) {
         setMushafPage(page)

@@ -276,3 +276,31 @@ describe('completion', () => {
     await vi.waitFor(() => expect(progress.markComplete).toHaveBeenCalledTimes(2))
   })
 })
+
+describe('playAt, exact speeds and queue jumping', () => {
+  it('playAt seeks to the requested second after metadata rather than saved resume seconds', () => {
+    rememberLessonAudio({ slug: 'lesson-a', title: 'A', url: A.url, position: 42 })
+    player.playAt({ ...A, trackTitle: 'Track Title' }, 67)
+    loadTrack(100)
+
+    expect(el.currentTime).toBe(67)
+    expect(player.position).toBe(67)
+  })
+
+  it('setSpeed applies an exact speed, seekBy offsets stiffness, and playIndex switches queue entries', () => {
+    player.playQueue([A, B], 0)
+    loadTrack(100)
+    player.setSpeed(1.5)
+    expect(el.playbackRate).toBe(1.5)
+    expect(player.speed).toBe(1.5)
+
+    player.position = 20
+    el.currentTime = 20
+    player.seekBy(15)
+    expect(player.position).toBe(35)
+
+    player.playIndex(1)
+    expect(player.current.url).toBe(B.url)
+    expect(el.src).toBe(B.url)
+  })
+})

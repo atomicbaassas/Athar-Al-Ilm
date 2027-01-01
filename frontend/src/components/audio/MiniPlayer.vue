@@ -13,7 +13,7 @@
       @ended="player.onEnded"
     />
 
-    <!-- Floating player card: it never touches the screen edges and leaves a clean margin for content. -->
+    <!-- Floating player card: open the full player by tapping the lesson artwork or title. -->
     <div
       v-if="showBar"
       class="fixed bottom-3 left-3 right-3 z-40 overflow-hidden rounded-2xl border border-white/15 bg-band text-on-band shadow-xl sm:bottom-5 sm:left-6 sm:right-auto sm:w-full sm:max-w-[600px]"
@@ -48,7 +48,8 @@
         </button>
         <button
           type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 touch-manipulation"
+          class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight touch-manipulation"
+          :class="player.hasItem ? 'sm:inline-flex' : ''"
           :aria-label="t('player.previous')"
           @click="player.prev"
         >
@@ -56,51 +57,59 @@
         </button>
         <button
           type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-40 touch-manipulation"
+          class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight disabled:opacity-40 touch-manipulation"
+          :class="player.hasItem ? 'sm:inline-flex' : ''"
           :aria-label="t('player.next')" :disabled="!player.hasNext"
           @click="player.next"
         >
           <i class="pi pi-step-forward" aria-hidden="true" />
         </button>
 
-        <div class="min-w-0 flex-1 px-2 text-start leading-[1.35]">
-          <RouterLink
-            :to="{ name: 'lesson', params: { lessonSlug: player.current.slug } }"
-            class="block truncate font-medium !text-white"
-          >
-            {{ player.current.title }}
-          </RouterLink>
-          <p v-if="player.current.speaker" class="truncate text-xs text-on-band">
-            {{ player.current.speaker }}
-          </p>
-        </div>
+        <!-- Title / artwork zone opens full-screen controls (44px+ tap area). -->
+        <button
+          type="button"
+          class="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 text-start hover:text-highlight"
+          :aria-label="t('player.expand')"
+          :aria-expanded="fullOpen ? 'true' : 'false'"
+          @click="fullOpen = true"
+        >
+          <img src="/icons/player-artwork-192.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-lg ring-1 ring-white/10" aria-hidden="true" />
+          <span class="min-w-0 flex-1 leading-[1.35]">
+            <span class="block truncate font-medium text-white">{{ player.current.title }}</span>
+            <span v-if="player.current.speaker" class="block truncate text-xs text-on-band">{{ player.current.speaker }}</span>
+          </span>
+          <i class="pi pi-chevron-up hidden text-xs text-on-band min-[420px]:block" aria-hidden="true" />
+        </button>
 
         <button
           type="button"
-          class="hidden h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums text-white hover:bg-white/10 touch-manipulation sm:inline-flex"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight touch-manipulation"
           :aria-label="t('player.speed')"
           @click="player.cycleSpeed"
         >
-          {{ player.speed === 1 ? '1×' : `${player.speed}×` }}
+          <span class="text-xs font-semibold tabular-nums">{{ player.speed === 1 ? '1×' : `${player.speed}×` }}</span>
         </button>
         <button
           type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 touch-manipulation"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight touch-manipulation"
           :aria-label="t('player.close')"
           @click="player.close"
         >
-          <i class="pi pi-times" aria-hidden="true" />
+          <i class="pi pi-times text-sm" aria-hidden="true" />
         </button>
       </div>
     </div>
+
+    <FullScreenPlayer v-if="fullOpen && showBar" @close="fullOpen = false" />
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlayerStore } from '@/stores/player'
 import { formatAudioTime } from '@/utils/lessonAudio'
+import FullScreenPlayer from './FullScreenPlayer.vue'
 
 const props = defineProps({
   barHidden: { type: Boolean, default: false },
@@ -109,11 +118,14 @@ const props = defineProps({
 const { t } = useI18n()
 const player = usePlayerStore()
 const audioEl = ref(null)
+const fullOpen = ref(false)
 
 const showBar = computed(() => player.hasItem && !props.barHidden)
 const rangeValue = computed(() => (
   player.duration ? Math.round((player.position / player.duration) * 1000) : 0
 ))
+
+watch(showBar, (visible) => { if (!visible) fullOpen.value = false })
 
 function onSeek(event) {
   player.seek((Number(event.target.value) / 1000) * player.duration)
