@@ -11,6 +11,8 @@ Wired via `apps/athar-gateway`. Public base: `https://atharulilm.or.tz/athar`.
   - `/athar/v1/quran/translation/sura/{translation_key}/{sura}`
   - `/athar/v1/quran/translation/aya/{translation_key}/{sura}/{aya}`
 
+- **Arabic Quran text of the site:** the `arabic_text` field, stored unchanged in `frontend/public/quran-text/v1/{surah}.json`. Write it again with `node scripts/quranText.mjs` (from `frontend/`); read the note in that script before changing it. See `docs/QURAN_TEXT_SOURCE.md`.
+
 Prefer Salafi-aligned translation keys from the list endpoint (verify labels before featuring in UI).
 
 ## 2. HadeethEnc
@@ -45,7 +47,7 @@ Filter featured books to known Salafi publishers/authors in product UI — API i
 - Requires host env `DORAR_API_KEY`. Without it the gateway returns **501** `dorar_token_required` (no HTML scrape).
 - Upstream adapter ships after an Athar token is issued.
 
-- Quran reader also uses `/athar/v1/quranapi/editions/{edition}/pages/{1..604}` (fawazahmed0) for `/quran` Reading → **Mushaf** mode: exact mushaf page ranges from `info.pages.references`. Quran text is never altered (no injected basmala or markers inside the text).
+- **Mushaf** pages: Arabic from `quran-text/v1`, cut by `pages.json` (page ranges from quran-api `info.pages.references`); translations from `/athar/v1/quranapi/editions/{edition}/pages/{1..604}`. Quran text is never altered (no injected basmala or markers inside the text).
 - Hadith Books filter by topic: HadeethEnc has no chapter numbers; `reference` cites `(volume/page) (number)`. `frontend/scripts/hadithBookIndex.mjs` builds `topicBooks.json` from HadeethEnc Arabic `attribution` (conservative: ignores "originally in …" remarks and non-Sahih works like Adab al-Mufrad) and `reference` citations. It is a static attribution view of HadeethEnc's selection, not a ruling.
 
 ## 4b. UmmahAPI — hadith kutub shelf only
@@ -68,10 +70,9 @@ Filter featured books to known Salafi publishers/authors in product UI — API i
 - Gateway: `GET /athar/v1/quranapi/{path}` (auto `.min.json`)
 - Examples:
   - `/athar/v1/quranapi/info`
-  - `/athar/v1/quranapi/editions/ara-quranuthmanihaf/1`
   - `/athar/v1/quranapi/editions/eng-muhammadtaqiudd/1`
   - `/athar/v1/quranapi/editions/swa-alimuhsinalbarw/1`
-- First languages in UI: Arabic mushaf + English + Swahili translations.
+- Used for the English and Swahili translations and the surah list. The Arabic comes from QuranEnc (section 1).
 - **Audio / listen:** quran-api itself has no recitation JSON. Author recommends
   [EveryAyah](https://everyayah.com/) MP3s
   ([issue #64](https://github.com/fawazahmed0/quran-api/issues/64)); companion
@@ -86,7 +87,7 @@ Filter featured books to known Salafi publishers/authors in product UI — API i
   `/athar/v1/quranapi/*`.
 - **C-SRC note:** QuranEnc remains the preferred Salafi translation API and still
   has EN/SW keys (`english_*`, `swahili_*`). The `/quran` reader ships on
-  fawazahmed0 first for Uthmani mushaf + EN/SW in one edition shape; migrate
+  fawazahmed0 for EN/SW; migrate
   translations to QuranEnc when product wants stricter Salafi-only editions.
 
 ## 6. Quran.com Content API (timing + Al-Sa'di tafsir delivery)
@@ -101,7 +102,7 @@ Filter featured books to known Salafi publishers/authors in product UI — API i
 - Word-by-word highlight on `/quran` uses reciter **7** (Al-Afasy murattal)
   segments. EveryAyah has **no** word timestamps; when word-sync is off the
   learner falls back to EveryAyah per-ayah MP3s.
-- **C-SRC:** mushaf/translation text still comes from quran-api / QuranEnc.
+- **C-SRC:** mushaf text comes from QuranEnc, translations from quran-api.
   Quran.com is used here for verified audio clocks + Salafi tafsir payload only.
 
 ## 7. Quran practice assist (muaalem) — not a source of truth
@@ -115,7 +116,7 @@ Filter featured books to known Salafi publishers/authors in product UI — API i
 
 | Source | Status |
 |---|---|
-| Tanzil / KFGQPC mushaf as primary | Optional; currently via fawazahmed0 Uthmani Hafs |
+| Tanzil / KFGQPC mushaf as primary | Optional; the mushaf text is QuranEnc's |
 
 ## Policy
 

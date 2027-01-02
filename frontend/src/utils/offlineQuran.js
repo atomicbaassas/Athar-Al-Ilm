@@ -176,7 +176,7 @@ export async function estimateSize({ surah, reciter }) {
     const voice = findReciter(reciter)
     if (voice.chapterAudioBase) return await headSize(absolute(chapterFileUrls(surah, voice).audio))
     const text = await limited(() => fetchFile(absolute(quranChapterUrl(QURAN_EDITIONS.ar.id, surah))))
-    const lengths = (await text.json()).data?.chapter?.map(v => v.text.length)
+    const lengths = (await text.json()).chapter?.map(v => v.text.length)
     if (!lengths?.length) throw failure('source')
     const last = lengths.length - 1
     const picks = [...new Set(Array.from({ length: SAMPLES }, (_, i) => Math.round((i * last) / (SAMPLES - 1))))]

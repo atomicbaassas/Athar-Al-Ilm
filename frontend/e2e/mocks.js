@@ -56,7 +56,7 @@ const chapter = (n, name, count) => ({
 // Only the two ayat the repository holds, so surah 1 is two ayat long here.
 const chapters = [chapter(1, 'Al-Faatiha', 2), chapter(18, 'Al-Kahf', 110), chapter(36, 'Yaseen', 83), chapter(67, 'Al-Mulk', 30)]
 const edition = (lines) => ({ chapter: lines.map((text, i) => ({ chapter: 1, verse: i + 1, text })) })
-const editions = { 'ara-quranuthmanihaf': verses.ar, 'eng-muhammadtaqiudd': verses.en, 'swa-alimuhsinalbarw': verses.sw }
+const editions = { 'eng-muhammadtaqiudd': verses.en, 'swa-alimuhsinalbarw': verses.sw }
 
 // Thirty seconds of silence as a data URL: plays in both engines without a request.
 function silence(seconds = 30) {
@@ -172,6 +172,7 @@ function answers(admin) {
         pages: { references: [{ page: 1, start: { chapter: 1, verse: 1 }, end: { chapter: 1, verse: 2 } }] },
       },
     })],
+    ['GET', /^\/quran-text\/v1\/1\.json$/, () => edition(verses.ar)],
     ['GET', /^\/athar\/v1\/quranapi\/editions\/[\w-]+\/1$/, (url) => ({ data: edition(editions[url.pathname.split('/')[5]]) })],
     ['GET', /^\/athar\/v1\/qurancom\/chapter_recitations\/\d+\/1$/, () => ({ data: timing })],
     ['GET', /^\/athar\/v1\/hadeeth\/categories\/list\/$/, () => ({ data: [{ id: '1', title: 'Test topic', hadeeths_count: 1, parent_id: null }] })],
@@ -200,7 +201,7 @@ export async function mockApi(page, { signedIn = false, admin = false } = {}) {
     }
     // Proxied to the live site by the dev settings.
     if (url.pathname.startsWith('/media/')) return route.fulfill({ status: 404, body: '' })
-    if (!/^\/(api|athar)\//.test(url.pathname)) return route.continue()
+    if (!/^\/(api|athar|quran-text)\//.test(url.pathname)) return route.continue()
 
     const found = table.find(([method, path]) => method === request.method() && path.test(url.pathname))
     if (!found) {

@@ -1,8 +1,9 @@
 /**
  * A learner downloads a short surah, loses the connection, and listens. Runs only with
  * playwright.offline.config.js: a build with downloads switched on and a stand-in server.
- * The surah, its text and its recitation are stand-ins; everyayah.com is never asked.
+ * The Arabic is the site's own file; the translation and the recitation are stand-ins; everyayah.com is never asked.
  */
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 // Linux WebKit, used in CI, is not Safari and its media loading is unproven here.
@@ -10,6 +11,8 @@ test.skip(({ browserName }) => browserName === 'webkit' && process.platform !== 
 
 const SURAH = '/quran?surah=112&tab=read'
 const AYAT = [1, 2, 3, 4].map((verse) => `https://everyayah.com/data/Alafasy_128kbps/11200${verse}.mp3`)
+
+const ARABIC = JSON.parse(readFileSync(new URL('../public/quran-text/v1/112.json', import.meta.url))).chapter[3].text
 
 const asked = []
 
@@ -41,7 +44,7 @@ const stored = (page) => page.evaluate(async () => {
   }
   return found
 })
-const ofTheSurah = (entries) => entries.filter((entry) => /\/112(\d{3}\.mp3)?$|quranapi/.test(entry))
+const ofTheSurah = (entries) => entries.filter((entry) => /\/112(\d{3}\.mp3|\.json)?$|quranapi/.test(entry))
 
 async function download(page) {
   await page.goto(SURAH)
@@ -75,7 +78,7 @@ test('a downloaded surah opens and plays from the first ayah to the last with no
 
   const reopened = await context.newPage()
   await reopened.goto(SURAH)
-  await expect(reopened.locator('#ayah-4')).toContainText('[نص تجريبي 4]')
+  await expect(reopened.locator('#ayah-4')).toContainText(ARABIC)
   await expect(reopened.locator('#ayah-4')).toContainText('[Placeholder translation 4]')
   await expect(reopened.getByRole('alert')).toHaveCount(0)
   await reopened.getByRole('button', { name: 'Play surah' }).filter({ visible: true }).first().click()

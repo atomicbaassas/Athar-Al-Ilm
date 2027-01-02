@@ -3,7 +3,7 @@
 export function splitAyahWords(arabic) {
   return String(arabic || "")
     .trim()
-    .split(/\s+/)
+    .split(/[^\S\u00A0]+/)
     .filter(Boolean);
 }
 

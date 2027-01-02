@@ -30,7 +30,7 @@ function silence() {
   return wav
 }
 
-// A surah of four ayat. Marked placeholder lines, never Quran text.
+// A surah of four ayat. Its Arabic is the site's own file; the translation is marked placeholder lines.
 const chapter = (n, name, count) => ({
   chapter: n, name, englishname: name, arabicname: name,
   verses: Array.from({ length: count }, (_, i) => ({ verse: i + 1 })),
@@ -40,13 +40,13 @@ const info = {
   juzs: { references: [{ juz: 30, start: { chapter: 112, verse: 1 }, end: { chapter: 114, verse: 6 } }] },
   pages: { references: [{ page: 604, start: { chapter: 112, verse: 1 }, end: { chapter: 114, verse: 6 } }] },
 }
-const lines = (edition) => ({
+const lines = {
   chapter: [1, 2, 3, 4].map((verse) => ({
     chapter: 112,
     verse,
-    text: edition.startsWith('ara') ? `[نص تجريبي ${verse}]` : `[Placeholder translation ${verse}]`,
+    text: `[Placeholder translation ${verse}]`,
   })),
-})
+}
 // A recording on another host: a downloaded surah must not need it.
 const timing = {
   audio_file: {
@@ -59,8 +59,7 @@ function answer(path) {
   if (path.startsWith('/__everyayah/')) return ['audio/wav', silence()]
   const json = (body) => ['application/json', Buffer.from(JSON.stringify(body))]
   if (path === '/athar/v1/quranapi/info') return json({ data: info })
-  const edition = path.match(/^\/athar\/v1\/quranapi\/editions\/([\w-]+)\/112$/)
-  if (edition) return json({ data: lines(edition[1]) })
+  if (/^\/athar\/v1\/quranapi\/editions\/[\w-]+\/112$/.test(path)) return json({ data: lines })
   if (path === '/athar/v1/qurancom/chapter_recitations/7/112') return json({ data: timing })
   if (path.startsWith('/api/')) return json({})
   return null
