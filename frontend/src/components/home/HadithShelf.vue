@@ -78,9 +78,8 @@ const books = computed(() => SHELF.map((b) => {
 </script>
 
 <style scoped>
-.shelf { display: flex; align-items: flex-end; gap: 3px; margin-top: 86px; border-bottom: 10px solid rgb(var(--heading)); font-weight: 500; line-height: 1.3; }
+.shelf { display: flex; align-items: flex-end; gap: 3px; margin-top: 86px; border-bottom: 10px solid rgb(var(--rule)); font-weight: 500; line-height: 1.3; }
 .shelf::after { content: ""; position: absolute; bottom: -10px; height: 10px; left: calc(0px - var(--grow-l, 0px)); right: calc(0px - var(--grow-r, 0px)); background: rgb(var(--heading)); }
-[data-theme='dark'] .shelf { border-bottom-color: #6F82BC; }
 [data-theme='dark'] .shelf::after { background: #33468C; }
 .book { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden; border-radius: 6px 6px 0 0; background: var(--bg); }
 [data-theme='dark'] .book { background: var(--bg-dark); }

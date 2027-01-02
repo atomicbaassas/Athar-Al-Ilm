@@ -3,10 +3,10 @@
   <PageShell class="space-y-8" width="detail">
     <AdminPageHeader :title="t('admin.featureFlags.title')" :description="t('admin.featureFlags.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div v-for="n in 5" :key="n" class="bg-panel rounded-[14px] h-28" />
+      <div v-for="n in 5" :key="n" class="bg-panel rounded-card h-28" />
     </div>
 
     <div v-else class="space-y-4">
@@ -17,7 +17,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-sm font-semibold text-heading">{{ row.label }}</h2>
-              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-md bg-panel text-quiet">{{ row.owner_section }}</span>
+              <span v-if="row.owner_section" class="text-xs font-medium px-2 py-0.5 rounded-control bg-panel text-quiet">{{ row.owner_section }}</span>
               <code class="text-xs text-quiet">{{ row.key }}</code>
             </div>
             <p class="text-xs text-quiet mt-1 [unicode-bidi:plaintext] rtl:text-right">{{ row.description }}</p>
@@ -48,7 +48,7 @@
                 class="inline-flex items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-3">
                 {{ userLabel(uid) }}
                 <button :aria-label="t('admin.featureFlags.removeUser')" @click="removeUser(row, uid)" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <i class="pi pi-times text-xs" aria-hidden="true" />
                 </button>
               </span>
             </div>
@@ -57,7 +57,7 @@
                 :placeholder="t('admin.featureFlags.searchPlaceholder')"
                 class="athar-control" />
               <div v-if="results[row.key]?.length"
-                class="absolute z-10 mt-1 w-full rounded-[14px] border border-divider bg-card shadow-lg max-h-56 overflow-y-auto">
+                class="absolute z-10 mt-1 w-full rounded-card border border-divider bg-card shadow-lg max-h-56 overflow-y-auto">
                 <button v-for="u in results[row.key]" :key="u.id" @click="addUser(row, u)"
                   class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                   :class="row.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">

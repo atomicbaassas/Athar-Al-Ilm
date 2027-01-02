@@ -49,7 +49,7 @@
         <div>
           <p class="block text-sm font-medium text-body mb-2">{{ t('admin.roles.sectionAccess') }}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label v-for="s in sections" :key="s.key" class="flex items-center gap-2 text-sm text-body border border-divider rounded-lg px-3 py-2 cursor-pointer hover:bg-page min-h-11">
+            <label v-for="s in sections" :key="s.key" class="flex items-center gap-2 text-sm text-body border border-divider rounded-control px-3 py-2 cursor-pointer hover:bg-page min-h-11">
               <input type="checkbox" :value="s.key" v-model="editing.sections" class="accent-navy" />
               {{ s.label }}
             </label>

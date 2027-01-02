@@ -29,7 +29,7 @@
     </AdminList>
 
     <!-- Learn page banner (powers the public /learn page hero) -->
-    <details v-if="features.isEnabled('learn_page_media')" class="bg-card border border-divider rounded-[14px]" open>
+    <details v-if="features.isEnabled('learn_page_media')" class="bg-card border border-divider rounded-card" open>
       <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none">
         <div>
           <h2 class="font-semibold text-heading">{{ t('admin.categories.bannerHeading') }}</h2>
@@ -41,7 +41,7 @@
 
         <!-- Live preview — mirrors the actual /learn hero styling -->
         <div
-          class="rounded-xl overflow-hidden relative px-6 py-10 mb-4 bg-panel bg-cover bg-center"
+          class="rounded-card overflow-hidden relative px-6 py-10 mb-4 bg-panel bg-cover bg-center"
           :style="bannerForm.banner_image ? { backgroundImage: `url(${bannerForm.banner_image})` } : {}"
         >
           <p v-if="!bannerForm.banner_image" class="text-xs text-quiet">{{ t('admin.categories.noBannerPreview') }}</p>
@@ -66,7 +66,7 @@
         </div>
 
         <div class="flex items-center gap-4">
-          <div class="w-32 h-20 rounded-xl overflow-hidden bg-panel border border-divider flex items-center justify-center shrink-0">
+          <div class="w-32 h-20 rounded-card overflow-hidden bg-panel border border-divider flex items-center justify-center shrink-0">
             <img v-if="bannerForm.banner_image" :src="bannerForm.banner_image" alt="" class="w-full h-full object-cover" />
             <span v-else class="text-xs text-quiet">{{ t('admin.categories.noBanner') }}</span>
           </div>
@@ -98,7 +98,7 @@
             <label for="categories-banner-text-color" class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.textColor') }}</label>
             <div class="flex items-center gap-2">
               <input id="categories-banner-text-color" v-model="bannerForm.banner_text_color" type="color"
-                class="w-11 h-11 rounded-lg border border-divider cursor-pointer p-0.5 shrink-0" />
+                class="w-11 h-11 rounded-control border border-divider cursor-pointer p-0.5 shrink-0" />
               <input dir="ltr" :aria-label="t('admin.categories.textColorCode')" v-model="bannerForm.banner_text_color" type="text" maxlength="20"
                 class="athar-control min-w-0 font-mono" />
             </div>
@@ -142,7 +142,7 @@
         <div v-if="features.isEnabled('learn_page_media')">
           <label class="block text-sm font-medium text-body mb-1.5">{{ t('admin.categories.icon') }}</label>
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-panel flex items-center justify-center overflow-hidden shrink-0">
+            <div class="w-12 h-12 rounded-control bg-panel flex items-center justify-center overflow-hidden shrink-0">
               <img v-if="form.icon_url" :src="form.icon_url" alt="" class="w-full h-full object-cover" />
               <i v-else class="pi pi-image text-quiet" aria-hidden="true" />
             </div>
@@ -165,13 +165,13 @@
           </div>
           <p class="text-xs text-quiet mb-2">{{ t('admin.categories.levelsHint') }}</p>
 
-          <div v-if="form.levels.length === 0" class="text-sm text-quiet border border-dashed border-divider rounded-xl py-4 text-center">
+          <div v-if="form.levels.length === 0" class="text-sm text-quiet border border-dashed border-divider rounded-control py-4 text-center">
             {{ t('admin.categories.noLevelsAdd') }}
           </div>
           <div v-for="(lvl, i) in form.levels" :key="i" class="flex items-center gap-2 mb-2">
             <input :aria-label="t('admin.categories.levelName')" v-model="lvl.name" type="text" :placeholder="t('admin.categories.levelName')" class="athar-control min-w-0 flex-1" />
             <button type="button" :aria-label="t('admin.categories.removeLevel')" @click="form.levels.splice(i, 1)"
-              class="w-11 h-11 shrink-0 rounded-lg text-quiet hover:text-danger hover:bg-danger-bg flex items-center justify-center transition-colors">
+              class="w-11 h-11 shrink-0 rounded-control text-quiet hover:text-danger hover:bg-danger-bg flex items-center justify-center transition-colors">
               <i class="pi pi-times" aria-hidden="true" />
             </button>
           </div>

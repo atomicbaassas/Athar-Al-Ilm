@@ -23,13 +23,11 @@
           <!-- Overview -->
           <RouterLink
             to="/admin"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('overview') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
+            <i class="pi pi-th-large text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.overview') }}
           </RouterLink>
 
@@ -37,13 +35,11 @@
           <RouterLink
             v-if="auth.can('curriculum')"
             :to="{ name: 'admin-curriculum' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('curriculum') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            </svg>
+            <i class="pi pi-book text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.curriculum') }}
           </RouterLink>
 
@@ -51,13 +47,11 @@
           <RouterLink
             v-if="auth.can('curriculum')"
             :to="{ name: 'admin-categories' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('categories') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16v4H4zM4 12h7v8H4zM14 12h6v8h-6z"/>
-            </svg>
+            <i class="pi pi-tags text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.categories') }}
           </RouterLink>
 
@@ -65,13 +59,11 @@
           <RouterLink
             v-if="auth.can('library')"
             :to="{ name: 'admin-library' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('library') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
-            </svg>
+            <i class="pi pi-folder text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.library') }}
           </RouterLink>
 
@@ -79,13 +71,11 @@
           <RouterLink
             v-if="auth.can('users')"
             :to="{ name: 'admin-users' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('users') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
+            <i class="pi pi-users text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.users') }}
           </RouterLink>
 
@@ -93,13 +83,11 @@
           <RouterLink
             v-if="auth.can('registrations')"
             :to="{ name: 'admin-registrations' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('registrations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7M3 7l9 6 9-6M3 7l2-3h14l2 3"/>
-            </svg>
+            <i class="pi pi-user-plus text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.registrations') }}
           </RouterLink>
 
@@ -107,13 +95,11 @@
           <RouterLink
             v-if="auth.can('analytics')"
             :to="{ name: 'admin-analytics' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('analytics') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 20V10M12 20V4M6 20v-6"/>
-            </svg>
+            <i class="pi pi-chart-bar text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.analytics') }}
           </RouterLink>
 
@@ -121,13 +107,11 @@
           <RouterLink
             v-if="auth.can('translations')"
             :to="{ name: 'admin-translations' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('translations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
-            </svg>
+            <i class="pi pi-language text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.languages') }}
           </RouterLink>
 
@@ -135,13 +119,11 @@
           <RouterLink
             v-if="auth.can('announcements')"
             :to="{ name: 'admin-announcements' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('announcements') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.1 2.18a9.93 9.93 0 0 1 3.8 0"/><path d="M5.6 4.6a10 10 0 0 1 12.8 0"/><path d="M3 9a14 14 0 0 1 18 0"/><path d="M12 18h.01"/><path d="M8.5 13.5a5 5 0 0 1 7 0"/>
-            </svg>
+            <i class="pi pi-megaphone text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.announcements') }}
           </RouterLink>
 
@@ -149,13 +131,11 @@
           <RouterLink
             v-if="auth.can('feedback')"
             :to="{ name: 'admin-feedback' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('feedback') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
+            <i class="pi pi-comments text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.feedback') }}
           </RouterLink>
 
@@ -163,13 +143,11 @@
           <RouterLink
             v-if="auth.can('badges')"
             :to="{ name: 'admin-badges' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('badges') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
-            </svg>
+            <i class="pi pi-star text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.badges') }}
           </RouterLink>
 
@@ -177,37 +155,31 @@
           <RouterLink
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-campaigns' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('email-campaigns') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-            </svg>
+            <i class="pi pi-send text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.emailCampaigns') }}
           </RouterLink>
           <RouterLink
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-templates' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('email-templates') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>
-            </svg>
+            <i class="pi pi-file-edit text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.emailTemplates') }}
           </RouterLink>
           <RouterLink
             v-if="auth.can('email') && features.isEnabled('email_marketing')"
             :to="{ name: 'admin-email-settings' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('email-settings') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
+            <i class="pi pi-envelope text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.emailSettings') }}
           </RouterLink>
 
@@ -215,13 +187,11 @@
           <RouterLink
             v-if="auth.can('automations') && features.isEnabled('email_automation')"
             :to="{ name: 'admin-automations' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('automations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
+            <i class="pi pi-bolt text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.automation') }}
           </RouterLink>
 
@@ -229,13 +199,11 @@
           <RouterLink
             v-if="auth.can('features')"
             :to="{ name: 'admin-features' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('features') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-            </svg>
+            <i class="pi pi-sliders-h text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.featureFlags') }}
           </RouterLink>
 
@@ -243,13 +211,11 @@
           <RouterLink
             v-if="auth.can('roles')"
             :to="{ name: 'admin-roles' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('roles') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
-            </svg>
+            <i class="pi pi-shield text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.roles') }}
           </RouterLink>
 
@@ -257,13 +223,11 @@
           <RouterLink
             v-if="auth.user?.role === 'admin'"
             :to="{ name: 'admin-integrations' }"
-            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-control text-sm transition-colors"
             :class="isActive('integrations') ? 'bg-highlight text-on-highlight font-medium' : 'text-on-band hover:text-white hover:bg-white/10'"
             @click="sidebarOpen = false"
           >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M9 17H7A5 5 0 0 1 7 7h2"/><line x1="8" y1="12" x2="16" y2="12"/>
-            </svg>
+            <i class="pi pi-link text-base shrink-0" aria-hidden="true" />
             {{ t('admin.layout.integrations') }}
           </RouterLink>
         </nav>
@@ -274,7 +238,7 @@
       <header class="flex h-16 shrink-0 items-center gap-2 border-b border-white/15 bg-side-menu px-gutter">
         <button
           type="button"
-          class="-ms-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-band hover:bg-white/10 hover:text-white md:hidden"
+          class="-ms-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-on-band hover:bg-white/10 hover:text-white md:hidden"
           :aria-label="t('admin.layout.openMenu')"
           :aria-expanded="sidebarOpen"
           @click="sidebarOpen = true"

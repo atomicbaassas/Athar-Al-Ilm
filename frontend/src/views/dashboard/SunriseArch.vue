@@ -8,8 +8,8 @@
         <svg class="wave" viewBox="0 0 240 10" preserveAspectRatio="none"><path d="M0 0H240V4Q225 9 210 4T180 4T150 4T120 4T90 4T60 4T30 4T0 4Z" /></svg>
       </span>
       <span class="say rest" :class="{ 'say--lit': percent > 50 }">
-        <svg v-if="finished" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="tick"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-        <svg v-else-if="!done" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 3v14L17 10z" /></svg>
+        <i v-if="finished" class="pi pi-check tick text-2xl" aria-hidden="true" />
+        <i v-else-if="!done" class="pi pi-play" aria-hidden="true" />
         <span v-else dir="ltr">{{ percent }}%</span>
       </span>
       <span class="say more" :class="{ 'say--lit': percent > 50 }">{{ hint }}</span>

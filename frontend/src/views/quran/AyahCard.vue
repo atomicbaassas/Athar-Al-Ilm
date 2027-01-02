@@ -43,22 +43,22 @@
       v-if="menuOpen"
       :id="menuId"
       role="menu"
-      class="quran-actions-menu absolute end-3 z-50 w-60 max-w-[80vw] rounded-xl border border-divider bg-card p-1.5 shadow-lg"
+      class="quran-actions-menu absolute end-3 z-50 w-60 max-w-[80vw] rounded-card border border-divider bg-card p-1.5 shadow-lg"
       style="top: 3.75rem"
     >
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayFromHere">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayFromHere">
         <i class="pi pi-play text-sm" aria-hidden="true" />
         {{ t('quran.playFromAyah', { n: ayah.verse }) }}
       </button>
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayOnlyThis">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onPlayOnlyThis">
         <i class="pi pi-volume-up text-sm" aria-hidden="true" />
         {{ t('quran.playOnlyAyah') }}
       </button>
-      <button v-if="!showTafsirButton" type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onReadTafsir">
+      <button v-if="!showTafsirButton" type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onReadTafsir">
         <i class="pi pi-book text-sm" aria-hidden="true" />
         {{ t('quran.tafsir.show') }}
       </button>
-      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onShareVerse">
+      <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-sm font-medium text-heading hover:bg-panel" @click="onShareVerse">
         <i class="pi pi-share-alt text-sm" aria-hidden="true" />
         {{ t('quran.share') }}
       </button>
@@ -70,7 +70,7 @@
         <span
           v-for="(word, wi) in ayah.words"
           :key="`${ayah.verse}-${wi}`"
-          class="quran-word inline rounded px-0.5"
+          class="quran-word inline rounded-control px-0.5"
           :class="wordClass(ayah.verse, wi + 1)"
         >{{ word }}{{ wi < ayah.words.length - 1 ? ' ' : '' }}</span>
       </template>
@@ -93,7 +93,7 @@
       :ayah="ayah.verse"
     />
 
-    <div v-if="showTafsirButton && tafsirOpen" class="mt-4 rounded-xl border-s-2 border-highlight bg-panel p-4 sm:p-5">
+    <div v-if="showTafsirButton && tafsirOpen" class="mt-4 rounded-control border-s-2 border-highlight bg-panel p-4 sm:p-5">
       <p class="mb-2 text-xs font-semibold text-body">{{ t('quran.tafsir.label') }} · {{ tafsirName }}</p>
       <AtharLoader v-if="tafsirIsLoading(ayah.verse)" class="!py-4" :label="t('quran.tafsir.loading')" />
       <p v-else-if="tafsirText(ayah.verse)" class="tafsir-arabic font-arabic" dir="rtl" lang="ar">
@@ -243,10 +243,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .ayah-row--current {
   margin-inline: -10px;
   padding-inline: 10px;
-  border-radius: 14px;
+  @apply rounded-control;
   background: rgb(var(--highlight) / 0.1);
 }
 .ayah-icon-btn {

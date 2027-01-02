@@ -4,7 +4,7 @@ import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 
 const colourAttrs = 'class|style|fill|stroke|stop-color|flood-color|color'
 const hex = '/#[0-9a-fA-F]{3,8}\\b/'
-const outline = '/(^|\\s)(\\S+:)?outline-none(\\s|$)/'
+const outline = '/(^|\\s)(\\S+:)?outline-(none|hidden)(\\s|$)/'
 
 // Project rules: one built-in selector rule each, so each can be listed on its own.
 const restrictedTemplate = pluginVue.rules['no-restricted-syntax']
@@ -27,10 +27,8 @@ const legacy = {
     'src/components/common/TrackCover.vue',
     'src/components/home/HomeHero.vue',
     'src/components/home/JoinSection.vue',
-    'src/components/home/LearnSection.vue',
     'src/components/home/PrayerScene.vue',
     'src/components/home/QuranSample.vue',
-    'src/components/home/SourcesSection.vue',
     'src/views/dashboard/DashboardView.vue',
   ],
   'athar/no-outline-none': [
@@ -145,7 +143,7 @@ export default [
       }],
       'athar/no-outline-none': ['error', {
         selector: `VStartTag:not(:has(VAttribute[key.name="tabindex"] VLiteral[value="-1"]), :has(VAttribute[key.argument.name="tabindex"] UnaryExpression[operator="-"] Literal[value=1])):has(VAttribute[key.name="class"] VLiteral[value=${outline}], VAttribute[key.argument.name="class"] Literal[value=${outline}], VAttribute[key.argument.name="class"] TemplateElement[value.raw=${outline}])`,
-        message: 'No outline-none. Use focus-visible:outline (or tabindex="-1" for programmatic focus).',
+        message: 'No outline-none or outline-hidden. Use focus-visible:outline (or tabindex="-1" for programmatic focus).',
       }],
     },
   },

@@ -23,7 +23,7 @@
       <AdminRow v-for="b in items" :key="b.id" :title="b.name" :subtitle="`${criteriaLabel(b)} · ${t('admin.badges.earned', { n: b.awarded_count })}`" @open="startEdit(b)">
         <template #lead>
           <img v-if="b.icon_url" :src="b.icon_url" alt="" class="w-full h-full object-cover" />
-          <svg v-else class="w-6 h-6 text-highlight" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+          <i v-else class="pi pi-verified text-highlight text-2xl" aria-hidden="true" />
         </template>
         <template #badges>
           <AdminPill v-if="!b.is_active">{{ t('admin.badges.off') }}</AdminPill>
@@ -62,7 +62,7 @@
             <div class="flex items-center gap-3">
               <div class="w-14 h-14 rounded-full bg-panel flex items-center justify-center overflow-hidden shrink-0">
                 <img v-if="form.icon_url" :src="form.icon_url" alt="" class="w-full h-full object-cover" />
-                <svg v-else class="w-7 h-7 text-highlight" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/><path d="m8.5 13.5-1.8 7.5L12 18l5.3 3-1.8-7.5"/></svg>
+                <i v-else class="pi pi-verified text-highlight text-2xl" aria-hidden="true" />
               </div>
               <label class="athar-btn-secondary cursor-pointer">
                 {{ uploading ? t('admin.badges.uploading') : t('admin.badges.upload') }}
@@ -112,7 +112,7 @@
             <p v-if="grantMessage" role="status" class="text-xs text-heading">{{ grantMessage }}</p>
             <div v-if="grantQuery.trim()" class="max-h-48 overflow-y-auto space-y-1">
               <p v-if="grantResults.length === 0" class="text-xs text-quiet py-2">{{ t('admin.badges.noUsers') }}</p>
-              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-page">
+              <div v-for="u in grantResults" :key="u.id" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-control hover:bg-page">
                 <div class="min-w-0">
                   <p class="text-xs font-medium text-heading truncate">{{ u.full_name || u.username }}</p>
                   <p class="text-xs text-quiet truncate">{{ u.email }}</p>

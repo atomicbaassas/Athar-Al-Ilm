@@ -55,13 +55,13 @@
         v-for="(row, idx) in visibleRows"
         :key="`${row.start ?? idx}-${idx}`"
         class="py-4 first:pt-5 last:pb-1"
-        :class="rowKey(row, idx) === activeKey ? 'rounded-xl bg-panel/55 px-3 -mx-3' : ''"
+        :class="rowKey(row, idx) === activeKey ? 'rounded-control bg-panel/55 px-3 -mx-3' : ''"
       >
         <div class="flex items-baseline gap-3 sm:gap-4">
           <button
             v-if="row.start !== null"
             type="button"
-            class="transcript-time -my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium tabular-nums"
+            class="transcript-time -my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-sm font-medium tabular-nums"
             :class="isCurrentAudio && rowKey(row, idx) === activeKey ? 'text-hit' : 'text-body hover:text-heading'"
             :aria-label="t('lesson.transcriptJump', { time: formatAudioTime(row.start) })"
             :title="t('lesson.transcriptJump', { time: formatAudioTime(row.start) })"
@@ -73,7 +73,7 @@
 
           <p dir="auto" class="min-w-0 flex-1 text-base leading-[1.85] text-heading">
             <template v-for="(part, pi) in partsFor(row.text)" :key="pi">
-              <mark v-if="part.hit" class="rounded px-0.5 bg-highlight/60 text-heading">{{ part.text }}</mark>
+              <mark v-if="part.hit" class="rounded-control px-0.5 bg-highlight/60 text-heading">{{ part.text }}</mark>
               <span v-else>{{ part.text }}</span>
             </template>
           </p>
@@ -215,6 +215,7 @@ ${body}
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .transcript-time {
   @apply touch-manipulation;
 }

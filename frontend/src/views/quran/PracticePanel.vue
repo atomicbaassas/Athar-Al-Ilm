@@ -2,7 +2,7 @@
 <template>
   <section class="mx-auto w-full max-w-3xl space-y-4">
     <!-- One slim session progress bar (not a nested card box) -->
-    <div class="space-y-1.5 rounded-xl bg-panel px-4 py-2.5">
+    <div class="space-y-1.5 rounded-card bg-panel px-4 py-2.5">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
         <h3 class="text-lg font-medium text-heading">{{ t('quran.practiceTarget', { n: targetNumber }) }}</h3>
         <span class="text-xs tabular-nums text-body">{{ clearedCount }} / {{ ayahs.length }} {{ t('quran.ayahs') }}</span>
@@ -24,7 +24,7 @@
         <template v-if="targetAyah.words && targetAyah.words.length">
           <template v-for="(word, wi) in targetAyah.words" :key="`${targetNumber}-${wi}`">
             <span
-              class="quran-word inline rounded transition-colors"
+              class="quran-word inline rounded-control transition-colors"
               :class="wordClass(targetNumber, wi + 1)"
             >{{ word }}</span>{{ wi < targetAyah.words.length - 1 ? ' ' : '' }}
           </template>
@@ -55,7 +55,7 @@
       </div>
 
       <p class="text-sm font-medium text-heading" role="status" aria-live="polite">{{ practiceStatusText }}</p>
-      <p v-if="practiceError" class="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">{{ practiceError }}</p>
+      <p v-if="practiceError" class="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">{{ practiceError }}</p>
 
       <!-- Main voice turn actions directly inside the target card -->
       <div class="flex flex-wrap items-center gap-2 border-t border-divider pt-3">
@@ -134,7 +134,7 @@
         <i :class="['pi text-xs', showContext ? 'pi-chevron-up' : 'pi-chevron-down']" aria-hidden="true" />
         {{ showContext ? t('quran.hideContext') : t('quran.showContext') }}
       </button>
-      <div v-if="showContext" class="rounded-xl border border-divider bg-card px-4 py-3">
+      <div v-if="showContext" class="rounded-card border border-divider bg-card px-4 py-3">
         <div v-for="a in contextAyahs" :key="a.verse" class="border-b border-divider py-3 last:border-b-0">
           <p class="text-xs tabular-nums text-body" dir="ltr">{{ selectedChapter }}:{{ a.verse }}</p>
           <p class="context-arabic mt-1 font-arabic text-heading" dir="rtl" lang="ar">{{ a.arabic }}</p>
@@ -152,7 +152,7 @@
       >
         {{ t('quran.tafsir.label') }}
       </button>
-      <div v-if="tafsirOpen" class="rounded-xl border-s-2 border-highlight bg-panel p-4">
+      <div v-if="tafsirOpen" class="rounded-card border-s-2 border-highlight bg-panel p-4">
         <p class="mb-2 text-xs font-medium text-body">{{ t('quran.tafsir.label') }} · {{ tafsirName }}</p>
         <AtharLoader v-if="isTafsirLoading(targetNumber)" class="!py-3" :label="t('quran.tafsir.loading')" />
         <p v-else-if="tafsirFor(targetNumber)" class="tafsir-arabic font-arabic text-heading" dir="rtl" lang="ar">
@@ -163,7 +163,7 @@
     </div>
 
     <!-- Manual mark-as-memorised offer: keyed per target so exactly one offer exists -->
-    <div v-if="targetCleared && auth.isLoggedIn" class="rounded-xl bg-panel px-4 py-3">
+    <div v-if="targetCleared && auth.isLoggedIn" class="rounded-card bg-panel px-4 py-3">
       <MemoriseOffer
         :key="`${selectedChapter}:${targetNumber}`"
         :surah="Number(selectedChapter)"

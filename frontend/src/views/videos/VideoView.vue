@@ -28,7 +28,7 @@
     <div
       v-else-if="error"
       role="alert"
-      class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
+      class="rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger"
     >
       {{ error }}
     </div>
@@ -37,7 +37,7 @@
     <template v-else-if="video">
       <div class="space-y-8">
         <!-- Embed -->
-        <div class="aspect-video overflow-hidden rounded-[14px] border border-divider bg-panel">
+        <div class="aspect-video overflow-hidden rounded-card border border-divider bg-panel">
           <iframe
             :src="video.embed_url"
             class="w-full h-full"

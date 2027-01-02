@@ -2,7 +2,7 @@
   <!-- Pattern: Form (auth) -->
   <AuthCard :title="t('auth.register.title')" :subtitle="t('auth.register.subtitle')">
     <template v-if="checkEmail">
-      <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+      <p class="rounded-control border border-divider bg-panel px-4 py-3 text-heading">
         {{ t('auth.register.checkEmail') }}
       </p>
       <button
@@ -17,7 +17,7 @@
 
     <template v-else>
       <form @submit.prevent="handleRegister" class="space-y-5">
-        <div v-if="errors.general" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+        <div v-if="errors.general" role="alert" class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
           {{ errors.general }}
         </div>
 

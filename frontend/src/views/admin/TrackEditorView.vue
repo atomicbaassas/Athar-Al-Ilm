@@ -2,8 +2,8 @@
   <!-- Pattern: Form -->
   <AppDialog size="xl" :title="t(isEdit ? 'admin.trackEditor.editTrack' : 'admin.trackEditor.newTrack')" :close-label="t('admin.common.close')" @close="emit('close')">
     <div v-if="loadingTrack" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
-      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
-      <div class="h-48 rounded-[14px] bg-panel" />
+      <div class="h-64 rounded-card bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-card bg-panel" />
     </div>
 
     <EmptyState
@@ -81,10 +81,10 @@
               <img
                 v-if="thumbnailValid"
                 :src="form.thumbnail_url"
-                class="rounded-xl aspect-video object-cover w-full mb-2"
+                class="rounded-control aspect-video object-cover w-full mb-2"
                 :alt="t('admin.trackEditor.thumbnailAlt')"
               />
-              <div v-else class="mb-2 rounded-xl aspect-video bg-page border border-divider flex items-center justify-center">
+              <div v-else class="mb-2 rounded-control aspect-video bg-page border border-divider flex items-center justify-center">
                 <span class="text-xs text-quiet">{{ t('admin.common.preview') }}</span>
               </div>
               <label class="inline-flex min-h-11 items-center text-xs font-medium text-navy hover:underline cursor-pointer">
@@ -104,10 +104,10 @@
               <img
                 v-if="thumbnailValid"
                 :src="form.thumbnail_url"
-                class="rounded-xl aspect-video object-cover w-full mt-2"
+                class="rounded-control aspect-video object-cover w-full mt-2"
                 :alt="t('admin.trackEditor.thumbnailAlt')"
               />
-              <div v-else class="mt-2 rounded-xl aspect-video bg-page border border-divider flex items-center justify-center">
+              <div v-else class="mt-2 rounded-control aspect-video bg-page border border-divider flex items-center justify-center">
                 <span class="text-xs text-quiet">{{ t('admin.common.preview') }}</span>
               </div>
             </div>
@@ -152,12 +152,12 @@
             <p class="text-xs text-quiet mb-3">{{ t('admin.trackEditor.audienceHint') }}</p>
             <div class="flex gap-2">
               <button type="button" @click="form.audience = 'all'"
-                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
+                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-control border transition-colors"
                 :class="form.audience === 'all' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
                 {{ t('admin.trackEditor.allUsers') }}
               </button>
               <button type="button" @click="form.audience = 'selected'"
-                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
+                class="min-h-11 text-xs font-medium px-3 py-1.5 rounded-control border transition-colors"
                 :class="form.audience === 'selected' ? 'border-navy bg-navy/5 text-navy' : 'border-divider text-quiet hover:bg-page'">
                 {{ t('admin.trackEditor.selectedUsers') }}
               </button>
@@ -169,7 +169,7 @@
                   class="inline-flex max-w-full items-center gap-1.5 text-xs bg-panel text-body rounded-full ps-3">
                   {{ userLabel(uid) }}
                   <button type="button" :aria-label="t('admin.trackEditor.removeUser')" @click="removeUser(uid)" class="h-11 w-11 rounded-full inline-flex items-center justify-center text-quiet hover:text-danger hover:bg-danger-bg">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    <i class="pi pi-times text-xs" aria-hidden="true" />
                   </button>
                 </span>
               </div>
@@ -178,7 +178,7 @@
                   :placeholder="t('admin.trackEditor.searchUsersPlaceholder')"
                   class="athar-control" />
                 <div v-if="userResults.length"
-                  class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                  class="absolute z-10 mt-1 w-full bg-white border border-divider rounded-card shadow-lg max-h-56 overflow-y-auto">
                   <button v-for="u in userResults" :key="u.id" type="button" @click="addUser(u)"
                     class="min-h-11 w-full text-start px-4 py-2 text-sm hover:bg-page flex items-center justify-between gap-2"
                     :class="form.allowed_user_ids.includes(u.id) ? 'opacity-50 pointer-events-none' : ''">
@@ -197,7 +197,7 @@
           <div class="space-y-5 border-t border-divider pt-5">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+                <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
                 {{ t('admin.trackEditor.seoHeading') }}
               </h3>
             </div>

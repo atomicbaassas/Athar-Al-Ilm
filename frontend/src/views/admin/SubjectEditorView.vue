@@ -2,8 +2,8 @@
   <!-- Pattern: Form -->
   <AppDialog size="xl" :title="t(isEdit ? 'admin.subjectEditor.editSubject' : 'admin.subjectEditor.newSubject')" :close-label="t('admin.common.close')" @close="emit('close')">
     <div v-if="loadingSubject" class="grid grid-cols-1 gap-4 animate-pulse lg:grid-cols-3" aria-hidden="true">
-      <div class="h-64 rounded-[14px] bg-panel lg:col-span-2" />
-      <div class="h-48 rounded-[14px] bg-panel" />
+      <div class="h-64 rounded-card bg-panel lg:col-span-2" />
+      <div class="h-48 rounded-card bg-panel" />
     </div>
 
     <EmptyState
@@ -104,7 +104,7 @@
           <!-- SEO -->
           <div class="space-y-5 border-t border-divider pt-5">
             <h3 class="text-sm font-semibold text-body flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+              <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
               {{ t('admin.subjectEditor.seoHeading') }}
             </h3>
             <p class="text-xs text-quiet -mt-1">{{ t('admin.subjectEditor.seoHint') }}</p>

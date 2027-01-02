@@ -2,7 +2,7 @@
   <!-- Pattern: Form (auth) -->
   <AuthCard :title="t('auth.login.title')" :subtitle="t('auth.login.subtitle')">
     <form @submit.prevent="handleLogin" class="space-y-5">
-      <div v-if="error" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+      <div v-if="error" role="alert" class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
         {{ error }}
       </div>
 

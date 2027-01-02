@@ -66,8 +66,9 @@ onMounted(bringActiveIntoView)
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .quran-tab {
-  @apply flex min-h-[50px] shrink-0 items-center rounded-t-[10px] px-4 font-medium text-white no-underline;
+  @apply flex min-h-[50px] shrink-0 items-center rounded-t-control px-4 font-medium text-white no-underline;
   font-size: 0.9375rem;
   outline-offset: -3px;
 }

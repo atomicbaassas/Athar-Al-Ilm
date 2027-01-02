@@ -5,7 +5,7 @@
       <p class="mb-3 mt-5">{{ t('home.sources.lead') }}</p>
       <RouterLink to="/contributors" class="inline-flex min-h-11 items-center font-medium text-heading underline underline-offset-4 hover:text-link-hover">{{ t('home.sources.all') }}</RouterLink>
     </div>
-    <dl class="m-0 min-w-0 flex-[1.7_1_520px] border-t border-heading [[data-theme=dark]_&]:border-[#6F82BC]">
+    <dl class="m-0 min-w-0 flex-[1.7_1_520px] border-t border-rule">
       <div v-for="row in rows" :key="row.label" class="flex flex-wrap gap-x-6 gap-y-0.5 border-b border-divider py-5">
         <dt class="flex-[0_0_200px]">{{ row.label }}</dt>
         <dd class="m-0 flex-[1_1_280px] font-medium text-heading">{{ row.value }}</dd>

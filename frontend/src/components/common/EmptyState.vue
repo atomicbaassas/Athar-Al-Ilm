@@ -1,6 +1,6 @@
 <template>
   <section
-    class="empty-state rounded-[14px] border border-divider bg-card px-5 py-16 text-center"
+    class="empty-state rounded-card border border-divider bg-card px-5 py-16 text-center"
     :aria-labelledby="titleId"
   >
     <h2 :id="titleId" class="mb-1.5 text-2xl font-medium leading-snug text-heading">

@@ -46,7 +46,7 @@
         </div>
 
         <AtharLoader v-if="loading" :label="t('quran.dua.loading')" />
-        <div v-else-if="error" class="rounded-lg bg-danger-bg px-4 py-3 text-danger">
+        <div v-else-if="error" class="rounded-control bg-danger-bg px-4 py-3 text-danger">
           {{ error }}
         </div>
         <ul v-else class="space-y-4">
@@ -74,7 +74,7 @@
           <p
             v-if="item.missing"
             role="alert"
-            class="rounded-lg bg-danger-bg px-3 py-2 text-danger"
+            class="rounded-control bg-danger-bg px-3 py-2 text-danger"
           >
             {{ t('quran.dua.verseMissing') }}
           </p>

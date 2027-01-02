@@ -78,7 +78,7 @@
           <!-- Reading-only strip: Cards/Mushaf, Tafsir (off by default) and size. -->
           <div v-if="experience === 'read'" class="mt-2 flex flex-nowrap items-center justify-between gap-2">
             <div
-              class="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-panel p-0.5"
+              class="inline-flex min-h-11 shrink-0 items-center rounded-control bg-panel p-0.5"
               role="tablist"
               :aria-label="t('quran.readView.label')"
             >
@@ -87,8 +87,8 @@
                 :key="view"
                 type="button"
                 role="tab"
-                class="read-seg-btn min-h-11 shrink-0 rounded-lg px-2.5 font-medium"
-                :class="readView === view ? 'bg-card font-semibold text-heading shadow-sm' : 'text-body'"
+                class="read-seg-btn min-h-11 shrink-0 rounded-control px-2.5 font-medium"
+                :class="readView === view ? 'bg-card font-semibold text-heading shadow-xs' : 'text-body'"
                 :aria-selected="readView === view"
                 @click="setReadView(view)"
               >
@@ -100,24 +100,24 @@
               <button
                 v-if="readView !== 'mushaf'"
                 type="button"
-                class="min-h-11 min-w-11 shrink-0 rounded-lg border-b-2 px-2 text-sm font-medium"
+                class="min-h-11 min-w-11 shrink-0 rounded-control border-b-2 px-2 text-sm font-medium"
                 :class="modes.tafsir ? 'border-highlight text-heading' : 'border-transparent text-body'"
                 :aria-pressed="modes.tafsir"
                 @click="toggleMode('tafsir')"
               >
                 {{ t('quran.tafsir.label') }}
               </button>
-              <div class="inline-flex h-11 shrink-0 items-center rounded-xl bg-panel text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
+              <div class="inline-flex h-11 shrink-0 items-center rounded-control bg-panel text-heading" dir="ltr" role="group" :aria-label="t('quran.arabicSize')">
                 <button
                   type="button"
-                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
+                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-control text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
                   :disabled="quranArSize === 0"
                   :aria-label="t('quran.smallerText')"
                   @click="stepQuranSize(-1)"
                 >A−</button>
                 <button
                   type="button"
-                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
+                  class="size-step inline-flex h-11 w-11 items-center justify-center rounded-control text-sm font-semibold text-body hover:text-heading disabled:opacity-35"
                   :disabled="quranArSize === 2"
                   :aria-label="t('quran.largerText')"
                   @click="stepQuranSize(1)"
@@ -132,7 +132,7 @@
             class="mt-2 min-h-[300px]"
             :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
           />
-          <p v-else-if="ayahError" role="alert" class="mt-3 rounded-lg bg-danger-bg px-5 py-4 text-sm text-danger">
+          <p v-else-if="ayahError" role="alert" class="mt-3 rounded-control bg-danger-bg px-5 py-4 text-sm text-danger">
             {{ ayahError }}
           </p>
           <template v-else>
@@ -182,6 +182,7 @@
 </template>
 
 <style scoped>
+@reference '../../assets/main.css';
 .quran-shell { padding-top: 0.75rem; padding-bottom: 4rem; }
 .quran-page--docked .quran-shell { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
 .quran-select {

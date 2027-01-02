@@ -17,7 +17,7 @@
         <p class="launch__lead [unicode-bidi:plaintext] rtl:text-right">{{ intro || t('intro') }}</p>
 
         <div class="launch__when">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <i class="pi pi-calendar" aria-hidden="true" />
           <span>{{ eventDateLabel }}</span>
         </div>
 
@@ -106,7 +106,7 @@
         <!-- Thank-you -->
         <div class="launch__card launch__thanks" v-else>
           <div class="launch__check" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <i class="pi pi-check" aria-hidden="true" />
           </div>
           <h2 class="launch__card-title">{{ alreadyRegistered ? t('already') : t('registered') }}</h2>
           <p class="launch__card-sub">{{ successMessage || t('successFallback') }}</p>
@@ -245,6 +245,7 @@ async function submit() {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .launch {
   position: relative;
   min-height: 100svh;
@@ -297,15 +298,15 @@ async function submit() {
   display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.75rem;
   font-weight: 500; color: #fff;
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 1rem;
+  padding: 0.6rem 1rem; @apply rounded-control; font-size: 1rem;
 }
-.launch__when svg { width: 1.15rem; height: 1.15rem; color: rgb(var(--highlight)); }
+.launch__when .pi { font-size: 1.15rem; color: rgb(var(--highlight)); }
 
 .launch__countdown { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
 .cd {
   display: flex; flex-direction: column; align-items: center; min-width: 4rem;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 0.85rem; padding: 0.85rem 0.5rem;
+  @apply rounded-control; padding: 0.85rem 0.5rem;
 }
 .cd__num { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .cd__label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; color: rgb(var(--on-band)); margin-top: 0.45rem; }
@@ -320,16 +321,16 @@ async function submit() {
 
 /* Form card */
 .launch__card {
-  background: rgb(var(--card)); color: rgb(var(--body)); border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: rgb(var(--card)); color: rgb(var(--body)); @apply rounded-card; padding: clamp(1.5rem, 3vw, 2.25rem);
   box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
 }
-.launch__card-title { font-size: theme('fontSize.2xl[0]'); font-weight: 500; color: rgb(var(--heading)); }
+.launch__card-title { font-size: theme(--text-2xl); font-weight: 500; color: rgb(var(--heading)); }
 .launch__card-sub { margin-top: 0.25rem; }
 .launch__fields { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
 .launch__fields label { display: block; font-weight: 500; color: rgb(var(--heading)); margin-bottom: 0.35rem; }
 .launch__fields label span { color: rgb(var(--faint)); font-weight: 400; }
 .launch__err { color: rgb(var(--danger)); font-size: 0.9375rem; margin-top: 0.3rem; }
-.launch__error-banner { background: rgb(var(--danger-bg)); border: 1px solid rgb(var(--danger) / 0.4); color: rgb(var(--danger)); padding: 0.7rem 0.9rem; border-radius: 8px; }
+.launch__error-banner { background: rgb(var(--danger-bg)); border: 1px solid rgb(var(--danger) / 0.4); color: rgb(var(--danger)); padding: 0.7rem 0.9rem; @apply rounded-control; }
 .launch__fineprint { text-align: center; font-size: 0.875rem; color: rgb(var(--faint)); margin-top: 0.25rem; }
 
 /* Thank-you */
@@ -338,7 +339,7 @@ async function submit() {
   width: 3.5rem; height: 3.5rem; margin: 0 auto 1.25rem; border-radius: 999px;
   background: rgb(var(--highlight)); color: rgb(var(--on-highlight)); display: flex; align-items: center; justify-content: center;
 }
-.launch__check svg { width: 1.75rem; height: 1.75rem; }
+.launch__check .pi { font-size: 1.5rem; }
 .launch__thanks-when { margin-top: 1rem; font-weight: 500; color: rgb(var(--heading)); }
 .launch__thanks-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 1.5rem; color: rgb(var(--heading)); font-weight: 500; text-decoration: none; }
 .launch__thanks-link:hover { text-decoration: underline; }

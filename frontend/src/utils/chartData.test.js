@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   parseDayKey, dayLabel, seriesChartData, hasSeriesValues,
   chartOptions, percentOf, fillWidth,
@@ -69,6 +69,19 @@ describe('chartOptions', () => {
 
   it('returns a fresh object per call', () => {
     expect(chartOptions()).not.toBe(chartOptions())
+  })
+
+  it('takes its colours from the theme variables, and does without them when there is no page', () => {
+    expect(chartOptions().scales.y.grid.color).toBeUndefined()
+    const vars = { '--quiet': ' 1 2 3', '--divider': ' 4 5 6', '--band': ' 7 8 9' }
+    vi.stubGlobal('document', { documentElement: {} })
+    vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name) => vars[name] }))
+    const o = chartOptions()
+    vi.unstubAllGlobals()
+    expect(o.scales.x.ticks.color).toBe('rgb(1 2 3)')
+    expect(o.scales.y.ticks.color).toBe('rgb(1 2 3)')
+    expect(o.scales.y.grid.color).toBe('rgb(4 5 6)')
+    expect(o.plugins.tooltip.backgroundColor).toBe('rgb(7 8 9)')
   })
 })
 

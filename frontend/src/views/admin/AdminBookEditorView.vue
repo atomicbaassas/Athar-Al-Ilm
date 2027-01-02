@@ -7,8 +7,8 @@
     @close="emit('close')"
   >
     <div v-if="loadingBook" class="grid grid-cols-1 lg:grid-cols-3 gap-7 animate-pulse">
-      <div class="lg:col-span-2 bg-panel rounded-[14px] h-96" />
-      <div class="bg-panel rounded-[14px] h-80" />
+      <div class="lg:col-span-2 bg-panel rounded-card h-96" />
+      <div class="bg-panel rounded-card h-80" />
     </div>
 
     <EmptyState
@@ -137,7 +137,7 @@
             <div
               v-for="(vol, i) in form.volumes"
               :key="i"
-              class="border border-divider rounded-xl p-4 space-y-3 bg-page"
+              class="border border-divider rounded-control p-4 space-y-3 bg-page"
             >
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-quiet">{{ t('admin.bookEditor.volume', { n: i + 1 }) }}</span>
@@ -190,13 +190,11 @@
               </div>
 
               <!-- Volume PDF upload -->
-              <div class="border border-dashed border-divider rounded-lg p-3 space-y-2 bg-card">
+              <div class="border border-dashed border-divider rounded-control p-3 space-y-2 bg-card">
                 <p v-if="vol.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(vol.pdf_key) }}</p>
                 <p v-if="volUploading[i]" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
                 <p v-if="volUploaded[i]" class="text-xs text-heading flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
+                  <i class="pi pi-check text-sm" aria-hidden="true" />
                   {{ t('admin.bookEditor.uploaded') }}
                 </p>
                 <input
@@ -218,7 +216,7 @@
             <button
               type="button"
               @click="addVolume"
-              class="w-full border border-dashed border-field rounded-xl py-2.5 text-sm font-medium text-quiet hover:border-navy/40 hover:text-navy transition-colors min-h-11"
+              class="w-full border border-dashed border-field rounded-control py-2.5 text-sm font-medium text-quiet hover:border-navy/40 hover:text-navy transition-colors min-h-11"
             >
               {{ t('admin.bookEditor.addVolume') }}
             </button>
@@ -241,7 +239,7 @@
               :class="form.is_published ? 'bg-navy' : 'bg-field'"
             >
               <span
-                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform"
                 :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
               />
             </span>
@@ -278,13 +276,11 @@
           <!-- Cover upload -->
           <div>
             <label class="block text-sm font-medium text-body mb-2">{{ t('admin.bookEditor.cover') }}</label>
-            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+            <div class="border border-dashed border-divider rounded-control p-4 space-y-2">
               <p v-if="form.cover_key" class="text-xs text-quiet truncate">{{ fileBasename(form.cover_key) }}</p>
               <p v-if="uploading.cover" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.cover" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="coverInput" type="file" accept="image/*" class="hidden" @change="handleUpload('cover', 'book_cover', $event)" />
@@ -298,13 +294,11 @@
           <!-- PDF upload (single-volume books only) -->
           <div v-if="!multiVolume">
             <label class="block text-sm font-medium text-body mb-2">{{ t('admin.bookEditor.pdfFile') }}</label>
-            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+            <div class="border border-dashed border-divider rounded-control p-4 space-y-2">
               <p v-if="form.pdf_key" class="text-xs text-quiet truncate">{{ fileBasename(form.pdf_key) }}</p>
               <p v-if="uploading.pdf" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.pdf" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="pdfInput" type="file" accept="application/pdf" class="hidden" @change="handleUpload('pdf', 'book_pdf', $event)" />
@@ -321,13 +315,11 @@
               {{ t('admin.bookEditor.audioFile') }}
               <span class="text-quiet font-normal ms-1">{{ t('admin.bookEditor.optional') }}</span>
             </label>
-            <div class="border border-dashed border-divider rounded-xl p-4 space-y-2">
+            <div class="border border-dashed border-divider rounded-control p-4 space-y-2">
               <p v-if="form.audio_key" class="text-xs text-quiet truncate">{{ fileBasename(form.audio_key) }}</p>
               <p v-if="uploading.audio" class="text-xs text-navy animate-pulse">{{ t('admin.bookEditor.uploading') }}</p>
               <p v-if="uploaded.audio" class="text-xs text-heading flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
+                <i class="pi pi-check text-sm" aria-hidden="true" />
                 {{ t('admin.bookEditor.uploaded') }}
               </p>
               <input ref="audioInput" type="file" accept="audio/*" class="hidden" @change="handleUpload('audio', 'book_audio', $event)" />

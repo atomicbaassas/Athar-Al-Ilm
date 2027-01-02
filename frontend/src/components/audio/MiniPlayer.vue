@@ -16,7 +16,7 @@
     <!-- Floating player card: open the full player by tapping the lesson artwork or title. -->
     <div
       v-if="showBar"
-      class="fixed bottom-3 left-3 right-3 z-40 overflow-hidden rounded-2xl border border-white/15 bg-band text-on-band shadow-xl sm:bottom-5 sm:left-6 sm:right-auto sm:w-full sm:max-w-[600px]"
+      class="fixed bottom-3 left-3 right-3 z-40 overflow-hidden rounded-card border border-white/15 bg-band text-on-band shadow-xl sm:bottom-5 sm:left-6 sm:right-auto sm:w-full sm:max-w-[600px]"
       :style="{ marginBottom: 'env(safe-area-inset-bottom)' }"
       role="region"
       :aria-label="t('player.label')"
@@ -68,12 +68,12 @@
         <!-- Title / artwork zone opens full-screen controls (44px+ tap area). -->
         <button
           type="button"
-          class="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 text-start hover:text-highlight"
+          class="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-control px-1.5 text-start hover:text-highlight"
           :aria-label="t('player.expand')"
           :aria-expanded="fullOpen ? 'true' : 'false'"
           @click="fullOpen = true"
         >
-          <img src="/icons/player-artwork-192.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-lg ring-1 ring-white/10" aria-hidden="true" />
+          <img src="/icons/player-artwork-192.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-control ring-1 ring-white/10" aria-hidden="true" />
           <span class="min-w-0 flex-1 leading-[1.35]">
             <span class="block truncate font-medium text-white">{{ player.current.title }}</span>
             <span v-if="player.current.speaker" class="block truncate text-xs text-on-band">{{ player.current.speaker }}</span>

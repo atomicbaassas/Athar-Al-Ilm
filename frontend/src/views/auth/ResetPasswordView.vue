@@ -2,7 +2,7 @@
   <!-- Pattern: Form (auth) -->
   <AuthCard :title="t('auth.resetPassword.title')">
     <div v-if="!token" class="text-center">
-      <p class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+      <p class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
         {{ t('auth.resetPassword.invalidToken') }}
       </p>
       <RouterLink to="/forgot-password" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
@@ -11,7 +11,7 @@
     </div>
 
     <div v-else-if="success" class="text-center">
-      <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+      <p class="rounded-control border border-divider bg-panel px-4 py-3 text-heading">
         {{ t('auth.resetPassword.success') }}
       </p>
       <RouterLink to="/login" class="mt-4 inline-flex min-h-11 items-center font-medium text-heading hover:underline">
@@ -20,7 +20,7 @@
     </div>
 
     <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-      <div v-if="error" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+      <div v-if="error" role="alert" class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
         {{ error }}
       </div>
 

@@ -20,7 +20,7 @@
 
         <AtharLoader v-else-if="loading" :label="t('memorise.loading')" />
         <div v-else-if="loadError" role="alert">
-          <p class="rounded-lg bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
+          <p class="rounded-control bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
           <button type="button" class="athar-btn-secondary mt-4" @click="load">{{ t('memorise.retry') }}</button>
         </div>
 
@@ -43,11 +43,11 @@
               </button>
             </div>
 
-            <p v-if="saveError" class="mb-4 rounded-lg bg-danger-bg px-6 py-4 text-danger" role="alert">{{ saveError }}</p>
+            <p v-if="saveError" class="mb-4 rounded-control bg-danger-bg px-6 py-4 text-danger" role="alert">{{ saveError }}</p>
 
             <EmptyState v-if="!selected" :title="t('memorise.emptyTitle')" :description="t('memorise.emptyText')" />
             <template v-else-if="detailError">
-              <p role="alert" class="rounded-lg bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
+              <p role="alert" class="rounded-control bg-danger-bg px-6 py-4 text-danger">{{ t('memorise.loadError') }}</p>
               <button type="button" class="athar-btn-secondary mt-4" @click="select(selected)">{{ t('memorise.retry') }}</button>
             </template>
             <AtharLoader v-else-if="!current" :label="t('memorise.loading')" />
@@ -67,7 +67,7 @@
                 </div>
               </div>
 
-              <div v-if="due.length" class="mt-5 rounded-xl border border-divider bg-panel px-4 py-3">
+              <div v-if="due.length" class="mt-5 rounded-control border border-divider bg-panel px-4 py-3">
                 <h3 class="text-sm font-medium text-heading">{{ t('memorise.dueTitle') }}</h3>
                 <ul class="-mx-1 mt-1 flex max-h-40 flex-wrap gap-2 overflow-y-auto p-1">
                   <li v-for="n in due" :key="n">
@@ -100,7 +100,7 @@
                 </li>
               </ul>
 
-              <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl bg-panel px-4 py-4">
+              <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-card bg-panel px-4 py-4">
                 <div>
                   <h3 class="text-xl font-medium text-heading">{{ t('memorise.goal') }}</h3>
                   <p class="mt-0.5 text-sm text-body">{{ finish }}</p>
@@ -376,8 +376,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .surah-card {
-  @apply block w-full rounded-xl px-4 py-3.5 text-start transition-colors;
+  @apply block w-full rounded-control px-4 py-3.5 text-start transition-colors;
   border-inline-start: 3px solid transparent;
 }
 .surah-card--active {
@@ -408,7 +409,7 @@ onMounted(() => {
 .swatch {
   width: 16px;
   height: 20px;
-  border-radius: 8px 8px 0 0;
+  @apply rounded-t-control;
   border-width: 1px;
   border-style: solid;
 }

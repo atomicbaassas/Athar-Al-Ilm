@@ -15,7 +15,7 @@
       <i :class="isPlaying ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true" />
     </button>
 
-    <img src="/icons/player-artwork-192.png" alt="" aria-hidden="true" class="h-12 w-12 shrink-0 rounded-xl ring-1 ring-divider max-[479px]:hidden" />
+    <img src="/icons/player-artwork-192.png" alt="" aria-hidden="true" class="h-12 w-12 shrink-0 rounded-control ring-1 ring-divider max-[479px]:hidden" />
 
     <div class="min-w-0 flex-[1_1_180px]">
       <div class="flex items-center justify-between gap-3 text-xs font-medium text-highlight">

@@ -8,7 +8,7 @@
     <!-- Block list — draggable reorder via the handle icon, up/down buttons kept as a fallback -->
     <VueDraggable v-model="blocks" handle=".drag-handle" tag="div" class="space-y-3" :animation="150">
       <template v-for="(block, idx) in blocks" :key="block.__key">
-        <div class="border rounded-2xl overflow-hidden shadow-sm border-divider">
+        <div class="border rounded-card overflow-hidden shadow-xs border-divider">
           <!-- Block header -->
           <div class="flex items-center gap-3 px-4 py-2.5 border-b border-divider bg-page">
             <span class="drag-handle cursor-grab active:cursor-grabbing text-quiet hover:text-heading" :title="t('admin.blocks.drag')">
@@ -21,16 +21,16 @@
             <div class="flex-1" />
             <div class="flex items-center gap-1">
               <button type="button" @click="moveBlock(idx, -1)" :aria-label="t('admin.blocks.moveUp')" :disabled="idx === 0"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+                <i class="pi pi-chevron-up text-sm" aria-hidden="true" />
               </button>
               <button type="button" @click="moveBlock(idx, 1)" :aria-label="t('admin.blocks.moveDown')" :disabled="idx === blocks.length - 1"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-quiet hover:text-body hover:bg-white/60 disabled:opacity-30 transition-colors">
+                <i class="pi pi-chevron-down text-sm" aria-hidden="true" />
               </button>
               <button type="button" @click="removeBlock(idx)" :aria-label="t('admin.blocks.remove')"
-                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-lg text-danger hover:bg-danger-bg transition-colors ms-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                class="min-h-11 min-w-11 w-11 h-11 flex items-center justify-center rounded-control text-danger hover:bg-danger-bg transition-colors ms-1">
+                <i class="pi pi-times text-sm" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -50,7 +50,7 @@
                 class="w-full font-semibold text-lg text-heading bg-transparent border-0 placeholder:text-quiet" />
               <div class="flex items-center gap-2 text-xs">
                 <span class="text-quiet">{{ t('admin.blocks.size') }}</span>
-                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-lg px-2 py-1 text-xs">
+                <select v-model="block.body.level" :aria-label="t('admin.blocks.headingLevel')" class="border border-divider rounded-control px-2 py-1 text-xs">
                   <option value="h1">{{ t('admin.blocks.large') }}</option>
                   <option value="h2">{{ t('admin.blocks.regular') }}</option>
                 </select>
@@ -61,18 +61,18 @@
           <!-- IMAGE -->
           <template v-else-if="block.type === 'image'">
             <div class="bg-white p-4 space-y-3">
-              <div v-if="block.body.url" class="rounded-xl overflow-hidden border border-divider">
+              <div v-if="block.body.url" class="rounded-control overflow-hidden border border-divider">
                 <img :src="block.body.url" :alt="block.body.alt || ''" class="w-full object-cover max-h-72" />
               </div>
-              <div v-else class="rounded-xl border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
+              <div v-else class="rounded-control border-2 border-dashed border-divider bg-page h-36 flex flex-col items-center justify-center gap-2 text-quiet text-sm">
                 <svg class="w-8 h-8 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <span>{{ t('admin.blocks.imageEmpty') }}</span>
               </div>
               <div class="flex gap-2">
                 <input :aria-label="t('admin.blocks.url')" v-model="block.body.url" type="url" dir="ltr" :placeholder="t('admin.blocks.imageUrlPlaceholder')"
-                  class="flex-1 border border-divider rounded-xl px-3 py-2 text-sm" />
+                  class="flex-1 border border-divider rounded-control px-3 py-2 text-sm" />
                 <button type="button" @click="imageInputRefs[idx]?.click()" :disabled="imageUploading[idx]"
-                  class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-xl hover:bg-navy/5 disabled:opacity-60 transition-colors">
+                  class="shrink-0 px-3 py-2 text-xs font-medium border border-navy/30 text-navy rounded-control hover:bg-navy/5 disabled:opacity-60 transition-colors">
                   {{ imageUploading[idx] ? t('admin.blocks.uploading') : t('admin.blocks.upload') }}
                 </button>
                 <input :ref="el => imageInputRefs[idx] = el" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="handleImageUpload(idx, $event)" />
@@ -106,21 +106,21 @@
             <div class="bg-white px-5 py-4 flex items-center gap-2 text-xs">
               <span class="text-quiet">{{ t('admin.blocks.heightLabel') }}</span>
               <input v-model.number="block.body.height" :aria-label="t('admin.blocks.heightAria')" type="number" min="0" max="200"
-                class="w-20 border border-divider rounded-lg px-2 py-1 text-xs" />
+                class="w-20 border border-divider rounded-control px-2 py-1 text-xs" />
             </div>
           </template>
         </div>
       </template>
     </VueDraggable>
 
-    <div v-if="blocks.length === 0" class="text-center text-quiet text-sm py-10 border-2 border-dashed border-divider rounded-2xl">
+    <div v-if="blocks.length === 0" class="text-center text-quiet text-sm py-10 border-2 border-dashed border-divider rounded-card">
       {{ t('admin.blocks.empty') }}
     </div>
 
     <!-- Add block pills -->
     <div class="flex flex-wrap gap-2 pt-3">
       <button v-for="type in EMAIL_BLOCK_TYPES" :key="type.value" type="button" @click="addBlock(type.value)"
-        class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
+        class="flex items-center gap-1.5 px-3 py-2 rounded-control border border-divider hover:border-navy/30 hover:bg-navy/5 hover:text-navy text-xs font-medium text-quiet transition-colors">
         <svg class="w-3.5 h-3.5 shrink-0 text-quiet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="type.icon" /></svg>
         + {{ t(type.labelKey) }}
       </button>

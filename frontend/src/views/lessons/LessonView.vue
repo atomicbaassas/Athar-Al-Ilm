@@ -62,13 +62,13 @@
       <AtharLoader v-if="loading" :label="t('lesson.opening')" />
 
       <!-- Error -->
-      <div v-else-if="error" class="rounded-[14px] border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
+      <div v-else-if="error" class="rounded-card border border-danger/40 bg-danger-bg px-6 py-4 text-danger">
         {{ error }}
       </div>
 
       <template v-else-if="lesson">
 
-        <div class="lesson-strip mb-8 h-24 overflow-hidden rounded-[14px]">
+        <div class="lesson-strip mb-8 h-24 overflow-hidden rounded-card">
           <BrandCover
             :seed="lesson.subject_slug"
             :step="lessonCoverStep(lesson)"
@@ -84,7 +84,7 @@
 
         <!-- Enrollment gate (logged in, not enrolled) -->
         <div v-if="lesson.needs_enrollment">
-          <div class="overflow-hidden rounded-[14px] border border-divider">
+          <div class="overflow-hidden rounded-card border border-divider">
             <div class="bg-band px-6 py-8 text-center text-on-band sm:px-8">
               <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-highlight text-on-highlight">
                 <i class="pi pi-lock text-xl" aria-hidden="true" />
@@ -133,7 +133,7 @@
 
         <!-- 25% gate (unauthenticated) -->
         <div v-if="lesson.is_truncated" class="relative">
-          <div class="overflow-hidden rounded-[14px] border border-divider">
+          <div class="overflow-hidden rounded-card border border-divider">
             <div class="bg-band px-6 py-6 text-center text-on-band sm:px-8">
               <p class="mb-1">{{ t('lesson.previewNote') }}</p>
               <h3 class="text-2xl font-medium text-white">{{ t('lesson.continueReading') }}</h3>

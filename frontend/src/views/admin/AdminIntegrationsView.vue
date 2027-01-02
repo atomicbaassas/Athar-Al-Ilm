@@ -3,12 +3,12 @@
   <PageShell class="space-y-8" width="reading">
     <AdminPageHeader :title="t('admin.integrations.title')" :description="t('admin.integrations.description')" />
 
-    <div v-if="error" role="alert" class="rounded-[14px] border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
-    <div v-if="saved" role="status" class="rounded-[14px] border border-divider bg-panel px-5 py-4 text-sm text-heading">{{ t('admin.integrations.saved') }}</div>
+    <div v-if="error" role="alert" class="rounded-card border border-danger/40 bg-danger-bg px-5 py-4 text-sm text-danger">{{ error }}</div>
+    <div v-if="saved" role="status" class="rounded-card border border-divider bg-panel px-5 py-4 text-sm text-heading">{{ t('admin.integrations.saved') }}</div>
 
     <div v-if="loading" class="space-y-3 animate-pulse">
-      <div class="bg-panel rounded-[14px] h-40" />
-      <div class="bg-panel rounded-[14px] h-40" />
+      <div class="bg-panel rounded-card h-40" />
+      <div class="bg-panel rounded-card h-40" />
     </div>
 
     <form v-else class="space-y-8" @submit.prevent="save">

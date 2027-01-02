@@ -2,13 +2,13 @@
   <!-- Pattern: Form (auth) -->
   <AuthCard :title="t('auth.forgotPassword.title')" :subtitle="t('auth.forgotPassword.subtitle')">
     <div v-if="sent" class="text-center">
-      <p class="rounded-lg border border-divider bg-panel px-4 py-3 text-heading">
+      <p class="rounded-control border border-divider bg-panel px-4 py-3 text-heading">
         {{ t('auth.forgotPassword.success') }}
       </p>
     </div>
 
     <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-      <div v-if="error" role="alert" class="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
+      <div v-if="error" role="alert" class="rounded-control border border-danger/40 bg-danger-bg px-4 py-3 text-danger">
         {{ error }}
       </div>
 

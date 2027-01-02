@@ -51,15 +51,24 @@ export function hasSeriesValues(series = []) {
   return Array.isArray(series) && series.some(p => Number(p.count) > 0)
 }
 
+// Canvas cannot read CSS variables, so read the theme colour now. Undefined without a document.
+function themeColor(name) {
+  if (typeof document === 'undefined') return undefined
+  return `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim()})`
+}
+
 export function chartOptions({ yBeginAtZero = true } = {}) {
+  const tick = themeColor('--quiet')
   return {
     responsive: true,
     maintainAspectRatio: false,
+    // A canvas is out of reach of the CSS that stops motion for people who asked for less.
+    ...(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches && { animation: false }),
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#0c0c0e',
+        backgroundColor: themeColor('--band'),
         padding: 10,
         cornerRadius: 8,
         titleFont: { size: 12 },
@@ -67,11 +76,11 @@ export function chartOptions({ yBeginAtZero = true } = {}) {
       },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#9ca3af' } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: tick } },
       y: {
         beginAtZero: yBeginAtZero,
-        ticks: { precision: 0, font: { size: 11 }, color: '#9ca3af' },
-        grid: { color: '#f3f4f6' },
+        ticks: { precision: 0, font: { size: 11 }, color: tick },
+        grid: { color: themeColor('--divider') },
       },
     },
   }

@@ -1,4 +1,4 @@
-/* Colour roles, from the developer pack's colours.json. Channels, so Tailwind opacity works.
+/* Colour roles, from the developer pack's colours.json. Channels, so rgb(var(--role) / 0.4) works.
    index.html sets data-theme on <html> before first paint. */
 :root {
   color-scheme: light;
@@ -21,6 +21,8 @@
   --footer: 2 10 36; /* #020A24 Footer background */
   --progress: 78 102 128; /* #4E6680 Progress bars */
   --track: 217 225 238; /* #D9E1EE Empty part of progress bars and arches */
+  --rule: 6 18 56; /* #061238 Strong line that opens a list */
+  --band-line: 51 70 107; /* #33466B Lines and the empty part of progress bars on bands */
   --on-highlight: 2 10 36; /* #020A24 Text on the highlight colour */
   --on-navy: 255 255 255; /* #FFFFFF Text on the navy button */
   --link-hover: 78 102 128; /* #4E6680 Links under the mouse */
@@ -53,6 +55,8 @@
   --footer: 5 10 25; /* #050A19 */
   --progress: 143 166 224; /* #8FA6E0 */
   --track: 34 48 94; /* #22305E */
+  --rule: 111 130 188; /* #6F82BC */
+  --band-line: 51 70 107; /* #33466B */
   --on-highlight: 2 10 36; /* #020A24 */
   --on-navy: 6 18 56; /* #061238 */
   --link-hover: 253 185 63; /* #FDB93F */
@@ -63,4 +67,86 @@
   --on-danger: 2 10 36; /* #020A24 */
   --warn: 253 185 63; /* #FDB93F */
   --warn-bg: 51 41 15; /* #33290F */
+}
+
+/* Tailwind theme. */
+@theme inline {
+  --font-sans: 'Readex Pro', 'Readex Fallback', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-arabic: 'Amiri Quran', 'Traditional Arabic', serif;
+
+  /* The only text sizes (docs/UI_RULES.md, "Text sizes"). Reading sizes stay put; headings grow evenly from a 360px phone to a 1440px screen. */
+  --text-*: initial;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem);
+  --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem);
+  --text-xl--line-height: 1.4;
+  --text-2xl: clamp(1.3125rem, 1.2500rem + 0.2778vw, 1.5rem);
+  --text-2xl--line-height: 1.3;
+  --text-3xl: clamp(1.5625rem, 1.4583rem + 0.4630vw, 1.875rem);
+  --text-3xl--line-height: 1.25;
+  --text-4xl: clamp(1.6875rem, 1.5000rem + 0.8333vw, 2.25rem);
+  --text-4xl--line-height: 1.2;
+  --text-5xl: clamp(1.875rem, 1.5417rem + 1.4815vw, 2.875rem);
+  --text-5xl--line-height: 1.15;
+  --text-6xl: clamp(2rem, 1.6250rem + 1.6667vw, 3.125rem);
+  --text-6xl--line-height: 1.15;
+  --text-7xl: clamp(2.375rem, 1.6667rem + 3.1481vw, 4.5rem);
+  --text-7xl--line-height: 1.05;
+
+  /* The two corners: cards and pop-ups, then buttons, fields and rows inside them. */
+  --radius-card: 14px;
+  --radius-control: 8px;
+
+  /* Space above and below a full-width section on the home page. */
+  --spacing-section: clamp(3.5rem, 7vw, 6.5rem);
+  /* Space at the left and right of every page (set in main.css). */
+  --spacing-gutter: var(--gutter);
+
+  --transition-duration-400: 400ms;
+
+  /* In px, so a larger browser text size does not move the layout breaks. */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --color-page: rgb(var(--page));
+  --color-panel: rgb(var(--panel));
+  --color-closing: rgb(var(--closing));
+  --color-card: rgb(var(--card));
+  --color-band: rgb(var(--band));
+  --color-side-menu: rgb(var(--side-menu));
+  --color-heading: rgb(var(--heading));
+  --color-body: rgb(var(--body));
+  --color-quiet: rgb(var(--quiet));
+  --color-on-band: rgb(var(--on-band));
+  --color-navy: rgb(var(--navy));
+  --color-highlight: rgb(var(--highlight));
+  --color-memorised: rgb(var(--memorised));
+  --color-divider: rgb(var(--divider));
+  --color-field: rgb(var(--field));
+  --color-focus: rgb(var(--focus));
+  --color-footer: rgb(var(--footer));
+  --color-progress: rgb(var(--progress));
+  --color-track: rgb(var(--track));
+  --color-rule: rgb(var(--rule));
+  --color-band-line: rgb(var(--band-line));
+  --color-on-highlight: rgb(var(--on-highlight));
+  --color-on-navy: rgb(var(--on-navy));
+  --color-link-hover: rgb(var(--link-hover));
+  --color-cover-navy: rgb(var(--cover-navy));
+  --color-faint: rgb(var(--faint));
+  --color-danger: rgb(var(--danger));
+  --color-danger-bg: rgb(var(--danger-bg));
+  --color-on-danger: rgb(var(--on-danger));
+  --color-warn: rgb(var(--warn));
+  --color-warn-bg: rgb(var(--warn-bg));
+  --color-coral: #c8403a;
 }
