@@ -15,13 +15,7 @@
     <div>
       <label :for="reciterField" class="mb-2 block text-sm font-medium text-heading">{{ t('quran.reciterLabel') }}</label>
       <select :id="reciterField" v-model="reciterId" class="athar-control">
-        <!-- Word highlight plays the timed recording, so a reciter without one would sound like another. -->
-        <option
-          v-for="reciter in QURAN_RECITERS"
-          :key="reciter.id"
-          :value="reciter.id"
-          :disabled="modes.wordSync && !reciterHasTiming(reciter)"
-        >{{ locale === 'ar' ? reciter.labelAr : reciter.label }}</option>
+        <option v-for="reciter in QURAN_RECITERS" :key="reciter.id" :value="reciter.id">{{ locale === 'ar' ? reciter.labelAr : reciter.label }}</option>
       </select>
     </div>
 

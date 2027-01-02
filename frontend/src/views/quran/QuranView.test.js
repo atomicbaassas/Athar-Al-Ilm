@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
+import ar from '@/i18n/ar.json'
 import { QURAN_EDITIONS, quranApi } from '@/api/quran'
 import QuranView from './QuranView.vue'
 import { playerState, setPlayerState } from './playerState'
@@ -58,7 +59,9 @@ async function settle() {
 
 const Host = { components: { RouterView }, template: '<div id="athar-app"><header /><main><RouterView /></main></div>' }
 
-async function visit(url) {
+async function visit(url, { locale = 'en' } = {}) {
+  // The app sets the reading direction on <html>.
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -71,7 +74,7 @@ async function visit(url) {
   await router.isReady()
   wrapper = mount(Host, {
     attachTo: document.body,
-    global: { plugins: [router, createPinia(), createI18n({ legacy: false, locale: 'en', messages: { en } })] },
+    global: { plugins: [router, createPinia(), createI18n({ legacy: false, locale, messages: { en, ar } })] },
   })
   await settle()
   return { w: wrapper, router, route: router.currentRoute.value, audio: wrapper.find('audio').element }
@@ -125,7 +128,7 @@ beforeEach(() => {
   media = fakeMedia()
   vi.spyOn(quranApi, 'getInfo').mockResolvedValue({
     chapters: Object.entries(COUNTS).map(([n, count]) => ({
-      chapter: Number(n), name: `Surah ${n}`, verses: Array.from({ length: count }, (_, i) => ({ verse: i + 1 })),
+      chapter: Number(n), name: `Surah ${n}`, englishname: `Meaning ${n}`, arabicname: `سورة ${n}`, verses: Array.from({ length: count }, (_, i) => ({ verse: i + 1 })),
     })),
     juzs: { references: [] },
     pages: { references: [1, 2, 3].map(n => ({ page: n, start: { chapter: n, verse: 1 }, end: { chapter: n, verse: COUNTS[n] } })) },
@@ -140,6 +143,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = null
   document.body.innerHTML = ''
+  document.documentElement.removeAttribute('dir')
   document.documentElement.removeAttribute('style')
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -292,8 +296,6 @@ describe('the learner hears the chosen reciter', () => {
     await play()
     await button('Pause').trigger('click')
     await openSettings()
-    // Held back while word highlight is on.
-    await doc().findAll('[role="dialog"] fieldset').find(f => f.text().startsWith('Word highlight')).get('input[value="off"]').setValue(true)
     await chooseReciter('Ghamadi_40kbps')
     await play()
     expect(audio.src).toBe('https://everyayah.com/data/Ghamadi_40kbps/001001.mp3')
@@ -321,6 +323,131 @@ describe('the learner hears the chosen reciter', () => {
     release(timing(1, 6))
     await settle()
     expect(audio.src).toBe('https://audio.test/5/001.mp3')
+  })
+
+  it('with no highlight without word timings, and the highlight again with them', async () => {
+    quranApi.getChapterTiming.mockImplementation(async (n, reciter) => ({
+      ...timing(n, reciter),
+      verses: timing(n, reciter).verses.map(v => ({ ...v, segments: [{ word: 1, from: v.timestampFrom, to: v.timestampTo }] })),
+    }))
+    const highlighted = () => document.querySelectorAll('.quran-word--active').length
+    const { audio } = await visit('/quran')
+    await play()
+    await at(audio, 0.5)
+    expect(highlighted()).toBe(1)
+    await openSettings()
+    await chooseReciter('Ghamadi_40kbps')
+    expect(audio.src).toBe('https://everyayah.com/data/Ghamadi_40kbps/001001.mp3')
+    await at(audio, 0.5)
+    expect(highlighted()).toBe(0)
+    await chooseReciter('Husary_128kbps')
+    await at(audio, 0.5)
+    expect(audio.src).toBe('https://audio.test/6/001.mp3')
+    expect(highlighted()).toBe(1)
+    // Their own on/off choice is as they left it.
+    expect(localStorage.getItem('athar-quran-tab-overrides')).toBeNull()
+  })
+})
+
+const key = async (code, target = document.body) => {
+  const event = new KeyboardEvent('keydown', { code, key: code === 'Space' ? ' ' : code, bubbles: true, cancelable: true })
+  target.dispatchEvent(event)
+  await settle()
+  return event
+}
+
+describe('Space', () => {
+  it('scrolls the page while nothing has been recited', async () => {
+    await visit('/quran')
+    const event = await key('Space')
+    expect(event.defaultPrevented).toBe(false)
+    expect(media.play).not.toHaveBeenCalled()
+  })
+
+  it('pauses and plays a recitation once one has been started', async () => {
+    await visit('/quran')
+    await play()
+    await key('Space')
+    expect(media.pause).toHaveBeenCalledTimes(1)
+    await key('Space')
+    expect(media.play).toHaveBeenCalledTimes(2)
+  })
+
+  it('plays in the open player', async () => {
+    await visit('/quran')
+    setPlayerState('open')
+    await settle()
+    const event = await key('Space', document.activeElement)
+    expect(event.defaultPrevented).toBe(true)
+    expect(media.play).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('arrow keys follow the reading direction', () => {
+  it.each([['en', 'ArrowRight', 'ArrowLeft'], ['ar', 'ArrowLeft', 'ArrowRight']])('%s: %s is the next ayah', async (locale, next, previous) => {
+    const { w, audio } = await visit('/quran', { locale })
+    await w.get('.quran-player section button.play').trigger('click')
+    await settle()
+    await key(next)
+    expect(currentRow()).toBe('ayah-2')
+    await key(previous)
+    expect(currentRow()).toBe('ayah-1')
+    setPlayerState('open')
+    await settle()
+    await key(next, document.activeElement)
+    expect(currentRow()).toBe('ayah-2')
+    expect(audio.src).toContain('001.mp3')
+  })
+
+  it.each([['en', 'ArrowRight'], ['ar', 'ArrowLeft']])('%s: %s turns to the next Mushaf page', async (locale, next) => {
+    localStorage.setItem('athar-quran-readview', 'mushaf')
+    await visit('/quran?surah=1', { locale })
+    await key(next)
+    expect(quranApi.getPage).toHaveBeenLastCalledWith(expect.any(String), 2)
+  })
+
+  it('in the open player over a Mushaf page, step the ayat and leave the page and the recitation', async () => {
+    localStorage.setItem('athar-quran-readview', 'mushaf')
+    const { audio, router } = await visit('/quran?surah=1')
+    await play()
+    setPlayerState('open')
+    await settle()
+    await key('ArrowRight', document.activeElement)
+    expect(router.currentRoute.value.query.surah).toBe('1')
+    expect(audio.src).toContain('001.mp3')
+    expect(audio.getAttribute('src')).not.toBeNull()
+    expect(media.pause).not.toHaveBeenCalled()
+  })
+})
+
+describe('the Arabic interface names surahs in Arabic only', () => {
+  const english = /Surah \d|Meaning \d/
+
+  it('in the picker, the heading, the list and the player', async () => {
+    const { w } = await visit('/quran?surah=2', { locale: 'ar' })
+    expect(w.text()).toContain('سورة 2')
+    expect(w.text()).not.toMatch(english)
+    await w.get('.quran-player section button.play').trigger('click')
+    setPlayerState('open')
+    await settle()
+    expect(doc().get('[role="dialog"]').text()).toContain('سورة 2')
+    expect(document.body.textContent).not.toMatch(english)
+  })
+
+  it('while a surah is on its way', async () => {
+    quranApi.getChapter.mockReturnValue(new Promise(() => {}))
+    const { w } = await visit('/quran?surah=2', { locale: 'ar' })
+    await new Promise(resolve => setTimeout(resolve, 600))
+    expect(w.text()).toContain('سورة 2')
+    expect(w.text()).not.toMatch(english)
+  })
+
+  it('on a Mushaf page', async () => {
+    localStorage.setItem('athar-quran-readview', 'mushaf')
+    quranApi.getPage.mockImplementation(async () => ({ pages: [{ chapter: 1, verse: 1, text: 'نص تجريبي' }] }))
+    const { w } = await visit('/quran?surah=1', { locale: 'ar' })
+    expect(w.get('.mushaf').text()).toContain('سورة 1')
+    expect(w.text()).not.toMatch(english)
   })
 })
 

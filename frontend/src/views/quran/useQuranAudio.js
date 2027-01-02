@@ -10,6 +10,7 @@ import {
   quranApi,
   reciterHasTiming,
   saveSpeed,
+  surahTitle,
   tafsirCacheKey,
   wordSyncIdForReciter,
 } from '@/api/quran'
@@ -135,7 +136,7 @@ export function useQuranAudio(q) {
 
   const stickyTitle = computed(() => {
     if (!activeSurah.value) return t('quran.pickSurah')
-    const name = activeSurah.value.name || activeSurah.value.englishname
+    const name = surahTitle(activeSurah.value, q.locale?.value)
     if (playingVerse.value) {
       return `${name} · ${selectedChapter.value}:${playingVerse.value}`
     }
@@ -620,7 +621,8 @@ export function useQuranAudio(q) {
   function updateMediaSession() {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
     const session = navigator.mediaSession
-    const name = activeSurah.value?.englishname || activeSurah.value?.name || 'Quran'
+    const surah = activeSurah.value
+    const name = (q.locale?.value === 'ar' ? surah?.arabicname : surah?.englishname || surah?.name) || 'Quran'
     if (typeof MediaMetadata !== 'undefined') {
       session.metadata = new MediaMetadata({
         title: playingVerse.value ? `${name} · ${selectedChapter.value}:${playingVerse.value}` : name,

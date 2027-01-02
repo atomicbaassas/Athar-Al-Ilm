@@ -26,7 +26,7 @@
             <div id="quran-surah-slot" class="flex min-w-0 flex-1 items-center lg:hidden" />
             <div class="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden max-lg:hidden">
               <h2 class="shrink-0 text-xl font-medium leading-tight text-heading">
-                <bdi>{{ activeSurah?.name || '' }}</bdi>
+                <bdi>{{ surahTitle(activeSurah, locale) }}</bdi>
               </h2>
               <p v-if="activeSurah" class="shrink-0 text-xs text-body">
                 {{ verseCount(activeSurah) }} {{ t('quran.ayahs') }}
@@ -52,7 +52,7 @@
             <AtharLoader
               v-if="ayahLoading"
               class="mt-2 min-h-[300px]"
-              :label="t('quran.loadingSurah', { name: activeSurah?.name || selectedChapter })"
+              :label="t('quran.loadingSurah', { name: surahTitle(activeSurah, locale) || selectedChapter })"
             />
             <div v-else-if="ayahError" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-control bg-danger-bg px-5 py-4">
               <p role="alert" class="text-sm text-danger">{{ ayahError }}</p>
@@ -170,6 +170,7 @@ import {
   saveModes,
   saveReciterId,
   saveTranslation,
+  surahTitle,
 } from '@/api/quran'
 import { savePosition } from '@/api/quranPosition'
 
@@ -424,19 +425,19 @@ function onKeydown(e) {
   if (experience.value === 'practice') return
   if (e.code === 'Space' && modes.player) {
     if (e.target?.closest?.('button, [role="button"]')) return
+    // Space scrolls, as on any page, until there is a recitation to play or pause.
+    if (playerState.value !== 'open' && playingVerse.value == null) return
     e.preventDefault()
     toggleStickyPlay()
     return
   }
-  const canStep = modes.player && !(experience.value === 'read' && readView.value === 'mushaf')
-  if (!canStep) return
-  if (e.code === 'ArrowLeft') {
-    e.preventDefault()
-    stepAyah(-1)
-  } else if (e.code === 'ArrowRight') {
-    e.preventDefault()
-    stepAyah(1)
-  }
+  // On a Mushaf page the arrows turn pages (MushafPage.vue), unless the open player covers it.
+  const onMushaf = experience.value === 'read' && readView.value === 'mushaf' && playerState.value !== 'open'
+  if (!modes.player || onMushaf) return
+  if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return
+  e.preventDefault()
+  // The next ayah is the way the interface reads: left in Arabic.
+  stepAyah((e.code === 'ArrowRight') === (document.documentElement.dir !== 'rtl') ? 1 : -1)
 }
 
 watch(reciterId, (id) => {

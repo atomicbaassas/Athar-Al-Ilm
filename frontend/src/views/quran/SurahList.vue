@@ -11,7 +11,7 @@
         @click="surahDrawerOpen = !surahDrawerOpen"
       >
         <span class="min-w-0 truncate">
-          {{ activeSurah ? `${selectedChapter}. ${activeSurah.name || activeSurah.englishname}` : t('quran.surahs') }}
+          {{ activeSurah ? `${selectedChapter}. ${surahTitle(activeSurah, locale)}` : t('quran.surahs') }}
         </span>
         <i class="pi pi-chevron-down text-xs" aria-hidden="true" :class="surahDrawerOpen ? 'rotate-180' : ''" />
       </button>
@@ -77,10 +77,10 @@
             >
               <span class="w-7 shrink-0 text-sm font-medium tabular-nums text-body">{{ s.chapter }}</span>
               <span class="min-w-0 flex-1 leading-[1.3]">
-                <span class="block truncate text-sm font-medium">{{ s.name || s.englishname }}</span>
+                <span class="block truncate text-sm font-medium">{{ surahTitle(s, locale) }}</span>
                 <span class="block text-xs text-body">{{ verseCount(s) }} {{ t('quran.ayahs') }}</span>
               </span>
-              <span class="shrink-0 font-arabic text-xl leading-[1.6]" dir="rtl" lang="ar">{{ s.arabicname }}</span>
+              <span v-if="locale !== 'ar'" class="shrink-0 font-arabic text-xl leading-[1.6]" dir="rtl" lang="ar">{{ s.arabicname }}</span>
             </button>
           </li>
           <li v-if="!matchingSurahs.length" class="py-4 text-body">{{ t('quran.noSurahMatch') }}</li>
@@ -132,9 +132,11 @@
 import { computed, inject, onMounted, onUnmounted, ref } from 'vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import { surahTitle } from '@/api/quran'
 
 const {
   t,
+  locale,
   jumpJuz,
   jumpPage,
   infoLoading,

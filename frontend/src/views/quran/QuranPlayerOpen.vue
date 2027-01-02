@@ -108,12 +108,7 @@
               :value="unref(bag.reciterId)"
               @change="bag.reciterId.value = $event.target.value"
             >
-              <option
-                v-for="r in QURAN_RECITERS"
-                :key="r.id"
-                :value="r.id"
-                :disabled="bag.modes.wordSync && !reciterHasTiming(r)"
-              >{{ locale === 'ar' ? r.labelAr : r.label }}</option>
+              <option v-for="r in QURAN_RECITERS" :key="r.id" :value="r.id">{{ locale === 'ar' ? r.labelAr : r.label }}</option>
             </select>
           </div>
           <div class="transport flex items-center justify-center gap-[30px] lg:gap-4">
@@ -144,7 +139,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, unref, useId, watch } from 'vue'
-import { QURAN_RECITERS, reciterHasTiming } from '@/api/quran'
+import { QURAN_RECITERS } from '@/api/quran'
 import ArchNumber from '@/components/common/ArchNumber.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import { useModalA11y } from '@/composables/useModalA11y'

@@ -568,6 +568,12 @@ export function stripHtml(html) {
     .trim()
 }
 
+/** A surah's name in the interface language. The Arabic interface never shows an English one. */
+export function surahTitle(surah, locale) {
+  if (locale === 'ar') return surah?.arabicname || ''
+  return surah?.name || surah?.englishname || ''
+}
+
 export const quranApi = {
   getInfo: () => gatewayGet(GATEWAY_QURANAPI, '/info').then(info => ({
     ...info,

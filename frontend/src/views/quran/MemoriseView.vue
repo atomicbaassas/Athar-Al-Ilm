@@ -172,7 +172,7 @@
             @click="addSurah(s.chapter)"
           >
             <span class="w-9 shrink-0 tabular-nums">{{ s.chapter }}</span>
-            <bdi class="min-w-0 flex-1 truncate font-medium">{{ s.name || s.englishname }}</bdi>
+            <bdi class="min-w-0 flex-1 truncate font-medium">{{ surahTitle(s, locale) }}</bdi>
             <span v-if="added.has(s.chapter)">{{ t('memorise.added') }}</span>
           </button>
         </li>
@@ -198,7 +198,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import { useAuthStore } from '@/stores/auth'
 import { memoriseApi } from '@/api/memorise'
-import { quranApi } from '@/api/quran'
+import { quranApi, surahTitle } from '@/api/quran'
 import AppDialog from '@/components/common/AppDialog.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -212,7 +212,7 @@ import { daysLeft, NEXT_STATE, useMemoriseRecord } from './MemoriseRecord'
 const GOALS = [1, 2, 3, 5]
 const BACK = { redirect: '/quran/memorise' }
 
-const { t } = useI18n({ useScope: 'global' })
+const { t, locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const auth = useAuthStore()
 
@@ -241,7 +241,7 @@ const record = useMemoriseRecord((change) => {
   saveError.value = change.goal ? t('memorise.goalError') : t('memorise.saveError', { ayah: change.ayah })
 })
 
-const nameOf = (n) => chapters.value.find((c) => c.chapter === n)?.name || String(n)
+const nameOf = (n) => surahTitle(chapters.value.find((c) => c.chapter === n), locale.value) || String(n)
 const name = computed(() => nameOf(selected.value))
 const rows = computed(() => (record.overview.value?.surahs || []).map((s) => record.summary(s.surah)))
 const current = computed(() => (record.details[selected.value] ? record.summary(selected.value) : null))

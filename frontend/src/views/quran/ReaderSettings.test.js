@@ -175,13 +175,12 @@ describe('ReaderSettings', () => {
     expect(group(w, 'Word highlight')).toBeUndefined()
   })
 
-  // Word highlight plays the timed recording, so a reciter without one would sound like another.
-  it('holds back reciters without timings while word highlight is on', async () => {
+  it('offers every reciter at any time, with word highlight on or off', async () => {
     const { w } = open()
-    const option = () => w.find('option[value="Ghamadi_40kbps"]').element.disabled
-    expect(option()).toBe(true)
+    const disabled = () => w.findAll('option').filter((option) => option.element.disabled && option.element.closest('select') === w.get('select').element)
+    expect(disabled()).toEqual([])
     await choose(w, 'Word highlight', 'off')
-    expect(option()).toBe(false)
+    expect(disabled()).toEqual([])
   })
 
   it('names the reciters in Arabic in the Arabic interface', () => {

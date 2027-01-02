@@ -239,3 +239,11 @@ describe('QuranPlayer', () => {
     expect(fresh.playerState.value).toBe(back)
   })
 })
+
+it('offers every reciter in the open player, with word highlight on', async () => {
+  const { bag } = await playing(1, 5)
+  bag.modes.wordSync = true
+  setPlayerState('open')
+  await flushPromises()
+  expect(document.querySelectorAll('[role="dialog"] select option:disabled')).toHaveLength(0)
+})

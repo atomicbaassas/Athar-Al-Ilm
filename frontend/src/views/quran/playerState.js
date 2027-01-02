@@ -1,5 +1,6 @@
 import { computed, inject, ref, unref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { surahTitle } from '@/api/quran'
 
 const KEY = 'athar-quran-player'
 
@@ -48,9 +49,7 @@ export function usePlayer() {
   const isPlaying = computed(() => Boolean(unref(bag.isPlaying)))
   const progress = computed(() => Math.min(100, Math.max(0, Number(unref(bag.progressPct)) || 0)))
   const surahName = computed(() => {
-    const surah = unref(bag.activeSurah)
-    const name = locale.value === 'ar' ? surah?.arabicname : surah?.name || surah?.englishname
-    return name || String(unref(bag.selectedChapter) || '')
+    return surahTitle(unref(bag.activeSurah), locale.value) || String(unref(bag.selectedChapter) || '')
   })
   const speed = computed(() => Number(unref(bag.playbackSpeed)) || 1)
 
