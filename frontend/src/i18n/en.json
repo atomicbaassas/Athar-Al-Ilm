@@ -103,6 +103,7 @@
     "sleepN": "{n}m",
     "pickSurah": "Select a surah to begin reading.",
     "loadError": "Could not load Quran text. Please try again.",
+    "translationError": "Could not load the translation. Please try again.",
     "listen": "Listen",
     "playSurah": "Play surah",
     "pause": "Pause",

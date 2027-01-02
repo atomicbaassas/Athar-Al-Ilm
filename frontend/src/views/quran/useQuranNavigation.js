@@ -1,16 +1,17 @@
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   chapterForJuz,
   chapterForPage,
   firstPageOfChapter,
   quranApi,
   QURAN_EDITIONS,
+  saveModes,
   splitAyahWords,
 } from '@/api/quran'
 import { resumePosition, savePosition } from '@/api/quranPosition'
 
 export function useQuranNavigation(q) {
-  const { t, route, modes, experience, translationLang, showTranslation, chapterTiming, tafsirMap } = q
+  const { t, route, modes, experience, translationLang, showTranslation, chapterTiming, tafsirMap, playingVerse } = q
   // Defined by a later composable; resolved on q at call time.
   const syncShareQuery = (...args) => q.syncShareQuery(...args)
   const stopAudio = (...args) => q.stopAudio(...args)
@@ -97,6 +98,8 @@ export function useQuranNavigation(q) {
   const arabicMap = ref({})
 
   const translationMap = ref({})
+
+  const translationError = ref('')
 
   const ayahLoading = ref(false)
 
@@ -215,6 +218,26 @@ export function useQuranNavigation(q) {
     }
   }
 
+  let translationRequest = 0
+
+  /** Fills the translation only, so the Arabic and the recitation carry on. */
+  async function loadTranslation() {
+    const chapter = selectedChapter.value
+    const request = ++translationRequest
+    const isCurrent = () => request === translationRequest && selectedChapter.value === chapter
+    // The old language must not stay up under the new one.
+    translationMap.value = {}
+    translationError.value = ''
+    if (!chapter || !showTranslation.value) return
+    const edition = QURAN_EDITIONS[translationLang.value] || QURAN_EDITIONS.en
+    try {
+      const payload = await quranApi.getChapter(edition.id, chapter)
+      if (isCurrent()) translationMap.value = chapterToMap(payload)
+    } catch {
+      if (isCurrent()) translationError.value = t('quran.translationError')
+    }
+  }
+
   let ayahRequest = 0
 
   async function loadAyahs() {
@@ -228,17 +251,13 @@ export function useQuranNavigation(q) {
     ayahLoading.value = true
     ayahError.value = ''
     try {
-      const requests = [
+      // Waited for together, so the ayah scrolled to does not move when the translation lands.
+      const [ar] = await Promise.all([
         quranApi.getChapter(QURAN_EDITIONS.ar.id, chapter),
-      ]
-      if (showTranslation.value) {
-        const edition = QURAN_EDITIONS[translationLang.value] || QURAN_EDITIONS.en
-        requests.push(quranApi.getChapter(edition.id, chapter))
-      }
-      const [ar, tr] = await Promise.all(requests)
+        loadTranslation(),
+      ])
       if (!isCurrent()) return
       arabicMap.value = chapterToMap(ar)
-      translationMap.value = tr ? chapterToMap(tr) : {}
 
       if (modes.wordSync && modes.player) {
         ensureChapterTiming()
@@ -275,6 +294,27 @@ export function useQuranNavigation(q) {
     syncShareQuery(1)
   }
 
+  /** What shows with the Arabic, as one choice. */
+  const withArabic = computed({
+    get() {
+      if (modes.tafsir) return 'tafsir'
+      return showTranslation.value ? translationLang.value : 'none'
+    },
+    set(value) {
+      if (!['none', 'en', 'sw', 'tafsir'].includes(value)) return
+      const lang = value === 'en' || value === 'sw' ? value : 'none'
+      translationLang.value = lang
+      modes.translation = lang !== 'none'
+      modes.tafsir = value === 'tafsir'
+      saveModes(modes)
+      if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
+    },
+  })
+
+  watch(selectedChapter, () => loadAyahs())
+
+  watch([translationLang, () => modes.translation], () => loadTranslation())
+
   return {
     READ_VIEWS,
     readView,
@@ -296,6 +336,8 @@ export function useQuranNavigation(q) {
     selectedChapter,
     ayahLoading,
     ayahError,
+    translationError,
+    withArabic,
     surahDrawerOpen,
     verseCount,
     activeSurah,
@@ -306,6 +348,7 @@ export function useQuranNavigation(q) {
     goPage,
     loadInfo,
     loadAyahs,
+    loadTranslation,
     selectChapter,
   }
 }
