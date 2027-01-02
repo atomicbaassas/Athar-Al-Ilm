@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { CASES, settled, visit } from './helpers.js'
+import { CASES, READER, settled, visit } from './helpers.js'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
@@ -29,3 +29,8 @@ async function check(page, one) {
 }
 
 for (const one of CASES) test(one.title, ({ page }) => check(page, one))
+
+// A phone shows the surah list at /quran, so the reader is scanned by itself too.
+for (const [name, mode] of [['light', { theme: 'light' }], ['dark', { theme: 'dark' }], ['Arabic', { theme: 'light', locale: 'ar' }]]) {
+  test(`${READER.path} ${name}`, ({ page }) => check(page, { entry: READER, ...mode }))
+}

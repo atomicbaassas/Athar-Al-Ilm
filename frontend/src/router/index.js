@@ -224,8 +224,14 @@ const paging = (to, from) =>
   ['mode', 'cat', 'book', 'topic'].every(key => to.query[key] === from.query[key])
   && Boolean(to.query.id || to.query.n)
 
+// The Quran reader rewrites its query as it recites and shares: within one surah and page it stays put.
+const sameReading = (to, from) =>
+  to.path === '/quran' && from.path === '/quran' && ['surah', 'page'].every(key => to.query[key] === from.query[key])
+
 export const scrollBehavior = (to, from, savedPosition) => {
-  if (to.path !== '/hadith') return { top: 0 }
+  // Back to the Quran's surah list (no surah in the address) returns to the row it was left at.
+  if (to.path === '/quran' && !to.query.surah && savedPosition) return savedPosition
+  if (to.path !== '/hadith') return sameReading(to, from) ? false : { top: 0 }
   if (savedPosition) return savedPosition
   return from.path === '/hadith' && paging(to, from) ? false : { top: 0 }
 }
