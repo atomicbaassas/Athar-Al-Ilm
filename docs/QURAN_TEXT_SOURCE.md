@@ -1,6 +1,6 @@
 # Quran text: present edition and QuranEnc compared
 
-2 January 2027. **The owner approved QuranEnc with font way A on 2 January 2027. A teacher's check comes before it goes live.**
+2 January 2027. **The owner approved QuranEnc with font way A on 2 January 2027. A teacher approved it the same day.**
 
 ## Result
 
@@ -62,14 +62,14 @@ Ayat whose word count equals the highest word number in the timings, out of 6,23
 
 QuranEnc's terms: do not change the content, name QuranEnc.com as source, show the version, and keep to the latest version. They are written for translations and do not mention the Arabic separately. They also do not say where the Arabic comes from.
 
-## For the teacher to check
+## The teacher's check
 
 1. 2:72 and 11:41, in the table above: is QuranEnc's writing right?
 2. The last column of the picture: are the open tanwin drawn rightly?
 
 | Date | Teacher | Result |
 |---|---|---|
-| | | |
+| 2 January 2027 | Name to be added by the owner | Approved (reported by the owner): 2:72, 11:41 and the open tanwin |
 
 The tests read all 6,236 ayat and fail if a word is split (`frontend/src/api/quranText.test.js`).
 
