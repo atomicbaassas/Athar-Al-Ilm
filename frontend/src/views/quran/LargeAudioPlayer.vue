@@ -47,7 +47,7 @@
         :role="surface === 'fullscreen' ? 'dialog' : 'region'"
         :aria-modal="surface === 'fullscreen' ? 'true' : undefined"
         :aria-label="surface === 'fullscreen' ? (t('quran.fullScreen') || t('quran.listen')) : t('quran.listen')"
-        class="recitation-studio outline-none"
+        class="recitation-studio outline-hidden"
         :class="surface === 'fullscreen'
           ? 'studio-fullscreen recitation-studio--full fixed inset-0 z-50 flex flex-col overflow-hidden bg-page text-heading shadow-lg'
           : 'studio-inline recitation-studio--inline overflow-hidden rounded-card bg-panel text-body shadow-md ring-1 ring-divider'"
@@ -160,14 +160,14 @@
                     <button
                       type="button"
                       class="scope-btn rounded-control px-3 text-xs font-semibold whitespace-nowrap"
-                      :class="viewScope === 'single' ? 'bg-card text-heading shadow-sm' : 'text-body'"
+                      :class="viewScope === 'single' ? 'bg-card text-heading shadow-xs' : 'text-body'"
                       :aria-pressed="viewScope === 'single' ? 'true' : 'false'"
                       @click="viewScope = 'single'"
                     >{{ t('quran.viewCurrentAyah') }}</button>
                     <button
                       type="button"
                       class="scope-btn rounded-control px-3 text-xs font-semibold whitespace-nowrap"
-                      :class="viewScope === 'all' ? 'bg-card text-heading shadow-sm' : 'text-body'"
+                      :class="viewScope === 'all' ? 'bg-card text-heading shadow-xs' : 'text-body'"
                       :aria-pressed="viewScope === 'all' ? 'true' : 'false'"
                       @click="viewScope = 'all'"
                     >{{ t('quran.viewAllAyat') }}</button>
@@ -975,6 +975,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .studio-mini { bottom: calc(var(--phone-bar, 0px) + 12px); }
 .mini-button {
   @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
@@ -995,7 +996,7 @@ onBeforeUnmount(() => {
 }
 .scope-btn { min-height: 44px; min-width: 44px; }
 .size-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sm font-semibold text-body hover:bg-panel hover:text-highlight disabled:opacity-35 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus;
 }
 .size-btn { font-size: 0.875rem; }
 

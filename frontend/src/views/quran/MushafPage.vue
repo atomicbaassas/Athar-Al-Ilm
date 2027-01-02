@@ -14,7 +14,7 @@
     <div v-else class="mushaf-mat rounded-card p-1.5 sm:p-4">
       <div
         ref="sheet"
-        class="mushaf-sheet relative mx-auto max-w-2xl rounded-[12px] shadow-sm touch-pan-y"
+        class="mushaf-sheet relative mx-auto max-w-2xl rounded-[12px] shadow-xs touch-pan-y"
         @touchstart.passive="onTouchStart"
         @touchend.passive="onTouchEnd"
       >
@@ -95,7 +95,7 @@
           min="1"
           max="604"
           inputmode="numeric"
-          class="mushaf-page-input h-11 w-14 rounded-control bg-card text-center text-base font-medium text-heading outline-none focus-visible:outline focus-visible:outline-2"
+          class="mushaf-page-input h-11 w-14 rounded-control bg-card text-center text-base font-medium text-heading outline-hidden focus-visible:outline-solid focus-visible:outline-2"
           @keydown.enter.prevent="jumpToPage"
           @blur="jumpToPage"
           @change="jumpToPage"
@@ -309,6 +309,7 @@ onBeforeUnmount(() => {
 .mushaf-fullscreen:fullscreen .mushaf-sheet { max-width: 56rem; }
 </style>
 <style scoped>
+@reference '../../assets/main.css';
 /* The page stays warm paper with dark ink in both modes, so the roles are fixed on it. */
 .mushaf-mat { background: #e8e1cf; }
 .mushaf-sheet {

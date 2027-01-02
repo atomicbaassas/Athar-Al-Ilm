@@ -88,7 +88,7 @@
                 type="button"
                 role="tab"
                 class="read-seg-btn min-h-11 shrink-0 rounded-control px-2.5 font-medium"
-                :class="readView === view ? 'bg-card font-semibold text-heading shadow-sm' : 'text-body'"
+                :class="readView === view ? 'bg-card font-semibold text-heading shadow-xs' : 'text-body'"
                 :aria-selected="readView === view"
                 @click="setReadView(view)"
               >
@@ -182,6 +182,7 @@
 </template>
 
 <style scoped>
+@reference '../../assets/main.css';
 .quran-shell { padding-top: 0.75rem; padding-bottom: 4rem; }
 .quran-page--docked .quran-shell { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
 .quran-select {

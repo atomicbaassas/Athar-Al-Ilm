@@ -239,7 +239,7 @@
               :class="form.is_published ? 'bg-navy' : 'bg-field'"
             >
               <span
-                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform"
                 :class="form.is_published ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1.5 rtl:-translate-x-1.5'"
               />
             </span>

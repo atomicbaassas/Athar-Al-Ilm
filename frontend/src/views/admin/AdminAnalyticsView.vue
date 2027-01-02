@@ -128,7 +128,7 @@
                   class="flex items-center gap-3"
                 >
                   <span
-                    class="flex-shrink-0 w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center"
+                    class="shrink-0 w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center"
                     :class="Number(idx) === quiz.correct_index
                       ? 'bg-navy text-on-navy'
                       : 'bg-panel text-quiet'"

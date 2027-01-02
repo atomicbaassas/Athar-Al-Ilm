@@ -38,7 +38,7 @@ Say the speaker's name once per screen.
 
 ## Text sizes
 
-Only these, set in `frontend/tailwind.config.js`. No `text-[…px]` and no `sm:text-…` pairs: headings grow
+Only these, set in `frontend/src/assets/theme.css`. No `text-[…px]` and no `sm:text-…` pairs: headings grow
 evenly from a 360px phone to a 1440px screen by themselves. Reading sizes do not change with the screen.
 
 | Class | Phone → wide screen | Use |

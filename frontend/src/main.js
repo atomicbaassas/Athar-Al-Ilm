@@ -1,6 +1,5 @@
 import { ViteSSG } from 'vite-ssg'
 import { createPinia } from 'pinia'
-import 'primeicons/primeicons.css'
 
 import App from './App.vue'
 import { routes, scrollBehavior, setupRouterGuards } from './router'

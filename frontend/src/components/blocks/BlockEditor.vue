@@ -14,7 +14,7 @@
       <div
         v-for="(block, idx) in blocks"
         :key="idx"
-        class="border rounded-card overflow-hidden shadow-sm border-divider"
+        class="border rounded-card overflow-hidden shadow-xs border-divider"
       >
         <!-- Block header -->
         <div class="flex items-center gap-3 px-4 py-2.5 border-b border-divider bg-page">
