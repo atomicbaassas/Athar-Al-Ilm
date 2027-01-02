@@ -4,6 +4,8 @@
 const CACHE_VERSION = 'athar-v4'
 const STATIC_CACHE = `${CACHE_VERSION}-static`
 const PAGE_CACHE = `${CACHE_VERSION}-pages`
+// Recitations a learner downloads. No update of this file may ever delete them.
+const OFFLINE_CACHE = 'athar-offline-v1'
 
 self.addEventListener('install', () => {
   self.skipWaiting()
@@ -16,7 +18,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== STATIC_CACHE && key !== PAGE_CACHE)
+            .filter((key) => ![STATIC_CACHE, PAGE_CACHE, OFFLINE_CACHE].includes(key))
             .map((key) => caches.delete(key)),
         ),
       )
