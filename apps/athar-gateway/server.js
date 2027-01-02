@@ -6,7 +6,7 @@
  * No HTML scrape; JSON only.
  * Keys: Admin → Integrations (via ATHAR_KEYS_URL) preferred; env fallback.
  * Upstream base URLs can be overridden by env (tests point them at local stubs).
- * shortcut: no cache layer yet — add Redis when traffic warrants it.
+ * shortcut: only the surah list is kept in memory — add Redis when traffic warrants it.
  */
 import http from "node:http";
 import { URL } from "node:url";
@@ -17,6 +17,9 @@ const TIMEOUT_MS = Number(process.env.ATHAR_FETCH_TIMEOUT_MS || 20000);
 const KEYS_URL = (process.env.ATHAR_KEYS_URL || "").trim();
 const INTERNAL_TOKEN = (process.env.ATHAR_INTERNAL_TOKEN || "").trim();
 const KEYS_TTL_MS = Number(process.env.ATHAR_KEYS_TTL_MS || 60000);
+/** Age at which the kept surah list is renewed. 0: do not fetch it at start. */
+const SURAH_LIST_TTL_MS = Number(process.env.ATHAR_SURAH_LIST_TTL_MS || 6 * 60 * 60 * 1000);
+const SURAH_LIST_RETRY_MS = 60000;
 /** Local quran-muaalem app (assistive only — not a religious source of truth). */
 const MUAALEM_URL = (process.env.MUAALEM_URL || "http://127.0.0.1:8001").replace(
   /\/+$/,
@@ -338,7 +341,7 @@ function buildUpstream(kind, path, searchParams, keys) {
  * Try each URL in order. Falls through on network error, timeout, invalid
  * JSON, or non-2xx. Only valid JSON with 2xx is returned as success.
  */
-async function relayGet(req, res, kind, urls, extra = {}) {
+async function relayGet(req, res, kind, urls, extra = {}, onData = null) {
   let last = null;
   for (const url of urls) {
     let out;
@@ -353,6 +356,7 @@ async function relayGet(req, res, kind, urls, extra = {}) {
       continue;
     }
     if (out.ok) {
+      onData?.(out.data);
       return json(
         res,
         200,
@@ -379,6 +383,43 @@ async function relayGet(req, res, kind, urls, extra = {}) {
       source: kind,
     },
     req,
+  );
+}
+
+/**
+ * The Quran page cannot open without the surah list, so a copy stays in memory: it is
+ * answered at once, however slow or broken the source is, and renewed behind the answer.
+ */
+let surahList = null; // { data, renewAt }
+let surahListRenewal = null;
+
+function keepSurahList(data) {
+  if (!Array.isArray(data?.chapters) || data.chapters.length !== 114) return false;
+  surahList = { data, renewAt: Date.now() + SURAH_LIST_TTL_MS };
+  return true;
+}
+
+function renewSurahList(urls) {
+  surahListRenewal ||= (async () => {
+    for (const url of urls) {
+      const out = await fetchUpstream(url).catch(() => null);
+      if (out?.ok && keepSurahList(out.data)) return;
+    }
+    if (surahList) surahList.renewAt = Date.now() + SURAH_LIST_RETRY_MS;
+  })().finally(() => {
+    surahListRenewal = null;
+  });
+}
+
+function relaySurahList(req, res, urls) {
+  if (!surahList) return relayGet(req, res, "quranapi", urls, {}, keepSurahList);
+  if (Date.now() >= surahList.renewAt) renewSurahList(urls);
+  return json(
+    res,
+    200,
+    { source: "quranapi", upstream_status: 200, data: surahList.data },
+    req,
+    { cache: true },
   );
 }
 
@@ -678,6 +719,9 @@ async function route(req, res) {
       req,
     );
   }
+  if (kind === "quranapi" && /^\/info(\.min)?(\.json)?$/.test(path)) {
+    return relaySurahList(req, res, built.urls);
+  }
   return relayGet(req, res, kind, built.urls);
 }
 
@@ -694,4 +738,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   const { port } = server.address();
   console.log(`athar-gateway listening on http://${HOST}:${port}`);
+  if (SURAH_LIST_TTL_MS > 0) renewSurahList(buildUpstream("quranapi", "/info").urls);
 });
