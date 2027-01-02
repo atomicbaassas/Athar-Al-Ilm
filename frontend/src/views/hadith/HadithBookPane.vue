@@ -35,7 +35,7 @@ import HadithPager from './HadithPager.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 import { bookContent } from './hadithContent.js'
 import { bookName } from './citations.js'
-import { bookSavedId } from './savedHadith.js'
+import { bookSavedId, recordLast } from './savedHadith.js'
 
 const props = defineProps({
   book: { type: Object, required: true },
@@ -149,6 +149,13 @@ async function load({ append = false } = {}) {
     if (mine === listSeq) loading.value = false
   }
 }
+
+// For Continue reading. Only a narration that has arrived, under the name in the reading language.
+watch(() => shown.value?.hadithnumber, (number) => {
+  if (number == null) return
+  const card = cardProps(shown.value)
+  recordLast({ id: card.narrationId, title: card.reference, arabic: card.arabic })
+}, { immediate: true })
 
 // The narration follows the typed number; clearing it returns to the list.
 let typing = null

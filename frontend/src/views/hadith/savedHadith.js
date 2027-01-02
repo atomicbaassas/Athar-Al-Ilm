@@ -144,8 +144,9 @@ export function toggleSaved(item) {
   return queue
 }
 
+/** `arabic` is the source's own text, kept so that Continue reading can show how it begins. */
 export function recordLast(item) {
-  lastViewed.value = { id: String(item.id), title: String(item.title || '') }
+  lastViewed.value = { id: String(item.id), title: String(item.title || ''), ...(item.arabic ? { arabic: String(item.arabic) } : {}) }
   write(LAST_KEY, lastViewed.value)
 }
 

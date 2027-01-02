@@ -176,6 +176,8 @@ watch(
     if (!id) return
     recordLast({ id, title: props.title || '' })
     await details.ensure(lang, id)
+    const arabic = topicContent(store.get(`${lang}:${id}`)?.row || null, lang)?.arabic
+    if (arabic && id === current.value) recordLast({ id, title: props.title || '', arabic })
     const next = filtered.value[position.value + 1]?.id
     if (next && lang === props.language) details.ensure(lang, String(next))
   },

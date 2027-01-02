@@ -1,20 +1,41 @@
 <template>
-  <!-- Pattern 8: Split Pane. Wide screens: list beside the reader. Phones: the list, then its own screen. -->
-  <PageHeader :title="header.title" :description="header.description" />
-  <PageShell width="list" class="!pb-[72px]">
-    <div class="flex flex-wrap gap-3">
-      <SearchBox
-        v-show="wide || !detailOpen"
-        v-model="search"
-        :label="t(mode === 'books' && query.book ? 'hadith.searchInBook' : 'hadith.searchHadith')"
-        autocomplete="off"
-        enterkeyhint="search"
-      />
-      <HadithPicker class="flex-[0_1_300px]" :model-value="picked" :topics="topCategories" :other-view="otherView" @pick="pick" />
+  <!--
+    Pattern 8: Split Pane. From 1024px: the shelf, then the list beside the reader.
+    Below it: the shelf or a list, then each opened item as its own screen.
+  -->
+  <PageHeader v-if="showBand" class="hadith-band" :title="t('hadith.title')">
+    <template #meta>
+      <div v-if="!savedOpen" class="mt-3 flex lg:mt-0 lg:flex-[0_1_620px]">
+        <SearchBox
+          v-model="search"
+          :label="t(wide ? 'hadith.searchEvery' : 'hadith.searchHadith')"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+      </div>
+    </template>
+    <template v-if="!wide" #tabs>
+      <div class="flex gap-7" role="group" :aria-label="t('hadith.sections')">
+        <button
+          v-for="tab in tabs"
+          :key="tab.value"
+          type="button"
+          class="min-h-12 min-w-11 border-b-[3px] px-0.5 focus-visible:[outline-offset:-3px]"
+          :class="tab.value === section ? 'border-highlight font-semibold text-white' : 'border-transparent text-on-band'"
+          :aria-pressed="tab.value === section ? 'true' : 'false'"
+          @click="chooseSection(tab.value)"
+        >{{ tab.label }}</button>
+      </div>
+    </template>
+  </PageHeader>
+  <PageHeader v-else :title="header.title" :description="header.description" />
+
+  <PageShell width="list" :class="showBand ? '!pt-4 lg:!pt-8' : ''">
+    <div v-if="!showBand" class="mb-8 flex flex-wrap justify-end gap-3">
       <HadithLanguageSelect class="flex-[0_1_170px]" :model-value="language" :languages="LANGUAGES" @update:model-value="setLanguage" />
     </div>
 
-    <ul v-if="mode === 'books' && references.length" role="list" class="mt-3 flex flex-wrap gap-2.5">
+    <ul v-if="mode === 'books' && references.length" role="list" class="mb-4 flex flex-wrap gap-2.5">
       <li v-for="ref_ in references" :key="ref_.book.key">
         <button type="button" class="athar-btn-secondary" @click="openReference(ref_)">
           {{ t('hadith.openReference', { book: bookName(ref_.book, language), n: ref_.number }) }}
@@ -22,120 +43,128 @@
       </li>
     </ul>
 
-    <div class="mt-8 flex flex-wrap items-start gap-x-14 gap-y-9">
-      <!-- List -->
+    <div :class="side ? 'flex flex-wrap items-start gap-x-14 gap-y-9' : ''">
+      <!-- The shelf and lists; on wide screens, also the column beside the reader. -->
       <aside
-        class="min-w-0 flex-[1_1_290px] lg:block"
-        :class="detailOpen || showResults ? 'hidden' : ''"
-        :aria-label="mode === 'topics' ? t('hadith.categories') : t('hadith.books')"
+        class="min-w-0 lg:block"
+        :class="[detailOpen || showResults ? 'hidden' : '', side ? 'flex-[1_1_290px]' : '', desktopHome && showResults ? 'lg:!hidden' : '']"
+        :role="side ? undefined : 'none'"
+        :aria-label="side ? t(mode === 'topics' ? 'hadith.categories' : 'hadith.books') : undefined"
       >
-        <h2 :class="mode === 'books' ? 'mb-3' : 'hidden lg:block'">
-          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-2xl font-medium text-heading" :aria-expanded="mode === 'books'" @click="go({ mode: 'books' })">
-            {{ t('hadith.modeBooks') }}
-            <i v-if="mode !== 'books'" class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
-          </button>
-        </h2>
+        <div v-if="side" class="mb-3 space-y-3">
+          <SegmentedControl :model-value="section" :options="tabs" :label="t('hadith.sections')" hide-label @update:model-value="chooseSection" />
+          <div v-if="!savedOpen" class="flex">
+            <SearchBox
+              v-model="search"
+              :label="t(mode === 'books' && query.book ? 'hadith.searchInBook' : 'hadith.searchHadith')"
+              autocomplete="off"
+              enterkeyhint="search"
+            />
+          </div>
+        </div>
 
-        <template v-if="mode === 'books'">
-          <AtharLoader v-if="bookLoading" class="min-h-[550px]" :label="t('hadith.loadingHadith')" />
+        <button
+          v-if="!wide && lastViewed"
+          type="button"
+          class="mb-4 flex min-h-14 w-full items-center gap-3 rounded-card border border-divider bg-card px-3.5 py-2 text-start font-medium text-heading"
+          @click="continueReading"
+        >
+          <span class="line-clamp-2 min-w-0 flex-1" dir="auto">{{ t('hadith.continueNamed', { name: lastName }) }}</span>
+          <i class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
+        </button>
+
+        <section v-if="mode === 'books' && !(side && savedOpen)">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 v-if="desktopHome" class="text-2xl font-medium text-heading">{{ t('hadith.modeBooks') }}</h2>
+            <HadithPicker class="w-full lg:w-[300px]" :model-value="picked" :topics="topCategories" :other-view="otherView" @pick="pick" />
+          </div>
+          <AtharLoader v-if="bookLoading" class="min-h-[420px]" :label="t('hadith.loadingHadith')" />
           <p v-else-if="bookError" class="text-danger">{{ t('hadith.loadError') }}</p>
           <template v-else>
             <p v-if="filterTopic && splitError" class="text-danger">{{ t('hadith.loadError') }}</p>
-            <p v-else-if="filterTopic && !split" role="status">{{ t('hadith.searching') }}</p>
-            <ul v-else-if="bookMatches.length" v-dock="'hadithSpines'" role="list" class="border-t border-rule">
-              <li v-for="book in bookMatches" :key="book.key" class="dock-item border-b border-divider">
-                <HadithBookRow
-                  :book="book"
-                  :language="language"
-                  :count="split ? split[book.key].size : null"
-                  :selected="activeBook?.key === book.key"
-                  @select="key => go({ mode: 'books', book: key, topic: query.topic })"
-                />
-              </li>
-            </ul>
-            <p v-else-if="!references.length">{{ t('hadith.noResults') }}</p>
-            <p v-if="filterTopic" class="mt-3 text-sm">{{ t('hadith.topicCountNote') }}</p>
-          </template>
-        </template>
-
-        <h2 :class="mode === 'topics' ? 'mb-3 lg:mt-3' : 'mt-3 hidden lg:block'">
-          <button type="button" class="-my-1 flex min-h-11 w-full items-center justify-between gap-2 text-start text-2xl font-medium text-heading" :aria-expanded="mode === 'topics'" @click="go({ mode: 'topics' })">
-            {{ t('hadith.modeTopics') }}
-            <i v-if="mode !== 'topics'" class="pi pi-chevron-right text-sm rtl:rotate-180" aria-hidden="true" />
-          </button>
-        </h2>
-
-        <template v-if="mode === 'topics'">
-          <AtharLoader v-if="catLoading" class="min-h-[430px]" :label="t('hadith.loadingHadith')" />
-          <p v-else-if="catError" class="text-danger">{{ t('hadith.loadError') }}</p>
-          <template v-else>
-            <HadithTopicList
-              v-if="topicMatches.length"
-              :topics="topicMatches"
-              :active-id="activeCategory?.id"
-              @select="id => go({ cat: String(id) })"
-            />
-
-            <section v-if="searching" class="mt-4 space-y-2" aria-live="polite">
-              <h3 class="font-medium text-heading">{{ t('hadith.narrationResults') }}</h3>
-              <p v-if="searchState === 'loading'">{{ t('hadith.searching') }}</p>
-              <p v-else-if="searchState === 'error'" class="text-danger">{{ t('hadith.loadError') }}</p>
-              <p v-else-if="!results.length">{{ t('hadith.noResults') }}</p>
-              <template v-else>
-                <p v-if="results.length > MAX_RESULTS" class="text-sm">
-                  {{ t('hadith.searchMore', { shown: MAX_RESULTS, total: results.length }) }}
-                </p>
-                <ul role="list" class="border-t border-heading">
-                  <li v-for="row in results.slice(0, MAX_RESULTS)" :key="row.id" class="border-b border-divider">
-                    <button
-                      type="button"
-                      class="min-h-[60px] w-full px-3.5 py-3 text-start"
-                      :class="String(row.id) === narrationId ? 'bg-panel' : ''"
-                      dir="auto"
-                      @click="go({ id: String(row.id) })"
-                    >
-                      <span class="line-clamp-2 font-medium text-heading">{{ row.title }}</span>
-                      <span v-if="row.excerpt" class="mt-1 block text-sm">
-                        <template v-for="(part, i) in row.excerpt" :key="i">
-                          <mark v-if="part.hit" class="rounded-control bg-highlight text-on-highlight">{{ part.text }}</mark>
-                          <template v-else>{{ part.text }}</template>
-                        </template>
-                      </span>
-                    </button>
+            <template v-else>
+              <p v-if="filterTopic && !split" role="status" class="mb-3">{{ t('hadith.searching') }}</p>
+              <template v-if="bookMatches.length">
+                <ul v-if="side" v-dock="'hadithSpines'" role="list" class="border-t border-rule">
+                  <li v-for="book in bookMatches" :key="book.key" class="dock-item border-b border-divider">
+                    <HadithBookRow
+                      :book="book"
+                      :language="language"
+                      :count="split ? split[book.key].size : null"
+                      :selected="activeBook?.key === book.key"
+                      @select="openBook"
+                    />
                   </li>
                 </ul>
+                <HadithShelfGrid v-else :books="bookMatches" :counts="counts" :language="language" @select="openBook" />
               </template>
-            </section>
+              <p v-else-if="!references.length">{{ t('hadith.noResults') }}</p>
+              <p v-if="filterTopic" class="mt-3 text-sm">{{ t('hadith.topicCountNote') }}</p>
+            </template>
           </template>
-        </template>
+        </section>
 
-        <div class="mt-6 flex flex-col gap-3">
-          <button
-            type="button"
-            class="athar-btn-secondary !justify-between"
-            :class="query.saved ? '!border-heading !bg-panel' : ''"
-            :aria-pressed="query.saved ? 'true' : 'false'"
-            @click="go(query.saved ? { mode: mode === 'books' ? 'books' : 'topics' } : { saved: '1' }, { replace: true })"
-          >
-            {{ t('hadith.savedTitle') }}
-            <span class="tabular-nums">{{ savedList.length }}</span>
-          </button>
-          <button
-            v-if="!query.saved && lastViewed"
-            type="button"
-            class="min-h-11 rounded-control border border-divider bg-card px-4 py-3 text-start"
-            @click="go({ id: lastViewed.id })"
-          >
-            <span class="block text-sm">{{ t('hadith.continueReading') }}</span>
-            <span class="line-clamp-1 font-medium text-heading" dir="auto">{{ lastViewed.title || t('hadith.encyclopediaNumber', { n: lastViewed.id }) }}</span>
-          </button>
+        <div :class="desktopHome ? 'mt-10 flex flex-wrap items-start gap-x-16 gap-y-8' : 'contents'">
+          <section v-if="(mode === 'topics' && !(side && savedOpen)) || desktopHome" :class="desktopHome ? 'min-w-0 flex-[2_1_480px]' : ''">
+            <h2 v-if="desktopHome" class="mb-1 text-2xl font-medium text-heading">{{ t('hadith.modeTopics') }}</h2>
+            <AtharLoader v-if="catLoading" class="min-h-[430px]" :label="t('hadith.loadingHadith')" />
+            <p v-else-if="catError" class="text-danger">{{ t('hadith.loadError') }}</p>
+            <template v-else>
+              <HadithTopicList
+                v-if="desktopHome ? topCategories.length : topicMatches.length"
+                :class="desktopHome ? 'grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-x-10' : ''"
+                :plain="wide"
+                :topics="desktopHome ? topCategories : topicMatches"
+                :active-id="activeCategory?.id"
+                @select="id => go({ cat: String(id) })"
+              />
+
+              <section v-if="mode === 'topics' && searching" class="mt-4 space-y-2" aria-live="polite">
+                <h3 class="font-medium text-heading">{{ t('hadith.narrationResults') }}</h3>
+                <p v-if="searchState === 'loading'">{{ t('hadith.searching') }}</p>
+                <p v-else-if="searchState === 'error'" class="text-danger">{{ t('hadith.loadError') }}</p>
+                <p v-else-if="!results.length">{{ t('hadith.noResults') }}</p>
+                <template v-else>
+                  <p v-if="results.length > MAX_RESULTS" class="text-sm">
+                    {{ t('hadith.searchMore', { shown: MAX_RESULTS, total: results.length }) }}
+                  </p>
+                  <ul role="list" class="border-t border-heading">
+                    <li v-for="row in results.slice(0, MAX_RESULTS)" :key="row.id" class="border-b border-divider">
+                      <button
+                        type="button"
+                        class="min-h-[60px] w-full px-3.5 py-3 text-start"
+                        :class="String(row.id) === narrationId ? 'bg-panel' : ''"
+                        dir="auto"
+                        @click="go({ id: String(row.id) })"
+                      >
+                        <span class="line-clamp-2 font-medium text-heading">{{ row.title }}</span>
+                        <span v-if="row.excerpt" class="mt-1 block text-sm">
+                          <template v-for="(part, i) in row.excerpt" :key="i">
+                            <mark v-if="part.hit" class="rounded-control bg-highlight text-on-highlight">{{ part.text }}</mark>
+                            <template v-else>{{ part.text }}</template>
+                          </template>
+                        </span>
+                      </button>
+                    </li>
+                  </ul>
+                </template>
+              </section>
+            </template>
+          </section>
+
+          <section v-if="desktopHome && lastViewed" class="athar-card min-w-0 flex-[1_1_320px]">
+            <h2 class="text-2xl font-medium text-heading">{{ t('hadith.continueReading') }}</h2>
+            <p class="mt-1" dir="auto">{{ lastName }}</p>
+            <p v-if="lastViewed.arabic" dir="rtl" lang="ar" class="mt-3 line-clamp-2 font-arabic text-3xl leading-[2] text-heading">{{ lastViewed.arabic }}</p>
+            <button type="button" class="athar-btn-main mt-4" @click="continueReading">{{ t('hadith.continueButton') }}</button>
+          </section>
         </div>
       </aside>
 
       <!-- Reader: beside the list on wide screens, its own screen on phones -->
       <section
-        class="reader min-w-0 flex-[2.6_1_520px] lg:block"
-        :class="detailOpen || showResults ? '' : 'hidden'"
+        class="reader min-w-0"
+        :class="[detailOpen || showResults ? '' : 'hidden', side ? 'flex-[2.6_1_520px] lg:block' : '', desktopHome && showResults ? 'mx-auto max-w-[820px]' : '']"
       >
         <div v-if="showResults" aria-live="polite">
           <AtharLoader v-if="bookSearchState === 'loading'" :label="t('hadith.searching')" />
@@ -220,6 +249,8 @@ import HadithTopicList from './HadithTopicList.vue'
 import HadithTopicPane from './HadithTopicPane.vue'
 import HadithBookRow from './HadithBookRow.vue'
 import HadithBookPane from './HadithBookPane.vue'
+import HadithShelfGrid from './HadithShelfGrid.vue'
+import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import HadithPicker from './HadithPicker.vue'
 import HadithLanguageSelect from './HadithLanguageSelect.vue'
 import { bookName } from './citations.js'
@@ -287,6 +318,31 @@ const savedOpen = computed(() => Boolean(query.value.saved))
 const detailOpen = computed(() =>
   savedOpen.value || (mode.value === 'books' ? Boolean(query.value.book) : Boolean(query.value.cat || query.value.id)),
 )
+// Wide screens put a list beside the reader, except on the first screen: the shelf.
+const side = computed(() => wide.value
+  && (savedOpen.value || mode.value === 'topics' || Boolean(query.value.book || query.value.n)))
+const desktopHome = computed(() => wide.value && !side.value)
+// The title band, with search and the three sections, is for the screens that list things.
+const showBand = computed(() => (wide.value
+  ? desktopHome.value
+  : !detailOpen.value || (savedOpen.value && !query.value.id)))
+
+const section = computed(() => (savedOpen.value ? 'saved' : mode.value))
+const tabs = computed(() => [
+  { value: 'books', label: t('hadith.modeBooks') },
+  { value: 'topics', label: t('hadith.modeTopics') },
+  { value: 'saved', label: t('hadith.saved') },
+])
+function chooseSection(value) {
+  if (value === 'saved') go({ saved: '1' }, { replace: true })
+  else go({ mode: value })
+}
+
+const openBook = key => go({ mode: 'books', book: key, topic: query.value.topic })
+
+const lastName = computed(() => lastViewed.value
+  && (lastViewed.value.title || t('hadith.encyclopediaNumber', { n: lastViewed.value.id })))
+const continueReading = () => go(savedRoute(lastViewed.value.id).query)
 
 function go({ mode: nextMode, ...rest }, { replace = false } = {}) {
   const next = { ...rest }
@@ -320,7 +376,7 @@ function setLanguage(code) {
   router.replace({ query: { ...query.value, lang: code } })
 }
 
-// Wide screens open the first item so the panel is never empty.
+// Wide screens open the first topic, or the numbered narration of the first book, so the reader is never empty.
 const wide = ref(false)
 let media = null
 const onMedia = (event) => {
@@ -364,10 +420,13 @@ let splitSeq = 0
 const activeBook = computed(() => {
   if (mode.value !== 'books') return null
   if (query.value.book) return books.value.find(b => b.key === query.value.book) || null
-  if (!wide.value) return null
-  if (!query.value.topic) return books.value[0] || null
-  return books.value.find(b => split.value?.[b.key]?.size) || null
+  return wide.value && query.value.n ? books.value[0] || null : null
 })
+
+const counts = computed(() => Object.fromEntries(books.value.map(book => [
+  book.key,
+  filterTopic.value ? split.value?.[book.key]?.size ?? null : book.total_hadiths ?? null,
+])))
 
 // On phones the opened item takes over the page heading.
 const header = computed(() => {
@@ -413,7 +472,7 @@ let searchSeq = 0
 
 const searching = computed(() => topicQuery.value.trim().length >= 3)
 const bookSearching = computed(() => !filterTopic.value && bookQuery.value.trim().length >= 3)
-const showResults = computed(() => mode.value === 'books' && bookSearching.value
+const showResults = computed(() => mode.value === 'books' && !savedOpen.value && bookSearching.value
   && query.value.book === searchedAt.value.book && query.value.n === searchedAt.value.n)
 
 const topicMatches = computed(() =>
@@ -590,3 +649,20 @@ onBeforeUnmount(() => {
   media?.removeEventListener('change', onMedia)
 })
 </script>
+
+<style scoped>
+.hadith-band :deep(.title-band) { padding-top: 14px; padding-bottom: 0; }
+@media (min-width: 1024px) {
+  /* One row: the title, then search. */
+  .hadith-band :deep(.title-band) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 48px;
+    min-height: 0;
+    padding-block: 30px;
+  }
+  .hadith-band :deep(.title-band > div:last-child) { flex: 0 1 620px; }
+}
+</style>

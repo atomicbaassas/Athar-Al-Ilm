@@ -38,6 +38,8 @@ async function mountAt(path, { wide = false } = {}) {
 }
 
 const button = (wrapper, text) => wrapper.findAll('button').find(b => b.text().includes(text))
+// The book itself, not the Continue row that also names it.
+const shelfBook = wrapper => wrapper.findAll('button').find(b => b.text().startsWith('Sahih al-Bukhari'))
 
 afterEach(() => {
   delete window.matchMedia
@@ -126,6 +128,35 @@ describe('HadithView', () => {
     const { wrapper, router } = await mountAt('/hadith?mode=books')
     await wrapper.get('input[type="search"]').setValue('bukhari 5')
     await button(wrapper, 'narration 5').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
+  })
+
+  it('opens a book from the shelf', async () => {
+    const { wrapper, router } = await mountAt('/hadith')
+    await shelfBook(wrapper).trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari' })
+  })
+
+  it('counts the filtered narrations on the shelf', async () => {
+    const { wrapper } = await mountAt('/hadith?mode=books&topic=1')
+    await vi.waitFor(() => expect(shelfBook(wrapper).text()).toMatch(/Bukhari\s*1\s*narrations/))
+  })
+
+  it('on a wide screen shows the shelf, topics and no open book', async () => {
+    const { wrapper, router } = await mountAt('/hadith', { wide: true })
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(shelfBook(wrapper).text()).toContain('100')
+    expect(button(wrapper, 'Creed')).toBeTruthy()
+    expect(wrapper.find('article').exists()).toBe(false)
+  })
+
+  it('offers to continue where the reader stopped, opening the same narration', async () => {
+    const { recordLast } = await import('./savedHadith.js')
+    recordLast({ id: 'book:bukhari:5', title: 'Sahih al-Bukhari, no. 5' })
+    const { wrapper, router } = await mountAt('/hadith')
+    await button(wrapper, 'Continue Sahih al-Bukhari, no. 5').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
   })
