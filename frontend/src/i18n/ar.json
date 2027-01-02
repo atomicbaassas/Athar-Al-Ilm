@@ -183,6 +183,21 @@
     "speed": "السرعة",
     "speedLabel": "سرعة التشغيل",
     "nowPlaying": "يُشغَّل الآن",
+    "player": {
+      "label": "التلاوة",
+      "show": "إظهار المشغّل",
+      "hide": "إخفاء المشغّل",
+      "open": "فتح المشغّل",
+      "close": "إغلاق المشغّل",
+      "settings": "إعدادات القراءة",
+      "position": "الموضع في هذه الآية",
+      "ayahOf": "الآية {n} من {total}",
+      "surahAyah": "{surah}، الآية {n} من {total}",
+      "previousAyah": "السابقة، الآية {n}",
+      "nextAyah": "التالية، الآية {n}",
+      "repeatOff": "بدون تكرار",
+      "range": "من الآية {start} إلى {end}"
+    },
     "modes": {
       "label": "خيارات",
       "player": "المشغّل",

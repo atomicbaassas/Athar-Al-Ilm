@@ -183,6 +183,21 @@
     "speed": "Speed",
     "speedLabel": "Playback speed",
     "nowPlaying": "Now playing",
+    "player": {
+      "label": "Recitation",
+      "show": "Show player",
+      "hide": "Hide player",
+      "open": "Open player",
+      "close": "Close player",
+      "settings": "Reader settings",
+      "position": "Position in this ayah",
+      "ayahOf": "Ayah {n} of {total}",
+      "surahAyah": "{surah}, ayah {n} of {total}",
+      "previousAyah": "Previous, ayah {n}",
+      "nextAyah": "Next, ayah {n}",
+      "repeatOff": "Repeat off",
+      "range": "Range {start} to {end}"
+    },
     "modes": {
       "label": "Options",
       "player": "Player",
