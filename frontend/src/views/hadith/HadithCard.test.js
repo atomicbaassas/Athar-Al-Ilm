@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
 import HadithCard from './HadithCard.vue'
@@ -9,7 +9,8 @@ const ARABIC = 'عَنْ عُمَرَ بْنِ الْخَطَّابِ'
 const TRANSLATION = 'From Umar ibn al-Khattab'
 const EXPLANATION = 'Explanation text in the reader language'
 
-function mountCard(props = {}) {
+function mountCard(props = {}, { wide = false } = {}) {
+  window.matchMedia = () => ({ matches: wide, addEventListener() {}, removeEventListener() {} })
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   return mount(HadithCard, {
     props,
@@ -17,26 +18,55 @@ function mountCard(props = {}) {
   })
 }
 
+const sections = wrapper => wrapper.findAll('fieldset input').map(i => i.attributes('value'))
+
+afterEach(() => {
+  delete window.matchMedia
+})
+
 describe('HadithCard', () => {
-  it('shows Arabic, translation, the folded explanation, then the facts once', () => {
+  it('shows the title, Arabic and translation, with the explanation behind the section control', async () => {
     const wrapper = mountCard({
       reference: 'HadeethEnc no. 5907',
+      heading: 'A title from the source',
+      titled: true,
       arabic: ARABIC,
       translation: TRANSLATION,
       explanation: EXPLANATION,
-      grade: 'Authentic',
-      facts: [{ label: 'Source', value: 'Agreed upon' }],
+      benefits: ['A benefit'],
+      section: 'hadith',
     })
-    const order = [wrapper.get('[lang="ar"]'), wrapper.get('section p'), wrapper.get('details'), wrapper.get('footer')]
-    order.slice(1).forEach((node, i) => {
-      expect(order[i].element.compareDocumentPosition(node.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    })
+    expect(wrapper.get('h1').text()).toBe('A title from the source')
     expect(wrapper.get('[lang="ar"]').attributes('dir')).toBe('rtl')
-    expect(wrapper.get('details').element.open).toBe(false)
-    expect(wrapper.get('details').text()).toContain(EXPLANATION)
-    expect(wrapper.get('h2').text()).toBe('HadeethEnc no. 5907')
-    expect(wrapper.get('header span').text()).toBe('Authentic')
-    expect(wrapper.get('dd').text()).toBe('Agreed upon')
+    expect(sections(wrapper)).toEqual(['hadith', 'explanation', 'benefits'])
+    const explanation = wrapper.get('[data-section="explanation"]')
+    expect(explanation.element.style.display).toBe('none')
+
+    await wrapper.get('input[value="explanation"]').trigger('change')
+    expect(wrapper.emitted('update:section')).toEqual([['explanation']])
+
+    await wrapper.setProps({ section: 'explanation' })
+    expect(explanation.element.style.display).toBe('')
+    expect(wrapper.get('[data-hadith-text]').element.style.display).toBe('none')
+  })
+
+  it('shows the source Arabic exactly', () => {
+    const source = 'قَالَ : " إِنَّمَا  الأَعْمَالُ بِالنِّيَّاتِ "\nوفي لفظ'
+    const wrapper = mountCard({ arabic: source })
+    expect(wrapper.get('[lang="ar"]').element.textContent).toBe(source)
+  })
+
+  it('shows the grade and attribution in exactly the source words', () => {
+    const wrapper = mountCard({ arabic: ARABIC, grade: 'Sahihi', attribution: 'Muttafaqun alaihi' })
+    expect(wrapper.findAll('[data-pill]').map(p => p.text())).toEqual(['Sahihi', 'Muttafaqun alaihi'])
+  })
+
+  it('lists every book under Also in', () => {
+    const alsoBooks = ['Sahih al-Bukhari, no. 1 · vol. 1, p. 6', 'Sahih Muslim', 'Sunan Abu Dawud']
+    const wrapper = mountCard({ arabic: ARABIC, alsoBooks })
+    const text = wrapper.text()
+    expect(text).toContain(en.hadith.alsoIn)
+    for (const entry of alsoBooks) expect(text).toContain(entry)
   })
 
   it('says plainly when a translation is missing, and keeps the Arabic text', () => {
@@ -50,9 +80,29 @@ describe('HadithCard', () => {
     expect(wrapper.text()).toContain('No Kiswahili explanation for this narration yet.')
   })
 
-  it('hides the explanation section for book hadith that have no explanation', () => {
-    const wrapper = mountCard({ arabic: ARABIC, translation: TRANSLATION, showExplanation: false })
-    expect(wrapper.text()).not.toContain(en.hadith.explanation)
+  it('has no section control or side panel for book hadith, whose source has no explanation', () => {
+    for (const wide of [false, true]) {
+      const wrapper = mountCard({ arabic: ARABIC, translation: TRANSLATION }, { wide })
+      expect(wrapper.find('fieldset').exists()).toBe(false)
+      expect(wrapper.find('aside').exists()).toBe(false)
+      expect(wrapper.text()).not.toContain(en.hadith.explanation)
+    }
+  })
+
+  it('offers no section that has no content', () => {
+    const wrapper = mountCard({ arabic: ARABIC, explanation: EXPLANATION })
+    expect(sections(wrapper)).toEqual(['hadith', 'explanation'])
+    expect(wrapper.text()).not.toContain(en.hadith.benefits)
+  })
+
+  it('on a wide screen keeps the hadith and puts the explanation in a side panel', async () => {
+    const wrapper = mountCard({ arabic: ARABIC, explanation: EXPLANATION, benefits: ['A benefit'], section: 'hadith' }, { wide: true })
+    await flushPromises()
+    expect(wrapper.get('[data-hadith-text]').element.style.display).toBe('')
+    const panel = wrapper.get('aside')
+    expect(panel.findAll('input').map(i => i.attributes('value'))).toEqual(['explanation', 'benefits'])
+    expect(panel.get('input[value="explanation"]').element.checked).toBe(true)
+    expect(panel.get('[data-section="explanation"]').element.style.display).toBe('')
   })
 
   it('shows a skeleton, not missing text, while loading', () => {

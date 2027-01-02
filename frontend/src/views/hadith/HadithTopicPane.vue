@@ -1,39 +1,53 @@
 <!-- Right panel (own screen on phones) for a topic: one narration per screen, paged. -->
 <template>
-  <div ref="root" class="scroll-mt-4 space-y-4">
-    <header v-if="categoryId" class="hidden lg:block">
-      <h2 class="text-2xl font-medium leading-snug text-heading" dir="auto">{{ title }}</h2>
-      <p v-if="inScope.length" class="tabular-nums">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
-    </header>
+  <div ref="root" class="scroll-mt-4">
+    <!-- The narration carries the page heading. Without one on screen, this holds its place. -->
+    <h1 v-if="loading || error || !current" class="sr-only">{{ title || t('hadith.title') }}</h1>
 
-    <div v-if="categoryId" class="flex">
-      <SearchBox v-model="filter" :label="t('hadith.filterNarrations')" autocomplete="off" />
+    <AtharLoader v-if="loading" class="min-h-[300px]" :label="t('hadith.loadingHadith')" />
+    <p v-else-if="error" class="px-5 py-8 text-danger lg:px-11">{{ t('hadith.loadError') }}</p>
+    <div v-else-if="!current" class="m-5 space-y-4 text-center lg:mx-11">
+      <p class="athar-card border-dashed py-12">{{ filter ? t('hadith.noResults') : t('hadith.empty') }}</p>
+      <button v-if="filter" type="button" class="athar-btn-secondary" @click="filter = ''">{{ t('hadith.showAll') }}</button>
     </div>
-
-    <AtharLoader v-if="loading" :label="t('hadith.loadingHadith')" />
-    <p v-else-if="error" class="text-danger">{{ t('hadith.loadError') }}</p>
-    <p v-else-if="!current" class="athar-card border-dashed py-12 text-center">
-      {{ filter ? t('hadith.noResults') : t('hadith.empty') }}
-    </p>
     <HadithCard
       v-else
+      v-model:section="section"
       :loading="isLoading(current)"
       :error="errorFor(current)"
       v-bind="cardProps(current)"
-      :position="position >= 0 ? t('hadith.position', { n: position + 1, total: filtered.length }) : ''"
       @next="position >= 0 && position < filtered.length - 1 && show(filtered[position + 1].id)"
       @prev="position > 0 && show(filtered[position - 1].id)"
     >
-      <template #nav>
+      <template #nav="{ wide }">
         <HadithPager
           v-if="position >= 0"
           :has-prev="position > 0"
           :has-next="position < filtered.length - 1"
           @prev="show(filtered[position - 1].id)"
           @next="show(filtered[position + 1].id)"
-        />
+        >
+          <!-- Phones name the narration here; while filtering, and on wide screens, its place in the list. -->
+          <button
+            type="button"
+            data-testid="hadith-position"
+            class="min-h-11 min-w-11 rounded-control px-2 tabular-nums text-heading"
+            :aria-label="t('hadith.filterFrom', { position: label(wide) })"
+            aria-haspopup="dialog"
+            @click="filterBox = true"
+          >{{ label(wide) }}</button>
+        </HadithPager>
       </template>
     </HadithCard>
+
+    <SheetPanel v-if="filterBox" :title="t('hadith.filterNarrations')" modal @close="filterBox = false">
+      <div class="flex">
+        <SearchBox v-model="filter" :label="t('hadith.filterNarrations')" autocomplete="off" @keydown.enter.prevent="filterBox = false" />
+      </div>
+      <p class="tabular-nums" role="status">
+        {{ filtered.length ? `${filtered.length} ${t('hadith.narrations')}` : t('hadith.noResults') }}
+      </p>
+    </SheetPanel>
   </div>
 </template>
 
@@ -43,6 +57,7 @@ import { useI18n } from 'vue-i18n'
 import { hadeethApi } from '@/api/hadeeth'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import SheetPanel from '@/components/common/SheetPanel.vue'
 import HadithCard from './HadithCard.vue'
 import HadithPager from './HadithPager.vue'
 import { citationParts } from './citations.js'
@@ -76,6 +91,8 @@ const rows = ref([])
 const loading = ref(false)
 const error = ref(false)
 const filter = ref('')
+const filterBox = ref(false)
+const section = ref('hadith')
 let seq = 0
 
 const inScope = computed(() =>
@@ -93,6 +110,12 @@ const current = computed(() => {
   return filtered.value.length ? String(filtered.value[0].id) : null
 })
 const position = computed(() => indexOf(current.value))
+// Each narration opens on its own text.
+watch(current, () => { section.value = 'hadith' })
+
+const label = wide => (wide || filter.value.trim()
+  ? t('hadith.position', { n: (position.value + 1).toLocaleString('en-US'), total: filtered.value.length.toLocaleString('en-US') })
+  : citation(current.value).reference)
 
 function show(id) {
   emit('open', id)
@@ -109,21 +132,28 @@ const entry = id => store.get(`${props.language}:${id}`)
 const isLoading = id => !entry(id) || entry(id).status === 'loading'
 const errorFor = id => (entry(id)?.status === 'error' ? t('hadith.loadError') : '')
 
+const citation = id => citationParts(id, bookIndex.value, {
+  language: props.language,
+  prefer: props.preferBook,
+  translate: (key, named) => t(key, named, { locale: props.language }),
+})
+
 function cardProps(id) {
   const c = topicContent(entry(id)?.row || null, props.language)
   const language = props.languageName
-  const cite = citationParts(id, bookIndex.value, {
-    language: props.language,
-    prefer: props.preferBook,
-    translate: (key, named) => t(key, named, { locale: props.language }),
-  })
+  const cite = citation(id)
   const row = entry(id)?.row || null
   const origin = `${window.location.origin}/hadith?id=${encodeURIComponent(id)}&lang=${props.language}`
   const arabicOnly = props.language === 'ar'
   const words = arabicOnly ? (Array.isArray(row?.words_meanings) ? row.words_meanings : []) : []
   return {
     reference: cite.reference,
+    heading: String(row?.title || '').trim(),
+    titled: true,
     grade: c?.grade || '',
+    attribution: c?.source || '',
+    sourceRef: cite.reference,
+    paged: position.value >= 0,
     narrationId: id,
     saveTitle: row?.title || cite.reference,
     shareUrl: origin,
@@ -136,9 +166,6 @@ function cardProps(id) {
     explanation: c?.explanation || '',
     explanationNote: c?.explanationMissing ? t('hadith.noExplanation', { language }) : '',
     words,
-    facts: [
-      { label: t('hadith.sourceLabel'), value: c?.source },
-    ].filter(fact => fact.value),
     alsoBooks: cite.alsoBooks,
   }
 }
@@ -164,6 +191,7 @@ watch(
   () => {
     details.cancelPending()
     filter.value = ''
+    filterBox.value = false
     loadRows()
   },
   { immediate: true },

@@ -2,9 +2,7 @@
 <template>
   <div ref="root" class="scroll-mt-4">
     <HadithCard
-      :show-explanation="false"
       v-bind="shown ? cardProps(shown) : { reference: heading, loading: !problem, error: problem }"
-      :position="position >= 0 && book.total_hadiths ? t('hadith.position', { n: (position + 1).toLocaleString('en-US'), total: book.total_hadiths.toLocaleString('en-US') }) : ''"
       @next="next"
       @prev="prevNumber && show(prevNumber)"
     >
@@ -15,24 +13,45 @@
           :has-next="Boolean(nextNumber) || canLoadMore"
           @prev="show(prevNumber)"
           @next="next"
-        />
-      </template>
-      <template #extra>
-        <div class="flex w-40">
-          <SearchBox v-model="wanted" :label="t('hadith.goToNumber')" inputmode="numeric" autocomplete="off" />
-        </div>
+        >
+          <button
+            type="button"
+            data-testid="hadith-position"
+            class="min-h-11 min-w-11 rounded-control px-2 tabular-nums text-heading"
+            :aria-label="t('hadith.goToFrom', { position: where })"
+            aria-haspopup="dialog"
+            @click="openNumberBox"
+          >{{ where }}</button>
+        </HadithPager>
       </template>
     </HadithCard>
+
+    <SheetPanel v-if="numberBox" :title="t('hadith.goTo')" modal @close="numberBox = false">
+      <form class="space-y-3" novalidate @submit.prevent="go">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-heading">{{ t('hadith.goToNumber') }}</span>
+          <input
+            v-model="wanted"
+            class="athar-control"
+            inputmode="numeric"
+            autocomplete="off"
+            :aria-invalid="refused ? 'true' : undefined"
+          >
+        </label>
+        <p v-if="refused" role="alert" class="text-danger">{{ refused }}</p>
+        <button type="submit" class="athar-btn-primary w-full">{{ t('hadith.open') }}</button>
+      </form>
+    </SheetPanel>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ummahHadithApi } from '@/api/ummahHadith'
 import HadithCard from './HadithCard.vue'
 import HadithPager from './HadithPager.vue'
-import SearchBox from '@/components/common/SearchBox.vue'
+import SheetPanel from '@/components/common/SheetPanel.vue'
 import { bookContent } from './hadithContent.js'
 import { bookName } from './citations.js'
 import { bookSavedId, recordLast } from './savedHadith.js'
@@ -56,6 +75,8 @@ const error = ref(false)
 const one = ref(null)
 const oneError = ref(false)
 const wanted = ref('')
+const numberBox = ref(false)
+const refused = ref('')
 let listSeq = 0
 let oneSeq = 0
 
@@ -76,6 +97,31 @@ const problem = computed(() => {
 const heading = computed(() => (props.number
   ? t('hadith.bookNumber', { book: bookName(props.book, props.language), n: props.number }, { locale: props.language })
   : bookName(props.book, props.language)))
+
+const total = computed(() => Number(props.book.total_hadiths) || 0)
+// "1 of 7,580" for a listed narration; one fetched by its number has no known place.
+const where = computed(() => (position.value >= 0 && total.value
+  ? t('hadith.position', { n: (position.value + 1).toLocaleString('en-US'), total: total.value.toLocaleString('en-US') })
+  : t('hadith.numberShort', { n: shown.value?.hadithnumber ?? props.number })))
+
+function openNumberBox() {
+  wanted.value = ''
+  refused.value = ''
+  numberBox.value = true
+}
+
+function go() {
+  const n = wanted.value.trim()
+  const valid = /^\d+(\.\d+)?$/.test(n) && Number(n) >= 1 && (!total.value || Number(n) <= total.value)
+  if (!valid) {
+    refused.value = total.value
+      ? t('hadith.numberRange', { total: total.value.toLocaleString('en-US') })
+      : t('hadith.numberOnly')
+    return
+  }
+  numberBox.value = false
+  emit('jump', n)
+}
 
 function neighbour(step) {
   if (position.value >= 0) {
@@ -118,6 +164,8 @@ function cardProps(item) {
   )
   return {
     reference,
+    heading: t('hadith.numberHeading', { n: item.hadithnumber }, { locale: props.language }),
+    grade: c.grade,
     narrationId: bookSavedId(props.book.key, item.hadithnumber),
     saveTitle: reference,
     bookmarkable: true,
@@ -157,26 +205,13 @@ watch(() => shown.value?.hadithnumber, (number) => {
   recordLast({ id: card.narrationId, title: card.reference, arabic: card.arabic })
 }, { immediate: true })
 
-// The narration follows the typed number; clearing it returns to the list.
-let typing = null
-watch(wanted, (value) => {
-  clearTimeout(typing)
-  const n = value.trim()
-  if (n === (props.number || '') || (n && !/^\d+(\.\d+)?$/.test(n))) return
-  typing = setTimeout(() => emit('jump', n || null), 400)
-})
-watch(() => props.number, (number) => {
-  if (wanted.value) wanted.value = number || ''
-})
-onBeforeUnmount(() => clearTimeout(typing))
-
 watch(
   () => props.book.key,
   () => {
     items.value = []
     page.value = 1
     hasMore.value = false
-    wanted.value = ''
+    numberBox.value = false
     load()
   },
   { immediate: true },

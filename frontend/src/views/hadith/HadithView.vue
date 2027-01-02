@@ -28,14 +28,9 @@
       </div>
     </template>
   </PageHeader>
-  <PageHeader v-else :title="header.title" :description="header.description" />
 
-  <PageShell width="list" :class="showBand ? '!pt-4 lg:!pt-8' : ''">
-    <div v-if="!showBand" class="mb-8 flex flex-wrap justify-end gap-3">
-      <HadithLanguageSelect class="flex-[0_1_170px]" :model-value="language" :languages="LANGUAGES" @update:model-value="setLanguage" />
-    </div>
-
-    <ul v-if="mode === 'books' && references.length" role="list" class="mb-4 flex flex-wrap gap-2.5">
+  <PageShell width="list" :class="showBand ? '!pt-4 lg:!pt-8' : '!max-w-none !p-0'" :style="{ '--hadith-lift': lift }">
+    <ul v-if="mode === 'books' && references.length" role="list" class="mb-4 flex flex-wrap gap-2.5" :class="showBand ? '' : 'p-5 pb-0'">
       <li v-for="ref_ in references" :key="ref_.book.key">
         <button type="button" class="athar-btn-secondary" @click="openReference(ref_)">
           {{ t('hadith.openReference', { book: bookName(ref_.book, language), n: ref_.number }) }}
@@ -43,11 +38,11 @@
       </li>
     </ul>
 
-    <div :class="side ? 'flex flex-wrap items-start gap-x-14 gap-y-9' : ''">
+    <div :class="side ? 'flex min-h-[calc(100dvh-4.5rem)] items-stretch' : ''">
       <!-- The shelf and lists; on wide screens, also the column beside the reader. -->
       <aside
         class="min-w-0 lg:block"
-        :class="[detailOpen || showResults ? 'hidden' : '', side ? 'flex-[1_1_290px]' : '', desktopHome && showResults ? 'lg:!hidden' : '']"
+        :class="[detailOpen || showResults ? 'hidden' : '', side ? 'w-[290px] shrink-0 border-e border-divider py-5 pe-4 ps-6 xl:w-[312px]' : '', desktopHome && showResults ? 'lg:!hidden' : '']"
         :role="side ? undefined : 'none'"
         :aria-label="side ? t(mode === 'topics' ? 'hadith.categories' : 'hadith.books') : undefined"
       >
@@ -164,9 +159,11 @@
       <!-- Reader: beside the list on wide screens, its own screen on phones -->
       <section
         class="reader min-w-0"
-        :class="[detailOpen || showResults ? '' : 'hidden', side ? 'flex-[2.6_1_520px] lg:block' : '', desktopHome && showResults ? 'mx-auto max-w-[820px]' : '']"
+        :class="[detailOpen || showResults ? '' : 'hidden', side ? 'flex-1 lg:block' : '', desktopHome && showResults ? 'mx-auto max-w-[820px]' : '']"
       >
-        <div v-if="showResults" aria-live="polite">
+        <!-- Results have no narration on screen to carry the page heading. -->
+        <h1 v-if="showResults && !showBand" class="sr-only">{{ t('hadith.title') }}</h1>
+        <div v-if="showResults" aria-live="polite" :class="showBand ? '' : 'p-5 lg:px-11 lg:py-8'">
           <AtharLoader v-if="bookSearchState === 'loading'" :label="t('hadith.searching')" />
           <p v-else-if="bookSearchState === 'error'" class="text-danger">{{ t('hadith.loadError') }}</p>
           <ul v-else-if="bookSearchResults.length" role="list" class="flex flex-col gap-10">
@@ -182,7 +179,8 @@
           </ul>
           <p v-else>{{ t('hadith.noBookSearchResults') }}</p>
         </div>
-        <div v-else-if="savedOpen && !query.id">
+        <div v-else-if="savedOpen && !query.id" :class="showBand ? '' : 'p-5 lg:px-11 lg:py-8'">
+          <h1 v-if="!showBand" class="mb-3 text-2xl font-medium text-heading">{{ t('hadith.savedTitle') }}</h1>
           <p v-if="savedError" role="alert" class="mb-3 text-danger">{{ t('hadith.saveFailed') }}</p>
           <p v-if="!savedList.length" class="athar-card border-dashed py-12 text-center">{{ t('hadith.savedEmpty') }}</p>
           <ul v-else role="list" class="border-t border-heading">
@@ -228,18 +226,29 @@
           @open="n => go({ mode: 'books', book: activeBook.key, n: String(n) }, { replace: true })"
           @jump="jumpTo"
         />
+        <!-- An opened link whose book or topic has not arrived, or does not exist. -->
+        <div v-else-if="!showBand" class="p-5 lg:px-11 lg:py-8">
+          <h1 class="sr-only">{{ t('hadith.title') }}</h1>
+          <AtharLoader v-if="bookLoading || catLoading || (filterTopic && !split && !splitError)" class="min-h-[300px]" :label="t('hadith.loadingHadith')" />
+          <template v-else>
+            <p class="mb-4">{{ t(bookError || catError || splitError ? 'hadith.loadError' : 'hadith.empty') }}</p>
+            <button type="button" class="athar-btn-secondary" @click="chooseFromList">{{ t(mode === 'books' ? 'hadith.modeBooks' : 'hadith.modeTopics') }}</button>
+          </template>
+        </div>
       </section>
     </div>
   </PageShell>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from 'vue'
+import { getActivePinia } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useSeo, SEO_ORIGIN } from '@/composables/useSeo'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import { usePlayerStore } from '@/stores/player'
 import SearchBox from '@/components/common/SearchBox.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import HadithCard from './HadithCard.vue'
@@ -252,8 +261,9 @@ import HadithBookPane from './HadithBookPane.vue'
 import HadithShelfGrid from './HadithShelfGrid.vue'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import HadithPicker from './HadithPicker.vue'
-import HadithLanguageSelect from './HadithLanguageSelect.vue'
 import { bookName } from './citations.js'
+import { bookContent } from './hadithContent.js'
+import { useWide } from './wide.js'
 import { bookSavedId, lastViewed, savedError, savedList, savedRoute, syncSaved } from './savedHadith.js'
 import { loadBookIndex, splitByBook } from './topicBooks.js'
 import { createTitleIndex, excerpt, isArabic, matches, normalizeForSearch, parseReference, queryVariants } from './hadithSearch.js'
@@ -377,11 +387,10 @@ function setLanguage(code) {
 }
 
 // Wide screens open the first topic, or the numbered narration of the first book, so the reader is never empty.
-const wide = ref(false)
-let media = null
-const onMedia = (event) => {
-  wide.value = event.matches
-}
+const wide = useWide()
+// A lesson still playing keeps its bar above the phone bar: the reader's buttons go above that.
+const player = getActivePinia() ? usePlayerStore() : null
+const lift = computed(() => (player?.hasItem ? '7rem' : '0px'))
 
 const categories = ref([])
 const catLoading = ref(true)
@@ -428,27 +437,27 @@ const counts = computed(() => Object.fromEntries(books.value.map(book => [
   filterTopic.value ? split.value?.[book.key]?.size ?? null : book.total_hadiths ?? null,
 ])))
 
-// On phones the opened item takes over the page heading.
-const header = computed(() => {
-  const item = !wide.value && detailOpen.value ? activeBook.value || activeCategory.value : null
-  if (item) {
-    const narrowed = mode.value === 'books' && filterTopic.value && split.value
-    const count = narrowed ? split.value[item.key].size : item.total_hadiths || item.hadeeths_count
-    const description = count || narrowed ? `${count} ${t('hadith.narrations')}` : ''
-    return {
-      title: item.key ? bookName(item, language.value) : item.title,
-      description: narrowed ? `${description} · ${filterTopic.value.title}` : description,
-    }
+// What the bar above a narration is called on phones, and where it leads back to.
+const readerName = computed(() => {
+  if (mode.value === 'books' && activeBook.value) {
+    const name = bookName(activeBook.value, language.value)
+    return filterTopic.value ? `${name} · ${filterTopic.value.title}` : name
   }
-  return {
-    title: t('hadith.title'),
-    description: mode.value === 'topics'
-      ? t('hadith.subtitle')
-      : filterTopic.value
-        ? t('hadith.booksByTopic', { topic: filterTopic.value.title })
-        : t('hadith.booksSubtitle'),
-  }
+  return activeCategory.value?.title || t('hadith.modeTopics')
 })
+const chooseFromList = () => go({ mode: mode.value, topic: mode.value === 'books' ? query.value.topic : null })
+
+const settingsOpen = ref(false)
+// Leaving the narration for a list closes the settings with it.
+watch(showBand, (listing) => { if (listing) settingsOpen.value = false })
+provide('hadithReader', reactive({
+  name: readerName,
+  language,
+  languages: LANGUAGES,
+  settingsOpen,
+  choose: chooseFromList,
+  setLanguage,
+}))
 
 const topicQuery = ref('')
 const bookQuery = ref('')
@@ -540,7 +549,8 @@ function bookSearchCardProps(row) {
     facts: [
       { label: t('hadith.sourceLabel'), value: bookName(book, language.value) },
     ],
-    grade: row.grade || '',
+    grade: bookContent(row).grade,
+    listed: true,
   }
 }
 
@@ -630,11 +640,6 @@ async function loadBooks() {
 }
 
 onMounted(() => {
-  media = window.matchMedia?.('(min-width: 1024px)')
-  if (media) {
-    wide.value = media.matches
-    media.addEventListener('change', onMedia)
-  }
   syncSaved()
   loadCategories()
   loadBooks()
@@ -646,7 +651,6 @@ watch(language, loadCategories)
 onBeforeUnmount(() => {
   clearTimeout(searchTimer)
   clearTimeout(bookSearchTimer)
-  media?.removeEventListener('change', onMedia)
 })
 </script>
 
