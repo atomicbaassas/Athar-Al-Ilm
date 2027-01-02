@@ -172,6 +172,7 @@ function answers(admin) {
         pages: { references: [{ page: 1, start: { chapter: 1, verse: 1 }, end: { chapter: 1, verse: 2 } }] },
       },
     })],
+    ['GET', /^\/quran-text\/v1\/1\.json$/, () => edition(verses.ar)],
     ['GET', /^\/athar\/v1\/quranapi\/editions\/[\w-]+\/1$/, (url) => ({ data: edition(editions[url.pathname.split('/')[5]]) })],
     ['GET', /^\/athar\/v1\/qurancom\/chapter_recitations\/\d+\/1$/, () => ({ data: timing })],
     ['GET', /^\/athar\/v1\/hadeeth\/categories\/list\/$/, () => ({ data: [{ id: '1', title: 'Test topic', hadeeths_count: 1, parent_id: null }] })],
@@ -200,7 +201,7 @@ export async function mockApi(page, { signedIn = false, admin = false } = {}) {
     }
     // Proxied to the live site by the dev settings.
     if (url.pathname.startsWith('/media/')) return route.fulfill({ status: 404, body: '' })
-    if (!/^\/(api|athar)\//.test(url.pathname)) return route.continue()
+    if (!/^\/(api|athar|quran-text)\//.test(url.pathname)) return route.continue()
 
     const found = table.find(([method, path]) => method === request.method() && path.test(url.pathname))
     if (!found) {
