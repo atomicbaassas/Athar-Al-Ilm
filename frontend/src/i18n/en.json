@@ -207,6 +207,20 @@
     "prevPage": "Previous page",
     "nextPage": "Next page",
     "pagesNav": "Mushaf pages",
+    "settings": {
+      "title": "Reader settings",
+      "view": "View",
+      "byAyah": "Ayah by ayah",
+      "mushafPage": "Mushaf page",
+      "withArabic": "Show with the Arabic",
+      "nothing": "Nothing",
+      "tafsir": "Tafsir",
+      "off": "Off",
+      "on": "On",
+      "ayah": "Ayah",
+      "range": "Range",
+      "surah": "Surah"
+    },
     "readView": {
       "label": "Reading view",
       "cards": "Ayah cards",
