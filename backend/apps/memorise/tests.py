@@ -8,7 +8,8 @@ from apps.progress.models import SavedHadith, UserProgress, activity_today
 from apps.users.models import User
 from apps.users.utils import generate_tokens
 from .ayah_counts import AYAH_COUNTS
-from .models import AyahMemory, MemorisePlan
+from .models import AyahMemory, MemorisePlan, ReviewLog
+from .views import apply_mark
 
 
 def _learner(name):
@@ -26,16 +27,25 @@ def learners():
     pair = [_learner('memone'), _learner('memtwo')]
     yield pair
     for user, _ in pair:
-        for model in (AyahMemory, MemorisePlan, SavedHadith, UserProgress):
+        for model in (AyahMemory, MemorisePlan, ReviewLog, SavedHadith, UserProgress):
             model.objects(user=user).delete()
         user.delete()
 
 
-def _mark(client, surah, ayah, state, at=None):
+def _mark(client, surah, ayah, state, at=None, **headers):
     at = at or datetime.now(timezone.utc)
     return client.post(f'/api/v1/memorise/{surah}/', {
         'marks': [{'ayah': ayah, 'state': state, 'changed_at': at.isoformat()}],
-    }, format='json')
+    }, format='json', **headers)
+
+
+def _at(day, hour=9, minute=0):
+    return datetime(2026, 3, day, hour, minute, tzinfo=timezone.utc)
+
+
+def _history(user):
+    return [(r.ayah, r.result, r.days_since, r.gap)
+            for r in ReviewLog.objects(user=user).order_by('reviewed_at', 'ayah')]
 
 
 def test_ayah_counts_add_up():
@@ -180,3 +190,115 @@ def test_malformed_input_is_refused_not_an_error(learners):
         assert client.post('/api/v1/memorise/78/', {'marks': marks}, format='json').status_code == 400
     lone = client.post(saved, '{"items": [{"id": "9", "title": "\\ud800ok"}]}', content_type='application/json')
     assert lone.json() == [{'id': '9', 'title': 'ok'}]
+
+
+def test_history_keeps_kept_and_forgot_with_days_and_planned_gap(learners):
+    user, client = learners[0]
+    _mark(client, 78, 1, 'memorised', _at(1))
+    _mark(client, 78, 1, 'memorised', _at(2))   # due: still known
+    _mark(client, 78, 1, 'memorised', _at(7))   # two days late
+    _mark(client, 78, 1, 'review', _at(8))      # not due: the learner asks to revise it
+    _mark(client, 78, 1, 'memorised', _at(10))  # the plan itself does not change for the history
+    assert _history(user) == [(1, 'kept', 1, 1), (1, 'kept', 5, 3), (1, 'forgot', 1, 7), (1, 'kept', 2, 7)]
+    first = ReviewLog.objects(user=user).order_by('reviewed_at').first()
+    assert (first.surah, first.reviewed_at.replace(tzinfo=timezone.utc)) == (78, _at(2))
+
+
+def test_history_a_due_ayah_unmarked_is_forgot(learners):
+    user, client = learners[0]
+    _mark(client, 78, 2, 'memorised', _at(1))
+    assert _mark(client, 78, 2, 'new', _at(4)).json()['marks'] == {}
+    assert _history(user) == [(2, 'forgot', 3, 1)]
+
+
+def test_history_skips_taps_that_say_nothing_about_remembering(learners):
+    user, client = learners[0]
+    _mark(client, 78, 3, 'memorised', _at(1))        # first memorising
+    # Stepping round the grid on the day of memorising undoes a tap; nothing was forgotten.
+    _mark(client, 78, 3, 'review', _at(1, 10))
+    _mark(client, 78, 3, 'memorised', _at(1, 11))    # and neither is this a review
+    _mark(client, 78, 3, 'review', _at(1, 12))
+    _mark(client, 78, 3, 'new', _at(1, 13))
+    _mark(client, 78, 4, 'memorised', _at(5))
+    _mark(client, 78, 4, 'memorised', _at(5, 10))    # not due
+    _mark(client, 78, 5, 'new', _at(5))              # never memorised
+    _mark(client, 78, 6, 'memorised', _at(5))
+    _mark(client, 78, 6, 'new', _at(5, 10))
+    assert _history(user) == []
+
+
+def test_history_records_one_forgetting_once(learners):
+    user, client = learners[0]
+    _mark(client, 78, 7, 'memorised', _at(1))
+    _mark(client, 78, 7, 'memorised', _at(2))
+    _mark(client, 78, 7, 'review', _at(3))
+    _mark(client, 78, 7, 'new', _at(3, 10))      # the same grid tile, tapped on
+    assert _history(user) == [(7, 'kept', 1, 1), (7, 'forgot', 1, 3)]
+    # Memorised afresh, it can be forgotten afresh.
+    _mark(client, 78, 7, 'memorised', _at(4))
+    _mark(client, 78, 7, 'new', _at(6))
+    assert _history(user)[2:] == [(7, 'forgot', 2, 1)]
+
+
+def test_history_same_tap_sent_twice_gives_one_row(learners):
+    user, client = learners[0]
+    _mark(client, 78, 8, 'memorised', _at(1))
+    _mark(client, 78, 8, 'memorised', _at(1, 22))    # the ayah is due on the 2nd
+    for zone in ('UTC', 'Pacific/Kiritimati', 'Pacific/Kiritimati'):
+        _mark(client, 78, 8, 'memorised', _at(2), HTTP_X_TIMEZONE=zone)
+    assert _history(user) == [(8, 'kept', 1, 1)]
+    _mark(client, 78, 8, 'review', _at(3))      # due on the 5th
+    _mark(client, 78, 8, 'review', _at(3))
+    assert [r[1] for r in _history(user)] == ['kept', 'forgot']
+
+
+def test_history_ignores_a_refused_older_change(learners):
+    user, client = learners[0]
+    _mark(client, 78, 9, 'memorised', _at(1))
+    _mark(client, 78, 9, 'memorised', _at(5))
+    _mark(client, 78, 9, 'new', _at(4))
+    _mark(client, 78, 9, 'review', _at(3))
+    assert _history(user) == [(9, 'kept', 4, 1)]
+
+
+@pytest.mark.parametrize('other_minute', [1, 59])    # the other device tapped before us, or after
+def test_history_two_devices_at_once_give_one_row(learners, monkeypatch, other_minute):
+    user, client = learners[0]
+    _mark(client, 78, 10, 'memorised', _at(1))
+    real_state = AyahMemory.state
+
+    def other_device_saves_between_our_read_and_write(row, today):
+        monkeypatch.setattr(AyahMemory, 'state', real_state)
+        apply_mark(user, 78, 10, 'memorised', _at(3, 9, other_minute), _at(3).date(), timezone.utc)
+        return real_state(row, today)
+
+    monkeypatch.setattr(AyahMemory, 'state', other_device_saves_between_our_read_and_write)
+    _mark(client, 78, 10, 'memorised', _at(3, 9, 30))
+    assert _history(user) == [(10, 'kept', 2, 1)]
+
+
+def test_history_failure_leaves_the_mark_saved(learners, monkeypatch):
+    user, client = learners[0]
+    _mark(client, 78, 11, 'memorised', _at(1))
+
+    def broken(*args, **kwargs):
+        raise RuntimeError('history is down')
+
+    monkeypatch.setattr(ReviewLog, 'save', broken)
+    response = _mark(client, 78, 11, 'memorised', _at(2))
+    assert response.status_code == 200
+    row = AyahMemory.objects(user=user, surah=78, ayah=11).first()
+    assert row.review_step == 1 and row.last_reviewed_at
+    assert _history(user) == []
+
+
+@pytest.mark.parametrize('zone, rows', [
+    ('Africa/Dar_es_Salaam', [(12, 'kept', 1, 1), (13, 'forgot', 1, 1)]),    # midnight passed here
+    ('UTC', []),                                                             # but not here
+])
+def test_history_days_are_the_learners_calendar_days(learners, zone, rows):
+    user, client = learners[0]
+    for ayah, later in ((12, 'memorised'), (13, 'new')):
+        _mark(client, 78, ayah, 'memorised', _at(10, 20, 59), HTTP_X_TIMEZONE=zone)
+        _mark(client, 78, ayah, later, _at(10, 21, 1), HTTP_X_TIMEZONE=zone)
+    assert sorted(_history(user)) == rows
