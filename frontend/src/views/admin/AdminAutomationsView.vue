@@ -64,7 +64,7 @@
               </div>
             </div>
           </div>
-          <p class="text-xs text-quiet">{{ t('admin.automations.delayHint') }}</p>
+          <p class="text-xs text-quiet -mt-3">{{ t('admin.automations.delayHint') }}</p>
 
           <div>
             <label for="automations-track-slug" class="block text-sm font-medium text-body mb-1.5">

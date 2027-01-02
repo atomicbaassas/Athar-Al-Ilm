@@ -107,7 +107,7 @@
               <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
               {{ t('admin.subjectEditor.seoHeading') }}
             </h3>
-            <p class="text-xs text-quiet">{{ t('admin.subjectEditor.seoHint') }}</p>
+            <p class="text-xs text-quiet -mt-1">{{ t('admin.subjectEditor.seoHint') }}</p>
 
             <div>
               <label for="subject-meta-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.subjectEditor.metaTitle') }}</label>

@@ -30,6 +30,20 @@
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
+/* Space above each child after the first, as the screens were laid out. Version 4 moved it below,
+   which shifts inline fields and children that are hidden or have their own margin. */
+@utility space-y-* {
+  html :where(& > :not(:last-child)) { margin-block: 0; } /* `html`: just enough to beat the built-in rule, not a margin class */
+  & > :not([hidden]) ~ :not([hidden]) { margin-top: --spacing(--value(number)); margin-bottom: 0; }
+}
+/* Dividing lines on top of each row after the first, for the same reason. */
+@utility divide-y {
+  html :where(& > :not(:last-child)) { border-bottom-width: 0; }
+  & > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+}
+@utility divide-divider {
+  & > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--divider)); }
+}
 
 /* Amiri Quran draws every mark of the Uthmani text. The font before it lacked the open tanwin (3,518 ayat). */
 @font-face {
@@ -195,7 +209,7 @@ select:disabled {
   :disabled { cursor: default; }
   input:where(:not([type='button'], [type='reset'], [type='submit'])), select, textarea { background-color: revert; }
   input:where([type='search']) { -webkit-appearance: textfield; appearance: textfield; outline-offset: -2px; }
-  button, input, select, textarea { font-variant: revert; }
+  button, input, select, textarea { font-variant: revert; border-radius: revert; }
   select:disabled { opacity: revert; }
   td, th, option { padding: revert; }
   dialog { margin: revert; }

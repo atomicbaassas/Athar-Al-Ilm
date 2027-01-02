@@ -201,7 +201,7 @@
                 {{ t('admin.trackEditor.seoHeading') }}
               </h3>
             </div>
-            <p class="text-xs text-quiet">{{ t('admin.trackEditor.seoHint') }}</p>
+            <p class="text-xs text-quiet -mt-1">{{ t('admin.trackEditor.seoHint') }}</p>
 
             <div>
               <label for="track-meta-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.trackEditor.metaTitle') }}</label>
