@@ -22,7 +22,7 @@ test('the chosen language stays after a reload', async ({ page }) => {
 })
 
 test('an ayah plays and pauses', async ({ page }) => {
-  await open(page, '/quran?tab=learn')
+  await open(page, '/quran?tab=read')
   const audio = page.locator('audio').first()
   await page.getByRole('button', { name: 'Play surah' }).click()
   await expect.poll(() => audio.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true)
@@ -62,11 +62,12 @@ test('an ayah is marked memorised', async ({ page }) => {
 })
 
 test('the page behind the full-screen player is out of reach until it closes', async ({ page }) => {
-  await open(page, '/quran?tab=listen')
+  await open(page, '/quran?tab=read')
   const behind = page.locator('#athar-app > main')
+  await page.getByRole('button', { name: 'Open player' }).last().click()
   await expect(behind).toHaveAttribute('inert')
 
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close player' }).click()
   await expect(behind).not.toHaveAttribute('inert')
 })
 

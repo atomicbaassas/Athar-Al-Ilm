@@ -6,8 +6,6 @@ export const PAGES = [
   { path: '/', ready: (p) => p.getByText('Test Track').first() },
   { path: '/learn', ready: (p) => p.getByText('Test Track').first() },
   { path: '/quran?tab=read', ready: (p) => p.locator('#ayah-1') },
-  { path: '/quran?tab=learn', ready: (p) => p.locator('.studio-verse-scroll').getByText('ٱلۡعَٰلَمِينَ').first() },
-  { path: '/quran?tab=listen', ready: (p) => p.locator('.studio-verse-scroll').getByText('ٱلۡعَٰلَمِينَ').first() },
   { path: '/hadith', ready: (p) => p.getByText('[Placeholder hadith text for tests]').or(p.getByText('Sahih Muslim')).first() },
   { path: '/library', ready: (p) => p.getByRole('heading', { name: 'Test book' }) },
   { path: '/login', ready: (p) => p.locator('input[type="password"]') },
@@ -40,7 +38,7 @@ export const CASES = [
     .filter((entry) => !(entry.admin && theme === 'dark'))
     .map((entry) => ({ entry, theme }))),
   // Fixture content is not translated, so each page waits for the same content.
-  ...['/', '/quran?tab=learn', '/hadith', '/dashboard'].map((path) => ({ entry: byPath(path), theme: 'light', locale: 'ar' })),
+  ...['/', '/quran?tab=read', '/hadith', '/dashboard'].map((path) => ({ entry: byPath(path), theme: 'light', locale: 'ar' })),
 ].map((one) => ({ ...one, title: `${one.entry.path} ${one.locale ? 'Arabic' : one.theme}` }))
 
 export async function visit(page, { entry, theme, locale }) {

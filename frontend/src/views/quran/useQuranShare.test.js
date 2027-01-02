@@ -77,10 +77,18 @@ describe('useQuranShare canonical tab URLs', () => {
   })
 
   it('keeps route tab from query over experience ref in syncShareQuery', () => {
-    const route = reactive({ query: { surah: '2', tab: 'listen', mode: 'read' } })
-    const { router, api } = bundle({ route, experience: ref('learn') })
+    const route = reactive({ query: { surah: '2', tab: 'practice', mode: 'read' } })
+    const { router, api } = bundle({ route, experience: ref('read') })
     api.syncShareQuery(7)
     const { query } = router.replace.mock.calls.at(-1)[0]
-    expect(query).toEqual({ surah: '2', ayah: '7', tab: 'listen' })
+    expect(query).toEqual({ surah: '2', ayah: '7', tab: 'practice' })
+  })
+
+  it.each(['learn', 'listen'])('writes an old %s tab back as Read', (old) => {
+    const route = reactive({ query: { surah: '2', tab: old } })
+    const { router, api } = bundle({ route })
+    api.syncShareQuery(7)
+    const { query } = router.replace.mock.calls.at(-1)[0]
+    expect(query).toEqual({ surah: '2', ayah: '7', tab: 'read' })
   })
 })

@@ -179,7 +179,7 @@ const STORAGE_SPEED = 'athar-quran-speed'
 const STORAGE_EXPERIENCE = 'athar-quran-experience'
 
 export const QURAN_SPEEDS = [0.75, 1, 1.25, 1.5]
-export const QURAN_EXPERIENCES = ['read', 'learn', 'listen', 'practice']
+export const QURAN_EXPERIENCES = ['read', 'practice']
 export const QURAN_SLEEP_MINUTES = [0, 5, 15, 30, 45]
 export const DEFAULT_QURAN_MODES = {
   tafsir: false,
@@ -188,8 +188,6 @@ export const DEFAULT_QURAN_MODES = {
   compact: false,
   wordSync: true,
 }
-
-const MODE_KEYS = ['player', 'wordSync', 'tafsir', 'translation', 'compact']
 
 async function gatewayGet(base, path) {
   const res = await fetch(`${base}${path.startsWith('/') ? path : `/${path}`}`)
@@ -295,10 +293,15 @@ export function saveSpeed(rate) {
   localStorage.setItem(STORAGE_SPEED, String(rate))
 }
 
+/** A tab named in a link or saved on the device. Learning and Listening are now part of Read. */
+export function experienceFrom(value) {
+  if (value === 'learn' || value === 'listen') return 'read'
+  return QURAN_EXPERIENCES.includes(value) ? value : null
+}
+
 export function loadSavedExperience() {
-  if (typeof localStorage === 'undefined') return 'learn'
-  const v = localStorage.getItem(STORAGE_EXPERIENCE)
-  return QURAN_EXPERIENCES.includes(v) ? v : 'learn'
+  if (typeof localStorage === 'undefined') return 'read'
+  return experienceFrom(localStorage.getItem(STORAGE_EXPERIENCE)) || 'read'
 }
 
 export function saveExperience(exp) {
@@ -306,19 +309,8 @@ export function saveExperience(exp) {
   localStorage.setItem(STORAGE_EXPERIENCE, exp)
 }
 
-/** Presets for reading / learning / listening / practice experiences. */
-export function modesForExperience(exp) {
-  if (exp === 'read') {
-    return { player: false, wordSync: false, tafsir: false, translation: true, compact: false }
-  }
-  if (exp === 'listen') {
-    return { player: true, wordSync: true, tafsir: false, translation: false, compact: true }
-  }
-  if (exp === 'practice') {
-    // Word sync required so wrong-span re-read can seek segment clocks.
-    return { player: true, wordSync: true, tafsir: false, translation: true, compact: false }
-  }
-  // Learning: reciter + sync on; Tafsir is on demand via the player toggle, never on by default.
+/** Both tabs start alike: player and word highlight on (Practise seeks by word), Tafsir off. */
+export function modesForExperience() {
   return { player: true, wordSync: true, tafsir: false, translation: true, compact: false }
 }
 
@@ -436,27 +428,6 @@ export function spanBoundsFromWordIndices(segments, wordIndices) {
     wordFrom: hits[0].wordIndex,
     wordTo: hits[hits.length - 1].wordIndex,
   }
-}
-
-export function modesEqual(a, b) {
-  return MODE_KEYS.every(k => Boolean(a?.[k]) === Boolean(b?.[k]))
-}
-
-/** Experience tab label from flags; "custom" when More options left a preset. */
-export function experienceFromModes(modes) {
-  for (const exp of QURAN_EXPERIENCES) {
-    if (modesEqual(modes, modesForExperience(exp))) return exp
-  }
-  return 'custom'
-}
-
-/**
- * On load, experience owns presets (finding 1). Saved modes are ignored so
- * the green tab and cards cannot disagree after refresh.
- */
-export function resolveInitialModes(experience, _savedModes) {
-  const exp = QURAN_EXPERIENCES.includes(experience) ? experience : 'learn'
-  return { experience: exp, modes: modesForExperience(exp) }
 }
 
 /** Shareable reader deep link path + query. */

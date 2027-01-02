@@ -19,13 +19,9 @@ export function useQuranNavigation(q) {
   const ensureChapterTiming = (...args) => q.ensureChapterTiming(...args)
   const loadTafsir = (...args) => q.loadTafsir(...args)
 
-  const READ_VIEWS = ['cards', 'mushaf']
-
   const readView = ref(((typeof window !== 'undefined') && localStorage.getItem('athar-quran-readview')) === 'mushaf' ? 'mushaf' : 'cards')
 
   const quranArSize = ref((typeof window !== 'undefined') ? Math.min(2, Math.max(0, Number(localStorage.getItem('athar-quran-ar-size')) || 1)) : 1)
-
-  const quranSizeClass = computed(() => ['text-[1.5rem] sm:text-[1.75rem]', 'text-[1.75rem] sm:text-3xl', 'text-3xl sm:text-4xl'][quranArSize.value])
 
   const mushafPage = ref(1)
 
@@ -211,6 +207,10 @@ export function useQuranNavigation(q) {
           selectedChapter.value = saved?.chapter || surahs.value[0]?.chapter
         }
       }
+      // A Mushaf reader opens on the page of the linked or saved place, not on page 1.
+      if (readView.value === 'mushaf' && !route.query.page) {
+        mushafPage.value = pageForLocation(selectedChapter.value, pendingScrollVerse.value || 1)
+      }
     } catch {
       infoError.value = t('quran.loadError')
     } finally {
@@ -258,6 +258,8 @@ export function useQuranNavigation(q) {
       ])
       if (!isCurrent()) return
       arabicMap.value = chapterToMap(ar)
+      // The rows must be on the page before one of them is scrolled to.
+      ayahLoading.value = false
 
       if (modes.wordSync && modes.player) {
         ensureChapterTiming()
@@ -316,10 +318,8 @@ export function useQuranNavigation(q) {
   watch([translationLang, () => modes.translation], () => loadTranslation())
 
   return {
-    READ_VIEWS,
     readView,
     quranArSize,
-    quranSizeClass,
     mushafPage,
     setReadView,
     stepQuranSize,

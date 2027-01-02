@@ -130,6 +130,7 @@
 
 <script setup>
 import { computed, inject, onMounted, onUnmounted, ref } from 'vue'
+import AtharLoader from '@/components/common/AtharLoader.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 
 const {

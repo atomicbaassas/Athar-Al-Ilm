@@ -1,33 +1,18 @@
 <!-- The Quran band nav. Goes in PageHeader's `tabs` slot, here and on /quran/memorise. -->
 <template>
   <nav ref="nav" class="no-scrollbar flex w-max max-w-none gap-1" :aria-label="t('quran.experience.label')">
-    <button
-      v-for="mode in MODES"
-      :key="mode"
-      type="button"
+    <component
+      :is="tab.to ? RouterLink : 'button'"
+      v-for="tab in TABS"
+      :key="tab.key"
+      v-bind="tab.to ? { to: tab.to } : { type: 'button' }"
       class="quran-tab"
-      :class="{ 'quran-tab--on': active === mode }"
-      :aria-current="active === mode ? 'page' : undefined"
-      @click="choose(mode)"
+      :class="{ 'quran-tab--on': active === tab.key }"
+      :aria-current="active === tab.key ? 'page' : undefined"
+      @click="tab.to || choose(tab.key)"
     >
-      {{ t(`quran.experience.${mode}`) }}
-    </button>
-    <RouterLink
-      to="/quran/dua"
-      class="quran-tab"
-      :class="{ 'quran-tab--on': active === 'dua' }"
-      :aria-current="active === 'dua' ? 'page' : undefined"
-    >
-      {{ t('quran.dua.nav') }}
-    </RouterLink>
-    <RouterLink
-      to="/quran/memorise"
-      class="quran-tab"
-      :class="{ 'quran-tab--on': active === 'memorise' }"
-      :aria-current="active === 'memorise' ? 'page' : undefined"
-    >
-      {{ t('quran.experience.memorise') }}
-    </RouterLink>
+      {{ t(tab.label) }}
+    </component>
   </nav>
 </template>
 
@@ -38,11 +23,16 @@ import { useRouter, RouterLink } from 'vue-router'
 import { modesForExperience, saveExperience, saveModes } from '@/api/quran'
 
 const props = defineProps({
-  /** read | learn | listen | practice | dua | memorise (anything else selects none). */
+  /** read | practice | dua | memorise (anything else selects none). */
   active: { type: String, required: true },
 })
 const emit = defineEmits(['select'])
-const MODES = ['read', 'learn', 'listen', 'practice']
+const TABS = [
+  { key: 'read', label: 'quran.experience.read' },
+  { key: 'memorise', label: 'quran.experience.memorise', to: '/quran/memorise' },
+  { key: 'practice', label: 'quran.experience.practice' },
+  { key: 'dua', label: 'quran.dua.nav', to: '/quran/dua' },
+]
 const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
 const nav = ref(null)
@@ -68,7 +58,7 @@ onMounted(bringActiveIntoView)
 <style scoped>
 @reference '../../assets/main.css';
 .quran-tab {
-  @apply flex min-h-[50px] shrink-0 items-center rounded-t-control px-4 font-medium text-white no-underline;
+  @apply flex min-h-[50px] shrink-0 items-center justify-center rounded-t-control px-3 font-medium text-white no-underline;
   font-size: 0.9375rem;
   outline-offset: -3px;
 }

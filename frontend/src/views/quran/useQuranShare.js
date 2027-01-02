@@ -1,5 +1,5 @@
 import { onBeforeUnmount, ref } from 'vue'
-import { QURAN_EXPERIENCES } from '@/api/quran'
+import { experienceFrom } from '@/api/quran'
 
 export function useQuranShare(q) {
   const { router, route, experience, selectedChapter, ayahs } = q
@@ -37,9 +37,7 @@ export function useQuranShare(q) {
     const query = { surah: String(selectedChapter.value) }
     if (verse) query.ayah = String(verse)
 
-    const tab = QURAN_EXPERIENCES.includes(current.tab)
-      ? current.tab
-      : (QURAN_EXPERIENCES.includes(experience?.value) ? experience.value : (QURAN_EXPERIENCES.includes(current.mode) ? current.mode : null))
+    const tab = experienceFrom(current.tab) || experienceFrom(experience?.value) || experienceFrom(current.mode)
     if (tab) query.tab = tab
 
     const inMushaf = experience?.value === 'read' && q.readView?.value === 'mushaf'
