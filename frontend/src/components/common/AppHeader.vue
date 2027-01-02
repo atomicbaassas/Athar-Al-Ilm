@@ -26,15 +26,17 @@
         <nav
           :aria-label="t('nav.mainNav')"
           class="flex flex-col text-base font-medium min-[1141px]:flex-row min-[1141px]:items-center min-[1141px]:justify-center min-[1141px]:gap-[clamp(14px,2vw,28px)]"
+          :class="{ 'max-lg:hidden': phoneBar && links.every(link => link.inBar) }"
         >
           <RouterLink
             v-for="link in links"
             :key="link.to"
             :to="link.to"
             class="flex min-h-11 items-center whitespace-nowrap rounded-control px-3.5 text-heading hover:bg-panel hover:text-link-hover min-[1141px]:rounded-none min-[1141px]:px-0 min-[1141px]:hover:bg-transparent"
+            :class="{ 'max-lg:hidden': phoneBar && link.inBar }"
             @click="menuOpen = false"
           >
-            <span :class="{ 'border-b-2 border-highlight pb-0.5': isActive(link) }">{{ t(link.label) }}</span>
+            <span :class="{ 'border-b-2 border-highlight pb-0.5': inSection(route.path, link.to) }">{{ t(link.label) }}</span>
           </RouterLink>
         </nav>
 
@@ -70,6 +72,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import BrandLockup from '@/components/common/BrandLockup.vue'
+import { SECTIONS, hasPhoneBar, inSection } from '@/components/common/PhoneBar.vue'
 import LanguageSelect from '@/components/common/LanguageSelect.vue'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
 
@@ -77,18 +80,13 @@ const auth = useAuthStore()
 const route = useRoute()
 const { t } = useI18n({ useScope: 'global' })
 
+// Where the phone bar shows, the menu does not repeat its four links.
+const phoneBar = computed(() => hasPhoneBar(route.meta))
 const links = computed(() => [
-  { to: '/learn', label: 'nav.learn' },
-  { to: '/quran', label: 'nav.quran' },
-  { to: '/hadith', label: 'nav.hadith' },
-  { to: '/library', label: 'nav.library' },
+  ...SECTIONS.map(section => ({ ...section, inBar: true })),
   ...(auth.can('videos') ? [{ to: '/videos', label: 'nav.videos' }] : []),
   ...(auth.hasAdminAccess ? [{ to: '/admin', label: 'nav.admin' }] : []),
 ])
-
-function isActive(link) {
-  return route.path === link.to || route.path.startsWith(`${link.to}/`)
-}
 
 // The folded menu closes on route change, outside click or Escape.
 const menuOpen = ref(false)

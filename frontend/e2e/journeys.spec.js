@@ -69,3 +69,33 @@ test('the page behind the full-screen player is out of reach until it closes', a
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await expect(behind).not.toHaveAttribute('inert')
 })
+
+test('the phone bar shows on /learn and covers nothing at the end of the page', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await open(page, '/learn')
+  const bar = page.getByRole('navigation', { name: 'Main navigation' })
+  await expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page')
+
+  // The test page is short, so make it long and put a button at its very end.
+  await page.locator('#athar-app > main').evaluate((main) => {
+    const space = document.createElement('div')
+    space.style.height = '1000px'
+    const last = document.createElement('button')
+    last.textContent = 'Last on the page'
+    main.append(space, last)
+  })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page.getByRole('button', { name: 'Last on the page' })).toBeInViewport({ ratio: 1 })
+
+  const covered = await bar.evaluate((nav) => {
+    const top = nav.getBoundingClientRect().top
+    return [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')]
+      .filter((el) => !nav.contains(el))
+      .filter((el) => {
+        const box = el.getBoundingClientRect()
+        return box.height > 0 && box.bottom > top && box.top < window.innerHeight
+      })
+      .map((el) => el.textContent.trim())
+  })
+  expect(covered).toEqual([])
+})
