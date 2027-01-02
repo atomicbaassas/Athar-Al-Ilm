@@ -706,10 +706,10 @@ export function useQuranAudio(q) {
       playVerse(playingVerse.value, { queue: false })
       return
     }
-    // Ayah files go on to the end of the range before it starts again.
-    const inRange = OFFLINE_DOWNLOADS && !usingChapterAudio.value && playingVerse.value < abLoop.end
-    if (abLoop.start && abLoop.end && !inRange) {
-      playVerse(abLoop.start, { queue: true })
+    if (abLoop.start && abLoop.end) {
+      // Ayah files go on to the end of the range before it starts again.
+      const inRange = !usingChapterAudio.value && playingVerse.value < abLoop.end
+      playVerse(inRange ? playingVerse.value + 1 : abLoop.start, { queue: true })
       return
     }
     if (studioRep === 'surah') {

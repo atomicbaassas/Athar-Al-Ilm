@@ -41,8 +41,7 @@ export const createApp = ViteSSG(
       // The worker cannot read the switch, so its address tells it.
       const register = () => navigator.serviceWorker.register(OFFLINE_DOWNLOADS ? '/sw.js?downloads' : '/sw.js')
       // Arabic and Swahili load their words first (above), and the page may have finished by now.
-      // Downloads need the worker; without them this is left as it was.
-      if (OFFLINE_DOWNLOADS && document.readyState === 'complete') register()
+      if (document.readyState === 'complete') register()
       else window.addEventListener('load', register)
     }
 

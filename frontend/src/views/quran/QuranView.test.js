@@ -634,8 +634,9 @@ describe('a downloaded surah', () => {
     expect(media.play).toHaveBeenCalledTimes(1)
   })
 
-  it('repeats a range through each of its ayat', async () => {
-    downloads.on = true
+  it.each([['with downloads on', true], ['with word highlight off', false]])('repeats a range through each of its ayat, %s', async (_, on) => {
+    downloads.on = on
+    if (!on) localStorage.setItem('athar-quran-tab-overrides', JSON.stringify({ read: { wordSync: false } }))
     const { audio } = await visit('/quran?surah=1')
     await play()
     await openSettings()
