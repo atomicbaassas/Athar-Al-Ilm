@@ -1,5 +1,5 @@
 import { onBeforeUnmount, ref } from 'vue'
-import { QURAN_EXPERIENCES } from '@/api/quran'
+import { experienceFrom } from '@/api/quran'
 
 export function useQuranShare(q) {
   const { router, route, experience, selectedChapter, ayahs } = q
@@ -31,15 +31,15 @@ export function useQuranShare(q) {
     return true
   }
 
-  function syncShareQuery(verse) {
+  function syncShareQuery(verse, { push = false } = {}) {
     if (!selectedChapter.value) return
+    // The phone's surah list stays put while the recitation goes on.
+    if (!push && q.onList?.()) return
     const current = route?.query || {}
     const query = { surah: String(selectedChapter.value) }
     if (verse) query.ayah = String(verse)
 
-    const tab = QURAN_EXPERIENCES.includes(current.tab)
-      ? current.tab
-      : (QURAN_EXPERIENCES.includes(experience?.value) ? experience.value : (QURAN_EXPERIENCES.includes(current.mode) ? current.mode : null))
+    const tab = experienceFrom(current.tab) || experienceFrom(experience?.value) || experienceFrom(current.mode)
     if (tab) query.tab = tab
 
     const inMushaf = experience?.value === 'read' && q.readView?.value === 'mushaf'
@@ -49,7 +49,7 @@ export function useQuranShare(q) {
     }
 
     try {
-      Promise.resolve(router.replace({ name: 'quran', query })).catch(() => {})
+      Promise.resolve(router[push ? 'push' : 'replace']({ name: 'quran', query })).catch(() => {})
     } catch {
       /* ignore */
     }

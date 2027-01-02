@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import en from '@/i18n/en.json'
+import ar from '@/i18n/ar.json'
 import { useAuthStore } from '@/stores/auth'
 import { memoriseApi } from '@/api/memorise'
 import { quranApi } from '@/api/quran'
@@ -111,5 +112,21 @@ describe('MemoriseOffer', () => {
     await flushPromises()
     expect(mark).toHaveBeenCalledWith(78, [expect.objectContaining({ ayah: 2, state: 'memorised' })])
     expect(wrapper.text()).toContain('Marked as memorised.')
+  })
+})
+
+describe('MemoriseView in Arabic', () => {
+  it('names the surah in Arabic and never in English', async () => {
+    localStorage.clear()
+    localStorage.setItem('access_token', 't')
+    setActivePinia(createPinia())
+    useAuthStore()
+    vi.spyOn(quranApi, 'getInfo').mockResolvedValue({ chapters: [{ chapter: 78, name: 'An-Naba', englishname: 'The Great News', arabicname: 'النبأ' }] })
+    const wrapper = mount(MemoriseView, {
+      global: { plugins: [createI18n({ legacy: false, locale: 'ar', messages: { en, ar } })] },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('النبأ')
+    expect(wrapper.text()).not.toMatch(/An-Naba|The Great News/)
   })
 })
