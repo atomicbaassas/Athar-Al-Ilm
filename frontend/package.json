@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
-    "e2e": "playwright test"
+    "e2e": "playwright test && playwright test -c playwright.offline.config.js"
   },
   "dependencies": {
     "@unhead/vue": "^2.1.15",
