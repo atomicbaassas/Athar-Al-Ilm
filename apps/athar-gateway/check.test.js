@@ -148,6 +148,7 @@ function baseEnv(stub, extra = {}) {
     ATHAR_UPSTREAM_UMMAH: `${stub.base}/ummah/api`,
     MUAALEM_URL: `${stub.base}/muaalem`,
     ATHAR_FETCH_TIMEOUT_MS: "1000",
+    ATHAR_SURAH_LIST_TTL_MS: "0", // no call of its own at start: tests count calls
     ...extra,
   };
 }
@@ -244,6 +245,79 @@ test("quranapi falls back on invalid JSON and never returns raw text", async (t)
   assert.equal(body.error, "upstream_invalid_json");
   assert.equal(body.data, undefined);
   assert.equal(body.raw, undefined);
+});
+
+const surahList = (name = "first") => ({
+  chapters: Array.from({ length: 114 }, (_, i) => ({ chapter: i + 1, name })),
+});
+const until = async (check) => {
+  for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 20));
+  assert.ok(check(), "condition not met in 2 s");
+};
+
+test("surah list: fetched at start, then served from the copy when the source hangs", async (t) => {
+  const stub = await startStub();
+  t.after(() => stub.close());
+  stub.route("/cdn/info", sendJson(surahList()));
+  const gw = await startGateway({
+    ATHAR_UPSTREAM_QURANAPI: `${stub.base}/cdn`,
+    ATHAR_UPSTREAM_QURANAPI_FALLBACK: `${stub.base}/raw`,
+  });
+  t.after(() => gw.stop());
+  await until(() => stub.calls.length === 1);
+  assert.equal((await request(gw.base, { path: "/v1/quranapi/info" })).status, 200);
+  const before = stub.calls.length;
+  stub.route("/cdn/info", () => {}); // never answers
+  for (const path of ["/v1/quranapi/info", "/v1/quranapi/info.json", "/v1/quranapi/info.min.json"]) {
+    const r = await request(gw.base, { path });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers["cache-control"], "public, max-age=300");
+    assert.deepEqual(JSON.parse(r.text), { source: "quranapi", upstream_status: 200, data: surahList() });
+  }
+  assert.equal(stub.calls.length, before);
+});
+
+test("surah list: an old copy is served at once and renewed behind it", async (t) => {
+  const stub = await startStub();
+  t.after(() => stub.close());
+  stub.route("/cdn/info", sendJson(surahList()));
+  const gw = await startGateway({
+    ATHAR_UPSTREAM_QURANAPI: `${stub.base}/cdn`,
+    ATHAR_UPSTREAM_QURANAPI_FALLBACK: `${stub.base}/raw`,
+    ATHAR_SURAH_LIST_TTL_MS: "1",
+  });
+  t.after(() => gw.stop());
+  const name = async () =>
+    JSON.parse((await request(gw.base, { path: "/v1/quranapi/info" })).text).data.chapters[0].name;
+  assert.equal(await name(), "first");
+  stub.route("/cdn/info", sendJson(surahList("second")));
+  let seen = await name();
+  for (let i = 0; i < 50 && seen !== "second"; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+    seen = await name();
+  }
+  assert.equal(seen, "second");
+});
+
+test("surah list: a broken or short answer never replaces the copy, and a failing source is not hammered", async (t) => {
+  const stub = await startStub();
+  t.after(() => stub.close());
+  stub.route("/cdn/info", sendJson(surahList()));
+  const gw = await startGateway({
+    ATHAR_UPSTREAM_QURANAPI: `${stub.base}/cdn`,
+    ATHAR_UPSTREAM_QURANAPI_FALLBACK: `${stub.base}/raw`,
+    ATHAR_SURAH_LIST_TTL_MS: "1",
+  });
+  t.after(() => gw.stop());
+  assert.equal((await request(gw.base, { path: "/v1/quranapi/info" })).status, 200);
+  stub.route("/cdn/info", sendJson({ chapters: [] }));
+  await new Promise((r) => setTimeout(r, 50));
+  const before = stub.calls.length;
+  for (let i = 0; i < 10; i++) {
+    const r = await request(gw.base, { path: "/v1/quranapi/info" });
+    assert.equal(JSON.parse(r.text).data.chapters.length, 114);
+  }
+  assert.ok(stub.calls.length - before <= 4, `${stub.calls.length - before} calls`);
 });
 
 test("quranapi rejects paths with unsafe characters", async (t) => {

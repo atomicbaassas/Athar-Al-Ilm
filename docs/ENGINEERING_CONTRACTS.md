@@ -21,6 +21,7 @@ Amend this file when a rule must change. Code that violates an active contract i
 3. Responses are JSON envelopes `{ source, upstream_status, data }` (except health / Dorar status errors).
 4. No write/mutate proxies to upstream; GET only — **except** `POST /v1/muaalem/correct-recitation` forwarding multipart audio to loopback `MUAALEM_URL` (default `http://127.0.0.1:8001`). Not a public third-party write proxy.
 5. CORS allowlist via `ATHAR_CORS_ORIGINS` (default apex + www + local Vite). No `*`.
+6. The surah list (`/v1/quranapi/info`) is fetched at start and kept in memory: it is answered from that copy and renewed every 6 hours (`ATHAR_SURAH_LIST_TTL_MS`). Only an answer with all 114 surahs replaces the copy.
 
 ## C-DEP — Deploy
 
