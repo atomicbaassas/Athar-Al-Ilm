@@ -183,6 +183,21 @@
     "speed": "Kasi",
     "speedLabel": "Kasi ya kucheza",
     "nowPlaying": "Inacheza sasa",
+    "player": {
+      "label": "Qiraa",
+      "show": "Onyesha kicheza",
+      "hide": "Ficha kicheza",
+      "open": "Fungua kicheza",
+      "close": "Funga kicheza",
+      "settings": "Mipangilio ya usomaji",
+      "position": "Mahali ndani ya aya hii",
+      "ayahOf": "Aya {n} kati ya {total}",
+      "surahAyah": "{surah}, aya {n} kati ya {total}",
+      "previousAyah": "Iliyotangulia, aya {n}",
+      "nextAyah": "Inayofuata, aya {n}",
+      "repeatOff": "Bila kurudia",
+      "range": "Aya {start} hadi {end}"
+    },
     "modes": {
       "label": "Chaguo",
       "player": "Kicheza",
