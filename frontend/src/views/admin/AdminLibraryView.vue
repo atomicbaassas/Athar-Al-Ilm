@@ -12,28 +12,9 @@
 
     <!-- Toolbar: search + sort + filters -->
     <div v-if="!loading && books.length > 0" class="space-y-3">
-      <div class="flex flex-wrap gap-3">
+      <div class="flex gap-3">
         <SearchBox v-model="searchQuery" :label="t('admin.library.search')" :placeholder="t('admin.library.searchPlaceholder')" />
-        <select :aria-label="t('admin.library.sortBooks')" v-model="sortBy" class="athar-control w-auto flex-1 sm:flex-none">
-          <option value="order">{{ t('admin.library.sort.order') }}</option>
-          <option value="newest">{{ t('admin.library.sort.newest') }}</option>
-          <option value="oldest">{{ t('admin.library.sort.oldest') }}</option>
-          <option value="title-asc">{{ t('admin.library.sort.titleAsc') }}</option>
-          <option value="title-desc">{{ t('admin.library.sort.titleDesc') }}</option>
-        </select>
-        <select :aria-label="t('admin.common.status')" v-model="statusFilter" class="athar-control w-auto flex-1 sm:flex-none">
-          <option value="all">{{ t('admin.library.allStatus') }}</option>
-          <option value="published">{{ t('admin.common.published') }}</option>
-          <option value="draft">{{ t('admin.common.draft') }}</option>
-        </select>
-        <select :aria-label="t('admin.library.category')" v-model="categoryFilter" class="athar-control w-auto flex-1 sm:flex-none">
-          <option value="">{{ t('admin.library.allCategories') }}</option>
-          <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-        </select>
-        <select :aria-label="t('admin.common.language')" v-model="languageFilter" class="athar-control w-auto flex-1 sm:flex-none">
-          <option value="">{{ t('admin.library.allLanguages') }}</option>
-          <option v-for="l in LANGUAGES" :key="l" :value="l">{{ t(`admin.bookEditor.lang.${l}`) }}</option>
-        </select>
+        <FilterSheet :groups="filterGroups" />
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <button v-if="hasActiveFilters" type="button" class="min-h-11 text-sm text-body hover:text-heading" @click="resetFilters">
@@ -127,6 +108,7 @@ import AdminPill from '@/components/admin/AdminPill.vue'
 import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -153,6 +135,42 @@ const categories = computed(() =>
   [...new Set(books.value.map(b => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b))
 )
 
+const filterGroups = computed(() => [
+  {
+    label: t('admin.common.status'),
+    model: statusFilter,
+    off: 'all',
+    options: [
+      { value: 'all', label: t('admin.library.allStatus') },
+      { value: 'published', label: t('admin.common.published') },
+      { value: 'draft', label: t('admin.common.draft') },
+    ],
+  },
+  {
+    label: t('admin.library.category'),
+    model: categoryFilter,
+    off: '',
+    options: [{ value: '', label: t('admin.library.allCategories') }, ...categories.value.map((c) => ({ value: c, label: c }))],
+  },
+  {
+    label: t('admin.common.language'),
+    model: languageFilter,
+    off: '',
+    options: [{ value: '', label: t('admin.library.allLanguages') }, ...LANGUAGES.map((l) => ({ value: l, label: t(`admin.bookEditor.lang.${l}`) }))],
+  },
+  {
+    label: t('admin.library.sortBooks'),
+    model: sortBy,
+    off: 'order',
+    options: [
+      { value: 'order', label: t('admin.library.sort.order') },
+      { value: 'newest', label: t('admin.library.sort.newest') },
+      { value: 'oldest', label: t('admin.library.sort.oldest') },
+      { value: 'title-asc', label: t('admin.library.sort.titleAsc') },
+      { value: 'title-desc', label: t('admin.library.sort.titleDesc') },
+    ],
+  },
+])
 const hasActiveFilters = computed(() =>
   !!searchQuery.value || statusFilter.value !== 'all' || !!categoryFilter.value || !!languageFilter.value
 )

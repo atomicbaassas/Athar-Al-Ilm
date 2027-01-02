@@ -3,7 +3,7 @@
   <div
     id="athar-app"
     class="[--phone-bar:env(safe-area-inset-bottom)]"
-    :class="phoneBar && !typing ? 'max-lg:[--phone-bar:calc(70px_+_env(safe-area-inset-bottom))]' : ''"
+    :class="{ 'max-lg:[--phone-bar:calc(70px_+_env(safe-area-inset-bottom))]': phoneBar && !typing, 'hero-bar': heroBar, 'hero-bar--wide': route.meta.phoneBand }"
   >
     <AppHeader
       v-if="!route.meta.fullScreen && !route.meta.ownHeader"
@@ -41,7 +41,7 @@ import quranFont from '@/assets/fonts/athar-quran.woff2?url'
 import { clearLastLesson } from '@/utils/lessonAudio'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MiniPlayer from '@/components/audio/MiniPlayer.vue'
-import PhoneBar, { hasPhoneBar, typing } from '@/components/common/PhoneBar.vue'
+import PhoneBar, { typing, usePhoneBar } from '@/components/common/PhoneBar.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import BadgeRewardModal from '@/components/BadgeRewardModal.vue'
 import EmailVerificationBanner from '@/components/EmailVerificationBanner.vue'
@@ -59,7 +59,9 @@ const playerBarHidden = computed(() => (
   || (route.name === 'lesson' && route.params.lessonSlug === player.current?.slug)
 ))
 const playerBarVisible = computed(() => player.hasItem && !playerBarHidden.value)
-const phoneBar = computed(() => hasPhoneBar(route.meta))
+const phoneBar = usePhoneBar()
+// Pages whose title band or landing scene runs up behind the site header (main.css).
+const heroBar = computed(() => !route.meta.fullScreen && !route.meta.ownHeader)
 
 // Logging out ends playback and forgets the last lesson, so the next learner on this device doesn't see it.
 watch(() => auth.isLoggedIn, (signedIn, wasSignedIn) => {

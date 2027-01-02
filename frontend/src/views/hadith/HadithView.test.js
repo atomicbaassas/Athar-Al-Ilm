@@ -38,8 +38,15 @@ async function mountAt(path, { wide = false } = {}) {
 }
 
 const button = (wrapper, text) => wrapper.findAll('button').find(b => b.text().includes(text))
+// Opens the filter sheet and takes a choice from it.
+async function filterBy(wrapper, name) {
+  await wrapper.get('button[title="Filters"]').trigger('click')
+  const sheet = document.querySelector('[role="dialog"]')
+  ;[...sheet.querySelectorAll('button')].find(b => b.textContent.trim() === name).click()
+  await flushPromises()
+}
 // The book itself, not the Continue row that also names it.
-// The name on the reader's top bar, which leads back to the list.
+// The name on the reader's top bar, which opens the list in a sheet.
 const barName = (wrapper, name) => wrapper.find(`button[aria-label="Choose a book or topic, now ${name}"]`)
 const shelfBook = wrapper => wrapper.findAll('button').find(b => b.text().startsWith('Sahih al-Bukhari'))
 
@@ -96,9 +103,8 @@ describe('HadithView', () => {
 
   it('filters the books by topic and opens that book on the topic', async () => {
     const { wrapper, router } = await mountAt('/hadith')
-    const picker = () => wrapper.get('[data-testid="hadith-picker"]')
-    await picker().setValue('cat:1')
-    await flushPromises()
+    await filterBy(wrapper, 'Creed')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
     await vi.waitFor(() => expect(wrapper.text()).toContain('1 narrations'))
     expect(router.currentRoute.value.query).toEqual({ mode: 'books', topic: '1' })
     expect(wrapper.text()).toContain('1 narrations')
@@ -110,17 +116,16 @@ describe('HadithView', () => {
     expect(wrapper.text()).toContain('Why')
   })
 
-  it('switches to the topics view from the picker', async () => {
-    const { wrapper, router } = await mountAt('/hadith')
-    await wrapper.get('[data-testid="hadith-picker"]').setValue('view')
-    await flushPromises()
+  it('on a wide screen switches to the topics from the filter sheet', async () => {
+    const { wrapper, router } = await mountAt('/hadith', { wide: true })
+    await filterBy(wrapper, 'Topics')
     expect(router.currentRoute.value.query).toEqual({ mode: 'topics' })
   })
 
   it('opens on books by default', async () => {
     const { wrapper } = await mountAt('/hadith')
     expect(wrapper.text()).toContain('Sahih al-Bukhari')
-    expect(wrapper.get('[data-testid="hadith-picker"]').element.value).toBe('')
+    expect(wrapper.get('button[title="Filters"]').attributes('aria-label')).toBe('Filters')
   })
 
   it('shows the saved list as its own screen on a phone', async () => {
@@ -177,12 +182,49 @@ describe('HadithView', () => {
     wrapper.unmount()
   })
 
-  it('goes back to the shelf from the name on the bar, keeping the topic', async () => {
+  it('goes back to the shelf from the bar, keeping the topic', async () => {
     const { wrapper, router } = await mountAt('/hadith?mode=books&book=bukhari&topic=1')
     await vi.waitFor(() => expect(barName(wrapper, 'Sahih al-Bukhari · Creed').exists()).toBe(true))
-    await barName(wrapper, 'Sahih al-Bukhari · Creed').trigger('click')
+    await wrapper.get('button[aria-label="Back to the list"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ mode: 'books', topic: '1' })
+  })
+
+  it('changes book from the sheet on the name, and back still leads to the shelf', async () => {
+    const { wrapper, router } = await mountAt('/hadith?mode=books')
+    await shelfBook(wrapper).trigger('click')
+    await flushPromises()
+    const push = vi.spyOn(router, 'push')
+    await vi.waitFor(() => expect(barName(wrapper, 'Sahih al-Bukhari').exists()).toBe(true))
+    await barName(wrapper, 'Sahih al-Bukhari').trigger('click')
+    const sheet = document.querySelector('[role="dialog"]')
+    const search = sheet.querySelector('input[type="search"]')
+    search.value = 'bukhari 5'
+    search.dispatchEvent(new Event('input'))
+    await flushPromises()
+    ;[...sheet.querySelectorAll('button')].find(b => /Bukhari.*5$/.test(b.textContent.trim())).click()
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
+    expect(push).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(barName(wrapper, 'Sahih al-Bukhari').exists()).toBe(true))
+    await wrapper.get('button[aria-label="Back to the list"]').trigger('click')
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({ mode: 'books' }))
+    wrapper.unmount()
+  })
+
+  it('searches the topics in the sheet', async () => {
+    const { wrapper } = await mountAt('/hadith?cat=1')
+    await vi.waitFor(() => expect(barName(wrapper, 'Creed').exists()).toBe(true))
+    await barName(wrapper, 'Creed').trigger('click')
+    const sheet = document.querySelector('[role="dialog"]')
+    expect(sheet.querySelector('[aria-current="true"]').textContent).toContain('Creed')
+    const search = sheet.querySelector('input[type="search"]')
+    search.value = 'zzz'
+    search.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(sheet.textContent).toContain(en.hadith.noResults)
+    wrapper.unmount()
   })
 
   it('says so when a link names a book that does not exist', async () => {

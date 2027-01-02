@@ -5,32 +5,8 @@
   <PageShell width="list">
     <ResumeCard class="mb-8" />
 
-    <!-- Category tabs: only when there is more than one category, one scrolling line -->
-    <div
-      v-if="showCategoryTabs"
-      class="mb-4 flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap py-1 -my-1 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      <button
-        v-for="cat in categoryTabs"
-        :key="cat.slug"
-        type="button"
-        :aria-pressed="activeCategory === cat.slug ? 'true' : 'false'"
-        @click="activeCategory = cat.slug"
-        class="athar-chip shrink-0 gap-1.5"
-        :class="{ 'athar-chip--on': activeCategory === cat.slug }"
-      >
-        <img
-          v-if="cat.icon_url && features.isEnabled('learn_page_media')"
-          :src="cat.icon_url"
-          class="w-4 h-4 object-cover shrink-0"
-          alt=""
-        />
-        {{ cat.title }}
-      </button>
-    </div>
-
-    <!-- Toolbar: search + one Filters control -->
-    <div class="flex min-w-0 flex-wrap gap-3">
+    <!-- Toolbar: search + one filter button -->
+    <div class="flex min-w-0 gap-3">
       <SearchBox v-model="searchQuery" :label="t('curriculum.searchLabel')">
         <button
           v-if="searchQuery"
@@ -43,61 +19,7 @@
         </button>
       </SearchBox>
 
-      <div ref="filterRoot" class="relative shrink-0" @keydown.esc="closeFilters(true)" @focusout="onFilterFocusOut">
-        <button
-          ref="filterButton"
-          type="button"
-          aria-controls="learn-filters"
-          :aria-expanded="filterOpen ? 'true' : 'false'"
-          @click="filterOpen = !filterOpen"
-          class="athar-btn-secondary !px-[22px]"
-        >
-          <span>{{ t('curriculum.filters') }}</span>
-          <span v-if="activeFilterCount" class="tabular-nums">{{ activeFilterCount }}</span>
-        </button>
-
-        <div
-          v-if="filterOpen"
-          id="learn-filters"
-          role="dialog"
-          :aria-label="t('curriculum.filters')"
-          class="absolute end-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-4 rounded-card border border-divider bg-card p-4 shadow-lg"
-        >
-          <div>
-            <label for="learn-sort" class="mb-1.5 block font-medium text-body">{{ t('curriculum.sortLabel') }}</label>
-            <select id="learn-sort" v-model="sortOrder" class="athar-control">
-              <option value="default">{{ t('curriculum.sortDefault') }}</option>
-              <option value="az">{{ t('curriculum.sortAZ') }}</option>
-              <option value="za">{{ t('curriculum.sortZA') }}</option>
-            </select>
-          </div>
-
-          <div v-if="activeCategory !== 'all' && levelOptions.length">
-            <label for="learn-level" class="mb-1.5 block font-medium text-body">{{ t('curriculum.levelLabel') }}</label>
-            <select id="learn-level" v-model="activeLevel" class="athar-control">
-              <option value="">{{ t('curriculum.allLevels') }}</option>
-              <option v-for="lvl in levelOptions" :key="lvl.slug" :value="lvl.slug">{{ lvl.name }}</option>
-            </select>
-          </div>
-
-          <div v-if="auth.isLoggedIn">
-            <label for="learn-enrolment" class="mb-1.5 block font-medium text-body">{{ t('curriculum.enrolmentLabel') }}</label>
-            <select id="learn-enrolment" v-model="filterMode" class="athar-control">
-              <option v-for="f in filterOptions" :key="f.value" :value="f.value">{{ f.label }}</option>
-            </select>
-          </div>
-
-          <div v-if="activeFilterCount || sortOrder !== 'default'" class="flex justify-end">
-            <button
-              type="button"
-              class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-heading hover:underline touch-manipulation"
-              @click="resetFilters"
-            >
-              {{ t('curriculum.resetFilters') }}
-            </button>
-          </div>
-        </div>
-      </div>
+      <FilterSheet :groups="filterGroups" />
     </div>
 
     <AtharLoader v-if="loading" :label="t('curriculum.opening')" />
@@ -170,7 +92,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, onServerPrefetch } from 'vue'
+import { ref, computed, watch, onMounted, onServerPrefetch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { curriculumApi } from '@/api/curriculum'
 import { useAuthStore } from '@/stores/auth'
@@ -184,6 +106,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import ProgressBar from '@/components/common/ProgressBar.vue'
 import TrackCover from '@/components/common/TrackCover.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import ResumeCard from '@/components/audio/ResumeCard.vue'
 import { stripSiteBrand } from '@/utils/stripSiteBrand'
@@ -268,19 +191,15 @@ const filterMode = ref('all')     // 'all' | 'enrolled' | 'not-enrolled'
 const activeCategory = ref('all') // 'all' | category slug
 const activeLevel = ref('')       // '' (any level) | level slug, scoped to activeCategory
 
-const filterOpen = ref(false)
-const filterRoot = ref(null)
-const filterButton = ref(null)
-
 const filterOptions = computed(() => [
   { value: 'all',          label: t('curriculum.filterAll') },
   { value: 'enrolled',     label: t('curriculum.filterEnrolled') },
   { value: 'not-enrolled', label: t('curriculum.filterNotEnrolled') },
 ])
 
-// Tabs are derived from the tracks actually returned — a category with no
-// published tracks never gets a stray tab, and no separate API call is needed.
-const categoryTabs = computed(() => {
+// Categories are derived from the tracks actually returned — a category with no
+// published tracks is never offered, and no separate API call is needed.
+const categoryOptions = computed(() => {
   const seen = new Map()
   for (const track of tracks.value) {
     if (track.category && !seen.has(track.category.slug)) {
@@ -288,12 +207,10 @@ const categoryTabs = computed(() => {
     }
   }
   return [
-    { slug: 'all', title: t('curriculum.allTracks'), icon_url: '' },
-    ...[...seen.entries()].map(([slug, v]) => ({ slug, title: v.title, icon_url: v.icon_url })),
+    { value: 'all', label: t('curriculum.allTracks') },
+    ...[...seen.entries()].map(([value, v]) => ({ value, label: v.title, image: features.isEnabled('learn_page_media') ? v.icon_url : '' })),
   ]
 })
-
-const showCategoryTabs = computed(() => categoryTabs.value.length > 2)
 
 const levelOptions = computed(() => {
   if (activeCategory.value === 'all') return []
@@ -303,11 +220,25 @@ const levelOptions = computed(() => {
       seen.set(track.level.slug, track.level.name)
     }
   }
-  return [...seen.entries()].map(([slug, name]) => ({ slug, name }))
+  return [...seen.entries()].map(([value, label]) => ({ value, label }))
 })
 
-const activeFilterCount = computed(() =>
-  (activeLevel.value ? 1 : 0) + (auth.isLoggedIn && filterMode.value !== 'all' ? 1 : 0))
+const filterGroups = computed(() => [
+  // One category is no choice.
+  { label: t('curriculum.categoryLabel'), model: activeCategory, off: 'all', options: categoryOptions.value.length > 2 ? categoryOptions.value : [] },
+  { label: t('curriculum.levelLabel'), model: activeLevel, off: '', options: [{ value: '', label: t('curriculum.allLevels') }, ...levelOptions.value] },
+  { label: t('curriculum.enrolmentLabel'), model: filterMode, off: 'all', options: auth.isLoggedIn ? filterOptions.value : [] },
+  {
+    label: t('curriculum.sortLabel'),
+    model: sortOrder,
+    off: 'default',
+    options: [
+      { value: 'default', label: t('curriculum.sortDefault') },
+      { value: 'az', label: t('curriculum.sortAZ') },
+      { value: 'za', label: t('curriculum.sortZA') },
+    ],
+  },
+])
 
 watch(activeCategory, () => { activeLevel.value = '' })
 
@@ -352,31 +283,11 @@ const displayedTracks = computed(() => {
 
 function clearFilters() {
   searchQuery.value = ''
-  resetFilters()
-  activeCategory.value = 'all'
-}
-
-function resetFilters() {
   sortOrder.value = 'default'
   filterMode.value = 'all'
   activeLevel.value = ''
+  activeCategory.value = 'all'
 }
-
-function closeFilters(restoreFocus = false) {
-  filterOpen.value = false
-  if (restoreFocus) filterButton.value?.focus()
-}
-
-function onFilterFocusOut(e) {
-  if (filterOpen.value && e.relatedTarget && !filterRoot.value?.contains(e.relatedTarget)) closeFilters()
-}
-
-function onDocumentPointerDown(e) {
-  if (filterOpen.value && !filterRoot.value?.contains(e.target)) closeFilters()
-}
-
-onMounted(() => document.addEventListener('pointerdown', onDocumentPointerDown))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointerDown))
 
 function trackPercent(slug) {
   return progress.tracksProgress[slug] ?? 0

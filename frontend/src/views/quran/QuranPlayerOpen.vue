@@ -15,18 +15,17 @@
       <p class="sr-only" role="status">{{ announcement }}</p>
 
       <header class="flex min-h-16 shrink-0 items-center gap-2 px-2.5 lg:px-8 lg:py-[18px]">
-        <button type="button" class="round h-11 w-11 lg:order-last" :aria-label="t('quran.player.close')" :title="t('quran.player.close')" @click="closePlayer">
-          <i class="pi pi-chevron-down lg:hidden" aria-hidden="true" />
-          <i class="pi pi-times max-lg:hidden" aria-hidden="true" />
+        <button type="button" class="athar-icon-btn lg:order-last" :aria-label="t('quran.player.close')" :title="t('quran.player.close')" @click="closePlayer">
+          <i class="pi pi-times" aria-hidden="true" />
         </button>
         <div class="min-w-0 flex-1 text-center leading-tight lg:text-start">
           <h2 :id="titleId" class="truncate text-lg font-semibold text-heading lg:text-2xl">{{ surahName }}</h2>
           <p class="text-xs lg:text-base">{{ t('quran.player.ayahOf', { n: index + 1, total }) }}</p>
         </div>
-        <button type="button" class="round h-11 w-11 max-lg:hidden" :aria-label="t('quran.share')" :title="t('quran.share')" @click="share">
+        <button type="button" class="athar-icon-btn max-lg:hidden" :aria-label="t('quran.share')" :title="t('quran.share')" @click="share">
           <i class="pi pi-share-alt" aria-hidden="true" />
         </button>
-        <button type="button" class="round h-11 w-11" :aria-label="t('quran.player.settings')" :title="t('quran.player.settings')" @click="emit('settings')">
+        <button type="button" class="athar-icon-btn" :aria-label="t('quran.player.settings')" :title="t('quran.player.settings')" @click="emit('settings')">
           <i class="pi pi-sliders-h" aria-hidden="true" />
         </button>
       </header>
@@ -74,7 +73,7 @@
                 <template v-if="showWords"><span
                   v-for="(word, wi) in ayah.words"
                   :key="`${ayah.verse}-${wi}`"
-                  class="rounded-control"
+                  class="player-btned-control"
                   :class="bag.wordClass(ayah.verse, wi + 1)"
                 >{{ word }}{{ wi < ayah.words.length - 1 ? ' ' : '' }}</span></template>
                 <template v-else>{{ ayah.arabic }}</template>
@@ -97,41 +96,15 @@
         </div>
       </div>
 
-      <div class="controls shrink-0 px-5 pt-3 lg:px-8 lg:pt-[22px]">
-        <p v-if="audioError" class="mb-3 text-center text-sm text-danger" role="alert">{{ audioError }}</p>
-        <RecitationProgress class="mx-auto max-w-[760px] [--bar:6px] lg:[--bar:7px]" />
-        <div class="deck">
-          <div class="reciter">
-            <select
-              class="reciter-select min-h-12 max-w-full rounded-full bg-transparent text-heading lg:border lg:border-field lg:bg-card lg:font-medium"
-              :aria-label="t('quran.reciterLabel')"
-              :value="unref(bag.reciterId)"
-              @change="bag.reciterId.value = $event.target.value"
-            >
-              <option v-for="r in QURAN_RECITERS" :key="r.id" :value="r.id">{{ locale === 'ar' ? r.labelAr : r.label }}</option>
-            </select>
-          </div>
-          <div class="transport flex items-center justify-center gap-[30px] lg:gap-4">
-            <button type="button" class="round h-12 w-12" :aria-label="t('quran.prevAyah')" :disabled="atStart" @click="bag.stepAyah(-1)">
-              <svg class="h-[26px] w-[26px] rtl:rotate-180 lg:h-6 lg:w-6" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path :d="ICONS.previous" /></svg>
-            </button>
-            <button type="button" class="play inline-flex shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight" :aria-label="t(isPlaying ? 'quran.pause' : 'quran.playSurah')" @click="bag.toggleStickyPlay()">
-              <svg width="24" height="24" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path :d="isPlaying ? ICONS.pause : ICONS.play" /></svg>
-            </button>
-            <button type="button" class="round h-12 w-12" :aria-label="t('quran.nextAyah')" :disabled="atEnd" @click="bag.stepAyah(1)">
-              <svg class="h-[26px] w-[26px] rtl:rotate-180 lg:h-6 lg:w-6" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path :d="ICONS.next" /></svg>
-            </button>
-          </div>
-          <div class="pills flex gap-2.5">
-            <button type="button" data-repeat class="pill" :class="repeatMode === 'off' ? 'border-field bg-card' : 'border-highlight bg-panel'" @click="cycleRepeat">
-              <i class="pi pi-replay" aria-hidden="true" />
-              {{ repeatLabel }}
-            </button>
-            <button type="button" class="pill border-field bg-card" :aria-label="`${t('quran.speedLabel')} ${speed}×`" @click="bag.cycleSpeed()">
-              <span>{{ t('quran.speed') }} <bdi dir="ltr">{{ speed }}×</bdi></span>
-            </button>
-          </div>
-        </div>
+      <!-- The same bar as under the reader. -->
+      <div class="controls shrink-0 border-t border-divider bg-card">
+        <PlayerBar full>
+          <template #meta>
+            <p v-if="audioError" class="text-danger" role="alert">{{ audioError }}</p>
+            <ReciterPicker />
+          </template>
+          <PlayerSize state="open" />
+        </PlayerBar>
       </div>
     </section>
   </Teleport>
@@ -139,18 +112,18 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, unref, useId, watch } from 'vue'
-import { QURAN_RECITERS } from '@/api/quran'
 import ArchNumber from '@/components/common/ArchNumber.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 import { useModalA11y } from '@/composables/useModalA11y'
-import RecitationProgress from './RecitationProgress.vue'
-import { closePlayer, ICONS, usePlayer } from './playerState'
+import PlayerBar from './PlayerBar.vue'
+import PlayerSize from './PlayerSize.vue'
+import ReciterPicker from './ReciterPicker.vue'
+import { closePlayer, usePlayer } from './playerState'
 
 const emit = defineEmits(['settings'])
 
 const {
-  bag, t, locale, ayahs, total, playingVerse, index, ayah, isPlaying, surahName, speed,
-  repeatMode, repeatLabel, cycleRepeat, atStart, atEnd, share,
+  bag, t, ayahs, total, playingVerse, index, ayah, surahName, share,
 } = usePlayer()
 
 const titleId = useId()
@@ -195,20 +168,6 @@ useModalA11y(ref(true), closePlayer)
 </script>
 
 <style scoped>
-/* In a layer, so a utility such as `max-lg:hidden` still wins. */
-@layer components {
-  .round {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    color: rgb(var(--heading));
-  }
-  .round:hover:not(:disabled) { background-color: rgb(var(--card)); }
-  .round:disabled { opacity: 0.35; }
-}
-
 .neighbour { min-height: 72px; }
 .neighbour-ar { font-size: 23px; line-height: 1.8; padding-bottom: 8px; }
 
@@ -222,40 +181,11 @@ useModalA11y(ref(true), closePlayer)
 .ayah-ar--only { font-size: calc(38px * var(--ar-scale)); }
 .ayah-ar--long { font-size: calc(28px * var(--ar-scale)); line-height: 1.95; }
 
-/* Narrow on a tablet, like the arch. */
-.controls { width: 100%; max-width: 520px; margin-inline: auto; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-.deck { display: flex; flex-direction: column; margin-top: 14px; }
-.transport { margin-bottom: 16px; }
-.reciter { order: 1; display: flex; justify-content: center; margin-top: 6px; }
-/* Above the slider's 44px target, which reaches toward this row. */
-.transport, .pills { position: relative; z-index: 2; }
-.play { width: 76px; height: 76px; }
-.pill {
-  display: inline-flex;
-  flex: 1;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-inline: 20px;
-  border-width: 1px;
-  border-radius: 9999px;
-  color: rgb(var(--heading));
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-/* The closed box is as wide as the chosen name, where the browser can do that. */
-.reciter-select { field-sizing: content; text-align: center; text-align-last: center; padding-inline-start: 1.25rem; }
-
-/* A short screen keeps the play buttons in view: less room around the ayah, which scrolls. */
+.controls { padding-bottom: env(safe-area-inset-bottom); }
+/* A short screen has less room around the ayah, which scrolls. */
 @media (max-height: 720px) {
   .arch { min-height: 0; padding-top: 44px; padding-bottom: 12px; }
   .neighbour { min-height: 48px; }
-  .play { width: 60px; height: 60px; }
-  .deck { margin-top: 10px; }
-  .transport { margin-bottom: 8px; }
-  .reciter { margin-top: 0; }
-  .controls { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
 }
 
 @media (min-width: 1024px) {
@@ -270,27 +200,14 @@ useModalA11y(ref(true), closePlayer)
   }
   .ayah-ar { margin-top: 14px; padding-bottom: 16px; font-size: calc(56px * var(--ar-scale)); line-height: 1.7; }
   .ayah-ar--long { font-size: calc(28px * var(--ar-scale)); line-height: 1.95; }
-  .controls { max-width: none; padding-bottom: 28px; }
-  .deck { flex-direction: row; align-items: center; gap: 28px; margin-top: 16px; }
-  .transport, .reciter, .pills { margin: 0; }
-  .reciter { order: 0; flex: 1 1 0; justify-content: flex-end; }
-  .pills { flex: 1 1 0; }
-  .pill { flex: 0 0 auto; font-size: 1.0625rem; background-clip: padding-box; }
 }
 @media (min-width: 1024px) and (max-height: 720px) {
   .arch { padding-top: 64px; padding-bottom: 16px; }
   .neighbour { min-height: 72px; }
 }
-/* A phone on its side: the ayah alone, and the controls under the slider in one row. */
+/* A phone on its side: the ayah alone. */
 @media (max-height: 500px) {
   .neighbour { display: none; }
   .arch { padding-top: 12px; border-radius: 48px 48px 16px 16px; }
-}
-@media (max-height: 500px) and (min-width: 640px) {
-  .deck { flex-direction: row; align-items: center; gap: 12px; margin-top: 8px; }
-  .transport, .reciter, .pills { margin: 0; gap: 8px; }
-  .reciter { order: 0; min-width: 0; flex: 1 1 0; }
-  .controls { max-width: none; }
-  .pill { padding-inline: 12px; white-space: nowrap; }
 }
 </style>

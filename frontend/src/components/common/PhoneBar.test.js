@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
@@ -7,6 +7,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/i18n/en.json'
 import { routes } from '@/router'
 import PhoneBar from './PhoneBar.vue'
+
+const auth = { isLoggedIn: true }
+vi.mock('@/stores/auth', () => ({ useAuthStore: () => auth }))
 
 // The real addresses and their meta, without loading the real pages.
 const blank = (list) => list.map(({ children, ...route }) => ({
@@ -41,6 +44,7 @@ afterEach(() => {
   wrapper?.unmount()
   box?.remove()
   wrapper = box = null
+  auth.isLoggedIn = true
 })
 
 describe('PhoneBar', () => {
@@ -52,6 +56,11 @@ describe('PhoneBar', () => {
 
   it.each(['/admin', '/login', '/dashboard'])('is absent on %s', async (path) => {
     expect((await mountBarAt(path)).find('nav').exists()).toBe(false)
+  })
+
+  it('is absent for a visitor, who has the sections in the menu', async () => {
+    auth.isLoggedIn = false
+    expect((await mountBarAt('/quran')).find('nav').exists()).toBe(false)
   })
 
   it('hides while the keyboard is open, and comes back after', async () => {

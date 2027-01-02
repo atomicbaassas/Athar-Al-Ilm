@@ -6,35 +6,9 @@
   />
   <PageShell>
     <!-- Search + filters -->
-    <div class="flex flex-wrap gap-3">
+    <div class="flex gap-3">
       <SearchBox v-model="searchQuery" :label="t('library.search')" @input="debouncedSearch" />
-      <select
-        v-model="langFilter"
-        @change="fetchBooks"
-        :aria-label="t('library.language')"
-        class="athar-control !w-auto flex-[0_1_220px]"
-      >
-        <option value="">{{ t('library.allLanguages') }}</option>
-        <option value="en">English</option>
-        <option value="ar">العربية</option>
-        <option value="ur">اردو</option>
-        <option value="fr">Français</option>
-        <option value="id">Bahasa</option>
-      </select>
-    </div>
-
-    <div v-if="categories.length" role="group" :aria-label="t('library.subject')" class="mt-4 flex flex-wrap gap-2.5">
-      <button
-        v-for="cat in ['', ...categories]"
-        :key="cat"
-        type="button"
-        :aria-pressed="categoryFilter === cat"
-        class="athar-chip min-h-[46px] px-[22px]"
-        :class="categoryFilter === cat ? 'border-navy bg-navy text-on-navy' : ''"
-        @click="categoryFilter = cat; fetchBooks()"
-      >
-        {{ cat || t('library.all') }}
-      </button>
+      <FilterSheet :groups="filterGroups" />
     </div>
 
     <div class="mt-8">
@@ -128,7 +102,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onServerPrefetch } from 'vue'
+import { computed, ref, watch, onMounted, onServerPrefetch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { libraryApi } from '@/api/library'
 import { useSsrDataStore } from '@/stores/ssrData'
@@ -138,6 +112,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
 
 const { t }          = useI18n()
@@ -190,6 +165,28 @@ onServerPrefetch(async () => {
 const searchQuery    = ref('')
 const categoryFilter = ref('')
 const langFilter     = ref('')
+const filterGroups = computed(() => [
+  {
+    label: t('library.subject'),
+    model: categoryFilter,
+    off: '',
+    options: [{ value: '', label: t('library.all') }, ...categories.value.map((cat) => ({ value: cat, label: cat }))],
+  },
+  {
+    label: t('library.language'),
+    model: langFilter,
+    off: '',
+    options: [
+      { value: '', label: t('library.allLanguages') },
+      { value: 'en', label: 'English', lang: 'en' },
+      { value: 'ar', label: 'العربية', lang: 'ar' },
+      { value: 'ur', label: 'اردو', lang: 'ur' },
+      { value: 'fr', label: 'Français', lang: 'fr' },
+      { value: 'id', label: 'Bahasa', lang: 'id' },
+    ],
+  },
+])
+watch([categoryFilter, langFilter], () => fetchBooks())
 
 let debounceTimer = null
 
@@ -233,10 +230,12 @@ async function fetchBooks() {
 }
 
 function resetFilters() {
+  // Changing either filter fetches by itself.
+  const filtered = categoryFilter.value || langFilter.value
   searchQuery.value    = ''
   categoryFilter.value = ''
   langFilter.value     = ''
-  fetchBooks()
+  if (!filtered) fetchBooks()
 }
 
 onMounted(async () => {
@@ -245,7 +244,7 @@ onMounted(async () => {
   try {
     categories.value = await libraryApi.getCategories()
   } catch {
-    /* filter chips are non-critical */
+    /* the subject filter is non-critical */
   }
 })
 </script>

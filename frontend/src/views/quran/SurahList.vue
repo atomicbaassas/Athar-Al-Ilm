@@ -1,16 +1,14 @@
 <!--
-  The surah picker: a search that also takes a place such as 2:255, then Surahs, Juz or Pages.
-  On phones it is part of the Quran's home screen (QuranHome.vue), from 1024px the column beside
-  the reader. The page provides `quranReader`.
+  The surah picker: a search that also takes a place such as 2:255, and a filter for Surahs, Juz or Pages.
+  On phones it is part of the Quran's home screen (QuranHome.vue) and, `in-sheet`, the sheet over the
+  reader (ReaderBar.vue); from 1024px the column beside the reader. The page provides `quranReader`.
 -->
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <!-- Search first on phones, the three lists first on a computer. -->
-    <div class="flex flex-col gap-3 lg:flex-col-reverse">
-      <div class="flex min-w-0">
-        <SearchBox v-model="searchText" :label="t('quran.surahSearchPlace')" @keydown.enter="openPlace" />
-      </div>
-      <SegmentedControl v-model="activePanel" :options="panels" :label="t('quran.listBy')" hide-label />
+  <div ref="root" class="flex min-h-0 flex-1 flex-col gap-3">
+    <!-- In the sheet the search stays in view while the surahs scroll. -->
+    <div class="flex min-w-0 gap-3" :class="inSheet ? 'sticky top-0 z-10 bg-page pb-1 pt-2 lg:bg-panel' : ''">
+      <SearchBox v-model="searchText" :label="t('quran.surahSearchPlace')" @keydown.enter="openPlace" />
+      <FilterSheet :groups="groups" />
     </div>
 
     <button
@@ -54,45 +52,53 @@
     </template>
 
     <div v-else-if="activePanel === 'juz'">
-      <label class="block text-sm font-medium text-body" for="quran-jump-juz">{{ t('quran.juz') }}</label>
+      <label class="block text-sm font-medium text-body" :for="`${id}-juz`">{{ t('quran.juz') }}</label>
       <input
-        id="quran-jump-juz"
+        :id="`${id}-juz`"
+        data-jump="juz"
         v-model.number="jumpJuz"
         type="number"
         min="1"
         max="30"
         inputmode="numeric"
         class="athar-control mt-1.5 block !min-h-11 w-full font-normal"
-        @keydown.enter.prevent="goJuz"
+        @keydown.enter.prevent="jump(goJuz, JUMPS.juz)"
       />
-      <button type="button" class="athar-btn-secondary mt-3 !min-h-11 w-full" @click="goJuz">{{ t('quran.goToJuz') }}</button>
+      <button type="button" class="athar-btn-secondary mt-3 !min-h-11 w-full" @click="jump(goJuz, JUMPS.juz)">{{ t('quran.goToJuz') }}</button>
     </div>
 
     <div v-else>
-      <label class="block text-sm font-medium text-body" for="quran-jump-page">{{ t('quran.page') }}</label>
+      <label class="block text-sm font-medium text-body" :for="`${id}-page`">{{ t('quran.page') }}</label>
       <input
-        id="quran-jump-page"
+        :id="`${id}-page`"
+        data-jump="page"
         v-model.number="jumpPage"
         type="number"
         min="1"
         max="604"
         inputmode="numeric"
         class="athar-control mt-1.5 block !min-h-11 w-full font-normal"
-        @keydown.enter.prevent="goPage"
+        @keydown.enter.prevent="jump(goPage, JUMPS.page)"
       />
-      <button type="button" class="athar-btn-secondary mt-3 !min-h-11 w-full" @click="goPage">{{ t('quran.goToPage') }}</button>
+      <button type="button" class="athar-btn-secondary mt-3 !min-h-11 w-full" @click="jump(goPage, JUMPS.page)">{{ t('quran.goToPage') }}</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, inject, onMounted, ref, useId } from 'vue'
 import ArchNumber from '@/components/common/ArchNumber.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
-import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import { surahTitle } from '@/api/quran'
 import { parsePlace } from './useQuranNavigation'
+
+const props = defineProps({ inSheet: { type: Boolean, default: false } })
+/** A surah or place was opened. */
+const emit = defineEmits(['chosen'])
+const id = useId()
+const root = ref(null)
 
 const {
   t,
@@ -113,11 +119,11 @@ const {
 
 const activePanel = ref('surahs')
 const searchText = ref('')
-const panels = computed(() => [
+const groups = computed(() => [{ label: t('quran.listBy'), model: activePanel, off: 'surahs', options: [
   { value: 'surahs', label: t('quran.surahs') },
   { value: 'juz', label: t('quran.juz') },
   { value: 'page', label: t('quran.pages') },
-])
+] }])
 
 // Case- and spacing-folded match (matches "Faatiha" too, and Arabic stays untouched).
 const plain = (text) => String(text || '').toLowerCase().replace(/[\s'’`-]/g, '').replace(/([a-z])\1+/g, '$1')
@@ -136,9 +142,26 @@ function openPlace() {
   if (!place.value) return
   jumpToLocation(place.value.chapter, place.value.verse)
   searchText.value = ''
+  emit('chosen')
 }
 
-const choose = (chapter) => selectChapter(chapter, { push: Boolean(onList?.()) })
+function choose(chapter) {
+  selectChapter(chapter, { push: Boolean(onList?.()) })
+  emit('chosen')
+}
+
+const JUMPS = { juz: jumpJuz, page: jumpPage }
+// Going to a juz or page empties its box; a number that does not exist stays.
+function jump(go, number) {
+  if (!number.value) return
+  go()
+  if (!number.value) emit('chosen')
+}
+
+// The sheet opens on the surah being read.
+onMounted(() => {
+  if (props.inSheet) root.value.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'center' })
+})
 </script>
 
 <style scoped>

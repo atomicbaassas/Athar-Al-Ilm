@@ -4,7 +4,7 @@
     <!-- Reading progress bar (hidden when the page is too short to scroll) -->
     <div
       v-if="canScroll"
-      class="fixed top-0 left-0 right-0 z-50 h-1 bg-panel overflow-hidden"
+      class="fixed top-0 left-0 right-0 z-50 h-1 overflow-hidden"
       role="progressbar"
       :aria-label="t('lesson.readingProgress')"
       aria-valuemin="0"

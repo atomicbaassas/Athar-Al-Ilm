@@ -15,30 +15,9 @@
       </template>
     </AdminPageHeader>
 
-    <div class="flex flex-wrap gap-3">
+    <div class="flex gap-3">
       <SearchBox v-model="search" :label="t('admin.curriculum.search')" :placeholder="t('admin.curriculum.searchPlaceholder')" />
-
-      <select :aria-label="t('admin.curriculum.sort')" v-model="sortBy" class="athar-control w-auto flex-1 sm:flex-none">
-        <option value="published_first">{{ t('admin.curriculum.sortPublished') }}</option>
-        <option value="order">{{ t('admin.curriculum.sortManual') }}</option>
-        <option value="title_asc">{{ t('admin.curriculum.sortTitleAsc') }}</option>
-        <option value="title_desc">{{ t('admin.curriculum.sortTitleDesc') }}</option>
-        <option value="draft_first">{{ t('admin.curriculum.sortDraft') }}</option>
-      </select>
-
-      <div class="flex overflow-hidden rounded-control border border-field bg-card text-sm">
-        <button
-          v-for="opt in [['all','admin.common.all'], ['published','admin.common.published'], ['draft','admin.curriculum.drafts']]"
-          :key="opt[0]"
-          type="button"
-          :aria-pressed="filterStatus === opt[0]"
-          @click="filterStatus = opt[0]"
-          class="min-h-11 px-3 py-2 transition-colors"
-          :class="filterStatus === opt[0] ? 'bg-navy text-on-navy font-semibold' : 'text-quiet hover:text-body'"
-        >
-          {{ t(opt[1]) }}
-        </button>
-      </div>
+      <FilterSheet :groups="filterGroups" />
     </div>
 
     <AdminList
@@ -102,6 +81,7 @@ import BrandCover from '@/components/common/BrandCover.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import AdminList from '@/components/admin/AdminList.vue'
 import AdminRow from '@/components/admin/AdminRow.vue'
 import AdminPill from '@/components/admin/AdminPill.vue'
@@ -121,6 +101,30 @@ const error = ref('')
 const search = ref('')
 const sortBy = ref('published_first')
 const filterStatus = ref('all')
+const filterGroups = computed(() => [
+  {
+    label: t('admin.common.status'),
+    model: filterStatus,
+    off: 'all',
+    options: [
+      { value: 'all', label: t('admin.common.all') },
+      { value: 'published', label: t('admin.common.published') },
+      { value: 'draft', label: t('admin.curriculum.drafts') },
+    ],
+  },
+  {
+    label: t('admin.curriculum.sort'),
+    model: sortBy,
+    off: 'published_first',
+    options: [
+      { value: 'published_first', label: t('admin.curriculum.sortPublished') },
+      { value: 'order', label: t('admin.curriculum.sortManual') },
+      { value: 'title_asc', label: t('admin.curriculum.sortTitleAsc') },
+      { value: 'title_desc', label: t('admin.curriculum.sortTitleDesc') },
+      { value: 'draft_first', label: t('admin.curriculum.sortDraft') },
+    ],
+  },
+])
 const deleteTarget = ref(null)
 const deleting = ref(false)
 const deleteError = ref('')

@@ -46,6 +46,7 @@
         :ready="ready"
         :bookmarkable="bookmarkable"
         :saved="saved"
+        @back="reader.back()"
         @choose="reader.choose()"
         @save="save"
         @share="share"
@@ -202,7 +203,7 @@ const wide = useWide()
 
 // What the page around the reader knows: the name on the bar, the reading language, the open settings.
 const reader = inject('hadithReader', () => reactive({
-  name: '', language: '', languages: [], settingsOpen: false, choose() {}, setLanguage() {},
+  name: '', language: '', languages: [], settingsOpen: false, back() {}, choose() {}, setLanguage() {},
 }), true)
 
 const arSizeClass = computed(() => ['text-[clamp(18px,1.6vw,23px)]', 'text-[clamp(21px,1.9vw,27px)]', 'text-[clamp(24px,2.3vw,33px)]'][arabicSize.value])

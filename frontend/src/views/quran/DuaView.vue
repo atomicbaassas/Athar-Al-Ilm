@@ -26,23 +26,13 @@
       </a>
 
       <section>
-        <h2 class="mb-1 text-2xl font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
-        <p class="mb-3 text-sm">{{ t('quran.dua.fromQuranNote') }}</p>
-
-        <div class="mb-4 flex flex-wrap gap-2" role="group" :aria-label="t('quran.dua.filterAll')">
-          <button
-            v-for="cat in categoryOptions"
-            :key="cat"
-            type="button"
-            class="athar-chip d-category-chip"
-            :class="activeCategory === cat
-              ? 'border-highlight bg-panel text-heading'
-              : 'bg-card text-body hover:border-highlight'"
-            :aria-pressed="activeCategory === cat"
-            @click="activeCategory = cat"
-          >
-            {{ cat === 'all' ? t('quran.dua.filterAll') : t(`quran.dua.cat.${cat}`) }}
-          </button>
+        <div class="mb-4 flex items-start gap-3">
+          <div class="min-w-0 flex-1">
+            <h2 class="mb-1 text-2xl font-medium text-heading">{{ t('quran.dua.fromQuran') }}</h2>
+            <p class="text-sm">{{ t('quran.dua.fromQuranNote') }}</p>
+            <p v-if="activeCategory !== 'all'" class="mt-2 font-medium text-heading">{{ categoryName(activeCategory) }}</p>
+          </div>
+          <FilterSheet :groups="groups" />
         </div>
 
         <AtharLoader v-if="loading" :label="t('quran.dua.loading')" />
@@ -111,6 +101,7 @@ import { RouterLink } from 'vue-router'
 import PageShell from '@/components/common/PageShell.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import AtharLoader from '@/components/common/AtharLoader.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import QuranTabs from './QuranTabs.vue'
 import { quranApi, QURAN_EDITIONS } from '@/api/quran'
 import duaCatalog from '@/data/quran-duas.json'
@@ -153,7 +144,13 @@ const loading = ref(true)
 const error = ref('')
 const resolved = ref([])
 const activeCategory = ref('all')
-const categoryOptions = ['all', 'protection', 'evening', 'knowledge', 'ease', 'trust']
+const categoryName = (cat) => t(cat === 'all' ? 'quran.dua.filterAll' : `quran.dua.cat.${cat}`)
+const groups = computed(() => [{
+  label: t('hadith.categories'),
+  model: activeCategory,
+  off: 'all',
+  options: ['all', 'protection', 'evening', 'knowledge', 'ease', 'trust'].map((cat) => ({ value: cat, label: categoryName(cat) })),
+}])
 const filteredResolved = computed(() => (
   activeCategory.value === 'all'
     ? resolved.value
@@ -211,10 +208,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.d-category-chip {
-  min-height: 44px;
-  min-width: 44px;
-}
 .dua-arabic {
   font-family: 'Amiri Quran', 'Traditional Arabic', serif;
   font-size: clamp(28px, 3vw, 36px);

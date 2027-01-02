@@ -40,7 +40,7 @@
                   v-if="experience === 'read' && (playerState === 'hidden' || !ayahs.length)"
                   type="button"
                   data-settings
-                  class="quran-icon-btn"
+                  class="athar-icon-btn"
                   :aria-label="t('quran.player.settings')"
                   :title="t('quran.player.settings')"
                   aria-haspopup="dialog"
@@ -143,7 +143,7 @@
   border-radius: 60px 60px 8px 8px;
 }
 /* Room for what is fixed to the bottom, above the phone bar. */
-.quran-page--bar { --player-room: 132px; }
+.quran-page--bar { --player-room: 142px; }
 .quran-page--line { --player-room: 54px; }
 .quran-page--docked { --player-room: calc(3.5rem + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) {
@@ -157,9 +157,6 @@
 /* On a tall computer screen Practise's card is in view already: the title and sections stay. */
 @media (min-width: 1024px) and (min-height: 800px) {
   .quran-shell :deep(.target-card) { scroll-margin-top: 24rem; }
-}
-.quran-icon-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel;
 }
 </style>
 
@@ -493,8 +490,8 @@ function onKeydown(e) {
     }
     if (closed) return
   }
-  // The settings handle their own keys: none of them plays or skips an ayah.
-  if (optionsOpen.value && e.target?.closest?.('[role="dialog"]')) return
+  // A sheet over the page handles its own keys: none of them plays or skips an ayah. The open player is a dialog too, but not a sheet.
+  if (e.target?.closest?.('[role="dialog"]:not(.player-open)')) return
   if (e.target?.closest?.('[role="menu"], [role="menuitem"], [role="menuitemradio"]')) return
   const tag = (e.target?.tagName || '').toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return

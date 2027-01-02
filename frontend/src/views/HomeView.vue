@@ -1,6 +1,6 @@
 <template>
   <!-- Pattern: Marketing — home -->
-  <div class="overflow-x-hidden">
+  <div class="overflow-x-clip">
     <HomeHero ref="hero" :prayer="prayer" @prayer="(i) => (prayer = i)" @progress="(i, part) => times?.paint(i, part)" />
     <PrayerTimesCard ref="times" :prayer="prayer" @pick="pick" @next="onNext" />
     <QuranSample />

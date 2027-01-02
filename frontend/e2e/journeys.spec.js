@@ -41,7 +41,8 @@ test('the recitation goes on through Back, the player, settings and a change of 
   await expect.poll(() => audio.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true)
   await audio.evaluate((el) => el.addEventListener('pause', () => { el.dataset.stopped = 'yes' }))
 
-  await page.getByRole('button', { name: 'Hide player' }).click()
+  await page.getByRole('button', { name: 'Open player' }).last().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hide player' }).click()
   await page.getByRole('button', { name: 'Show player' }).click()
   await page.getByRole('button', { name: 'Open player' }).last().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Close player' }).click()
@@ -101,9 +102,84 @@ test('the page behind the full-screen player is out of reach until it closes', a
   await expect(behind).not.toHaveAttribute('inert')
 })
 
-test('the phone bar shows on /learn and covers nothing at the end of the page', async ({ page }) => {
+test('a visitor on a phone goes from the menu to a section', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
-  await open(page, '/learn')
+  await open(page, '/')
+  await expect(page.locator('.phone-bar')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Learn' }).click()
+  await expect(page).toHaveURL(/\/learn$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+for (const path of ['/', '/learn', '/library', '/hadith']) {
+  test(`the hero of ${path} starts at the top, its words below the header`, async ({ page }) => {
+    await open(page, path)
+    const top = (selector) => page.locator(selector).first().evaluate((el) => Math.round(el.getBoundingClientRect().top))
+    expect(await top('.under-bar')).toBe(0)
+    // Hadith has no site header on a phone.
+    const header = await page.locator('.site-header').evaluate((el) => el.getBoundingClientRect().bottom)
+    if (header) expect(Math.abs(header - 82)).toBeLessThan(2)
+    expect(await top('.under-bar h1')).toBeGreaterThan(header)
+  })
+}
+
+test('a phone lists the Quran by juz from the filter sheet, and the row fits beside the search', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await open(page, '/quran?tab=read')
+  const filters = page.getByRole('button', { name: 'Filters' })
+  const search = page.getByRole('searchbox').first()
+  expect((await filters.boundingBox()).y).toBeCloseTo((await search.locator('..').boundingBox()).y, 0)
+  await filters.click()
+  await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Juz' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Go to Juz' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Filters, 1 on' })).toBeVisible()
+})
+
+test('on a phone the surah name opens a searchable sheet, and back leads to the list', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await open(page, READER.path)
+  await page.getByRole('button', { name: /^Choose a surah/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Surahs' })
+  await sheet.getByRole('searchbox').fill('kahf')
+  await expect(sheet.locator('[data-surah]')).toHaveCount(1)
+  // The filter opens over this sheet, and Escape closes only the filter.
+  await sheet.getByRole('button', { name: 'Filters' }).click()
+  const filters = page.getByRole('dialog', { name: 'Filters' })
+  await expect(filters.getByRole('button', { name: 'Juz' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(filters).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  await expect(sheet).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to the surah list' }).click()
+  await expect(page.locator('#quran-list [data-surah="1"]')).toBeVisible()
+})
+
+test('the hadith book name opens a searchable sheet, and back returns to the shelf it came from', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await open(page, '/hadith')
+  await page.getByRole('button', { name: /^Sahih al-Bukhari/ }).click()
+  await page.getByRole('button', { name: /^Choose a book or topic/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Books' })
+  await expect(sheet.locator('[aria-current="true"]')).toContainText('Bukhari')
+  await sheet.getByRole('searchbox').fill('bukhari 1')
+  await sheet.getByRole('button', { name: /Bukhari.*1$/ }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(page).toHaveURL(/book=bukhari.*n=1/)
+  await page.getByRole('button', { name: 'Back to the list' }).click()
+  await expect(page).not.toHaveURL(/book=/)
+  // It went back instead of adding a screen: Forward still leads to the book.
+  await page.goForward()
+  await expect(page).toHaveURL(/book=bukhari/)
+})
+
+test('the phone bar shows on /learn for a learner and covers nothing at the end of the page', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const entry = PAGES.find((p) => p.path === '/learn')
+  await mockApi(page, { signedIn: true })
+  await page.goto('/learn')
+  await settled(page, entry.ready)
   const bar = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page')
 
@@ -124,7 +200,7 @@ test('the phone bar shows on /learn and covers nothing at the end of the page', 
       .filter((el) => !nav.contains(el))
       .filter((el) => {
         const box = el.getBoundingClientRect()
-        return box.height > 0 && box.bottom > top && box.top < window.innerHeight
+        return box.height > 0 && box.bottom > top + 1 && box.top < window.innerHeight
       })
       .map((el) => el.textContent.trim())
   })

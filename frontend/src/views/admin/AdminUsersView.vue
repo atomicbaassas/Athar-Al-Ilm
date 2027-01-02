@@ -5,23 +5,9 @@
     <AdminPageHeader :title="t('admin.users.title')" :description="t('admin.users.description')" />
 
     <!-- Toolbar -->
-    <div v-if="!loading && users.length > 0" class="flex flex-wrap gap-3">
+    <div v-if="!loading && users.length > 0" class="flex gap-3">
       <SearchBox v-model="searchQuery" :label="t('admin.users.search')" :placeholder="t('admin.users.searchPlaceholder')" />
-      <select :aria-label="t('admin.users.role')" v-model="roleFilter" class="athar-control w-auto flex-1 sm:flex-none">
-        <option value="">{{ t('admin.users.allRoles') }}</option>
-        <option v-for="r in roleOptions" :key="r.name" :value="r.name">{{ r.label }}</option>
-      </select>
-      <select :aria-label="t('admin.common.status')" v-model="statusFilter" class="athar-control w-auto flex-1 sm:flex-none">
-        <option value="all">{{ t('admin.users.allStatus') }}</option>
-        <option value="active">{{ t('admin.common.active') }}</option>
-        <option value="inactive">{{ t('admin.users.deactivated') }}</option>
-      </select>
-      <select :aria-label="t('admin.users.sort')" v-model="sortBy" class="athar-control w-auto flex-1 sm:flex-none">
-        <option value="newest">{{ t('admin.users.newest') }}</option>
-        <option value="name">{{ t('admin.users.nameAz') }}</option>
-        <option value="lessons">{{ t('admin.users.mostLessons') }}</option>
-        <option value="streak">{{ t('admin.users.longestStreak') }}</option>
-      </select>
+      <FilterSheet :groups="filterGroups" />
     </div>
 
     <AdminList
@@ -111,6 +97,7 @@ import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import { useI18n } from 'vue-i18n'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import PageShell from '@/components/common/PageShell.vue'
@@ -153,6 +140,35 @@ const roleOptions = computed(() =>
     ? roles.value.map(r => ({ name: r.name, label: r.label || r.name }))
     : [...new Set(users.value.map(u => u.role))].map(n => ({ name: n, label: n }))
 )
+const filterGroups = computed(() => [
+  {
+    label: t('admin.users.role'),
+    model: roleFilter,
+    off: '',
+    options: [{ value: '', label: t('admin.users.allRoles') }, ...roleOptions.value.map((r) => ({ value: r.name, label: r.label }))],
+  },
+  {
+    label: t('admin.common.status'),
+    model: statusFilter,
+    off: 'all',
+    options: [
+      { value: 'all', label: t('admin.users.allStatus') },
+      { value: 'active', label: t('admin.common.active') },
+      { value: 'inactive', label: t('admin.users.deactivated') },
+    ],
+  },
+  {
+    label: t('admin.users.sort'),
+    model: sortBy,
+    off: 'newest',
+    options: [
+      { value: 'newest', label: t('admin.users.newest') },
+      { value: 'name', label: t('admin.users.nameAz') },
+      { value: 'lessons', label: t('admin.users.mostLessons') },
+      { value: 'streak', label: t('admin.users.longestStreak') },
+    ],
+  },
+])
 
 const filtered = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()

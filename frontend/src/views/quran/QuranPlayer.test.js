@@ -4,6 +4,7 @@ import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { computed, h, nextTick, reactive, ref } from 'vue'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
+import { QURAN_RECITERS } from '@/api/quran'
 import QuranPlayer from './QuranPlayer.vue'
 import RecitationProgress from './RecitationProgress.vue'
 import { playerState, setPlayerState } from './playerState'
@@ -183,8 +184,24 @@ describe('QuranPlayer', () => {
     setPlayerState('open')
     await flushPromises()
     expect(body().get('.current-word').text()).toBe('تجريبي')
-    await body().get('select').setValue('Husary_128kbps')
+    await body().get('.player-open [data-reciter]').trigger('click')
+    const sheet = () => body().findAll('[role="dialog"]').find(d => d.find('input[type="search"]').exists())
+    await sheet().get('input[type="search"]').setValue('husary')
+    expect(sheet().findAll('li').map(li => li.text())).toEqual(['Mahmoud Khalil Al-Husary', 'Al-Husary (Muallim)'])
+    await sheet().get('li button').trigger('click')
     expect(bag.reciterId.value).toBe('Husary_128kbps')
+    expect(sheet()).toBeUndefined()
+    expect(playerState.value).toBe('open')
+  })
+
+  it('has the same controls in the bar and in the full-screen player', async () => {
+    const { w } = await playing(1, 5)
+    const names = (root) => [...root.querySelectorAll('.bar button')].map(b => b.getAttribute('aria-label')).filter(Boolean)
+    const controls = ['Previous ayah', 'Pause', 'Next ayah', 'Repeat off', 'Playback speed 1×']
+    expect(names(w.element.parentElement).slice(0, 5)).toEqual(controls)
+    setPlayerState('open')
+    await flushPromises()
+    expect(names(document.querySelector('[role="dialog"]')).slice(0, 5)).toEqual(controls)
   })
 
   it('steps repeat through off, ayah and surah, and names a range set in settings', async () => {
@@ -218,18 +235,23 @@ describe('QuranPlayer', () => {
     expect(bag.seekProgress).toHaveBeenCalledWith(70)
   })
 
-  it('hides to a line that says where the recitation is, and shows again', async () => {
+  it('has one size button that goes from the bar to the full screen, the line and back', async () => {
     await playing(1, 5)
+    button('Open player').click()
+    await flushPromises()
+    expect(playerState.value).toBe('open')
     button('Hide player').click()
     await flushPromises()
     expect(playerState.value).toBe('hidden')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.body.textContent).toContain('Test surah, ayah 5 of 7')
     expect(wrapper.find('input[type="range"]').exists()).toBe(false)
     expect(document.activeElement).toBe(button('Show player'))
     button('Show player').click()
     await flushPromises()
     expect(playerState.value).toBe('normal')
-    expect(document.activeElement).toBe(button('Hide player'))
+    expect(document.activeElement).toBe(button('Open player'))
+    expect(document.querySelectorAll('[data-size]')).toHaveLength(1)
   })
 
   it.each([['hidden', 'hidden'], ['open', 'normal'], ['sideways', 'normal']])('a saved %s comes back as %s', async (saved, back) => {
@@ -245,5 +267,7 @@ it('offers every reciter in the open player, with word highlight on', async () =
   bag.modes.wordSync = true
   setPlayerState('open')
   await flushPromises()
-  expect(document.querySelectorAll('[role="dialog"] select option:disabled')).toHaveLength(0)
+  await body().get('.player-open [data-reciter]').trigger('click')
+  expect(body().findAll('[role="dialog"] li button')).toHaveLength(QURAN_RECITERS.length)
+  expect(body().get('[role="dialog"] [aria-current="true"]').text()).toBe('Mishary Rashid Alafasy')
 })
