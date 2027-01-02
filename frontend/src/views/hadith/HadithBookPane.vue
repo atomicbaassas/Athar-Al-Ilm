@@ -110,14 +110,23 @@ function openNumberBox() {
   numberBox.value = true
 }
 
-function go() {
+async function go() {
   const n = wanted.value.trim()
-  const valid = /^\d+(\.\d+)?$/.test(n) && Number(n) >= 1 && (!total.value || Number(n) <= total.value)
-  if (!valid) {
-    refused.value = total.value
-      ? t('hadith.numberRange', { total: total.value.toLocaleString('en-US') })
-      : t('hadith.numberOnly')
+  refused.value = ''
+  if (!/^\d+(\.\d+)?$/.test(n) || Number(n) < 1) {
+    refused.value = t('hadith.numberOnly')
     return
+  }
+  // Some books are numbered past their count (Sahih Muslim has 7,360 hadiths and a no. 7563),
+  // so only the source can say that a number beyond it does not exist.
+  if (total.value && Number(n) > total.value) {
+    const key = props.book.key
+    const row = await ummahHadithApi.one(key, n).catch(() => null)
+    if (!numberBox.value || props.book.key !== key || wanted.value.trim() !== n) return
+    if (!row) {
+      refused.value = t('hadith.noSuchNarration', { n })
+      return
+    }
   }
   numberBox.value = false
   emit('jump', n)
@@ -130,7 +139,9 @@ function neighbour(step) {
     return found ? String(found.hadithnumber) : null
   }
   const next = Number(props.number) + step
-  return Number.isInteger(next) && next >= 1 && next <= (props.book.total_hadiths || Infinity) ? String(next) : null
+  if (!Number.isInteger(next) || next < 1) return null
+  // Numbering can run past the count, so the book ends at the first number the source does not have.
+  return step > 0 && oneError.value && next > total.value ? null : String(next)
 }
 
 const prevNumber = computed(() => neighbour(-1))

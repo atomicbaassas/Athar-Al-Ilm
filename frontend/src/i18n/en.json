@@ -44,7 +44,6 @@
     "goTo": "Go to a hadith",
     "goToFrom": "Go to a hadith, now {position}",
     "filterFrom": "Filter narrations, now {position}",
-    "numberRange": "Enter a number from 1 to {total}.",
     "numberOnly": "Enter a hadith number.",
     "show": "Show",
     "about": "About this hadith",

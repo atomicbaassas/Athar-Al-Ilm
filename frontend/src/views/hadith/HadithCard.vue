@@ -56,7 +56,7 @@
       <div class="pb-[84px] lg:flex lg:min-h-[calc(100dvh-4.5rem)] lg:items-stretch lg:pb-0">
         <div class="px-5 pt-4 lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:px-7 lg:pt-8 xl:px-11">
           <header class="mb-3.5 flex gap-2.5" :class="titled ? 'flex-col lg:flex-col-reverse lg:items-start' : 'flex-wrap items-center justify-between'">
-            <h1 class="font-medium text-heading" :class="titled ? 'text-2xl leading-snug text-pretty' : 'text-3xl'" dir="auto"><bdi>{{ title }}</bdi></h1>
+            <h1 class="font-medium text-heading" :class="titled ? 'text-2xl leading-snug text-pretty' : 'text-3xl'" dir="auto">{{ title }}</h1>
             <div v-if="grade || attribution" class="flex flex-wrap gap-2">
               <span v-if="grade" data-pill class="rounded-full px-3 py-0.5 text-sm font-medium" :class="gradeClass" dir="auto">{{ grade }}</span>
               <span v-if="attribution" data-pill class="rounded-full bg-panel px-3 py-0.5 text-sm font-medium text-heading" dir="auto">{{ attribution }}</span>

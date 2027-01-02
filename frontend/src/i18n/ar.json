@@ -44,7 +44,6 @@
     "goTo": "الانتقال إلى حديث",
     "goToFrom": "الانتقال إلى حديث، الحالي {position}",
     "filterFrom": "تصفية الأحاديث، الحالي {position}",
-    "numberRange": "أدخل رقمًا من 1 إلى {total}.",
     "numberOnly": "أدخل رقم الحديث.",
     "show": "عرض",
     "about": "عن هذا الحديث",
