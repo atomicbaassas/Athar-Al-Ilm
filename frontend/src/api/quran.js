@@ -1,6 +1,7 @@
 /**
- * Quran reader client — fawazahmed0/quran-api via Athar gateway (/athar/v1/quranapi).
- * Editions (first languages): Arabic mushaf + EN/SW translations only.
+ * Quran reader client.
+ * Arabic: QuranEnc's text, kept on this site unchanged (public/quran-text, docs/QURAN_TEXT_SOURCE.md).
+ * EN/SW translations: fawazahmed0/quran-api via Athar gateway (/athar/v1/quranapi).
  *
  * Audio:
  * - Per-ayah: EveryAyah MP3 (CORS *). One file per ayah → ayah highlight.
@@ -14,6 +15,8 @@ import { SURAH_NAMES } from './surahNames.js'
 
 const GATEWAY_QURANAPI = '/athar/v1/quranapi'
 const GATEWAY_QURANCOM = '/athar/v1/qurancom'
+/** The browser keeps these files for good: a changed text needs a new folder (scripts/quranText.mjs). */
+const QURAN_TEXT_BASE = '/quran-text/v1'
 
 /** Quran.com chapter-reciter id with verified word segments (Al-Afasy murattal). */
 export const WORD_SYNC_RECITER_ID = 7
@@ -39,7 +42,7 @@ export const QURAN_RECITERS = [
     labelAr: 'عبد الله حميد',
     base: '/media/lessons/quran-humeid/audio',
     chapterAudioBase: '/media/lessons/quran-humeid/audio',
-    timingBase: '/media/lessons/quran-humeid/timings',
+    timingBase: '/quran-timings/humeid-v2',
     customTiming: true,
   },
   {
@@ -156,7 +159,7 @@ export const QURAN_RECITERS = [
 
 export const QURAN_EDITIONS = {
   ar: {
-    id: 'ara-quranuthmanihaf',
+    id: 'quranenc-arabic',
     label: 'Arabic (Uthmani Hafs)',
     labelAr: 'العربية (عثماني حفص)',
   },
@@ -190,9 +193,11 @@ export const DEFAULT_QURAN_MODES = {
 }
 
 // The exact URLs of the text requests; offline downloads store their replies under them.
+const textFileUrl = (name) => `${QURAN_TEXT_BASE}/${name}.json`
 export const quranInfoUrl = () => `${GATEWAY_QURANAPI}/info`
-export const quranChapterUrl = (editionId, chapter) =>
-  `${GATEWAY_QURANAPI}/editions/${editionId}/${Number(chapter)}`
+export const quranChapterUrl = (editionId, chapter) => editionId === QURAN_EDITIONS.ar.id
+  ? textFileUrl(Number(chapter))
+  : `${GATEWAY_QURANAPI}/editions/${editionId}/${Number(chapter)}`
 export const chapterRecitationUrl = (chapter, reciterId) =>
   `${GATEWAY_QURANCOM}/chapter_recitations/${Number(reciterId)}/${Number(chapter)}?segments=true`
 
@@ -209,6 +214,23 @@ async function gatewayGet(url) {
   }
   const body = await res.json()
   return body.data
+}
+
+async function textFile(name) {
+  const res = await fetch(textFileUrl(name))
+  if (!res.ok) throw new Error(`Quran text ${res.status}`)
+  return res.json()
+}
+
+/** The Arabic ayat of one Mushaf page, taken from the surah files it covers. */
+async function arabicPage(page) {
+  const [fromChapter, fromVerse, toChapter, toVerse] = (await textFile('pages'))[Number(page) - 1]
+  const chapters = Array.from({ length: toChapter - fromChapter + 1 }, (_, i) => fromChapter + i)
+  const files = await Promise.all(chapters.map(textFile))
+  return {
+    pages: files.flatMap(f => f.chapter).filter(({ chapter, verse }) =>
+      (chapter > fromChapter || verse >= fromVerse) && (chapter < toChapter || verse <= toVerse)),
+  }
 }
 
 /** Pad chapter/verse for EveryAyah filenames: 001001.mp3 */
@@ -510,11 +532,11 @@ export function juzForPosition(juzRefs, chapter, verse) {
   return null
 }
 
-/** Split Uthmani ayah into display words (space-separated). */
+/** Split an ayah into display words. ۞ and the word after it have a no-break space between them and stay one word. */
 export function splitAyahWords(arabic) {
   return String(arabic || '')
     .trim()
-    .split(/\s+/)
+    .split(/[^\S\u00A0]+/)
     .filter(Boolean)
 }
 
@@ -592,9 +614,12 @@ export const quranApi = {
     ...info,
     chapters: (info.chapters || []).map(c => ({ ...c, arabicname: SURAH_NAMES[c.chapter - 1] || c.arabicname })),
   })),
-  getChapter: (editionId, chapter) => gatewayGet(quranChapterUrl(editionId, chapter)),
-  getPage: (editionId, page) =>
-    gatewayGet(`${GATEWAY_QURANAPI}/editions/${editionId}/pages/${Number(page)}`),
+  getChapter: (editionId, chapter) => editionId === QURAN_EDITIONS.ar.id
+    ? textFile(Number(chapter))
+    : gatewayGet(quranChapterUrl(editionId, chapter)),
+  getPage: (editionId, page) => editionId === QURAN_EDITIONS.ar.id
+    ? arabicPage(page)
+    : gatewayGet(`${GATEWAY_QURANAPI}/editions/${editionId}/pages/${Number(page)}`),
 
   /**
    * Chapter audio + word segments (Quran.com via gateway).

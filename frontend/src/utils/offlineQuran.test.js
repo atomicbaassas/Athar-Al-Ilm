@@ -105,14 +105,14 @@ function answer(url, method) {
       })),
     })
   }
-  const edition = pathname.match(/\/editions\/[^/]+\/(\d+)$/)
+  const edition = pathname.match(/\/(?:editions\/[^/]+|quran-text\/v1)\/(\d+)(\.json)?$/)
   if (edition) {
     const chapter = Number(edition[1])
-    return json({
-      chapter: Array.from({ length: AYAT[chapter] }, (_, i) => ({ chapter, verse: i + 1, text: 'x'.repeat(i + 1) })),
-    })
+    const lines = { chapter: Array.from({ length: AYAT[chapter] }, (_, i) => ({ chapter, verse: i + 1, text: 'x'.repeat(i + 1) })) }
+    // The site's own file has no gateway envelope.
+    return edition[2] ? new Response(JSON.stringify(lines), { headers: { 'content-type': 'application/json' } }) : json(lines)
   }
-  if (pathname.includes('/chapter_recitations/') || pathname.includes('/timings/')) return json({})
+  if (pathname.includes('/chapter_recitations/') || pathname.includes('/quran-timings/')) return json({})
   const mp3 = pathname.match(/\/\d{3}(\d{3})\.mp3$/)
   const size = mp3 ? sizeOfAyah(Number(mp3[1])) : 5000
   return new Response(method === 'HEAD' ? null : new Uint8Array(size), {
@@ -157,7 +157,9 @@ const ikhlas = (extra) => ({ surah: 112, reciter: ALAFASY, translation: 'en', ..
 const mp3s = (surah = 112, reciter = ALAFASY) =>
   Array.from({ length: AYAT[surah] }, (_, i) => ayahAudioUrl(surah, i + 1, reciter))
 const asked = (part) => requests.filter((r) => r.url.includes(part))
-const text = (surah, lang) => absolute(`/athar/v1/quranapi/editions/${QURAN_EDITIONS[lang].id}/${surah}`)
+const text = (surah, lang) => absolute(lang === 'ar'
+  ? `/quran-text/v1/${surah}.json`
+  : `/athar/v1/quranapi/editions/${QURAN_EDITIONS[lang].id}/${surah}`)
 
 describe('downloading a surah', () => {
   it('stores every ayah and the text, under the exact URLs the page asks for', async () => {
