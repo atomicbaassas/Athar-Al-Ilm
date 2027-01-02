@@ -40,7 +40,7 @@ Athar Al 'Ilm is a **Tadabbur MIT fork** + Salafi content gateway. Canonical rem
 - Reintroduce LearnHouse images/compose on Contabo.
 - Force-push rewritten `main` without explicit user ask.
 - Treat LLM output as religious source of truth (**C-SRC**).
-- Add back buttons or breadcrumbs on learner/admin screens, or re-add `PageHeader` `backTo` props.
+- Add back buttons or breadcrumbs on learner/admin screens (only the Quran and Hadith readers' phone bars have one), or re-add `PageHeader` `backTo` props.
 - Commit without running `npm run lint`, `npm test -- --run`, `apps/athar-gateway` `npm run check`, `npm run build` (`SSG_ORIGIN=http://127.0.0.1:9 SSG_ALLOW_FALLBACK=1` locally; never omit `SSG_ORIGIN`), then `npm run e2e` on that build.
 
 ## UI/UX skills

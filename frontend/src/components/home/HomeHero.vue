@@ -1,6 +1,6 @@
 <template>
   <!-- The box takes its size from the words, so the drawing can arrive later without a jump. -->
-  <section class="scene">
+  <section class="scene under-bar">
     <PrayerScene v-if="mounted" ref="art" :prayer="prayer" @prayer="(i) => emit('prayer', i)" @progress="(i, part) => emit('progress', i, part)" />
     <div class="scene-text">
       <div class="words">

@@ -225,18 +225,33 @@ describe('the phone’s surah list', () => {
     expect(query(router).surah).toBeUndefined()
   })
 
-  it('opens again from the surah name above the reader', async () => {
+  it('opens again from the back button above the reader', async () => {
     const { router } = await visit('/quran?surah=2&tab=read')
     await playAyah(1)
-    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 2"]'))
+    await tap(wrapper.get('button[aria-label="Back to the surah list"]'))
     expect(query(router)).toEqual({ tab: 'read' })
     expect(home().exists()).toBe(true)
     expect(media.pause).not.toHaveBeenCalled()
   })
 
+  it('changes surah from the sheet on the surah name, staying in the reader', async () => {
+    const { router } = await visit('/quran')
+    await tap(row(2))
+    const push = vi.spyOn(router, 'push')
+    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 2"]'))
+    const sheet = () => doc().find('[role="dialog"]')
+    await sheet().get('input[type="search"]').setValue('3')
+    await tap(sheet().get('[data-surah="3"]'))
+    expect(sheet().exists()).toBe(false)
+    expect(query(router).surah).toBe('3')
+    expect(push).not.toHaveBeenCalled()
+    await back(router)
+    expect(home().exists()).toBe(true)
+  })
+
   it('follows the address through Back and Forward to another surah', async () => {
     const { w, router } = await visit('/quran?surah=1')
-    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 1"]'))
+    await tap(wrapper.get('button[aria-label="Back to the surah list"]'))
     await tap(row(3))
     await back(router)
     await back(router)
@@ -355,8 +370,10 @@ describe('a place typed in the search', () => {
 
   it('a juz opens the reader at its first ayah', async () => {
     const { router } = await visit('/quran')
-    await wrapper.get('input[value="juz"]').setValue(true)
-    await wrapper.get('#quran-jump-juz').setValue('2')
+    await tap(wrapper.get('button[title="Filters"]'))
+    ;[...document.querySelectorAll('[role="dialog"] button')].find(b => b.textContent.trim() === 'Juz').click()
+    await flushPromises()
+    await wrapper.get('[data-jump="juz"]').setValue('2')
     await tap(wrapper.findAll('button').find(b => b.text() === 'Go to Juz'))
     expect(query(router)).toMatchObject({ surah: '2', ayah: '5' })
   })
@@ -406,18 +423,18 @@ describe('the frame around the reader', () => {
     await screen.resize(true)
     await screen.resize(false)
     // The list and back.
-    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 2"]'))
+    await tap(wrapper.get('button[aria-label="Back to the surah list"]'))
     await stepTo(audio, 2)
     await screen.resize(true)
     await tap(row(2))
     await screen.resize(false)
-    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 2"]'))
+    await tap(wrapper.get('button[aria-label="Back to the surah list"]'))
     await tap(row(2))
     // Mushaf page and ayah rows.
     await tap(wrapper.get('[data-settings]'))
     await doc().get('[role="dialog"] input[value="mushaf"]').setValue(true)
     await settle()
-    await tap(wrapper.get('button[aria-label="Choose a surah, now Surah 2"]'))
+    await tap(wrapper.get('button[aria-label="Back to the surah list"]'))
     await tap(row(2))
     await tap(wrapper.get('[data-settings]'))
     await doc().get('[role="dialog"] input[value="cards"]').setValue(true)

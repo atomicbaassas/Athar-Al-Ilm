@@ -5,13 +5,14 @@
   -->
   <PageHeader v-if="showBand" class="hadith-band" :title="t('hadith.title')">
     <template #meta>
-      <div v-if="!savedOpen" class="mt-3 flex lg:mt-0 lg:flex-[0_1_620px]">
+      <div v-if="!savedOpen" class="mt-3 flex gap-3 lg:mt-0 lg:flex-[0_1_620px]">
         <SearchBox
           v-model="search"
           :label="t(wide ? 'hadith.searchEvery' : 'hadith.searchHadith')"
           autocomplete="off"
           enterkeyhint="search"
         />
+        <FilterSheet :groups="filterGroups" />
       </div>
     </template>
     <template v-if="!wide" #tabs>
@@ -46,16 +47,16 @@
         :role="side ? undefined : 'none'"
         :aria-label="side ? t(mode === 'topics' ? 'hadith.categories' : 'hadith.books') : undefined"
       >
-        <div v-if="side" class="mb-3 space-y-3">
-          <SegmentedControl :model-value="section" :options="tabs" :label="t('hadith.sections')" hide-label @update:model-value="chooseSection" />
-          <div v-if="!savedOpen" class="flex">
-            <SearchBox
-              v-model="search"
-              :label="t(mode === 'books' && query.book ? 'hadith.searchInBook' : 'hadith.searchHadith')"
-              autocomplete="off"
-              enterkeyhint="search"
-            />
-          </div>
+        <div v-if="side" class="mb-3 flex items-center gap-3">
+          <p v-if="savedOpen" class="min-w-0 flex-1 text-xl font-medium text-heading">{{ t('hadith.saved') }}</p>
+          <SearchBox
+            v-else
+            v-model="search"
+            :label="t(mode === 'books' && query.book ? 'hadith.searchInBook' : 'hadith.searchHadith')"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <FilterSheet :groups="filterGroups" />
         </div>
 
         <button
@@ -69,10 +70,8 @@
         </button>
 
         <section v-if="mode === 'books' && !(side && savedOpen)">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 v-if="desktopHome" class="text-2xl font-medium text-heading">{{ t('hadith.modeBooks') }}</h2>
-            <HadithPicker class="w-full lg:w-[300px]" :model-value="picked" :topics="topCategories" :other-view="otherView" @pick="pick" />
-          </div>
+          <h2 v-if="desktopHome" class="mb-4 text-2xl font-medium text-heading">{{ t('hadith.modeBooks') }}</h2>
+          <p v-if="filterTopic" class="mb-4 font-medium text-heading" dir="auto">{{ filterTopic.title }}</p>
           <AtharLoader v-if="bookLoading" class="min-h-[420px]" :label="t('hadith.loadingHadith')" />
           <p v-else-if="bookError" class="text-danger">{{ t('hadith.loadError') }}</p>
           <template v-else>
@@ -237,6 +236,20 @@
         </div>
       </section>
     </div>
+
+    <HadithChooser
+      v-if="choosing && !wide"
+      :mode="mode"
+      :books="split ? books.filter(b => split[b.key]?.size) : books"
+      :counts="counts"
+      :topics="topCategories"
+      :active-id="mode === 'books' ? activeBook?.key : activeCategory?.id"
+      :language="language"
+      :groups="[topicGroup]"
+      @select="switchTo"
+      @reference="switchReference"
+      @close="choosing = false"
+    />
   </PageShell>
 </template>
 
@@ -257,16 +270,16 @@ import { UMMAH_STRONG_COLLECTIONS, ummahHadithApi } from '@/api/ummahHadith'
 import HadithTopicList from './HadithTopicList.vue'
 import HadithTopicPane from './HadithTopicPane.vue'
 import HadithBookRow from './HadithBookRow.vue'
+import HadithChooser from './HadithChooser.vue'
 import HadithBookPane from './HadithBookPane.vue'
 import HadithShelfGrid from './HadithShelfGrid.vue'
-import SegmentedControl from '@/components/common/SegmentedControl.vue'
-import HadithPicker from './HadithPicker.vue'
+import FilterSheet from '@/components/common/FilterSheet.vue'
 import { bookName } from './citations.js'
 import { bookContent } from './hadithContent.js'
 import { useWide } from './wide.js'
 import { bookSavedId, lastViewed, savedError, savedList, savedRoute, syncSaved } from './savedHadith.js'
 import { loadBookIndex, splitByBook } from './topicBooks.js'
-import { createTitleIndex, excerpt, isArabic, matches, normalizeForSearch, parseReference, queryVariants } from './hadithSearch.js'
+import { createTitleIndex, excerpt, isArabic, matchBooks, matches, normalizeForSearch, parseReference, queryVariants } from './hadithSearch.js'
 
 const LANGUAGES = [
   { code: 'en', native: 'English' },
@@ -363,19 +376,29 @@ function go({ mode: nextMode, ...rest }, { replace = false } = {}) {
   router[replace ? 'replace' : 'push']({ query: next })
 }
 
-const picked = computed(() => {
-  if (mode.value === 'books') return filterTopic.value ? `cat:${filterTopic.value.id}` : ''
-  return activeCategory.value ? `cat:${activeCategory.value.id}` : ''
-})
-const otherView = computed(() => t(mode.value === 'books' ? 'hadith.modeTopics' : 'hadith.modeBooks'))
+// The topic filter belongs to the books. In the reader's sheet it changes the page already open.
+const topicGroup = computed(() => ({
+  label: t('hadith.categories'),
+  model: computed({
+    get: () => (filterTopic.value ? String(filterTopic.value.id) : ''),
+    set: (id) => go({ mode: 'books', book: query.value.book, topic: id || null }, { replace: choosing.value }),
+  }),
+  off: '',
+  options: section.value === 'books'
+    ? [{ value: '', label: t('hadith.allTopics') }, ...topCategories.value.map((topic) => ({ value: String(topic.id), label: topic.title }))]
+    : [],
+}))
 
-// On books the picker filters; on topics it opens the topic.
-function pick(value) {
-  const id = value.startsWith('cat:') ? value.slice(4) : null
-  if (value === 'view') go({ mode: mode.value === 'books' ? 'topics' : 'books' })
-  else if (mode.value === 'books') go({ mode: 'books', book: query.value.book, topic: id })
-  else go(id ? { cat: id } : { mode: 'topics' })
-}
+// Phones have the sections as tabs on the band.
+const filterGroups = computed(() => [
+  {
+    label: t('hadith.sections'),
+    model: computed({ get: () => section.value, set: chooseSection }),
+    off: 'books',
+    options: wide.value ? tabs.value : [],
+  },
+  topicGroup.value,
+])
 
 // Typing a number updates one history entry instead of adding one per digit.
 function jumpTo(n) {
@@ -437,7 +460,7 @@ const counts = computed(() => Object.fromEntries(books.value.map(book => [
   filterTopic.value ? split.value?.[book.key]?.size ?? null : book.total_hadiths ?? null,
 ])))
 
-// What the bar above a narration is called on phones, and where it leads back to.
+// What the bar above a narration is called on phones.
 const readerName = computed(() => {
   if (mode.value === 'books' && activeBook.value) {
     const name = bookName(activeBook.value, language.value)
@@ -447,15 +470,39 @@ const readerName = computed(() => {
 })
 const chooseFromList = () => go({ mode: mode.value, topic: mode.value === 'books' ? query.value.topic : null })
 
+// Back to the list the reader came from; one reached by a link, or left in another language or topic, is a new screen.
+function backToList() {
+  const back = router.options.history.state?.back
+  const from = typeof back === 'string' ? router.resolve(back) : null
+  const isList = from?.path === route.path && !['book', 'cat', 'id'].some(key => from.query[key])
+  const same = isList && ['lang', 'topic'].every(key => (from.query[key] || '') === (query.value[key] || ''))
+  if (same) router.back()
+  else chooseFromList()
+}
+
+// The sheet on the name changes the book or topic in place, so Back still leads to the list.
+const choosing = ref(false)
+function switchTo(id) {
+  choosing.value = false
+  if (mode.value === 'books') {
+    if (id !== activeBook.value?.key) go({ mode: 'books', book: id, topic: query.value.topic }, { replace: true })
+  } else if (String(id) !== String(activeCategory.value?.id)) go({ cat: String(id) }, { replace: true })
+}
+function switchReference({ book, number }) {
+  choosing.value = false
+  go({ mode: 'books', book: book.key, n: number }, { replace: true })
+}
+
 const settingsOpen = ref(false)
-// Leaving the narration for a list closes the settings with it.
-watch(showBand, (listing) => { if (listing) settingsOpen.value = false })
+// Leaving the narration for a list closes the sheets with it.
+watch(showBand, (listing) => { if (listing) settingsOpen.value = choosing.value = false })
 provide('hadithReader', reactive({
   name: readerName,
   language,
   languages: LANGUAGES,
   settingsOpen,
-  choose: chooseFromList,
+  back: backToList,
+  choose: () => { choosing.value = true },
   setLanguage,
 }))
 
@@ -575,11 +622,9 @@ watch(bookQuery, (value) => {
   300)
 })
 
-const matchBooks = text =>
-  books.value.filter(b => matches(normalizeForSearch(`${b.name} ${b.arabic_name} ${b.key}`), text))
 
 const bookMatches = computed(() => {
-  let found = matchBooks(parseReference(bookQuery.value)?.name ?? bookQuery.value)
+  let found = matchBooks(books.value, parseReference(bookQuery.value)?.name ?? bookQuery.value)
   // Words from a narration match no book name: keep the books listed.
   if (!found.length && bookSearching.value) found = books.value
   return split.value ? found.filter(b => split.value[b.key]?.size) : found
@@ -600,7 +645,7 @@ watch([filterTopic, language], async ([topic, lang]) => {
 
 const references = computed(() => {
   const ref_ = parseReference(bookQuery.value)
-  return ref_ ? matchBooks(ref_.name).map(book => ({ book, number: ref_.number })) : []
+  return ref_ ? matchBooks(books.value, ref_.name).map(book => ({ book, number: ref_.number })) : []
 })
 
 function openReference({ book, number }) {

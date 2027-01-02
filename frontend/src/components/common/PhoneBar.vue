@@ -1,7 +1,7 @@
-<!-- The four main sections, fixed to the bottom below 1024px. App.vue keeps room for it in --phone-bar. -->
+<!-- The four main sections for signed-in learners, fixed to the bottom below 1024px. Visitors find them in PhoneMenu. App.vue keeps room for it in --phone-bar. -->
 <template>
   <nav
-    v-if="hasPhoneBar(route.meta)"
+    v-if="shown"
     v-show="!typing"
     class="phone-bar fixed inset-x-0 bottom-0 z-40 box-border flex h-[calc(70px_+_env(safe-area-inset-bottom))] border-t border-divider bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     :aria-label="t('nav.mainNav')"
@@ -26,7 +26,9 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 export const SECTIONS = [
   { to: '/learn', label: 'nav.learn', icon: 'pi-graduation-cap' },
@@ -38,7 +40,11 @@ export const SECTIONS = [
 export const inSection = (path, to) => path === to || path.startsWith(`${to}/`)
 
 // Not on full-screen or sign-in pages, nor where a page has its own header (the dashboard's menu).
-export const hasPhoneBar = (meta) => !meta.fullScreen && !meta.ownHeader && !meta.guestOnly
+export function usePhoneBar() {
+  const auth = useAuthStore()
+  const route = useRoute()
+  return computed(() => auth.isLoggedIn && !route.meta.fullScreen && !route.meta.ownHeader && !route.meta.guestOnly)
+}
 
 /** True while a text box has focus: the keyboard is then open and the bar steps aside. */
 export const typing = ref(false)
@@ -46,7 +52,6 @@ export const typing = ref(false)
 
 <script setup>
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 const TEXT_BOX = [
@@ -58,6 +63,7 @@ const TEXT_BOX = [
 const isTextBox = (el) => Boolean(el?.matches?.(TEXT_BOX) && !el.readOnly)
 
 const route = useRoute()
+const shown = usePhoneBar()
 const { t } = useI18n({ useScope: 'global' })
 
 const check = () => { typing.value = isTextBox(document.activeElement) }

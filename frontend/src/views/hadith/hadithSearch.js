@@ -16,6 +16,10 @@ export function matches(haystack, query) {
   return normalizeForSearch(query).split(/\s+/).filter(Boolean).every(word => haystack.includes(word))
 }
 
+/** Books whose name, Arabic name or key holds every word. */
+export const matchBooks = (books, text) =>
+  books.filter(b => matches(normalizeForSearch(`${b.name} ${b.arabic_name} ${b.key}`), text))
+
 export const isArabic = text => /[\u0600-\u06FF]/.test(String(text || ''))
 
 // English translations spell some names with marks that the source search needs typed exactly.

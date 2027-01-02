@@ -178,6 +178,7 @@ function answers(admin) {
     ['GET', /^\/athar\/v1\/hadeeth\/categories\/list\/$/, () => ({ data: [{ id: '1', title: 'Test topic', hadeeths_count: 1, parent_id: null }] })],
     ['GET', /^\/athar\/v1\/hadeeth\/hadeeths\/list\/$/, () => ({ data: { data: [{ id: '1', title: HADITH_EN }], meta: {} } })],
     ['GET', /^\/athar\/v1\/ummah\/hadith\/collections$/, () => ({ data: { collections } })],
+    ['GET', /^\/athar\/v1\/ummah\/hadith\/bukhari\/1$/, () => ({ data: narration })],
     ['GET', /^\/athar\/v1\/ummah\/hadith\/bukhari$/, () => ({ data: { hadiths: [narration] } })],
   ]
 }

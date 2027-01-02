@@ -1,13 +1,13 @@
 <!-- The title band at the top of a page. Full width: place it beside PageShell, not inside it.
      `tabs` sits on the band's bottom edge; its links use BandTab styling (.band-tab). -->
 <template>
-  <header class="relative isolate overflow-hidden bg-band text-on-band">
+  <header class="under-bar relative isolate overflow-hidden bg-band text-on-band">
     <div class="pattern-band" aria-hidden="true" />
     <div class="title-band" :class="{ 'title-band--tabs': $slots.tabs, 'max-lg:pt-3.5': phoneBand }">
       <!-- The site header is hidden here on phones (see App.vue). -->
       <div v-if="phoneBand" class="mb-3 flex items-center justify-between gap-3 lg:hidden">
         <BrandLockup on-band />
-        <PhoneMenu />
+        <PhoneMenu on-band />
       </div>
       <!-- Without a title the band holds its place while the record loads. -->
       <component :is="title ? 'h1' : 'div'" class="text-6xl font-medium leading-[1.15] tracking-[-0.02em] text-white"><bdi>{{ title || '\u00a0' }}</bdi></component>

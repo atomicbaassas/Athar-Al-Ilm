@@ -224,51 +224,45 @@ describe('CurriculumView', () => {
     expect(wrapper.find('nav').exists()).toBe(false)
   })
 
-  it('keeps sort off the toolbar and behind one Filters control with an active count', async () => {
+  const openFilters = async (wrapper) => {
+    await wrapper.find('button[aria-haspopup="dialog"]').trigger('click')
+    return document.querySelector('[role="dialog"]')
+  }
+  const option = (sheet, name) => [...sheet.querySelectorAll('button')].find(b => b.textContent.trim() === name)
+
+  it('keeps every choice in one filter sheet, with a count on its button', async () => {
     mockCurriculum.getTracks = vi.fn().mockResolvedValue(twoTracks)
     const wrapper = mountView(CurriculumView, {})
     await flushPromises()
+    expect(wrapper.find('select').exists()).toBe(false)
+    expect(wrapper.find('[aria-pressed]').exists()).toBe(false)
 
-    expect(wrapper.find('select[aria-label="Sort tracks"]').exists()).toBe(false)
-    expect(wrapper.find('[aria-label="Card view"]').exists()).toBe(false)
-
-    const button = wrapper.findAll('button').find(b => b.text().includes('Filters'))
-    await button.trigger('click')
-    expect(button.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('#learn-sort').exists()).toBe(true)
-
-    await wrapper.find('#learn-enrolment').setValue('enrolled')
-    expect(button.text()).toContain('1')
-  })
-
-  it('closes the Filters panel on Escape and returns focus to the button', async () => {
-    mockCurriculum.getTracks = vi.fn().mockResolvedValue(twoTracks)
-    const wrapper = mountView(CurriculumView, {})
+    const sheet = await openFilters(wrapper)
+    option(sheet, 'A → Z').click()
+    option(sheet, 'Enrolled').click()
     await flushPromises()
-
-    const button = wrapper.findAll('button').find(b => b.text().includes('Filters'))
-    await button.trigger('click')
-    await wrapper.find('#learn-filters').trigger('keydown', { key: 'Escape' })
-
-    expect(wrapper.find('#learn-filters').exists()).toBe(false)
-    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('button[aria-haspopup="dialog"]').attributes('aria-label')).toBe('Filters, 2 on')
+    wrapper.unmount()
   })
 
-  it('hides category tabs when there is only one category', async () => {
+  it('leaves the categories out when there is only one', async () => {
     mockCurriculum.getTracks = vi.fn().mockResolvedValue([twoTracks[0]])
     const wrapper = mountView(CurriculumView, {})
     await flushPromises()
-
-    expect(wrapper.text()).not.toContain('All Tracks')
+    expect((await openFilters(wrapper)).textContent).not.toContain('All Tracks')
+    wrapper.unmount()
   })
 
-  it('shows category tabs when there are two or more categories', async () => {
+  it('filters by category when there are two or more', async () => {
     mockCurriculum.getTracks = vi.fn().mockResolvedValue(twoTracks)
     const wrapper = mountView(CurriculumView, {})
     await flushPromises()
-
-    expect(wrapper.text()).toContain('All Tracks')
-    expect(wrapper.text()).toContain('Fiqh')
+    const sheet = await openFilters(wrapper)
+    expect(sheet.textContent).toContain('All Tracks')
+    option(sheet, 'Fiqh').click()
+    await flushPromises()
+    expect(wrapper.findAll('h2')).toHaveLength(1)
+    wrapper.unmount()
   })
 })
 

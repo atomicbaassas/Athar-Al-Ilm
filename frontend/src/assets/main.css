@@ -85,6 +85,17 @@
   .athar-btn-primary { @apply bg-navy text-on-navy hover:bg-navy/90; }
   .athar-btn-secondary { @apply border border-field bg-card text-heading hover:border-heading; }
   .athar-btn-danger { @apply bg-danger text-on-danger hover:bg-danger/90; }
+  /* Round icon buttons: back, share, filter, settings. `--on` is a choice that is set; `--field` the
+     square one beside a 52px SearchBox. */
+  .athar-icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-transparent bg-panel
+           text-heading transition-[background-color,border-color,transform] duration-150 touch-manipulation
+           active:scale-[0.94] motion-reduce:transition-none motion-reduce:active:scale-100;
+  }
+  .athar-icon-btn .pi { font-size: 1.125rem; }
+  @media (hover: hover) { .athar-icon-btn:hover { @apply border-heading; } }
+  .athar-icon-btn--field { @apply h-[52px] w-[52px] rounded-control border-field; }
+  .athar-icon-btn--on { @apply border-highlight bg-highlight text-on-highlight; }
   .athar-card {
     @apply rounded-card border border-divider bg-card p-5 sm:p-7;
   }
@@ -124,6 +135,24 @@
   @media (max-width: 1160px) { .pattern-band { display: none; } }
   [dir='rtl'] .pattern-band { right: auto; left: 0; transform: scaleX(-1); }
   @media (max-width: 1360px) { [dir='rtl'] .pattern-band { left: -192px; } }
+
+  /* A hero runs up behind the site header, which floats on it: 82px is the header's height (AppHeader). */
+  .hero-bar { --under-bar: 82px; }
+  /* Without this the hero would pull the whole page up and leave a gap at the bottom. */
+  .hero-bar main { display: flow-root; }
+  .hero-bar main:has(> .verify-banner) { --under-bar: 0px; }
+  .under-bar { margin-top: calc(-1 * var(--under-bar, 0px)); padding-top: var(--under-bar, 0px); }
+  .site-header { @apply top-0 bg-page; }
+  /* It sticks without the 12px above it, where the words scrolling by would show. */
+  .hero-bar:has(.under-bar:not(.quran-band)):not(:has(.verify-banner)) > .site-header { top: -12px; background: transparent; }
+  /* Quran and Hadith hide the header on phones. From 1024px only Hadith has a band. */
+  .quran-band { --under-bar: 0px; }
+  /* iPhones colour the strip behind the clock from the body, so a hero reaches the top of the screen. */
+  @media (max-width: 1023px) {
+    body:has(.under-bar) { @apply bg-band; }
+    body:has(.under-bar) #athar-app > main { @apply bg-page; }
+  }
+  @media (max-width: 1023px) { .hero-bar--wide { --under-bar: 0px; } }
 
   .title-band {
     @apply mx-auto box-border max-w-[1440px] py-8 sm:py-12;
