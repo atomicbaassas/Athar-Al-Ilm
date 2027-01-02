@@ -15,8 +15,22 @@ import {
   wordSyncIdForReciter,
 } from '@/api/quran'
 import { savePosition } from '@/api/quranPosition'
+import { OFFLINE_DOWNLOADS } from '@/utils/offlineSwitch'
 
 const absoluteUrl = (url) => new URL(url, globalThis.location?.href || 'http://localhost/').href
+
+// How long a recording may take to say how long it is, before it is played regardless.
+const METADATA_LIMIT = 10000
+
+/** Only with downloads switched on: are this surah's ayah files, by this reciter, on the device? */
+async function storedHere(surah, reciter) {
+  try {
+    const { getDownload } = await import('@/utils/offlineQuran')
+    return (await getDownload({ surah, reciter }))?.state === 'ready'
+  } catch {
+    return false
+  }
+}
 
 /** Playback state shared by the reader composables; create it first. */
 export function useQuranPlayback(q) {
@@ -261,7 +275,13 @@ export function useQuranAudio(q) {
     savePosition(selectedChapter.value, target)
     syncShareQuery(target)
 
-    if (modes.wordSync || activeReciter.value.customTiming) {
+    // A downloaded surah plays its own ayah files, without word highlight, so it needs no connection.
+    // A reciter with one file a surah is already stored as the player asks for it.
+    const stored = OFFLINE_DOWNLOADS && !activeReciter.value.chapterAudioBase
+      && await storedHere(chapter, activeReciter.value.id)
+    if (stale()) return
+
+    if (!stored && (modes.wordSync || activeReciter.value.customTiming)) {
       const timing = await ensureChapterTiming()
       if (stale()) return
       if (timing?.audioUrl) {
@@ -271,12 +291,17 @@ export function useQuranAudio(q) {
         const needLoad = !el.src || absoluteUrl(el.src) !== absoluteUrl(timing.audioUrl)
         if (needLoad) {
           el.src = timing.audioUrl
+          // A file that never loads must not hold the player: play() below then says what is wrong.
           await new Promise((resolve) => {
-            const onMeta = () => {
-              el.removeEventListener('loadedmetadata', onMeta)
+            const done = () => {
+              clearTimeout(limit)
+              el.removeEventListener('loadedmetadata', done)
+              el.removeEventListener('error', done)
               resolve()
             }
-            el.addEventListener('loadedmetadata', onMeta)
+            const limit = setTimeout(done, METADATA_LIMIT)
+            el.addEventListener('loadedmetadata', done)
+            el.addEventListener('error', done)
             el.load()
           })
           if (stale()) return
@@ -682,7 +707,9 @@ export function useQuranAudio(q) {
       return
     }
     if (abLoop.start && abLoop.end) {
-      playVerse(abLoop.start, { queue: true })
+      // Ayah files go on to the end of the range before it starts again.
+      const inRange = !usingChapterAudio.value && playingVerse.value < abLoop.end
+      playVerse(inRange ? playingVerse.value + 1 : abLoop.start, { queue: true })
       return
     }
     if (studioRep === 'surah') {

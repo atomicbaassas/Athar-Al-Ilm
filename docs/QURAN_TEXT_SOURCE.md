@@ -57,7 +57,7 @@ Ayat whose word count equals the highest word number in the timings, out of 6,23
 | Mushaf pages | QuranEnc has no pages. Build each from the page list already used (`info`), which covers every ayah once in 604 pages |
 | Memorise | It stores ayah numbers, not text. No record changes |
 | Home page sample | 1:1 and 1:2 have no split word. Nothing to do |
-| Offline downloads (`feat/offline-quran`) | Save the new address. Not live yet; if it goes live before the switch, surahs already saved sit under the old address and must be downloaded again |
+| Offline downloads (switched off) | They store the surah's file from `frontend/public/quran-text/` |
 | `apps/athar-cli` | Keep its copy of `splitAyahWords` the same as the site's |
 
 QuranEnc's terms: do not change the content, name QuranEnc.com as source, show the version, and keep to the latest version. They are written for translations and do not mention the Arabic separately. They also do not say where the Arabic comes from.
