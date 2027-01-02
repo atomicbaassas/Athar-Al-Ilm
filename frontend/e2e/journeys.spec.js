@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { PAGES, settled } from './helpers.js'
+import { PAGES, READER, settled } from './helpers.js'
 import { mockApi } from './mocks.js'
 
 async function open(page, path) {
-  const entry = PAGES.find((p) => p.path === path)
+  const entry = [READER, ...PAGES].find((p) => p.path === path)
   await mockApi(page, entry)
   await page.goto(path)
   await settled(page, entry.ready)
@@ -22,7 +22,7 @@ test('the chosen language stays after a reload', async ({ page }) => {
 })
 
 test('an ayah plays and pauses', async ({ page }) => {
-  await open(page, '/quran?tab=learn')
+  await open(page, READER.path)
   const audio = page.locator('audio').first()
   await page.getByRole('button', { name: 'Play surah' }).click()
   await expect.poll(() => audio.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true)
@@ -30,6 +30,36 @@ test('an ayah plays and pauses', async ({ page }) => {
   await page.getByRole('button', { name: 'Pause', exact: true }).click()
   await expect.poll(() => audio.evaluate((el) => el.paused)).toBe(true)
   await expect(page.getByRole('button', { name: 'Play surah' })).toBeVisible()
+})
+
+test('the recitation goes on through Back, the player, settings and a change of width', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await open(page, '/quran?tab=read')
+  await page.locator('[data-surah="1"]').click()
+  await page.getByRole('button', { name: 'Play surah' }).click()
+  const audio = page.locator('#athar-app > main audio')
+  await expect.poll(() => audio.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true)
+  await audio.evaluate((el) => el.addEventListener('pause', () => { el.dataset.stopped = 'yes' }))
+
+  await page.getByRole('button', { name: 'Hide player' }).click()
+  await page.getByRole('button', { name: 'Show player' }).click()
+  await page.getByRole('button', { name: 'Open player' }).last().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close player' }).click()
+  await page.locator('[data-settings]:visible').click()
+  await page.getByRole('dialog').getByRole('radio', { name: 'Kiswahili' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+
+  await page.goBack()
+  await expect(page.locator('[data-quran-home]')).toBeVisible()
+  await expect(page.locator('#ayah-1')).toBeHidden()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.locator('#ayah-1')).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.locator('[data-surah="1"]').click()
+  await expect(page.locator('#ayah-1')).toBeVisible()
+
+  await expect(audio).toHaveCount(1)
+  expect(await audio.evaluate((el) => ({ paused: el.paused, stopped: el.dataset.stopped }))).toEqual({ paused: false, stopped: undefined })
 })
 
 test('Escape closes a pop-up and focus returns to its opener', async ({ page }) => {
@@ -62,11 +92,12 @@ test('an ayah is marked memorised', async ({ page }) => {
 })
 
 test('the page behind the full-screen player is out of reach until it closes', async ({ page }) => {
-  await open(page, '/quran?tab=listen')
+  await open(page, READER.path)
   const behind = page.locator('#athar-app > main')
+  await page.getByRole('button', { name: 'Open player' }).last().click()
   await expect(behind).toHaveAttribute('inert')
 
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close player' }).click()
   await expect(behind).not.toHaveAttribute('inert')
 })
 

@@ -1,6 +1,6 @@
 <template>
   <!-- Pattern: List / Index -->
-  <PageHeader :title="t('quran.dua.title')">
+  <PageHeader class="quran-band" :title="t('quran.dua.title')">
     <template #tabs>
       <QuranTabs active="dua" />
     </template>

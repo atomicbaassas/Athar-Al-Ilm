@@ -1,7 +1,7 @@
 <template>
   <!-- Pattern: Marketing — legal -->
   <div>
-    <PageHeader :title="t('privacy.title')" :description="t('lastUpdated')" />
+    <PageHeader :title="t('privacy.title')" :description="t('privacy.lastUpdated')" />
     <PageShell width="reading">
     <div class="legal">
 

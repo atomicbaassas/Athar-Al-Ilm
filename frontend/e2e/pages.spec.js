@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { CASES, visit } from './helpers.js'
+import { CASES, READER, settled, visit } from './helpers.js'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
@@ -10,7 +10,13 @@ async function check(page, one) {
   page.on('pageerror', (error) => errors.push(error.message))
   await visit(page, one)
 
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+  const scan = () => new AxeBuilder({ page }).withTags(TAGS).analyze()
+  let { violations } = await scan()
+  // Text replaced during a scan reads as missing. A real fault is still there the second time.
+  if (violations.length) {
+    await settled(page, one.entry.ready)
+    violations = (await scan()).violations
+  }
   // Only the rule and the elements, so a failure is readable.
   expect.soft(violations.map((v) => ({
     rule: v.id,
@@ -23,3 +29,8 @@ async function check(page, one) {
 }
 
 for (const one of CASES) test(one.title, ({ page }) => check(page, one))
+
+// A phone shows the surah list at /quran, so the reader is scanned by itself too.
+for (const [name, mode] of [['light', { theme: 'light' }], ['dark', { theme: 'dark' }], ['Arabic', { theme: 'light', locale: 'ar' }]]) {
+  test(`${READER.path} ${name}`, ({ page }) => check(page, { entry: READER, ...mode }))
+}

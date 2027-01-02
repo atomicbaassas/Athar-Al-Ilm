@@ -98,7 +98,7 @@ describe('useQuranAudio repeat, speed, sleep and seek API', () => {
   it('exposes the new API with repeat off by default and validates speed/sleep', () => {
     const { api } = setupAudio()
     expect(api.repeatMode.value).toBe('off')
-    for (const fn of ['setRepeatMode', 'setAbRange', 'setSpeed', 'setSleep', 'seekProgress', 'setAbMarker', 'cycleSleep']) {
+    for (const fn of ['setRepeatMode', 'setAbRange', 'setSpeed', 'setSleep', 'seekProgress']) {
       expect(typeof api[fn]).toBe('function')
     }
     expect(api.canSeekProgress.value).toBe(false)

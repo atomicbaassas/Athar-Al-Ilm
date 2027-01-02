@@ -26,8 +26,9 @@ Athar Al 'Ilm is a **Tadabbur MIT fork** + Salafi content gateway. Canonical rem
 | `frontend/src/components/common/BrandCover.vue` | Only generated cover (courses, subjects, topics, fallbacks) |
 | `frontend/src/views/hadith/` | Topic/Book panes (`HadithTopicPane`, `HadithBookPane`), `HadithCard`, `HadithPager`, `citations.js` |
 | `frontend/src/views/quran/MushafPage.vue` | Mushaf book-page mode (`/pages/{n}` via gateway) |
-| `frontend/src/views/quran/LargeAudioPlayer.vue` | Athar Recitation Studio (`inline`/`fullscreen`/`mini` surfaces, theme-adaptive roles, verses + lazy Al-Sa'di Tafsir inside pane, translation & Tafsir off by default) |
-| `frontend/src/views/quran/studioSurface.js` | Per-tab Studio surface (`learn`/`listen`: `inline` / `fullscreen` / `mini`) stored in `sessionStorage['athar-quran-studio-surface']` |
+| `frontend/src/views/quran/QuranView.vue` | Read (one tab) and Practise; owns the single `<audio>` |
+| `frontend/src/views/quran/QuranPlayer.vue` / `playerState.js` | Recitation player: hidden, normal, open (kept for the visit); room above the phone bar |
+| `frontend/src/views/quran/AyahRow.vue` / `ReaderSettings.vue` | Ayah rows (`bg-now` for the current one) and the one settings sheet; Tafsir off by default, loaded for visible rows |
 | `backend/` | Django API / curriculum |
 | `deploy/contabo/deploy-tadabbur.sh` | Prod app deploy |
 | `docker-compose.dev.yml` | Local stack |
