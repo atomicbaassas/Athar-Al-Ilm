@@ -9,7 +9,7 @@ DAILY_GOALS = (1, 2, 3, 5)
 
 class AyahMemory(Document):
     """One learner's own record of one ayah. A row only exists once the ayah was marked."""
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     surah = IntField(required=True)
     ayah = IntField(required=True)
     memorised = BooleanField(default=False)
@@ -32,7 +32,7 @@ class AyahMemory(Document):
 
 class ReviewLog(Document):
     """One review of one ayah. Kept so review timing can be studied; see views._log_review."""
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     surah = IntField(required=True)
     ayah = IntField(required=True)
     reviewed_at = DateTimeField(required=True)   # when the learner tapped
@@ -49,7 +49,7 @@ class ReviewLog(Document):
 
 class MemorisePlan(Document):
     """The surahs a learner works on, in the order they were added, and the daily goal."""
-    user = ReferenceField(User, required=True, unique=True)
+    user = ReferenceField(User, required=True, unique=True, reverse_delete_rule=2)  # CASCADE
     surahs = ListField(IntField())
     daily_goal = IntField(default=2, choices=DAILY_GOALS)
 
