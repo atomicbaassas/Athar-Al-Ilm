@@ -24,15 +24,7 @@
         {{ ready ? countdown : '\u00a0' }}
         <span v-if="ready && schedule.currentId" class="ms-3 text-base font-normal text-body">{{ t('home.prayer.now') }} · {{ t(`home.prayer.${schedule.currentId}`) }}</span>
       </p>
-      <p class="m-0 flex flex-wrap items-center gap-x-4 text-base">
-        {{ t('home.times.place', { city: t(locationLabelKey) }) }}
-        <button v-if="geoStatus !== 'resolved' && locationSource !== 'ip' && locationSource !== 'stored'" type="button" class="link" @click="requestIpLocation">{{ t('home.prayer.useLocation') }}</button>
-        <button type="button" class="link" :aria-expanded="showCityPicker ? 'true' : 'false'" @click="showCityPicker = !showCityPicker">{{ t('home.prayer.changeCity') }}</button>
-      </p>
-    </div>
-
-    <div v-if="showCityPicker" class="mt-3 flex flex-wrap gap-2" role="group" :aria-label="t('home.prayer.changeCity')">
-      <button v-for="city in cityOptions" :key="city.id" type="button" class="athar-chip" :class="{ 'athar-chip--on': cityId === city.id }" :aria-pressed="cityId === city.id ? 'true' : 'false'" @click="selectCity(city)">{{ t(city.nameKey) }}</button>
+      <PrayerPlace :times="times">{{ t('home.times.place', { city: t(locationLabelKey) }) }}</PrayerPlace>
     </div>
   </section>
 </template>
@@ -40,6 +32,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PrayerPlace from './PrayerPlace.vue'
 import { formatClockParts, usePrayerTimes } from '@/composables/usePrayerTimes'
 
 const SKY = {
@@ -54,10 +47,8 @@ const RAKAHS = { fajr: 2, dhuhr: 4, asr: 4, maghrib: 3, isha: 4 }
 defineProps({ prayer: { type: Number, default: 0 } })
 const emit = defineEmits(['pick', 'next'])
 const { t } = useI18n({ useScope: 'global' })
-const {
-  ready, timezone, schedule, prayerRows, prayerIds, countdownMs, locationSource, locationLabelKey,
-  cityId, geoStatus, showCityPicker, cityOptions, selectCity, requestIpLocation,
-} = usePrayerTimes()
+const times = usePrayerTimes()
+const { ready, timezone, schedule, prayerRows, prayerIds, countdownMs, locationLabelKey } = times
 
 const clock = (date) => formatClockParts(date, timezone.value)
 
@@ -92,7 +83,6 @@ defineExpose({
 [dir='rtl'] .fill { transform-origin: 100% 50%; }
 .time-row { display: flex; align-items: flex-end; gap: 16px; margin-top: 18px; }
 .mini { flex: 0 0 auto; width: 46px; height: 64px; border-radius: 999px 999px 0 0; }
-.link { min-height: 44px; font-weight: 500; color: rgb(var(--heading)); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1100px) { .mini { display: none; } }
 @media (max-width: 760px) {
   .time-row { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 14px; }

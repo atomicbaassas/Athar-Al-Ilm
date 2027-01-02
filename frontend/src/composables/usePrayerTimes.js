@@ -13,7 +13,7 @@ const isClient = typeof window !== 'undefined'
 const STORAGE_KEY = 'athar-prayer-location'
 const GEO_TIMEOUT_MS = 8000
 
-/** Default: Dar es Salaam — never blocks the hero if geolocation is denied. */
+/** Shown until the visitor chooses a city or taps to use the device's location. */
 export const FALLBACK_CITY = {
   id: 'dar',
   nameKey: 'home.prayer.cityDar',
@@ -191,9 +191,9 @@ export function usePrayerTimes() {
   // False during prerender and first hydration: build-time clock values would be wrong.
   const ready = ref(false)
   const cityId = ref(FALLBACK_CITY.id)
-  const locationSource = ref('fallback') // 'geo' | 'city' | 'fallback' | 'stored'
+  const locationSource = ref('fallback') // 'geo' | 'city' | 'fallback' | 'stored' | 'ip' (saved before 2027)
   const locationLabelKey = ref(FALLBACK_CITY.nameKey)
-  const geoStatus = ref('idle') // idle | prompting | granted | denied | unavailable
+  const geoStatus = ref('idle') // idle | locating | failed
   const showCityPicker = ref(false)
 
   let tickTimer = null
@@ -247,53 +247,35 @@ export function usePrayerTimes() {
       tz: city.timezone,
     })
     showCityPicker.value = false
-    geoStatus.value = 'denied'
+    geoStatus.value = 'idle'
   }
 
-  // quiet: on load, when nobody asked, a failed lookup must not open the city list.
-  async function requestIpLocation({ quiet = false } = {}) {
-    if (!isClient) {
-      geoStatus.value = 'unavailable'
+  /** Only ever called by a tap. The browser asks for permission; the answer stays on the device. */
+  function useDeviceLocation() {
+    const failed = () => {
+      if (geoStatus.value !== 'locating') return
+      geoStatus.value = 'failed'
       showCityPicker.value = true
-      return
     }
-    geoStatus.value = 'fetching'
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), GEO_TIMEOUT_MS)
-    let data = null
-    try {
-      data = await fetch('https://ipapi.co/json/', { signal: controller.signal }).then(async (r) => {
-        if (!r.ok) throw new Error('bad response')
-        return r.json()
-      })
-    } catch {
-      /* ip lookup unavailable — keep fallback city */
-    } finally {
-      clearTimeout(timer)
-    }
-    if (!data) {
-      geoStatus.value = 'failed'
-      if (!quiet) showCityPicker.value = true
-      return
-    }
-    const lat = Number(data.latitude)
-    const lon = Number(data.longitude)
-    const city = data.city || ''
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-      geoStatus.value = 'failed'
-      if (!quiet) showCityPicker.value = true
-      return
-    }
-    applyCoords({
-      lat,
-      lon,
-      source: 'ip',
-      labelKey: city ? nearestCityLabelKey(lat, lon) : FALLBACK_CITY.nameKey,
-      id: 'ip',
-      tz: data.timezone,
-    })
-    geoStatus.value = 'resolved'
-    showCityPicker.value = false
+    geoStatus.value = 'locating'
+    if (!navigator.geolocation) return failed()
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: { latitude: lat, longitude: lon } }) => {
+        if (geoStatus.value !== 'locating') return // a city was chosen meanwhile
+        applyCoords({
+          lat,
+          lon,
+          source: 'geo',
+          labelKey: nearestCityLabelKey(lat, lon),
+          id: 'geo',
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        })
+        geoStatus.value = 'idle'
+        showCityPicker.value = false
+      },
+      failed,
+      { timeout: GEO_TIMEOUT_MS, maximumAge: 600_000 },
+    )
   }
 
   function bootstrapLocation() {
@@ -302,17 +284,13 @@ export function usePrayerTimes() {
       applyCoords({
         lat: stored.latitude,
         lon: stored.longitude,
-        source: stored.source === 'ip' ? 'stored' : (stored.source || 'stored'),
+        source: stored.source || 'stored',
         labelKey: stored.labelKey || FALLBACK_CITY.nameKey,
         id: stored.cityId || 'stored',
         tz: stored.timezone,
       })
-      geoStatus.value = 'resolved'
-      // Refresh quietly from IP, unless the visitor chose a city themselves.
-      if (stored.source !== 'city') requestIpLocation({ quiet: true })
       return
     }
-    // Immediate fallback so the card never waits on a location lookup.
     applyCoords({
       lat: FALLBACK_CITY.latitude,
       lon: FALLBACK_CITY.longitude,
@@ -321,7 +299,6 @@ export function usePrayerTimes() {
       id: FALLBACK_CITY.id,
       tz: FALLBACK_CITY.timezone,
     })
-    requestIpLocation({ quiet: true })
   }
 
   onMounted(() => {
@@ -361,7 +338,7 @@ export function usePrayerTimes() {
     showCityPicker,
     cityOptions: CITY_OPTIONS,
     selectCity,
-    requestIpLocation,
+    useDeviceLocation,
     formatClock,
     prayerIds: PRAYER_ORDER,
   }

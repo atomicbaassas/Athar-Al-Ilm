@@ -19,6 +19,15 @@
         <i18n-t keypath="privacy.learning" tag="li" scope="parent">
           <template #label><strong>{{ t('privacy.learningLabel') }}</strong></template>
         </i18n-t>
+        <i18n-t keypath="privacy.location" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.locationLabel') }}</strong></template>
+        </i18n-t>
+        <i18n-t keypath="privacy.recordings" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.recordingsLabel') }}</strong></template>
+        </i18n-t>
+        <i18n-t keypath="privacy.events" tag="li" scope="parent">
+          <template #label><strong>{{ t('privacy.eventsLabel') }}</strong></template>
+        </i18n-t>
         <i18n-t keypath="privacy.usage" tag="li" scope="parent">
           <template #label><strong>{{ t('privacy.usageLabel') }}</strong></template>
         </i18n-t>
@@ -47,7 +56,7 @@
       <h2>{{ t('privacy.rightsTitle') }}</h2>
       <ul>
         <li>{{ t('privacy.rightAccess') }}</li>
-        <li>{{ t('privacy.rightDelete') }}</li>
+        <li>{{ t('privacy.rightDelete') }} {{ t('privacy.deletion') }}</li>
         <li>{{ t('privacy.rightOptOut') }}</li>
       </ul>
 

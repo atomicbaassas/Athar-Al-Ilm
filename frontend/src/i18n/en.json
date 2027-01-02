@@ -357,6 +357,8 @@
       "isha": "Isha",
       "nearYou": "Near you",
       "useLocation": "Use my location",
+      "locating": "Finding your location…",
+      "locationFailed": "We could not get your location. Choose a city below.",
       "changeCity": "Change city",
       "cityDar": "Dar es Salaam, Tanzania",
       "cityDodoma": "Dodoma, Tanzania",
