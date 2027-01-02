@@ -107,3 +107,17 @@ describe('saved narrations and text size', () => {
     expect(data.get('athar-hadith-ar-size')).toBe('2')
   })
 })
+
+describe('Arabic text size', () => {
+  const sizeFor = async (stored) => {
+    if (stored != null) data.set('athar-hadith-ar-size', stored)
+    vi.resetModules()
+    return (await import('./savedHadith.js')).arabicSize.value
+  }
+
+  it('starts at the middle size until the reader chooses one, and keeps the choice', async () => {
+    expect(await sizeFor(null)).toBe(1)
+    expect(await sizeFor('0')).toBe(0)
+    expect(await sizeFor('2')).toBe(2)
+  })
+})

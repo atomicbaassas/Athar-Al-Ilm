@@ -38,6 +38,10 @@ async function mountAt(path, { wide = false } = {}) {
 }
 
 const button = (wrapper, text) => wrapper.findAll('button').find(b => b.text().includes(text))
+// The book itself, not the Continue row that also names it.
+// The name on the reader's top bar, which leads back to the list.
+const barName = (wrapper, name) => wrapper.find(`button[aria-label="Choose a book or topic, now ${name}"]`)
+const shelfBook = wrapper => wrapper.findAll('button').find(b => b.text().startsWith('Sahih al-Bukhari'))
 
 afterEach(() => {
   delete window.matchMedia
@@ -53,7 +57,9 @@ describe('HadithView', () => {
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ cat: '1' })
     expect(wrapper.get('aside').classes()).toContain('hidden')
-    expect(wrapper.get('h1').text()).toBe('Creed')
+    // The topic is named on the bar; the heading is now the narration's own.
+    expect(barName(wrapper, 'Creed').exists()).toBe(true)
+    expect(wrapper.findAll('h1')).toHaveLength(1)
 
     router.back()
     await new Promise(resolve => setTimeout(resolve))
@@ -64,7 +70,8 @@ describe('HadithView', () => {
   it('on a wide screen opens the first topic beside the list without changing the URL', async () => {
     const { wrapper, router } = await mountAt('/hadith?mode=topics', { wide: true })
     expect(router.currentRoute.value.query).toEqual({ mode: 'topics' })
-    expect(wrapper.get('section.reader h2').text()).toBe('Creed')
+    expect(wrapper.get('aside [aria-current="true"]').text()).toContain('Creed')
+    expect(wrapper.find('section.reader article').exists()).toBe(true)
   })
 
   it('finds a narration by words from its title and opens it', async () => {
@@ -128,5 +135,59 @@ describe('HadithView', () => {
     await button(wrapper, 'narration 5').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
+  })
+
+  it('opens a book from the shelf', async () => {
+    const { wrapper, router } = await mountAt('/hadith')
+    await shelfBook(wrapper).trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari' })
+  })
+
+  it('counts the filtered narrations on the shelf', async () => {
+    const { wrapper } = await mountAt('/hadith?mode=books&topic=1')
+    await vi.waitFor(() => expect(shelfBook(wrapper).text()).toMatch(/Bukhari\s*1\s*narrations/))
+  })
+
+  it('on a wide screen shows the shelf, topics and no open book', async () => {
+    const { wrapper, router } = await mountAt('/hadith', { wide: true })
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(shelfBook(wrapper).text()).toContain('100')
+    expect(button(wrapper, 'Creed')).toBeTruthy()
+    expect(wrapper.find('article').exists()).toBe(false)
+  })
+
+  it('offers to continue where the reader stopped, opening the same narration', async () => {
+    const { recordLast } = await import('./savedHadith.js')
+    recordLast({ id: 'book:bukhari:5', title: 'Sahih al-Bukhari, no. 5' })
+    const { wrapper, router } = await mountAt('/hadith')
+    await button(wrapper, 'Continue Sahih al-Bukhari, no. 5').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', book: 'bukhari', n: '5' })
+  })
+
+  it('changes the reading language from the settings of an open narration', async () => {
+    const { wrapper, router } = await mountAt('/hadith?id=9')
+    await wrapper.get(`button[aria-label="${en.hadith.settings}"]`).trigger('click')
+    const select = document.body.querySelector('[data-testid="hadith-language"]')
+    select.value = 'sw'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ id: '9', lang: 'sw' })
+    wrapper.unmount()
+  })
+
+  it('goes back to the shelf from the name on the bar, keeping the topic', async () => {
+    const { wrapper, router } = await mountAt('/hadith?mode=books&book=bukhari&topic=1')
+    await vi.waitFor(() => expect(barName(wrapper, 'Sahih al-Bukhari · Creed').exists()).toBe(true))
+    await barName(wrapper, 'Sahih al-Bukhari · Creed').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'books', topic: '1' })
+  })
+
+  it('says so when a link names a book that does not exist', async () => {
+    const { wrapper } = await mountAt('/hadith?mode=books&book=nothing')
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(wrapper.text()).toContain(en.hadith.empty)
   })
 })
