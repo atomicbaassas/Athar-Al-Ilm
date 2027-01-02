@@ -1,7 +1,10 @@
+from datetime import datetime, timezone
+
 import pytest
 from rest_framework.test import APIClient
 
 from apps.common.permissions import SECTIONS
+from apps.memorise.models import AyahMemory, MemorisePlan, ReviewLog
 from .google import GoogleTokenError, verify_google_id_token
 from .models import User, Role
 from .utils import generate_action_token, generate_tokens
@@ -407,6 +410,23 @@ class TestAdminPrivilegeEscalation:
         assert response.status_code == 403
         w['admin_target'].reload()
         assert w['admin_target'].is_active is True
+
+    def test_deleting_an_account_deletes_its_memorising_data_only(self, client, escalation_world):
+        w = escalation_world
+        gone, stays = w['learner'], w['roles_target']
+        now = datetime.now(timezone.utc)
+        for user in (gone, stays):
+            AyahMemory(user=user, surah=1, ayah=1, changed_at=now).save()
+            MemorisePlan(user=user, surahs=[1]).save()
+            ReviewLog(user=user, surah=1, ayah=1, reviewed_at=now, result='kept', days_since=1, gap=1).save()
+
+        assert _delete_user(client, w['admin_actor'], gone).status_code == 204
+
+        models = (AyahMemory, MemorisePlan, ReviewLog)
+        assert [m.objects(user=gone).count() for m in models] == [0, 0, 0]
+        assert [m.objects(user=stays).count() for m in models] == [1, 1, 1]
+        for model in models:
+            model.objects(user=stays).delete()
 
     def test_users_holder_cannot_delete_admin(self, client, escalation_world):
         w = escalation_world
