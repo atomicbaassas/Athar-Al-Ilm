@@ -16,8 +16,7 @@
     <!-- Floating player card: open the full player by tapping the lesson artwork or title. -->
     <div
       v-if="showBar"
-      class="fixed bottom-3 left-3 right-3 z-40 overflow-hidden rounded-card border border-white/15 bg-band text-on-band shadow-xl sm:bottom-5 sm:left-6 sm:right-auto sm:w-full sm:max-w-[600px]"
-      :style="{ marginBottom: 'env(safe-area-inset-bottom)' }"
+      class="fixed bottom-[calc(var(--phone-bar,0px)_+_0.75rem)] left-3 right-3 z-40 overflow-hidden rounded-card border border-white/15 bg-band text-on-band shadow-xl sm:bottom-[calc(var(--phone-bar,0px)_+_1.25rem)] sm:left-6 sm:right-auto sm:w-full sm:max-w-[600px]"
       role="region"
       :aria-label="t('player.label')"
     >

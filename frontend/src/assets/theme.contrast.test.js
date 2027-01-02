@@ -35,7 +35,7 @@ function contrast(theme, fg, bg) {
 }
 
 for (const theme of ['light', 'dark']) {
-  for (const bg of ['page', 'panel', 'card']) {
+  for (const bg of ['page', 'panel', 'card', 'now']) {
     test(`${theme}: borders and focus on ${bg}`, () => {
       expect(contrast(theme, 'field', bg)).toBeGreaterThanOrEqual(3)
       expect(contrast(theme, 'focus', bg)).toBeGreaterThanOrEqual(3)

@@ -67,26 +67,30 @@ export const routes = [
   },
 
   // Quran reader (gateway → fawazahmed0/quran-api)
+  // phoneBand: below 1024px the title band replaces the site header (logo and account button).
   {
     path: '/quran',
     name: 'quran',
     component: () => import('@/views/quran/QuranView.vue'),
+    meta: { phoneBand: true },
   },
   {
     path: '/quran/memorise',
     name: 'quran-memorise',
     component: () => import('@/views/quran/MemoriseView.vue'),
-    meta: { noindex: true },
+    meta: { noindex: true, phoneBand: true },
   },
   {
     path: '/quran/dua',
     name: 'quran-dua',
     component: () => import('@/views/quran/DuaView.vue'),
+    meta: { phoneBand: true },
   },
   {
     path: '/hadith',
     name: 'hadith',
     component: () => import('@/views/hadith/HadithView.vue'),
+    meta: { phoneBand: true },
   },
 
   {

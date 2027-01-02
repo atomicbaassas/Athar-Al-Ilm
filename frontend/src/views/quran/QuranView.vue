@@ -138,6 +138,7 @@
           <template v-else>
             <p v-if="audioError" class="mt-3 text-sm text-danger" role="alert">{{ audioError }}</p>
             <p v-if="timingError" class="mt-3 text-sm text-warn">{{ timingError }}</p>
+            <p v-if="translationError" class="mt-3 text-sm text-danger" role="alert">{{ translationError }}</p>
 
             <PracticePanel v-if="experience === 'practice'" />
             <MushafPage
@@ -351,9 +352,9 @@ const {
   activeSurah,
   verseCount,
   ayahs,
+  translationError,
   goSurah,
   loadInfo,
-  loadAyahs,
   shareCopied,
   practicePhase,
   practiceError,
@@ -413,6 +414,7 @@ function setExperience(exp, { fromRoute = false } = {}) {
   const wasPractice = experience.value === 'practice'
   experience.value = exp
   saveExperience(exp)
+  const showedTranslation = modes.translation
   applyModePatch(modesWithOverrides(exp))
   optionsOpen.value = false
   // Repeat range belongs to Studio playback, never recitation practice or a fresh tab entry.
@@ -422,7 +424,9 @@ function setExperience(exp, { fromRoute = false } = {}) {
     practicePhase.value = 'idle'
     practiceError.value = ''
   }
-  if (!modes.player) stopAudio()
+  // Reading has no player, and moving to or from Listening starts quiet: a recitation queued there
+  // must not run on into Practice.
+  if (!modes.player || modes.translation !== showedTranslation) stopAudio()
   if (modes.tafsir && playingVerse.value) loadTafsir(playingVerse.value)
   if (fromRoute) return
   const query = { ...route.query, tab: exp }
@@ -514,10 +518,6 @@ watch(reciterId, (id) => {
 
 watch(translationLang, (lang) => {
   saveTranslation(lang)
-})
-
-watch([selectedChapter, translationLang, () => modes.translation], () => {
-  loadAyahs()
 })
 
 watch(playingVerse, (verse) => {

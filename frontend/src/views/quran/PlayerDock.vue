@@ -162,7 +162,7 @@ const {
 </script>
 <style scoped>
 @reference '../../assets/main.css';
-.quran-dock { bottom: max(12px, env(safe-area-inset-bottom)); }
+.quran-dock { bottom: calc(var(--phone-bar, 0px) + 12px); }
 .dock-btn {
   @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel disabled:opacity-35;
 }

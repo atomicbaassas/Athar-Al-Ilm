@@ -539,7 +539,7 @@ const modalVisible = computed(() => surface.value === 'fullscreen')
 // Announcement and badge pop-ups sit beside these two and stay usable.
 function setBehindInert(on) {
   if (typeof document === 'undefined') return
-  for (const el of document.querySelectorAll('#athar-app > header, #athar-app > main')) el.inert = on
+  for (const el of document.querySelectorAll('#athar-app > header, #athar-app > main, #athar-app > nav')) el.inert = on
 }
 // Before useModalA11y: the page must be usable again when focus goes back to it, and still be
 // focused when the opener is remembered.
@@ -976,7 +976,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 @reference '../../assets/main.css';
-.studio-mini { bottom: max(12px, env(safe-area-inset-bottom)); }
+.studio-mini { bottom: calc(var(--phone-bar, 0px) + 12px); }
 .mini-button {
   @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-field bg-card text-heading hover:border-highlight hover:bg-panel;
 }
