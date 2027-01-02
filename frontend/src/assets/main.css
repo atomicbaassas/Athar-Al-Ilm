@@ -9,7 +9,6 @@
 @import 'primeicons/primeicons.css' layer(components);
 @import './fonts/readex/readex.css';
 @import './theme.css';
-@config '../../tailwind.config.js';
 
 /* Hover styles only for a mouse or trackpad, so they do not stick after a tap. */
 @custom-variant hover {
