@@ -32,8 +32,9 @@ const deviceList = () => {
 export const savedList = ref(deviceList())
 export const savedError = ref(false)
 export const lastViewed = ref(read(LAST_KEY, null))
-const initialSize = Number(store()?.getItem(SIZE_KEY))
-export const arabicSize = ref(initialSize >= 0 && initialSize <= 2 ? initialSize : 1)
+// Nothing chosen yet means the middle size; Number(null) would have made it the smallest.
+const initialSize = Number(store()?.getItem(SIZE_KEY) ?? 1)
+export const arabicSize = ref([0, 1, 2].includes(initialSize) ? initialSize : 1)
 
 export const isSaved = id => savedList.value.some(row => String(row.id) === String(id))
 
@@ -144,8 +145,9 @@ export function toggleSaved(item) {
   return queue
 }
 
+/** `arabic` is the source's own text, kept so that Continue reading can show how it begins. */
 export function recordLast(item) {
-  lastViewed.value = { id: String(item.id), title: String(item.title || '') }
+  lastViewed.value = { id: String(item.id), title: String(item.title || ''), ...(item.arabic ? { arabic: String(item.arabic) } : {}) }
   write(LAST_KEY, lastViewed.value)
 }
 

@@ -1,4 +1,6 @@
-from mongoengine import BooleanField, DateField, DateTimeField, Document, IntField, ListField, ReferenceField
+from mongoengine import (
+    BooleanField, DateField, DateTimeField, Document, IntField, ListField, ReferenceField, StringField,
+)
 
 from apps.users.models import User
 
@@ -26,6 +28,23 @@ class AyahMemory(Document):
         if not self.memorised:
             return 'new'
         return 'review' if self.due_on and self.due_on <= today else 'memorised'
+
+
+class ReviewLog(Document):
+    """One review of one ayah. Kept so review timing can be studied; see views._log_review."""
+    user = ReferenceField(User, required=True)
+    surah = IntField(required=True)
+    ayah = IntField(required=True)
+    reviewed_at = DateTimeField(required=True)   # when the learner tapped
+    result = StringField(required=True, choices=('kept', 'forgot'))
+    days_since = IntField(required=True)   # calendar days since the last review, or since memorising
+    gap = IntField(required=True)          # the days that were planned
+
+    meta = {
+        'collection': 'review_log',
+        # One learner's ayah in time order; the leading `user` also serves deleting by user.
+        'indexes': [{'fields': ['user', 'surah', 'ayah', 'reviewed_at'], 'unique': True}],
+    }
 
 
 class MemorisePlan(Document):

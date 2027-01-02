@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 
 from django.conf import settings
@@ -11,9 +12,10 @@ from rest_framework.views import APIView
 
 from apps.progress.models import activity_today, request_timezone
 from .ayah_counts import AYAH_COUNTS
-from .models import DAILY_GOALS, AyahMemory, MemorisePlan
+from .models import DAILY_GOALS, AyahMemory, MemorisePlan, ReviewLog
 
 STATES = ('new', 'memorised', 'review')
+logger = logging.getLogger(__name__)
 
 
 def _bad(detail):
@@ -63,7 +65,43 @@ def _overview(request, plan):
     })
 
 
-def apply_mark(user, surah, ayah, state, changed_at, today):
+def _log_review(user, row, was, state, changed_at, today, tz):
+    """Add to the history if the accepted tap says whether the learner remembered the ayah.
+
+    `row` is the record as it was before the tap.
+    kept: a due ayah marked memorised ("Still know it?", or "Mark as memorised" after practice).
+    forgot: the learner takes a memorised ayah back for revision ("Review today"), or
+    takes the mark off a due one ("Not yet memorised"). Both are taps on the memorising grid.
+    Nothing is recorded on the day of memorising (there was nothing to forget yet, and such
+    taps are mostly undoing a mistake), and one forgetting is recorded only once, although
+    the grid can show it as "Review today" and then "Not yet".
+    """
+    if (was, state) == ('review', 'memorised'):
+        result = 'kept'
+    elif (was, state) in (('memorised', 'review'), ('review', 'new')):
+        result = 'forgot'
+    else:
+        return
+
+    def day(stored):
+        return activity_today(stored.replace(tzinfo=timezone.utc), tz)
+
+    if day(row.memorised_at) >= today:
+        return
+    last = ReviewLog.objects(
+        user=user, surah=row.surah, ayah=row.ayah, reviewed_at__gt=row.memorised_at,
+    ).order_by('-reviewed_at').first()
+    if result == 'forgot' and last and last.result == 'forgot':
+        return
+    since = max(filter(None, (row.memorised_at, row.last_reviewed_at, last and last.reviewed_at)))
+    gaps = settings.MEMORISE_REVIEW_GAPS
+    ReviewLog(
+        user=user, surah=row.surah, ayah=row.ayah, reviewed_at=changed_at, result=result,
+        days_since=(today - day(since)).days, gap=gaps[min(row.review_step or 0, len(gaps) - 1)],
+    ).save()
+
+
+def apply_mark(user, surah, ayah, state, changed_at, today, tz):
     """Store one mark unless a later change to the same ayah is already saved."""
     gaps = settings.MEMORISE_REVIEW_GAPS
     for _ in range(5):
@@ -93,6 +131,12 @@ def apply_mark(user, surah, ayah, state, changed_at, today):
         if AyahMemory.objects(id=row.id, changed_at=row.changed_at).update_one(
             **{f'set__{k}': v for k, v in fields.items()}
         ):
+            # The same tap sent again carries the same time: it is already in the history.
+            if row.changed_at.replace(tzinfo=timezone.utc) != changed_at:
+                try:
+                    _log_review(user, row, was, state, changed_at, today, tz)
+                except Exception:   # the history must never cost the learner their mark
+                    logger.exception('Review history was not written.')
             return
 
 
@@ -171,5 +215,5 @@ class SurahView(SignedIn):
             # Mongo keeps milliseconds; trim so stored and new values compare equal.
             changed_at = changed_at.replace(microsecond=changed_at.microsecond // 1000 * 1000)
             # The day of the tap counts, also when it is sent later.
-            apply_mark(request.user, surah, ayah, state, changed_at, activity_today(changed_at, tz))
+            apply_mark(request.user, surah, ayah, state, changed_at, activity_today(changed_at, tz), tz)
         return self.get(request, surah)

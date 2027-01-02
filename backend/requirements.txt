@@ -26,6 +26,9 @@ requests==2.34.2
 # Google Gemini — AI lesson translation (apps/translations)
 google-genai>=1.0.0,<2.0.0
 
+# Review timing comparison, used only by `manage.py compare_review_timing` (MIT)
+fsrs==6.3.5
+
 # Config
 python-decouple==3.8
 
