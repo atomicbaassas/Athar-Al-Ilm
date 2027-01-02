@@ -8,7 +8,7 @@
     <!-- Block list — draggable reorder via the handle icon, up/down buttons kept as a fallback -->
     <VueDraggable v-model="blocks" handle=".drag-handle" tag="div" class="space-y-3" :animation="150">
       <template v-for="(block, idx) in blocks" :key="block.__key">
-        <div class="border rounded-card overflow-hidden shadow-sm border-divider">
+        <div class="border rounded-card overflow-hidden shadow-xs border-divider">
           <!-- Block header -->
           <div class="flex items-center gap-3 px-4 py-2.5 border-b border-divider bg-page">
             <span class="drag-handle cursor-grab active:cursor-grabbing text-quiet hover:text-heading" :title="t('admin.blocks.drag')">

@@ -4,7 +4,7 @@
     <div
       v-if="player.hasItem && player.current"
       ref="dialogRef"
-      class="player-screen fixed inset-0 z-[80] flex flex-col overflow-hidden bg-band text-white outline-none"
+      class="player-screen fixed inset-0 z-[80] flex flex-col overflow-hidden bg-band text-white outline-hidden"
       role="dialog"
       aria-modal="true"
       :aria-label="t('player.label')"
@@ -246,6 +246,7 @@ function onTouchEnd(e) {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .fs-icon-btn { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-highlight; }
 .fs-transport-btn { @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-on-band hover:text-highlight disabled:opacity-35; }
 .player-screen :focus-visible { outline-color: rgb(var(--highlight)); }

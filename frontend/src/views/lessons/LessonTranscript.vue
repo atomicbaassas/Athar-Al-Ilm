@@ -215,6 +215,7 @@ ${body}
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .transcript-time {
   @apply touch-manipulation;
 }

@@ -6,7 +6,7 @@
       <p v-if="inScope.length" class="tabular-nums">{{ inScope.length }} {{ t('hadith.narrations') }}</p>
     </header>
 
-    <div v-if="categoryId" class="flex">
+    <div v-if="categoryId" class="flex max-lg:mt-4">
       <SearchBox v-model="filter" :label="t('hadith.filterNarrations')" autocomplete="off" />
     </div>
 

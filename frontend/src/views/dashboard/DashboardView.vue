@@ -434,10 +434,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .dash { min-height: 100vh; font-size: 16px; line-height: 1.55; }
 .phone-brand { font-size: 18px; }
 .phone-brand :deep(svg) { width: 32px; height: 32px; }
-.panel-title { font-size: theme('fontSize.2xl[0]'); font-weight: 500; line-height: 1.3; color: rgb(var(--heading)); }
+.panel-title { font-size: theme(--text-2xl); font-weight: 500; line-height: 1.3; color: rgb(var(--heading)); }
 .hero { position: relative; min-height: 190px; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 34px; margin-top: 26px; overflow: hidden; @apply rounded-card; padding: clamp(22px, 2.4vw, 34px); background: rgb(var(--band)); color: rgb(var(--on-band)); }
 .hero-motif { position: absolute; z-index: -1; right: 0; top: 0; width: 126px; height: 124px; transform: scaleY(-1); }
 [dir='rtl'] .hero-motif { right: auto; left: 0; transform: scale(-1); }

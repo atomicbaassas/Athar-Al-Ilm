@@ -15,7 +15,7 @@
       aria-modal="true"
       :aria-label="title"
       tabindex="-1"
-      class="flex w-full flex-col border-divider bg-card text-body focus:outline-none"
+      class="flex w-full flex-col border-divider bg-card text-body focus:outline-hidden"
       :class="SIZES[size]"
       @mousedown="pressed = false"
     >

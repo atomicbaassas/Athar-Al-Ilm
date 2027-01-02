@@ -218,7 +218,7 @@
             <i class="pi pi-search text-base text-quiet" aria-hidden="true" />
             {{ t('admin.lessonEditor.seo') }}
           </h3>
-          <p class="text-xs text-quiet -mt-1">{{ t('admin.lessonEditor.seoHint') }}</p>
+          <p class="text-xs text-quiet">{{ t('admin.lessonEditor.seoHint') }}</p>
 
           <div>
             <label for="lesson-meta-title" class="block text-xs font-medium text-body mb-1.5">{{ t('admin.lessonEditor.metaTitle') }}</label>

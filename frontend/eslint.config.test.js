@@ -31,6 +31,7 @@ describe('project UI rules', () => {
 
   it('rejects outline-none unless tabindex="-1", and accepts focus-visible outline', async () => {
     expect(await rulesFired('<template><button class="focus:outline-none" /></template>', 'src/fake/Bad.vue')).toContain('athar/no-outline-none')
+    expect(await rulesFired('<template><button class="focus:outline-hidden" /></template>', 'src/fake/Bad.vue')).toContain('athar/no-outline-none')
     expect(await rulesFired('<template><div :class="\'focus:outline-none\'" /></template>', 'src/fake/Bad.vue')).toContain('athar/no-outline-none')
     expect(await rulesFired('<template><div class="outline-none" tabindex="-1" /></template>', 'src/fake/Good.vue')).not.toContain('athar/no-outline-none')
     expect(await rulesFired('<template><div class="outline-none" :tabindex="-1" /></template>', 'src/fake/Good.vue')).not.toContain('athar/no-outline-none')

@@ -83,10 +83,11 @@ useSeo(() => ({
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .legal { color: rgb(var(--body)); }
 .legal :deep(p) { line-height: 1.75; margin-bottom: 1rem; color: rgb(var(--body)); }
 .legal :deep(h2) {
-  font-size: theme('fontSize.2xl[0]');
+  font-size: theme(--text-2xl);
   font-weight: 500;
   line-height: 1.3;
   color: rgb(var(--heading));

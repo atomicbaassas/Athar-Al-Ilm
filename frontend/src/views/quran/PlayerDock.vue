@@ -161,6 +161,7 @@ const {
 } = inject('quranReader')
 </script>
 <style scoped>
+@reference '../../assets/main.css';
 .quran-dock { bottom: max(12px, env(safe-area-inset-bottom)); }
 .dock-btn {
   @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-panel disabled:opacity-35;

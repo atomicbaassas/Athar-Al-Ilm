@@ -376,6 +376,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .surah-card {
   @apply block w-full rounded-control px-4 py-3.5 text-start transition-colors;
   border-inline-start: 3px solid transparent;

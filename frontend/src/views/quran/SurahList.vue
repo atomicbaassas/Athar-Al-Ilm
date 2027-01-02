@@ -50,7 +50,7 @@
           :key="panel.key"
           type="button"
           class="min-h-11 min-w-0 flex-1 rounded-control px-2 text-sm font-medium"
-          :class="activePanel === panel.key ? 'bg-card font-semibold text-heading shadow-sm' : 'text-body'"
+          :class="activePanel === panel.key ? 'bg-card font-semibold text-heading shadow-xs' : 'text-body'"
           :aria-pressed="activePanel === panel.key ? 'true' : 'false'"
           @click="activePanel = panel.key"
         >

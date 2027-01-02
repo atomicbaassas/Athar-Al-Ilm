@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { configDefaults } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import { includedRoutes } from './src/ssg/includedRoutes.js'
 
@@ -20,7 +21,7 @@ const prerenderedPages = {
 }
 
 export default defineConfig({
-  plugins: [vue(), prerenderedPages],
+  plugins: [vue(), tailwindcss(), prerenderedPages],
   // e2e/ belongs to Playwright.
   test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
   define: {

@@ -243,6 +243,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+@reference '../../assets/main.css';
 .ayah-row--current {
   margin-inline: -10px;
   padding-inline: 10px;

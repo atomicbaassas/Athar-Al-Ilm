@@ -1,5 +1,36 @@
+/* Layer order first: PrimeIcons goes into `components`, so utilities can override `.pi`. */
+@layer theme, base, components, utilities;
+
+/* Same files as before are searched for class names. */
+@import 'tailwindcss' source(none);
+@source '../../index.html';
+@source '../**/*.{vue,js,ts,jsx,tsx}';
+
+@import 'primeicons/primeicons.css' layer(components);
 @import './fonts/readex/readex.css';
 @import './theme.css';
+@config '../../tailwind.config.js';
+
+/* Hover styles only for a mouse or trackpad, so they do not stick after a tap. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @slot; }
+  }
+}
+
+/* Added to the built-in utilities of the same name:
+   no outline colour in the transition (the focus ring must not fade in),
+   and a see-through outline rather than none. */
+@utility transition {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate, filter, backdrop-filter;
+}
+@utility transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+}
+@utility outline-hidden {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
 
 /* Amiri Quran draws every mark of the Uthmani text. The font before it lacked the open tanwin (3,518 ayat). */
 @font-face {
@@ -15,10 +46,6 @@
 @font-face { font-family: 'Readex Fallback'; font-weight: 500; src: local('Arial'), local('Liberation Sans'); size-adjust: 111.5%; ascent-override: 89.7%; descent-override: 22.4%; line-gap-override: 0%; }
 @font-face { font-family: 'Readex Fallback'; font-weight: 600 700; src: local('Arial Bold'), local('Liberation Sans Bold'); size-adjust: 105%; ascent-override: 95.2%; descent-override: 23.8%; line-gap-override: 0%; }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* Shared learner parts. Sizes follow the approved design. */
 @layer components {
   /* The one side gap. Beside a side menu (admin, dashboard) it stops growing sooner. */
@@ -28,17 +55,11 @@
     @apply mx-auto box-border w-full max-w-[1440px] pt-8 pb-14 sm:pb-20;
     padding-inline: var(--gutter);
   }
+  /* The `detail` and `reading` columns of PageShell never reached the built site (Tailwind 3 dropped them,
+     because PageShell builds the class name). Kept off so pages look as before; turning them on narrows 15 pages.
   .page-shell--detail > * { max-width: 60rem; margin-inline: auto; }
-  .page-shell--reading > * { max-width: 48rem; margin-inline: auto; }
+  .page-shell--reading > * { max-width: 48rem; margin-inline: auto; } */
   /* Admin pages fill the space beside the menu, so both sides line up with the bar above. */
-  .admin-area .page-shell { @apply max-w-none pb-16 pt-6 sm:pt-8; }
-  .admin-area .page-shell > * { @apply mx-0 max-w-none; }
-  @media (min-width: 1024px) { .admin-area select.athar-control { @apply text-sm; } }
-
-  /* Names and titles typed in English keep their own direction on the Arabic admin pages. */
-  .admin-area :is(.truncate, [class*='line-clamp'], textarea, input[type='text'], input:not([type])) { unicode-bidi: plaintext; }
-  [dir='rtl'] .admin-area :is(.truncate, [class*='line-clamp']) { text-align: right; }
-
   .athar-control {
     @apply min-h-[52px] w-full max-w-full rounded-control border border-field bg-card px-4 text-heading;
   }
@@ -50,7 +71,6 @@
   .athar-btn-primary { @apply bg-navy text-on-navy hover:bg-navy/90; }
   .athar-btn-secondary { @apply border border-field bg-card text-heading hover:border-heading; }
   .athar-btn-danger { @apply bg-danger text-on-danger hover:bg-danger/90; }
-  .admin-area :is(.athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger) { @apply min-h-11 px-5 text-sm; }
   .athar-card {
     @apply rounded-card border border-divider bg-card p-5 sm:p-7;
   }
@@ -115,6 +135,19 @@
   @media (max-width: 760px) { .dock { --dock: 0; } }
 }
 
+/* Admin sizes. In `utilities` so that, as two-class selectors, they still beat a single utility class. */
+@layer utilities {
+  .admin-area .page-shell { @apply max-w-none pb-16 pt-6 sm:pt-8; }
+  .admin-area .page-shell > * { @apply mx-0 max-w-none; }
+  @media (min-width: 1024px) { .admin-area select.athar-control { @apply text-sm; } }
+
+  /* Names and titles typed in English keep their own direction on the Arabic admin pages. */
+  .admin-area :is([class*='truncate'], [class*='line-clamp'], textarea, input[type='text'], input:not([type])) { unicode-bidi: plaintext; }
+  [dir='rtl'] .admin-area :is([class*='truncate'], [class*='line-clamp']) { text-align: right; }
+
+  .admin-area :is(.athar-btn-main, .athar-btn-primary, .athar-btn-secondary, .athar-btn-danger) { @apply min-h-11 px-5 text-sm; }
+}
+
 /* Prerendered page not right for this visitor yet (index.html decides, App.vue ends it). */
 [data-waiting] #app,
 [data-signed-in] [data-guest] { visibility: hidden; }
@@ -157,6 +190,17 @@ select:disabled {
 
 /* ── Base layer ───────────────────────────────────────────────────── */
 @layer base {
+  /* Defaults the site was designed with. */
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: rgb(229 231 235); }
+  button, [role='button'] { cursor: pointer; }
+  :disabled { cursor: default; }
+  input:where(:not([type='button'], [type='reset'], [type='submit'])), select, textarea { background-color: revert; }
+  input:where([type='search']) { -webkit-appearance: textfield; appearance: textfield; outline-offset: -2px; }
+  button, input, select, textarea { font-variant: revert; }
+  select:disabled { opacity: revert; }
+  td, th, option { padding: revert; }
+  dialog { margin: revert; }
+
   html,
   body,
   #athar-app {
