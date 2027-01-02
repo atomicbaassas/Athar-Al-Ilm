@@ -130,3 +130,15 @@ test('the phone bar shows on /learn and covers nothing at the end of the page', 
   })
   expect(covered).toEqual([])
 })
+
+// As built: utils/offlineSwitch.js is off until everyayah.com has given permission.
+test('offline downloads are switched off: no button, no page', async ({ page }) => {
+  await open(page, READER.path)
+  await page.getByRole('button', { name: 'Reader settings' }).filter({ visible: true }).first().click()
+  const panel = page.getByRole('dialog', { name: 'Reader settings' })
+  await expect(panel.getByRole('button', { name: 'Larger Arabic' })).toBeVisible()
+  await expect(panel.getByText(/download/i)).toHaveCount(0)
+
+  await page.goto('/quran/downloads')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+})

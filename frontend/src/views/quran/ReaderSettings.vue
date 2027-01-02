@@ -88,15 +88,33 @@
         >A</button>
       </div>
     </fieldset>
+
+    <div v-if="DownloadControls && selectedChapter">
+      <component
+        :is="DownloadControls"
+        :surah="selectedChapter"
+        :reciter="reciterId"
+        :translation="translationLang"
+        :name="surahTitle(activeSurah, locale) || t('quran.offline.surahN', { n: selectedChapter })"
+      />
+      <RouterLink to="/quran/downloads" class="mt-2 flex min-h-11 items-center justify-center rounded-control text-sm font-medium text-heading underline underline-offset-4">
+        {{ t('quran.offline.downloads') }}
+      </RouterLink>
+    </div>
   </SheetPanel>
 </template>
 
 <script setup>
-import { computed, inject, ref, useId, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import SheetPanel from '@/components/common/SheetPanel.vue'
-import { QURAN_RECITERS, QURAN_SLEEP_MINUTES, QURAN_SPEEDS, reciterHasTiming } from '@/api/quran'
+import { QURAN_RECITERS, QURAN_SLEEP_MINUTES, QURAN_SPEEDS, reciterHasTiming, surahTitle } from '@/api/quran'
+import { OFFLINE_DOWNLOADS } from '@/utils/offlineSwitch'
+
+// Only with downloads switched on, so the built site otherwise holds none of it.
+const DownloadControls = OFFLINE_DOWNLOADS ? defineAsyncComponent(() => import('./DownloadControls.vue')) : null
 
 defineProps({
   modal: { type: Boolean, default: false },
@@ -122,6 +140,9 @@ const {
   setSleep,
   toggleMode,
   stepQuranSize,
+  selectedChapter,
+  activeSurah,
+  translationLang,
 } = inject('quranReader')
 
 const reciterField = useId()

@@ -189,8 +189,21 @@ export const DEFAULT_QURAN_MODES = {
   wordSync: true,
 }
 
-async function gatewayGet(base, path) {
-  const res = await fetch(`${base}${path.startsWith('/') ? path : `/${path}`}`)
+// The exact URLs of the text requests; offline downloads store their replies under them.
+export const quranInfoUrl = () => `${GATEWAY_QURANAPI}/info`
+export const quranChapterUrl = (editionId, chapter) =>
+  `${GATEWAY_QURANAPI}/editions/${editionId}/${Number(chapter)}`
+export const chapterRecitationUrl = (chapter, reciterId) =>
+  `${GATEWAY_QURANCOM}/chapter_recitations/${Number(reciterId)}/${Number(chapter)}?segments=true`
+
+/** The one audio file of a surah and its word timings, for a reciter hosted on this site. */
+export function chapterFileUrls(chapter, reciter) {
+  const c = String(Number(chapter)).padStart(3, '0')
+  return { audio: `${reciter.chapterAudioBase}/${c}.opus`, timing: `${reciter.timingBase}/${c}.json` }
+}
+
+async function gatewayGet(url) {
+  const res = await fetch(url)
   if (!res.ok) {
     throw new Error(`Quran gateway ${res.status}`)
   }
@@ -575,14 +588,13 @@ export function surahTitle(surah, locale) {
 }
 
 export const quranApi = {
-  getInfo: () => gatewayGet(GATEWAY_QURANAPI, '/info').then(info => ({
+  getInfo: () => gatewayGet(quranInfoUrl()).then(info => ({
     ...info,
     chapters: (info.chapters || []).map(c => ({ ...c, arabicname: SURAH_NAMES[c.chapter - 1] || c.arabicname })),
   })),
-  getChapter: (editionId, chapter) =>
-    gatewayGet(GATEWAY_QURANAPI, `/editions/${editionId}/${Number(chapter)}`),
+  getChapter: (editionId, chapter) => gatewayGet(quranChapterUrl(editionId, chapter)),
   getPage: (editionId, page) =>
-    gatewayGet(GATEWAY_QURANAPI, `/editions/${editionId}/pages/${Number(page)}`),
+    gatewayGet(`${GATEWAY_QURANAPI}/editions/${editionId}/pages/${Number(page)}`),
 
   /**
    * Chapter audio + word segments (Quran.com via gateway).
@@ -591,12 +603,12 @@ export const quranApi = {
   async getChapterTiming(chapter, reciterId = WORD_SYNC_RECITER_ID) {
     const custom = QURAN_RECITERS.find(r => r.id === reciterId && r.customTiming)
     if (custom) {
-      const c = String(Number(chapter)).padStart(3, '0')
-      const res = await fetch(`${custom.timingBase}/${c}.json`)
+      const urls = chapterFileUrls(chapter, custom)
+      const res = await fetch(urls.timing)
       if (!res.ok) throw new Error(`Quran timing ${res.status}`)
       const data = await res.json()
       return {
-        audioUrl: `${custom.chapterAudioBase}/${c}.opus`,
+        audioUrl: urls.audio,
         durationMs: Number(data.durationMs) || 0,
         verses: (data.verses || []).map(row => ({
           verse: Number(row.verse),
@@ -606,10 +618,7 @@ export const quranApi = {
         })).filter(v => v.verse >= 1),
       }
     }
-    const data = await gatewayGet(
-      GATEWAY_QURANCOM,
-      `/chapter_recitations/${Number(reciterId)}/${Number(chapter)}?segments=true`,
-    )
+    const data = await gatewayGet(chapterRecitationUrl(chapter, reciterId))
     const file = data?.audio_file || data
     const timestamps = file?.timestamps || []
     return {
@@ -629,8 +638,7 @@ export const quranApi = {
 
   async getTafsir(chapter, verse, tafsirId = TAFSIR_SAADI_ID) {
     const data = await gatewayGet(
-      GATEWAY_QURANCOM,
-      `/tafsirs/${Number(tafsirId)}/by_ayah/${Number(chapter)}:${Number(verse)}`,
+      `${GATEWAY_QURANCOM}/tafsirs/${Number(tafsirId)}/by_ayah/${Number(chapter)}:${Number(verse)}`,
     )
     const tafsir = data?.tafsir || data
     return {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { scrollBehavior } from './index'
 
 const to = (path, query = {}) => ({ path, query })
@@ -21,5 +22,22 @@ describe('scrolling on the Quran', () => {
     expect(scrollBehavior(to('/quran', { surah: '3', ayah: '1', tab: 'read' }), here)).toEqual({ top: 0 })
     expect(scrollBehavior(to('/quran', { surah: '2', page: '3' }), to('/quran', { surah: '2', page: '2' }))).toEqual({ top: 0 })
     expect(scrollBehavior(to('/quran', { surah: '2' }), to('/quran/dua', { surah: '2' }))).toEqual({ top: 0 })
+  })
+})
+
+describe('the Downloads page', () => {
+  async function nameAt(on) {
+    vi.resetModules()
+    vi.doMock('@/utils/offlineSwitch', () => ({ OFFLINE_DOWNLOADS: on }))
+    const { routes } = await import('./index')
+    return createRouter({ history: createMemoryHistory(), routes }).resolve('/quran/downloads').name
+  }
+
+  it('is the not-found page while downloads are switched off', async () => {
+    expect(await nameAt(false)).toBe('not-found')
+  })
+
+  it('is there once they are switched on', async () => {
+    expect(await nameAt(true)).toBe('quran-downloads')
   })
 })

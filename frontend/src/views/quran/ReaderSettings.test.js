@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { computed, nextTick, reactive, ref } from 'vue'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/en.json'
@@ -193,5 +193,39 @@ describe('ReaderSettings', () => {
     expect(w.find('[role="dialog"]').attributes('aria-modal')).toBe('true')
     await w.find('button[aria-label="Close"]').trigger('click')
     expect(w.emitted('close')).toHaveLength(1)
+  })
+})
+
+describe('ReaderSettings with downloads switched on', () => {
+  it('ends with the download row for the open surah and reciter, and the way to Downloads', async () => {
+    vi.resetModules()
+    vi.doMock('@/utils/offlineSwitch', () => ({ OFFLINE_DOWNLOADS: true }))
+    vi.doMock('./DownloadControls.vue', () => ({
+      // As the real module is marked, so the async component takes its default export.
+      __esModule: true,
+      default: { props: ['surah', 'reciter', 'translation', 'name'], template: '<p data-download>{{ surah }} {{ reciter }} {{ translation }} {{ name }}</p>' },
+    }))
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+    const { default: Settings } = await import('./ReaderSettings.vue')
+    const bag = {
+      ...makeBag(),
+      selectedChapter: ref(67),
+      activeSurah: ref({ chapter: 67, name: 'Al-Mulk' }),
+      translationLang: ref('sw'),
+    }
+    wrapper = mount(Settings, {
+      global: {
+        plugins: [createI18n({ legacy: false, locale: 'en', messages: { en, ar } })],
+        provide: { quranReader: bag },
+        stubs: { teleport: true, RouterLink: RouterLinkStub },
+      },
+    })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    expect(wrapper.get('[data-download]').text()).toBe('67 Alafasy_128kbps sw Al-Mulk')
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/quran/downloads')
+    vi.doUnmock('@/utils/offlineSwitch')
+    vi.doUnmock('./DownloadControls.vue')
   })
 })
