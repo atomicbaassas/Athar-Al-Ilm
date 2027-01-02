@@ -7,6 +7,7 @@ import { i18n, startLocale } from './i18n'
 import { loadGsiScript } from './utils/loadGsiScript'
 import { dock } from './utils/dock'
 import { startVitals } from './utils/vitals'
+import { OFFLINE_DOWNLOADS } from './utils/offlineSwitch'
 import './assets/main.css'
 
 // vite-ssg drives both the prerender (server) and the hydrated app (client)
@@ -37,7 +38,12 @@ export const createApp = ViteSSG(
     // Production-only: registering in dev would fight Vite's HMR by caching
     // module scripts the dev server keeps rewriting.
     if (!import.meta.env.SSR && import.meta.env.PROD && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'))
+      // The worker cannot read the switch, so its address tells it.
+      const register = () => navigator.serviceWorker.register(OFFLINE_DOWNLOADS ? '/sw.js?downloads' : '/sw.js')
+      // Arabic and Swahili load their words first (above), and the page may have finished by now.
+      // Downloads need the worker; without them this is left as it was.
+      if (OFFLINE_DOWNLOADS && document.readyState === 'complete') register()
+      else window.addEventListener('load', register)
     }
 
     // Real visitors only: anonymous page-speed totals.

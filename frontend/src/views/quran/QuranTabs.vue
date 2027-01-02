@@ -26,7 +26,7 @@ import { useRouter, RouterLink } from 'vue-router'
 import { modesForExperience, saveExperience, saveModes } from '@/api/quran'
 
 const props = defineProps({
-  /** read | practice | dua | memorise (anything else selects none). */
+  /** read | practice | dua | memorise (anything else selects none). The reader passes its own. */
   active: { type: String, required: true },
 })
 const emit = defineEmits(['select'])
@@ -42,7 +42,7 @@ const nav = ref(null)
 
 // The reader takes `select`; any other page saves the mode and opens the reader in it.
 function choose(mode) {
-  if (props.active !== 'memorise' && props.active !== 'dua') return emit('select', mode)
+  if (props.active === 'read' || props.active === 'practice') return emit('select', mode)
   saveExperience(mode)
   saveModes(modesForExperience(mode))
   router.push({ path: '/quran', query: { tab: mode } })

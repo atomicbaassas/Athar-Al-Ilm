@@ -19,6 +19,9 @@ const DB_NAME = 'athar-offline'
 const STORE = 'downloads'
 const AT_ONCE = 3
 const SAMPLES = 5
+/** The build's list of the app's own files (scripts/offlineShell.js). */
+const APP_LIST = '/offline-shell.json'
+const APP_PAGE = '/quran'
 
 /** Codes: offline, full, cancelled, source, unsupported. */
 const failure = (code, cause) => Object.assign(new Error(`Offline Quran: ${code}`, { cause }), { code })
@@ -120,18 +123,38 @@ async function readBody(res, onPart) {
   }
 }
 
-/** The whole file as a plain 200 reply, ready to store. */
-async function fetchFile(url, signal, onPart) {
+/**
+ * The whole file as a plain 200 reply, ready to store. `page` expects a web page; `fresh` passes by
+ * every stored copy, the service worker's too.
+ */
+async function fetchFile(url, signal, onPart, { page = false, fresh = page } = {}) {
   try {
-    const res = await fetch(url, { mode: 'cors', signal })
+    const res = await fetch(url, { mode: 'cors', signal, ...(fresh && { cache: 'no-store' }) })
     const type = res.headers.get('content-type') || 'application/octet-stream'
     // A missing file can be answered with the home page, so a web page is never a recitation.
-    if (res.status !== 200 || type.includes('text/html')) throw failure('source')
+    if (res.status !== 200 || (!page && type.includes('text/html'))) throw failure('source')
     const body = await readBody(res, onPart)
     return new Response(body, { headers: { 'Content-Type': type, 'Content-Length': String(body.size) } })
   } catch (err) {
     if (err.code === 'source') throw err
     throw failure(signal?.aborted ? 'cancelled' : 'offline', err)
+  }
+}
+
+/** The app's files that the Quran and Downloads pages need, and their size together. */
+async function appFiles(signal) {
+  const res = await fetchFile(absolute(APP_LIST), signal, undefined, { fresh: true })
+  const { bytes, files } = await res.json()
+  if (!Array.isArray(files)) throw failure('source')
+  return { bytes: Number(bytes) || 0, files: files.map(absolute) }
+}
+
+/** What the app's own files add to a first download; 0 once one is stored, or when unknown. */
+export async function appSize() {
+  try {
+    return (await listDownloads()).length ? 0 : (await appFiles()).bytes
+  } catch {
+    return 0
   }
 }
 
@@ -170,7 +193,7 @@ export async function estimateSize({ surah, reciter }) {
 /** Running downloads by `surah:reciter`. */
 const jobs = new Map()
 
-/** Every URL a download needs: the text first, then the recitation. */
+/** Every URL a download needs besides the app's own: the text first, then the recitation. */
 function filesFor(voice, surah, ayahCount, translations) {
   const text = [
     quranInfoUrl(),
@@ -202,6 +225,8 @@ async function run(job, { id, surah, reciter, translation }) {
     const info = await cache.match(infoUrl) || await limited(() => fetchFile(infoUrl, cancel))
     const ayahCount = (await info.clone().json()).data?.chapters?.find(c => c.chapter === surah)?.verses?.length
     if (!ayahCount) throw failure('source')
+    const page = absolute(APP_PAGE)
+    const app = [...(await appFiles(cancel)).files, page]
 
     const { record, audio } = await locked(async () => {
       const all = await readAll()
@@ -214,8 +239,10 @@ async function run(job, { id, surah, reciter, translation }) {
       ])]
       const needed = filesFor(voice, surah, ayahCount, translations)
       const next = {
-        id, surah, reciter, translations, ayahCount,
-        files: [...needed.text, ...needed.audio],
+        id, surah, reciter, translations, ayahCount, app,
+        files: [...app, ...needed.text, ...needed.audio],
+        // The app's files of an older version of the site, kept until this version is all here.
+        stale: [...(old?.stale || []), ...(old?.app || [])].filter(url => !app.includes(url)),
         sizes: old?.sizes || {},
       }
       // Listed before the first file, so removing another download keeps the files shared with this one.
@@ -244,7 +271,7 @@ async function run(job, { id, surah, reciter, translation }) {
 
     // A reciter with one file a surah needs progress inside that file.
     const onPart = (done) => { part = done; emit() }
-    const todo = record.files.filter(url => !stored.has(url))
+    const todo = record.files.filter(url => url !== page && !stored.has(url))
     let error
     const worker = async () => {
       while (todo.length && !halt.signal.aborted) {
@@ -265,16 +292,35 @@ async function run(job, { id, surah, reciter, translation }) {
       error ??= err
       halt.abort()
     })))
+    // The page is stored last, so a stored page has its files.
+    if (record.files.every(url => url === page || stored.has(url))) {
+      try {
+        const res = await fetchFile(page, halt.signal, undefined, { page: true })
+        const size = Number(res.headers.get('content-length'))
+        await cache.put(page, res)
+        stored.set(page, size)
+        emit()
+      } catch (err) {
+        error ??= err
+      }
+    }
 
     record.sizes = Object.fromEntries(stored)
     // Full storage may refuse this too; the sizes are then read from the cache.
     await locked(() => write(record)).catch(() => {})
 
-    // Ready only when the cache confirms every file.
+    // Ready only when the cache confirms every file, and no request for one failed.
     const confirmed = await cachedUrls(cache)
-    if (!record.files.every(url => confirmed.has(url))) {
+    if (error || !record.files.every(url => confirmed.has(url))) {
       throw cancel.aborted ? failure('cancelled') : error || failure('full')
     }
+    await locked(async () => {
+      const others = (await readAll()).filter(r => r.id !== id)
+      const needed = new Set([...record.files, ...others.flatMap(r => [...r.files, ...r.stale])])
+      await Promise.all(record.stale.filter(url => !needed.has(url)).map(url => cache.delete(url)))
+      record.stale = []
+      await write(record)
+    }).catch(() => {})
   } catch (err) {
     throw cancel.aborted ? failure('cancelled', err) : toFailure(err)
   }
@@ -349,6 +395,18 @@ export async function getDownload({ surah, reciter }) {
   return list.find(d => d.surah === Number(surah) && d.reciter === reciter) || null
 }
 
+/**
+ * The service worker copies the text and timings it serves into its own caches: those go too.
+ * The app's own files stay there, as on any visit.
+ */
+async function dropCopies(urls) {
+  for (const name of await caches.keys()) {
+    if (name === OFFLINE_CACHE) continue
+    const other = await caches.open(name)
+    await Promise.all(urls.map(url => other.delete(url, { ignoreVary: true })))
+  }
+}
+
 /** Stops the download if it is running, then deletes the files no other download needs. */
 export async function removeDownload({ surah, reciter }) {
   const id = `${Number(surah)}:${reciter}`
@@ -367,8 +425,10 @@ export async function removeDownload({ surah, reciter }) {
     const records = await readAll()
     const record = records.find(r => r.id === id)
     if (!record) return
-    const needed = new Set(records.filter(r => r.id !== id).flatMap(r => r.files))
-    await Promise.all(record.files.filter(url => !needed.has(url)).map(url => cache.delete(url)))
+    const needed = new Set(records.filter(r => r.id !== id).flatMap(r => [...r.files, ...r.stale]))
+    const mine = [...record.files, ...record.stale].filter(url => !needed.has(url))
+    await Promise.all(mine.map(url => cache.delete(url)))
+    await dropCopies(record.files.filter(url => !needed.has(url) && !record.app.includes(url)))
     await database('readwrite', s => s.delete(id))
   })
 }

@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/auth'
 import { isStandalonePwa, pwaStartTarget } from '@/auth/pwaLaunch'
+import { OFFLINE_DOWNLOADS } from '@/utils/offlineSwitch'
 
 // vite-ssg creates the router (and chooses history mode) itself, so this module
 // only exports the route table + a guard installer. See main.js.
@@ -86,6 +87,15 @@ export const routes = [
     component: () => import('@/views/quran/DuaView.vue'),
     meta: { phoneBand: true },
   },
+  // Only with downloads switched on; without, the address is the not-found page.
+  ...(OFFLINE_DOWNLOADS
+    ? [{
+        path: '/quran/downloads',
+        name: 'quran-downloads',
+        component: () => import('@/views/quran/DownloadsView.vue'),
+        meta: { noindex: true, phoneBand: true },
+      }]
+    : []),
   {
     path: '/hadith',
     name: 'hadith',

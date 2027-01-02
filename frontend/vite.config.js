@@ -5,14 +5,16 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import { includedRoutes } from './src/ssg/includedRoutes.js'
+import { offlineShell } from './scripts/offlineShell.js'
 
 // `vite preview` answers /quran with the home file; nginx serves quran/index.html. Do the same.
 const prerenderedPages = {
   name: 'prerendered-pages',
   configurePreviewServer(server) {
+    const { outDir } = server.config.build
     server.middlewares.use((req, _res, next) => {
       const [path, query] = req.url.split('?')
-      if (path !== '/' && !path.includes('.') && existsSync(`dist${path}/index.html`)) {
+      if (path !== '/' && !path.includes('.') && existsSync(`${outDir}${path}/index.html`)) {
         req.url = `${path}/index.html${query ? `?${query}` : ''}`
       }
       next()
@@ -21,7 +23,7 @@ const prerenderedPages = {
 }
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), prerenderedPages],
+  plugins: [vue(), tailwindcss(), prerenderedPages, offlineShell()],
   // e2e/ belongs to Playwright.
   test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
   define: {

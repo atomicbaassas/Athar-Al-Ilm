@@ -10,13 +10,18 @@ const AYAT = { 1: 7, 67: 30, 112: 4 }
 
 const absolute = (url) => new URL(url, ORIGIN).href
 
-/** Just enough of Cache Storage. `room` is how many more files fit. */
+/** Just enough of Cache Storage. `room` is how many more files fit in the offline cache. */
 function memoryCaches() {
   const files = new Map()
+  /** The service worker's own caches: name to the URLs it copied. */
+  const others = new Map()
   const store = {
     files,
+    others,
     room: Infinity,
-    async open() {
+    keys: async () => ['athar-offline-v1', ...others.keys()],
+    async open(name) {
+      if (name !== 'athar-offline-v1') return { delete: async (url) => others.get(name).delete(String(url)) }
       return {
         match: async (url) => {
           const hit = files.get(String(url))
@@ -80,12 +85,18 @@ function memoryIndexedDB() {
   }
 }
 
+/** The app's own files, as the build lists them. */
+let shell
+const appUrls = () => [...shell.files, '/quran'].map(absolute)
+
 const sizeOfAyah = (verse) => verse * 10
 const json = (data) => new Response(JSON.stringify({ data }), { headers: { 'content-type': 'application/json' } })
 
 /** What the gateway and the reciters' hosts answer. No religious text: `x` stands for the Arabic. */
 function answer(url, method) {
   const { pathname } = new URL(url)
+  if (pathname === '/offline-shell.json') return new Response(JSON.stringify(shell), { headers: { 'content-type': 'application/json' } })
+  if (pathname === '/quran') return new Response('<html>', { headers: { 'content-type': 'text/html' } })
   if (pathname.endsWith('/quranapi/info')) {
     return json({
       chapters: Object.entries(AYAT).map(([n, count]) => ({
@@ -115,6 +126,7 @@ beforeEach(async () => {
   store = memoryCaches()
   requests = []
   busiest = 0
+  shell = { bytes: 0, files: [] }
   respond = answer
   let busy = 0
   persist = vi.fn(async () => true)
@@ -153,7 +165,7 @@ describe('downloading a surah', () => {
 
     const bytes = [...store.files.values()].reduce((sum, file) => sum + file.body.byteLength, 0)
     expect(done).toEqual({
-      surah: 112, reciter: ALAFASY, translations: ['en'], ayahCount: 4, stored: 8, total: 8, bytes, state: 'ready',
+      surah: 112, reciter: ALAFASY, translations: ['en'], ayahCount: 4, stored: 9, total: 9, bytes, state: 'ready',
     })
     const stored = new Set(store.files.keys())
     // Ask for the same things the way the page does; each one must already be there.
@@ -162,8 +174,8 @@ describe('downloading a surah', () => {
     await quranApi.getChapter(QURAN_EDITIONS.ar.id, 112)
     await quranApi.getChapter(QURAN_EDITIONS.en.id, 112)
     await quranApi.getChapterTiming(112, 7)
-    for (const url of [...requests.map((r) => r.url), ...mp3s()]) expect(stored).toContain(url)
-    expect(stored.size).toBe(8)
+    for (const url of [...requests.map((r) => r.url), ...mp3s(), ...appUrls()]) expect(stored).toContain(url)
+    expect(stored.size).toBe(9)
     for (const file of store.files.values()) {
       const headers = Object.fromEntries(file.headers)
       expect(headers['content-type']).toBeTruthy()
@@ -180,20 +192,20 @@ describe('downloading a surah', () => {
     expect(stored).toContain(absolute(audioUrl))
     expect(stored).toContain(requests[0].url)
     expect(stored.filter((url) => url.endsWith('.mp3'))).toEqual([])
-    expect(stored).toHaveLength(4)
+    expect(stored).toHaveLength(5)
   })
 
   it('stores no timings when the reciter has none', async () => {
     await offline.downloadSurah(ikhlas({ reciter: NO_TIMINGS }))
     expect(asked('chapter_recitations')).toEqual([])
-    expect(store.files.size).toBe(7)
+    expect(store.files.size).toBe(8)
   })
 
   it('reports progress up to the last file', async () => {
     const seen = []
     await offline.downloadSurah(ikhlas({ onProgress: (p) => seen.push(p) }))
 
-    expect(seen.at(-1)).toMatchObject({ stored: 8, total: 8, fraction: 1 })
+    expect(seen.at(-1)).toMatchObject({ stored: 9, total: 9, fraction: 1 })
     const fractions = seen.map((p) => p.fraction)
     expect(fractions).toEqual([...fractions].sort((a, b) => a - b))
     expect(fractions.some((f) => f > 0 && f < 1)).toBe(true)
@@ -216,7 +228,7 @@ describe('downloading a surah', () => {
 
     expect(a).toEqual(b)
     expect(requests).toHaveLength(new Set(requests.map((r) => r.url)).size)
-    expect(second.at(-1)).toMatchObject({ stored: 8 })
+    expect(second.at(-1)).toMatchObject({ stored: 9 })
   })
 
   it('also stores the translation a second caller wants', async () => {
@@ -245,7 +257,7 @@ describe('when a download stops', () => {
     await expect(offline.downloadSurah(ikhlas({ surah: 67 }))).rejects.toMatchObject({ code: 'full' })
 
     expect(store.files.size).toBe(5)
-    expect(await offline.getDownload(ikhlas({ surah: 67 }))).toMatchObject({ stored: 5, total: 34, state: 'partial' })
+    expect(await offline.getDownload(ikhlas({ surah: 67 }))).toMatchObject({ stored: 5, total: 35, state: 'partial' })
     expect(asked('.mp3').length).toBeLessThan(10)
   })
 
@@ -258,8 +270,10 @@ describe('when a download stops', () => {
 
     await expect(offline.downloadSurah(ikhlas())).resolves.toMatchObject({ state: 'ready' })
 
-    expect(requests).toHaveLength(8 - had.length)
-    for (const { url } of requests) expect(had).not.toContain(url)
+    // The list of the app's files is read each time; it is not one of the surah's.
+    const fetched = requests.filter((r) => !r.url.endsWith('offline-shell.json'))
+    expect(fetched).toHaveLength(9 - had.length)
+    for (const { url } of fetched) expect(had).not.toContain(url)
   })
 
   it('can be cancelled, keeping what is stored, and resumed', async () => {
@@ -274,7 +288,7 @@ describe('when a download stops', () => {
     const partly = await offline.getDownload(ikhlas({ surah: 67 }))
     expect(partly.state).toBe('partial')
     expect(partly.stored).toBeGreaterThanOrEqual(10)
-    expect(partly.stored).toBeLessThan(34)
+    expect(partly.stored).toBeLessThan(35)
     await expect(offline.downloadSurah(ikhlas({ surah: 67 }))).resolves.toMatchObject({ state: 'ready' })
   })
 
@@ -317,7 +331,7 @@ describe('when a download stops', () => {
     await offline.downloadSurah(ikhlas())
     store.files.delete(ayahAudioUrl(112, 3, ALAFASY))
 
-    expect(await offline.listDownloads()).toMatchObject([{ stored: 7, total: 8, state: 'partial' }])
+    expect(await offline.listDownloads()).toMatchObject([{ stored: 8, total: 9, state: 'partial' }])
   })
 
   it('shows a running download as downloading', async () => {
@@ -326,6 +340,74 @@ describe('when a download stops', () => {
       onProgress: () => { seen ??= offline.getDownload(ikhlas()) },
     }))
     expect((await seen).state).toBe('downloading')
+  })
+})
+
+describe('what the Quran page needs to open with no connection', () => {
+  const JS = absolute('/assets/app-1.js')
+  beforeEach(() => { shell = { bytes: 700, files: ['/assets/app-1.js', '/assets/QuranView-1.css'] } })
+
+  it('is stored with the surah, the page last', async () => {
+    const order = []
+    await offline.downloadSurah(ikhlas({ onProgress: () => order.push([...store.files.keys()]) }))
+
+    for (const url of appUrls()) expect(store.files.has(url)).toBe(true)
+    const withPage = order.find((urls) => urls.includes(absolute('/quran')))
+    for (const url of appUrls()) expect(withPage).toContain(url)
+    expect(withPage).toHaveLength(9 + shell.files.length)
+  })
+
+  it('keeps a download partial until the page is there', async () => {
+    respond = (url, method) => (url === absolute('/quran') ? new Response('no', { status: 503 }) : answer(url, method))
+
+    await expect(offline.downloadSurah(ikhlas())).rejects.toMatchObject({ code: 'source' })
+
+    expect(await offline.getDownload(ikhlas())).toMatchObject({ stored: 10, total: 11, state: 'partial' })
+  })
+
+  it('follows a new version of the site, and drops the old files', async () => {
+    await offline.downloadSurah(ikhlas())
+    shell = { bytes: 700, files: ['/assets/app-2.js', '/assets/QuranView-1.css'] }
+    requests = []
+
+    await offline.downloadSurah(ikhlas())
+
+    expect(store.files.has(absolute('/assets/app-2.js'))).toBe(true)
+    expect(store.files.has(JS)).toBe(false)
+    expect(asked('/quran').map((r) => r.url)).toContain(absolute('/quran'))
+    expect(asked('.mp3')).toEqual([])
+  })
+
+  it('leaves the old files in place when the new version does not arrive', async () => {
+    await offline.downloadSurah(ikhlas())
+    shell = { bytes: 700, files: ['/assets/app-2.js'] }
+    respond = (url, method) => (url.endsWith('app-2.js') ? new Response('no', { status: 404 }) : answer(url, method))
+
+    await offline.downloadSurah(ikhlas()).catch(() => {})
+
+    expect(store.files.has(JS)).toBe(true)
+    await offline.removeDownload(ikhlas())
+    expect(store.files.size).toBe(0)
+  })
+
+  it('adds its size to the first download only', async () => {
+    expect(await offline.appSize()).toBe(700)
+    await offline.downloadSurah(ikhlas())
+    expect(await offline.appSize()).toBe(0)
+  })
+
+  it('frees the copies the service worker made of the surah, and leaves the app its own', async () => {
+    await offline.downloadSurah(ikhlas())
+    await offline.downloadSurah(ikhlas({ reciter: HUSARY }))
+    const copies = () => new Set([text(112, 'ar'), text(112, 'en'), absolute('/athar/v1/quranapi/info'), JS])
+    store.others.set('athar-v6-static', copies())
+
+    await offline.removeDownload(ikhlas())
+    expect(store.others.get('athar-v6-static')).toEqual(copies())
+
+    await offline.removeDownload(ikhlas({ reciter: HUSARY }))
+    expect([...store.others.get('athar-v6-static')]).toEqual([JS])
+    expect(store.files.size).toBe(0)
   })
 })
 

@@ -11,6 +11,10 @@ import { QURAN_EDITIONS, quranApi } from '@/api/quran'
 import QuranView from './QuranView.vue'
 import { playerState, setPlayerState } from './playerState'
 
+// The download switch, and what the device holds. Off unless a test turns it on.
+const downloads = vi.hoisted(() => ({ on: false, get: vi.fn() }))
+vi.mock('@/utils/offlineSwitch', () => ({ get OFFLINE_DOWNLOADS() { return downloads.on } }))
+vi.mock('@/utils/offlineQuran', () => ({ getDownload: downloads.get }))
 vi.mock('@/composables/useSeo', () => ({ useSeo: () => {}, SEO_ORIGIN: '' }))
 vi.mock('@/api/quranPosition', () => ({ resumePosition: vi.fn(async () => null), savePosition: vi.fn() }))
 
@@ -123,6 +127,8 @@ beforeEach(() => {
   })
   sessionStorage.clear()
   setPlayerState('normal')
+  downloads.on = false
+  downloads.get.mockReset().mockResolvedValue({ state: 'ready' })
   scrolled = []
   window.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this.id) }
   media = fakeMedia()
@@ -571,5 +577,100 @@ describe('what can be reached from Read', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await visit('/quran')
     expect(warn.mock.calls.flat().join(' ')).not.toContain('Failed to resolve component')
+  })
+})
+
+describe('a downloaded surah', () => {
+  const FILE = (verse, reciter = 'Alafasy_128kbps') => `https://everyayah.com/data/${reciter}/00100${verse}.mp3`
+  const highlighted = () => document.querySelectorAll('.quran-word--active').length
+
+  it('is not looked for while downloads are switched off', async () => {
+    const { audio } = await visit('/quran')
+    await play()
+    expect(audio.src).toBe('https://audio.test/7/001.mp3')
+    expect(downloads.get).not.toHaveBeenCalled()
+  })
+
+  it('plays its own ayah files from the first to the last, without word highlight', async () => {
+    downloads.on = true
+    const { audio } = await visit('/quran?surah=1')
+    await play()
+    const heard = [audio.src]
+    for (let verse = 2; verse <= 7; verse += 1) {
+      await at(audio, 0.5)
+      expect(highlighted()).toBe(0)
+      await end(audio)
+      heard.push(audio.src)
+      expect(currentRow()).toBe(`ayah-${verse}`)
+    }
+    expect(heard).toEqual([1, 2, 3, 4, 5, 6, 7].map(v => FILE(v)))
+    expect(downloads.get).toHaveBeenCalledWith({ surah: 1, reciter: 'Alafasy_128kbps' })
+    await end(audio)
+    expect(audio.getAttribute('src')).toBeNull()
+  })
+
+  it.each([
+    ['is only partly there', () => downloads.get.mockResolvedValue({ state: 'partial' })],
+    ['is still downloading', () => downloads.get.mockResolvedValue({ state: 'downloading' })],
+    ['was never downloaded', () => downloads.get.mockResolvedValue(null)],
+    ['cannot be looked up', () => downloads.get.mockRejectedValue(new Error('broken store'))],
+  ])('plays as ever when it %s', async (_, arrange) => {
+    downloads.on = true
+    arrange()
+    const { audio } = await visit('/quran?surah=1')
+    await play()
+    expect(audio.src).toBe('https://audio.test/7/001.mp3')
+  })
+
+  it('keeps the recitation going when a download ends or is removed', async () => {
+    downloads.on = true
+    downloads.get.mockResolvedValue(null)
+    const { audio } = await visit('/quran?surah=1')
+    await play()
+    downloads.get.mockResolvedValue({ state: 'ready' })
+    await at(audio, 2.5)
+    expect(audio.src).toBe('https://audio.test/7/001.mp3')
+    expect(media.pause).not.toHaveBeenCalled()
+    expect(media.play).toHaveBeenCalledTimes(1)
+  })
+
+  it('repeats a range through each of its ayat', async () => {
+    downloads.on = true
+    const { audio } = await visit('/quran?surah=1')
+    await play()
+    await openSettings()
+    await choose('range')
+    const heard = [audio.src]
+    for (let n = 0; n < 6; n += 1) {
+      await end(audio)
+      heard.push(audio.src)
+    }
+    expect(heard).toEqual([1, 2, 3, 4, 5, 1, 2].map(v => FILE(v)))
+  })
+
+  it('does not wait for ever for a recording that never loads', async () => {
+    const { audio } = await visit('/quran?surah=1')
+    media.load.mockImplementation(() => {})
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      await wrapper.get('.quran-player section').get('button[aria-label="Play surah"]').trigger('click')
+      await flushPromises()
+      expect(media.play).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(15000)
+      await flushPromises()
+      expect(media.play).toHaveBeenCalledTimes(1)
+      expect(audio.src).toBe('https://audio.test/7/001.mp3')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says so when a recording cannot be loaded', async () => {
+    const { audio } = await visit('/quran?surah=1')
+    media.load.mockImplementation(function () { if (this.getAttribute('src')) this.dispatchEvent(new Event('error')) })
+    media.play.mockRejectedValue(new Error('no source'))
+    await play()
+    expect(audio.src).toBe('https://audio.test/7/001.mp3')
+    expect(wrapper.text()).toContain(en.quran.audioError)
   })
 })

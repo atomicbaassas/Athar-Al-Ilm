@@ -9,17 +9,17 @@ const BYTES = Uint8Array.from({ length: 1000 }, (_, i) => i % 251)
 const file = () => new Response(BYTES, { headers: { 'Content-Type': 'audio/mpeg', Vary: 'Origin' } })
 
 /** public/sw.js run against a stand-in offline cache and network. */
-function worker({ stored = {}, match, network = async () => new Response('network') } = {}) {
+function worker({ stored = {}, match, network = async () => new Response('network'), search = '' } = {}) {
   const handlers = {}
   const self = {
-    location: { origin: ORIGIN },
+    location: { origin: ORIGIN, search },
     clients: { claim: vi.fn() },
     addEventListener: (type, run) => { handlers[type] = run },
   }
   const caches = {
     match: vi.fn(match || (async (key) => stored[key.url || key]?.())),
     open: vi.fn(async () => ({ put: vi.fn() })),
-    keys: async () => ['athar-v4-static', 'athar-v4-pages', 'athar-offline-v1'],
+    keys: async () => ['athar-v5-static', 'athar-v5-pages', 'athar-offline-v1'],
     delete: vi.fn(),
   }
   const fetch = vi.fn(network)
@@ -45,7 +45,7 @@ it('keeps downloaded recitations when a new version takes over', async () => {
   handlers.activate({ waitUntil: (promise) => { done = promise } })
   await done
 
-  expect(caches.delete.mock.calls.flat()).toEqual(['athar-v4-static', 'athar-v4-pages'])
+  expect(caches.delete.mock.calls.flat()).toEqual(['athar-v5-static', 'athar-v5-pages'])
   expect(self.clients.claim).toHaveBeenCalled()
 })
 
@@ -164,4 +164,71 @@ describe('everything else', () => {
     expect(ask(url, init).reply).toBeUndefined()
     expect(caches.match).not.toHaveBeenCalled()
   })
+})
+
+const offline = async () => { throw new TypeError('offline') }
+const page = (body) => () => new Response(body)
+/** Just enough of `caches.match`: the key, or the same path whatever its query. */
+const store = (pages) => async (key, { ignoreSearch } = {}) => {
+  const url = new URL(key.url || key, ORIGIN)
+  const same = (other) => (ignoreSearch ? new URL(other).pathname === url.pathname : other === url.href)
+  const found = Object.keys(pages).map((path) => new URL(path, ORIGIN).href).find(same)
+  return found && pages[found.slice(ORIGIN.length)]()
+}
+const open = (pages, path, search = '') => {
+  const sw = worker({ match: store(pages), network: offline, search })
+  return sw.ask(path, { mode: 'navigate' }).reply
+}
+
+describe('a page with no connection', () => {
+  const pages = { '/': page('home'), '/quran': page('reader'), '/learn': page('learn') }
+
+  it.each([
+    ['/learn', 'learn'],
+    ['/quran?surah=2', 'home'],
+    ['/dashboard', 'home'],
+  ])('with downloads off, %s is answered as before', async (path, body) => {
+    expect(await (await open(pages, path)).text()).toBe(body)
+  })
+
+  it('with nothing stored, is a plain page in three languages that says nothing of downloads', async () => {
+    const reply = await open({}, '/hadith')
+
+    expect(reply.headers.get('Content-Type')).toContain('text/html')
+    const html = await reply.text()
+    for (const lang of ['en', 'ar', 'sw']) expect(html).toContain(`lang="${lang}"`)
+    expect(html).toContain('dir="rtl"')
+    expect(html).not.toMatch(/download|\/quran|تنزيل|pakua/i)
+  })
+
+  it.each(['/quran', '/quran?surah=67&tab=read', '/quran/downloads'])(
+    'with downloads on, %s is the stored Quran page',
+    async (path) => {
+      expect(await (await open(pages, path, '?downloads')).text()).toBe('reader')
+    },
+  )
+
+  it.each(['/hadith', '/dashboard'])('with downloads on, %s is a plain page that leads to Downloads', async (path) => {
+    const html = await (await open({ ...pages, '/dashboard': page('shell') }, path, '?downloads')).text()
+
+    expect(html.match(/href="\/quran\/downloads"/g)).toHaveLength(3)
+  })
+
+  it('with downloads on, a stored page is still itself', async () => {
+    expect(await (await open(pages, '/learn', '?downloads')).text()).toBe('learn')
+  })
+
+  it('with a connection, is the network\'s page', async () => {
+    const { ask } = worker({ search: '?downloads' })
+    expect(await (await ask('/dashboard', { mode: 'navigate' }).reply).text()).toBe('network')
+  })
+})
+
+it('leaves a request that must be fresh to the browser', () => {
+  const { handlers, caches } = worker()
+  const respondWith = vi.fn()
+  handlers.fetch({ request: { url: `${ORIGIN}/quran`, method: 'GET', mode: 'cors', cache: 'no-store' }, respondWith })
+
+  expect(respondWith).not.toHaveBeenCalled()
+  expect(caches.match).not.toHaveBeenCalled()
 })

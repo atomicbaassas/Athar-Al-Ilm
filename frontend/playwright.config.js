@@ -9,6 +9,8 @@ const sizes = [{ width: 360, height: 780 }, { width: 1440, height: 900 }]
 
 export default defineConfig({
   testDir: './e2e',
+  // Needs its own build: playwright.offline.config.js.
+  testIgnore: 'offlineDownload.spec.js',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
