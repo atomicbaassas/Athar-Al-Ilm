@@ -387,6 +387,8 @@
       "isha": "Isha",
       "nearYou": "Karibu nawe",
       "useLocation": "Tumia eneo langu",
+      "locating": "Tunatafuta eneo lako…",
+      "locationFailed": "Hatukuweza kupata eneo lako. Chagua mji hapa chini.",
       "changeCity": "Badilisha mji",
       "cityDar": "Dar es Salaam, Tanzania",
       "cityDodoma": "Dodoma, Tanzania",

@@ -151,10 +151,10 @@
 
       <aside :aria-label="t('dashboard.today')" class="box-border flex min-w-0 flex-[1_1_356px] flex-col gap-10 bg-panel px-[clamp(20px,1.8vw,26px)] pb-11 pt-[30px]">
         <section>
-          <AtharLoader v-if="!prayerReady" :label="t('dashboard.loading')" class="min-h-[232px] !py-2" />
+          <AtharLoader v-if="!prayerReady" :label="t('dashboard.loading')" class="min-h-[268px] !py-2" />
           <template v-else>
             <h2 class="panel-title">{{ t('dashboard.prayerIn', { name: t(`home.prayer.${schedule.nextId}`), time: countdown }) }}</h2>
-            <p class="mb-6 mt-0.5">{{ t(locationLabelKey) }}</p>
+            <PrayerPlace :times="prayerTimes" class="mb-4 mt-0.5">{{ t(locationLabelKey) }}</PrayerPlace>
             <ol v-dock="'subjects'" :aria-label="t('home.times.label')" class="flex items-end gap-1 text-xs leading-[1.35] text-heading">
               <li v-for="row in prayerRows" :key="row.id" class="dock-item flex-auto" :class="row.isNext ? 'font-semibold' : ''">
                 <div class="dock-grow sky mb-2 rounded-t-full" :class="`sky--${row.id}`" :style="{ height: row.isNext ? '104px' : '78px' }" aria-hidden="true" />
@@ -224,6 +224,7 @@ import { curriculumApi } from '@/api/curriculum'
 import { memoriseApi } from '@/api/memorise'
 import { savedError, savedList, savedRoute, syncSaved } from '@/views/hadith/savedHadith.js'
 import { quranApi } from '@/api/quran'
+import PrayerPlace from '@/components/home/PrayerPlace.vue'
 import { usePrayerTimes } from '@/composables/usePrayerTimes'
 import { loadAudioDuration, loadLastLesson } from '@/utils/lessonAudio'
 import AppDialog from '@/components/common/AppDialog.vue'
@@ -404,7 +405,8 @@ const days = computed(() => {
 })
 
 /* Next prayer */
-const { ready: prayerReady, schedule, prayerRows, countdownMs, locationLabelKey, timezone } = usePrayerTimes()
+const prayerTimes = usePrayerTimes()
+const { ready: prayerReady, schedule, prayerRows, countdownMs, locationLabelKey, timezone } = prayerTimes
 const countdown = computed(() => {
   const minutes = Math.ceil(countdownMs.value / 60000)
   const hours = Math.floor(minutes / 60)

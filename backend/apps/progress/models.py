@@ -35,7 +35,7 @@ def effective_streak(up, tz=ACTIVITY_TZ):
 
 class QuizAttempt(Document):
     """Records which answer a user selected for a quiz block."""
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     lesson_slug = StringField(required=True)
     block_order = IntField(required=True)   # index of the quiz block in content_blocks
     question = StringField()
@@ -56,7 +56,7 @@ class QuizAttempt(Document):
 
 
 class LessonProgress(Document):
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     lesson = ReferenceField(Lesson, required=True)
     lesson_slug = StringField(required=True)
     subject_slug = StringField(default='')   # denormalized
@@ -77,7 +77,7 @@ class LessonProgress(Document):
 
 class UserProgress(Document):
     """Per-user aggregate: enrolled tracks, streak, last activity."""
-    user = ReferenceField(User, required=True, unique=True)
+    user = ReferenceField(User, required=True, unique=True, reverse_delete_rule=2)  # CASCADE
     enrolled_tracks = ListField(StringField())        # list of track slugs
     track_languages = DictField()                     # { track_slug: lang_code } reading preference
     current_streak_days = IntField(default=0)
@@ -114,7 +114,7 @@ class UserProgress(Document):
 
 class SavedHadith(Document):
     """A hadith the learner saved. Only the reference is kept, never the text."""
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     ref = StringField(required=True, max_length=80)     # the reader's own id for the narration
     title = StringField(default='', max_length=500)
     saved_at = DateTimeField(required=True)

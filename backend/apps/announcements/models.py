@@ -43,7 +43,7 @@ class Announcement(Document):
 
 class AnnouncementView(Document):
     """One row per (user, announcement) — its existence means the user has seen it."""
-    user = ReferenceField(User, required=True)
+    user = ReferenceField(User, required=True, reverse_delete_rule=2)  # CASCADE
     announcement = ReferenceField(Announcement, required=True, reverse_delete_rule=2)  # CASCADE
     viewed_at = DateTimeField(default=lambda: datetime.now(timezone.utc))
     dismissed = BooleanField(default=False)

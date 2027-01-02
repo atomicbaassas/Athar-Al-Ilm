@@ -12,8 +12,8 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from apps.common.permissions import SECTIONS, section_required, any_section_required
-from apps.memorise.models import AyahMemory, MemorisePlan, ReviewLog
 from apps.progress.models import LessonProgress, QuizAttempt, UserProgress
+from .deletion import delete_account
 from .models import User, Role, _SYSTEM_ROLE_SECTIONS
 from .utils import parse_strict_bool
 
@@ -255,10 +255,7 @@ class AdminUserDetailView(APIView):
             return Response({'detail': 'You cannot delete this account.'}, status=status.HTTP_403_FORBIDDEN)
         if 'users' in u.get_sections() and _count_active_section_holders('users', exclude_id=u.id) == 0:
             return Response({'detail': 'Cannot delete the last user with Users access.'}, status=status.HTTP_400_BAD_REQUEST)
-        # First, so a failure leaves the account there to delete again.
-        for model in (AyahMemory, MemorisePlan, ReviewLog):
-            model.objects(user=u).delete()
-        u.delete()
+        delete_account(u)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
