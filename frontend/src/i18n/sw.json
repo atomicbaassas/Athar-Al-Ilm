@@ -207,6 +207,20 @@
     "prevPage": "Ukurasa uliotangulia",
     "nextPage": "Ukurasa ufuatao",
     "pagesNav": "Kurasa za mushaf",
+    "settings": {
+      "title": "Mipangilio ya usomaji",
+      "view": "Mwonekano",
+      "byAyah": "Aya kwa aya",
+      "mushafPage": "Ukurasa wa Mushaf",
+      "withArabic": "Onyesha na Kiarabu",
+      "nothing": "Hakuna",
+      "tafsir": "Tafsir",
+      "off": "Zima",
+      "on": "Washa",
+      "ayah": "Aya",
+      "range": "Kipimo",
+      "surah": "Sura"
+    },
     "readView": {
       "label": "Mtazamo",
       "cards": "Kadi za aya",
