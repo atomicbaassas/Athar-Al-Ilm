@@ -8,7 +8,7 @@ export const PAGES = [
   { path: '/quran?tab=read', ready: (p) => p.locator('#ayah-1') },
   { path: '/quran?tab=learn', ready: (p) => p.locator('.studio-verse-scroll').getByText('ٱلۡعَٰلَمِينَ').first() },
   { path: '/quran?tab=listen', ready: (p) => p.locator('.studio-verse-scroll').getByText('ٱلۡعَٰلَمِينَ').first() },
-  { path: '/hadith', ready: (p) => p.getByText('[Placeholder hadith text for tests]').or(p.getByText('Sahih Muslim')).first() },
+  { path: '/hadith', ready: (p) => p.getByRole('button', { name: /^Sahih Muslim/ }) },
   { path: '/library', ready: (p) => p.getByRole('heading', { name: 'Test book' }) },
   { path: '/login', ready: (p) => p.locator('input[type="password"]') },
   { path: '/dashboard', signedIn: true, ready: (p) => p.getByText('Test subject').first() },
