@@ -33,6 +33,7 @@
   --on-danger: 255 255 255; /* #FFFFFF Text on the danger button */
   --warn: 122 74 0; /* #7A4A00 Warning text (not in the pack) */
   --warn-bg: 255 243 218; /* #FFF3DA Warning background (not in the pack) */
+  --now: 255 243 219; /* #FFF3DB Behind the ayah being recited */
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -67,4 +68,5 @@
   --on-danger: 2 10 36; /* #020A24 */
   --warn: 253 185 63; /* #FDB93F */
   --warn-bg: 51 41 15; /* #33290F */
+  --now: 27 42 88; /* #1B2A58 */
 }

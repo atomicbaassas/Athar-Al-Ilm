@@ -27,8 +27,11 @@ export function useModalA11y(visible, close) {
     }
     if (e.key !== 'Tab') return
     const dialog = topDialog()
-    const stops = [...(dialog?.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]') || [])]
+    const found = [...(dialog?.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]') || [])]
       .filter(el => !el.disabled && el.offsetParent)
+    // Tab passes over the other radio buttons of a group that has one chosen.
+    const chosen = new Set(found.filter(el => el.type === 'radio' && el.checked).map(el => el.name))
+    const stops = found.filter(el => el.type !== 'radio' || el.checked || !chosen.has(el.name))
     if (!stops.length) return
     const edge = e.shiftKey ? stops[0] : stops[stops.length - 1]
     const outside = !dialog.contains(document.activeElement)

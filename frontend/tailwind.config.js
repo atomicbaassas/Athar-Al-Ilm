@@ -85,6 +85,7 @@ export default {
         'on-danger': role('on-danger'),
         'warn': role('warn'),
         'warn-bg': role('warn-bg'),
+        'now': role('now'),
         coral: '#C8403A',
       },
     },
