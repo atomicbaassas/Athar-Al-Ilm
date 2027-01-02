@@ -1,6 +1,6 @@
 # Quran text: present edition and QuranEnc compared
 
-2 January 2027. **Waiting for the owner's approval. Nothing on the site has changed.**
+2 January 2027. **The owner approved QuranEnc with font way A on 2 January 2027. A teacher's check comes before it goes live.**
 
 ## Result
 
@@ -45,14 +45,14 @@ Ayat whose word count equals the highest word number in the timings, out of 6,23
 | Abdallah Humeid (our own files) | 6,236 | 4,501 until the files are converted, then 6,236 |
 
 - **Quran.com reciters improve.** Six ayat stay one word out for all nine (2:181, 8:6, 13:37, 15:7, 27:20, 36:22), because Quran.com divides a phrase differently. The rest are gaps in single recordings.
-- **Abdallah Humeid's files must change with the text.** They were made from the split words. Joining the two parts of each split word gives the right count in every ayah. The new files should go in a new folder on the server, so the live site keeps working until the switch.
+- **Abdallah Humeid's files must change with the text.** They were made from the split words. Joining the two parts of each split word gives the right count in every ayah. The new files are in `frontend/public/quran-timings/humeid-v2/`, so text and timings go live together. The old files on the server are not touched.
 - **۞ must stay with the word after it**, or the highlight is one word early in 199 ayat. QuranEnc uses a no-break space only there, so splitting on ordinary spaces is enough.
 
 ## What each screen needs
 
 | Screen | Need |
 |---|---|
-| Reader, player, Practise, Duas | A gateway route that returns only the Arabic of a surah from QuranEnc, unchanged |
+| Reader, player, Practise, Duas | The Arabic of each surah from QuranEnc, unchanged, kept on the site in `frontend/public/quran-text/` |
 | Practise | Nothing more. Words are matched without marks, so whole words match better |
 | Mushaf pages | QuranEnc has no pages. Build each from the page list already used (`info`), which covers every ayah once in 604 pages |
 | Memorise | It stores ayah numbers, not text. No record changes |
@@ -62,11 +62,15 @@ Ayat whose word count equals the highest word number in the timings, out of 6,23
 
 QuranEnc's terms: do not change the content, name QuranEnc.com as source, show the version, and keep to the latest version. They are written for translations and do not mention the Arabic separately. They also do not say where the Arabic comes from.
 
-## Decisions for the owner
+## For the teacher to check
 
-1. Change the Arabic source to QuranEnc, with font way A?
-2. Will a qualified teacher check 2:72, 11:41 and the picture above before the change goes live?
+1. 2:72 and 11:41, in the table above: is QuranEnc's writing right?
+2. The last column of the picture: are the open tanwin drawn rightly?
 
-After approval: switch the source, add a test that fails if any of the 6,236 ayat has a split word, and record the change in C-SRC and `SOURCES_SALAFI.md`.
+| Date | Teacher | Result |
+|---|---|---|
+| | | |
+
+The tests read all 6,236 ayat and fail if a word is split (`frontend/src/api/quranText.test.js`).
 
 Repeat the text comparison with `node frontend/scripts/quranTextCompare.mjs`.

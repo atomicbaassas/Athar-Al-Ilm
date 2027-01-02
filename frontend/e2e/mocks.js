@@ -56,7 +56,7 @@ const chapter = (n, name, count) => ({
 // Only the two ayat the repository holds, so surah 1 is two ayat long here.
 const chapters = [chapter(1, 'Al-Faatiha', 2), chapter(18, 'Al-Kahf', 110), chapter(36, 'Yaseen', 83), chapter(67, 'Al-Mulk', 30)]
 const edition = (lines) => ({ chapter: lines.map((text, i) => ({ chapter: 1, verse: i + 1, text })) })
-const editions = { 'ara-quranuthmanihaf': verses.ar, 'eng-muhammadtaqiudd': verses.en, 'swa-alimuhsinalbarw': verses.sw }
+const editions = { 'eng-muhammadtaqiudd': verses.en, 'swa-alimuhsinalbarw': verses.sw }
 
 // Thirty seconds of silence as a data URL: plays in both engines without a request.
 function silence(seconds = 30) {

@@ -66,7 +66,7 @@ export const routes = [
     meta: { requiresAuth: true, noindex: true, ownHeader: true },
   },
 
-  // Quran reader (gateway → fawazahmed0/quran-api)
+  // Quran reader (Arabic from public/quran-text, translations via the gateway)
   // phoneBand: below 1024px the title band replaces the site header (logo and account button).
   {
     path: '/quran',

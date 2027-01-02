@@ -1,3 +1,6 @@
+athar-quran.woff2 is Amiri Quran 1.003 with a changed character map and a new internal name:
+U+0656, U+0657 and U+065E use the glyphs of U+08F2, U+08F0 and U+08F1.
+
 Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

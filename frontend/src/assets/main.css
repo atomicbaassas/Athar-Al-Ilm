@@ -45,10 +45,11 @@
   & > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--divider)); }
 }
 
-/* Amiri Quran draws every mark of the Uthmani text. The font before it lacked the open tanwin (3,518 ayat). */
+/* Amiri Quran with one change: QuranEnc's codes for open tanwin (U+0656, U+0657, U+065E) draw the open tanwin.
+   The original font shows them as other signs or an empty box (docs/QURAN_TEXT_SOURCE.md). */
 @font-face {
   font-family: 'Amiri Quran';
-  src: url('./fonts/amiri-quran.woff2') format('woff2');
+  src: url('./fonts/athar-quran.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
