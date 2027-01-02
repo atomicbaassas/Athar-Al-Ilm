@@ -1,6 +1,9 @@
-<!-- The Quran band nav. Goes in PageHeader's `tabs` slot, here and on /quran/memorise. -->
+<!--
+  The four Quran sections. Below 1024px: tabs on the title band. From 1024px: pill buttons beside the
+  title. Give a PageHeader that holds them the class `quran-band` to turn it into that title row.
+-->
 <template>
-  <nav ref="nav" class="no-scrollbar flex w-max max-w-none gap-1" :aria-label="t('quran.experience.label')">
+  <nav ref="nav" class="quran-tabs no-scrollbar" :aria-label="t('quran.experience.label')">
     <component
       :is="tab.to ? RouterLink : 'button'"
       v-for="tab in TABS"
@@ -57,15 +60,36 @@ onMounted(bringActiveIntoView)
 
 <style scoped>
 @reference '../../assets/main.css';
+.quran-tabs { @apply flex w-full justify-between gap-2; }
 .quran-tab {
-  @apply flex min-h-[50px] shrink-0 items-center justify-center rounded-t-control px-3 font-medium text-white no-underline;
-  font-size: 0.9375rem;
+  @apply flex min-h-12 min-w-11 shrink-0 items-center justify-center border-0 border-b-[3px] border-solid border-transparent px-0.5 text-on-band no-underline;
   outline-offset: -3px;
 }
-@media (min-width: 768px) {
-  .quran-tab { font-size: 1.0625rem; padding-inline: 26px; min-height: 54px; }
+.quran-tab--on { @apply border-highlight font-semibold text-white; }
+@media (min-width: 1024px) {
+  .quran-tabs { @apply w-auto flex-wrap justify-start; }
+  .quran-tab { @apply min-h-11 rounded-full border border-field bg-card px-[18px] font-medium text-heading; }
+  .quran-tab--on { @apply border-navy bg-navy text-on-navy; }
 }
-.quran-tab--on {
-  @apply bg-page text-heading;
+</style>
+
+<style>
+.quran-band .title-band > div:last-child { margin-top: 6px; }
+@media (min-width: 1024px) {
+  /* No band on a computer: the title and the sections share one row. */
+  .quran-band { background: transparent; }
+  .quran-band .pattern-band { display: none; }
+  .quran-band .title-band {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
+    padding-block: 20px 0;
+  }
+  .quran-band .title-band h1 { color: rgb(var(--heading)); }
+  .quran-band .title-band > div:last-child { margin: 0; overflow: visible; }
 }
 </style>

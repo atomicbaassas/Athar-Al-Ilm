@@ -31,8 +31,10 @@ export function useQuranShare(q) {
     return true
   }
 
-  function syncShareQuery(verse) {
+  function syncShareQuery(verse, { push = false } = {}) {
     if (!selectedChapter.value) return
+    // The phone's surah list stays put while the recitation goes on.
+    if (!push && q.onList?.()) return
     const current = route?.query || {}
     const query = { surah: String(selectedChapter.value) }
     if (verse) query.ayah = String(verse)
@@ -47,7 +49,7 @@ export function useQuranShare(q) {
     }
 
     try {
-      Promise.resolve(router.replace({ name: 'quran', query })).catch(() => {})
+      Promise.resolve(router[push ? 'push' : 'replace']({ name: 'quran', query })).catch(() => {})
     } catch {
       /* ignore */
     }

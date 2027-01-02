@@ -5,7 +5,8 @@ import { mockApi } from './mocks.js'
 export const PAGES = [
   { path: '/', ready: (p) => p.getByText('Test Track').first() },
   { path: '/learn', ready: (p) => p.getByText('Test Track').first() },
-  { path: '/quran?tab=read', ready: (p) => p.locator('#ayah-1') },
+  // A phone shows the surah list here, a computer the reader.
+  { path: '/quran?tab=read', ready: (p) => p.locator('#ayah-1:visible, [data-surah="1"]:visible').first() },
   { path: '/hadith', ready: (p) => p.getByText('[Placeholder hadith text for tests]').or(p.getByText('Sahih Muslim')).first() },
   { path: '/library', ready: (p) => p.getByRole('heading', { name: 'Test book' }) },
   { path: '/login', ready: (p) => p.locator('input[type="password"]') },
@@ -29,6 +30,9 @@ export async function settled(page, ready) {
     }).observe(document.body, { childList: true, characterData: true, subtree: true })
   }))
 }
+
+/** A surah open in the reader, at every width. */
+export const READER = { path: '/quran?surah=1&tab=read', ready: (p) => p.locator('#ayah-1') }
 
 const byPath = (path) => PAGES.find((p) => p.path === path)
 

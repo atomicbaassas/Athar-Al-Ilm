@@ -1,7 +1,7 @@
 <template>
   <!-- Pattern: detail with side panel -->
   <div class="memorise overflow-x-clip">
-    <PageHeader :title="t('quran.experience.memorise')">
+    <PageHeader class="quran-band" :title="t('quran.experience.memorise')">
       <template #tabs>
         <QuranTabs active="memorise" />
       </template>

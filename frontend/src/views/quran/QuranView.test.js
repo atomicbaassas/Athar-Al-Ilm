@@ -570,8 +570,6 @@ describe('what can be reached from Read', () => {
     quranApi.getInfo.mockReturnValue(new Promise(() => {}))
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await visit('/quran')
-    await wrapper.get('[aria-controls="quran-surah-drawer-panel"]').trigger('click')
-    await settle()
     expect(warn.mock.calls.flat().join(' ')).not.toContain('Failed to resolve component')
   })
 })
