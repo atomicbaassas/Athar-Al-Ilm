@@ -45,8 +45,6 @@ const legacy = {
     'src/views/admin/AdminTrackDetailView.vue',
     'src/views/hadith/hadithDetails.test.js',
     'src/views/launch/LaunchView.vue',
-    'src/views/quran/AyahCard.vue',
-    'src/views/quran/LargeAudioPlayer.vue',
     'src/views/quran/QuranView.vue',
     'src/views/videos/VideosView.vue',
   ],
@@ -101,9 +99,6 @@ const legacy = {
   'vuejs-accessibility/no-redundant-roles': [
     'src/views/hadith/HadithTopicList.vue',
     'src/views/hadith/HadithView.vue',
-  ],
-  'vuejs-accessibility/interactive-supports-focus': [
-    'src/views/quran/LargeAudioPlayer.vue',
   ],
 }
 

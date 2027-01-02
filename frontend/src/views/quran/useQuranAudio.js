@@ -8,11 +8,15 @@ import {
   getReciterById,
   loadSavedSpeed,
   quranApi,
+  reciterHasTiming,
   saveSpeed,
+  surahTitle,
   tafsirCacheKey,
   wordSyncIdForReciter,
 } from '@/api/quran'
 import { savePosition } from '@/api/quranPosition'
+
+const absoluteUrl = (url) => new URL(url, globalThis.location?.href || 'http://localhost/').href
 
 /** Playback state shared by the reader composables; create it first. */
 export function useQuranPlayback(q) {
@@ -62,7 +66,7 @@ export function useQuranPlayback(q) {
 }
 
 export function useQuranAudio(q) {
-  const { t, locale, modes, experience, reciterId, audioEl, playingVerse, activeWordIndex, isPlaying, queueMode, audioError, timingError, chapterTiming, usingChapterAudio, tafsirMap, tafsirLoadingKey, tafsirName, activeReciter, selectedChapter, activeSurah, ayahs, syncShareQuery, practicePhase, practiceError, practiceWrongWords, practiceHeardWords, practiceSpokenWord, practiceSpeaking, spanPauseAtMs, practiceBlocksNav, canAdvancePractice, canRecordPractice, practiceStatusText, clearPracticeTimers, onPracticeListenFinished, replayCurrentForPractice, togglePracticeRecord, stopPracticeLevelMeter, stopPracticeSpeechRec } = q
+  const { t, modes, experience, reciterId, audioEl, playingVerse, activeWordIndex, isPlaying, queueMode, audioError, timingError, chapterTiming, usingChapterAudio, tafsirMap, tafsirLoadingKey, tafsirName, activeReciter, selectedChapter, activeSurah, ayahs, syncShareQuery, practicePhase, practiceError, practiceWrongWords, practiceHeardWords, practiceSpokenWord, practiceSpeaking, spanPauseAtMs, practiceBlocksNav, canAdvancePractice, canRecordPractice, practiceStatusText, clearPracticeTimers, onPracticeListenFinished, replayCurrentForPractice, togglePracticeRecord, stopPracticeLevelMeter, stopPracticeSpeechRec } = q
 
   const playbackSpeed = ref(loadSavedSpeed())
 
@@ -81,6 +85,9 @@ export function useQuranAudio(q) {
   let sleepTimer = null
 
   let playToken = 0
+
+  // True from the moment an ayah is asked for until it sounds, while the element still says paused.
+  let starting = false
 
   function tafsirText(verse) {
     return tafsirMap.value[tafsirCacheKey(selectedChapter.value, verse)] || ''
@@ -129,39 +136,15 @@ export function useQuranAudio(q) {
 
   const stickyTitle = computed(() => {
     if (!activeSurah.value) return t('quran.pickSurah')
-    const name = activeSurah.value.name || activeSurah.value.englishname
+    const name = surahTitle(activeSurah.value, q.locale?.value)
     if (playingVerse.value) {
       return `${name} · ${selectedChapter.value}:${playingVerse.value}`
     }
     return name
   })
 
-  const stickySubtitle = computed(() => {
-    const label = locale.value === 'ar' ? activeReciter.value.labelAr : activeReciter.value.label
-    if (abLoop.start && abLoop.end) {
-      return `${t('quran.abLoop')}: ${abLoop.start}–${abLoop.end}`
-    }
-    if (isPlaying.value) return `${t('quran.listen')} · ${label}`
-    return label
-  })
-
-  /** One dock line: practice status/error, else reciter/loop. */
-  const dockSubtitle = computed(() => {
-    if (experience.value !== 'practice') return stickySubtitle.value
-    if (practiceError.value) return practiceError.value
-    return practiceStatusText.value
-  })
-
-  const abLabel = computed(() => {
-    if (abLoop.start && abLoop.end) return `A–B ${abLoop.start}–${abLoop.end}`
-    if (abLoop.start) return `A ${abLoop.start}`
-    return 'A–B'
-  })
-
-  const sleepLabel = computed(() => {
-    if (!sleepMinutes.value) return t('quran.sleepOff')
-    return t('quran.sleepN', { n: sleepMinutes.value })
-  })
+  /** One dock line: practice status or error. */
+  const dockSubtitle = computed(() => practiceError.value || practiceStatusText.value)
 
   function setSpeed(rate) {
     if (!QURAN_SPEEDS.includes(rate)) return
@@ -191,6 +174,7 @@ export function useQuranAudio(q) {
 
   function stopAudio() {
     playToken += 1
+    starting = false
     const el = audioEl.value
     if (el) {
       el.pause()
@@ -214,6 +198,11 @@ export function useQuranAudio(q) {
 
   async function ensureChapterTiming() {
     if (!selectedChapter.value) return null
+    // A reciter without timings is never swapped for one who has them.
+    if (!reciterHasTiming(activeReciter.value)) {
+      timingError.value = ''
+      return null
+    }
     const syncId = wordSyncIdForReciter(reciterId.value)
     if (
       chapterTiming.value?.chapter === selectedChapter.value
@@ -243,6 +232,7 @@ export function useQuranAudio(q) {
     const target = Number(verse)
     if (!ayahs.value.some(a => a.verse === target)) return
     const token = ++playToken
+    starting = true
     const chapter = selectedChapter.value
     const exp = experience.value
     const stale = () => (
@@ -277,7 +267,8 @@ export function useQuranAudio(q) {
       if (timing?.audioUrl) {
         const vt = timing.verses.find(v => v.verse === target)
         usingChapterAudio.value = true
-        const needLoad = !el.src || !el.src.includes(timing.audioUrl.split('/').pop())
+        // The whole address: reciters name their files alike.
+        const needLoad = !el.src || absoluteUrl(el.src) !== absoluteUrl(timing.audioUrl)
         if (needLoad) {
           el.src = timing.audioUrl
           await new Promise((resolve) => {
@@ -295,18 +286,21 @@ export function useQuranAudio(q) {
           applyPlaybackRate()
           await el.play()
           if (stale()) return
+          starting = false
           isPlaying.value = true
           scrollToVerse(target)
           if (modes.tafsir) loadTafsir(target)
           updateMediaSession()
         } catch {
           if (stale()) return
+          starting = false
           isPlaying.value = false
           audioError.value = t('quran.audioError')
         }
         return
       }
       if (activeReciter.value.customTiming) {
+        starting = false
         isPlaying.value = false
         audioError.value = t('quran.audioError')
         return
@@ -320,15 +314,33 @@ export function useQuranAudio(q) {
       applyPlaybackRate()
       await el.play()
       if (stale()) return
+      starting = false
       isPlaying.value = true
       scrollToVerse(target)
       if (modes.tafsir) loadTafsir(target)
       updateMediaSession()
     } catch {
       if (stale()) return
+      starting = false
       isPlaying.value = false
       audioError.value = t('quran.audioError')
     }
+  }
+
+  /** A new reciter takes over the same ayah. A paused one is unloaded, so Play cannot resume the old voice. */
+  function changeReciter() {
+    chapterTiming.value = null
+    if (playingVerse.value == null) return
+    if (isPlaying.value || starting) {
+      playVerse(playingVerse.value, { queue: queueMode.value })
+      return
+    }
+    const el = audioEl.value
+    el?.removeAttribute('src')
+    el?.load()
+    usingChapterAudio.value = false
+    activeWordIndex.value = null
+    progressPct.value = 0
   }
 
   function onTimeUpdate() {
@@ -410,16 +422,6 @@ export function useQuranAudio(q) {
     activeWordIndex.value = modes.wordSync ? hit.wordIndex : null
   }
 
-  function toggleAyah(verse) {
-    if (playingVerse.value === verse && isPlaying.value) {
-      audioEl.value?.pause()
-      isPlaying.value = false
-      queueMode.value = false
-      return
-    }
-    playVerse(verse, { queue: false })
-  }
-
   function toggleSurah() {
     if (surahPlaying.value) {
       audioEl.value?.pause()
@@ -499,22 +501,6 @@ export function useQuranAudio(q) {
     playVerse(next, { queue: experience.value === 'practice' ? false : queueMode.value })
   }
 
-  function setAbMarker() {
-    const v = playingVerse.value || 1
-    if (!abLoop.start) {
-      abLoop.start = v
-      abLoop.end = null
-      return
-    }
-    if (!abLoop.end) {
-      abLoop.end = Math.max(abLoop.start, v)
-      queueMode.value = true
-      return
-    }
-    abLoop.start = null
-    abLoop.end = null
-  }
-
   function armSleepMinutes(mins) {
     if (sleepTimer) {
       clearTimeout(sleepTimer)
@@ -534,11 +520,6 @@ export function useQuranAudio(q) {
     const m = Number(minutes)
     if (!QURAN_SLEEP_MINUTES.includes(m)) return
     armSleepMinutes(m)
-  }
-
-  function cycleSleep() {
-    const idx = QURAN_SLEEP_MINUTES.indexOf(sleepMinutes.value)
-    armSleepMinutes(QURAN_SLEEP_MINUTES[(idx + 1) % QURAN_SLEEP_MINUTES.length])
   }
 
   function ayahBounds() {
@@ -640,7 +621,8 @@ export function useQuranAudio(q) {
   function updateMediaSession() {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
     const session = navigator.mediaSession
-    const name = activeSurah.value?.englishname || activeSurah.value?.name || 'Quran'
+    const surah = activeSurah.value
+    const name = (q.locale?.value === 'ar' ? surah?.arabicname : surah?.englishname || surah?.name) || 'Quran'
     if (typeof MediaMetadata !== 'undefined') {
       session.metadata = new MediaMetadata({
         title: playingVerse.value ? `${name} · ${selectedChapter.value}:${playingVerse.value}` : name,
@@ -787,22 +769,18 @@ export function useQuranAudio(q) {
     dockPrimaryEnabled,
     stickyTitle,
     dockSubtitle,
-    abLabel,
-    sleepLabel,
     cycleSpeed,
     applyPlaybackRate,
+    changeReciter,
     onAudioPlay,
     stopAudio,
     scrollToVerse,
     ensureChapterTiming,
     playVerse,
     onTimeUpdate,
-    toggleAyah,
     toggleStickyPlay,
     onDockPrimary,
     stepAyah,
-    setAbMarker,
-    cycleSleep,
     onAudioEnded,
     onAudioError,
     loadTafsir,

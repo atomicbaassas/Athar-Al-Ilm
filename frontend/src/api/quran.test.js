@@ -9,16 +9,14 @@ import {
   chapterForJuz,
   chapterForPage,
   correctionMatchesTarget,
-  experienceFromModes,
+  experienceFrom,
   getReciterById,
-  modesEqual,
   modesForExperience,
   normalizeSegments,
   matchSpokenWords,
   practiceAdvanceAllowed,
   quranSharePath,
   reciterHasTiming,
-  resolveInitialModes,
   spanBoundsFromWordIndices,
   splitAyahWords,
   stripArabicDiacritics,
@@ -112,35 +110,17 @@ describe('word timing helpers', () => {
     expect(DEFAULT_QURAN_MODES.tafsir).toBe(false)
   })
 
-  it('maps experience presets for read/learn/listen/practice', () => {
-    expect(modesForExperience('read').player).toBe(false)
-    expect(modesForExperience('learn').tafsir).toBe(false)
-    expect(modesForExperience('listen').wordSync).toBe(true)
-    expect(modesForExperience('practice').wordSync).toBe(true)
-    expect(modesForExperience('practice').tafsir).toBe(false)
-    expect(QURAN_EXPERIENCES).toContain('practice')
+  it('turns the old Learning and Listening tabs into Read', () => {
+    expect(QURAN_EXPERIENCES).toEqual(['read', 'practice'])
+    expect(['read', 'learn', 'listen', 'practice'].map(experienceFrom)).toEqual(['read', 'read', 'read', 'practice'])
+    expect([undefined, '', 'custom', ['learn']].map(experienceFrom)).toEqual([null, null, null, null])
     expect(QURAN_SPEEDS).toContain(1.25)
   })
 
-  it('resolveInitialModes prefers experience over stale saved modes', () => {
-    expect(resolveInitialModes('learn', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
-    expect(resolveInitialModes('listen', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
-    expect(resolveInitialModes('practice', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
-    expect(resolveInitialModes('read', { ...DEFAULT_QURAN_MODES, tafsir: true }).modes.tafsir).toBe(false)
-    expect(resolveInitialModes('read', DEFAULT_QURAN_MODES).modes.player).toBe(false)
-    expect(resolveInitialModes('listen', DEFAULT_QURAN_MODES).modes.translation).toBe(false)
-    expect(resolveInitialModes('practice', DEFAULT_QURAN_MODES).modes.player).toBe(true)
-  })
-
-  it('detects custom when toggles leave a preset', () => {
-    const listen = modesForExperience('listen')
-    expect(experienceFromModes(listen)).toBe('listen')
-    expect(experienceFromModes({ ...listen, translation: true })).toBe('custom')
-    expect(modesEqual(listen, modesForExperience('listen'))).toBe(true)
-    // With Tafsir off by default, Learning and Practice intentionally share the same display flags
-    // (the session coach UI differs, controlled by explicit `experience` state, not mode guessing).
-    expect(modesEqual(modesForExperience('practice'), modesForExperience('learn'))).toBe(true)
-    expect(experienceFromModes(modesForExperience('practice'))).toBe('learn')
+  it('starts both tabs with the player and word highlight on, and Tafsir off', () => {
+    for (const exp of QURAN_EXPERIENCES) {
+      expect(modesForExperience(exp)).toMatchObject({ player: true, wordSync: true, tafsir: false, translation: true })
+    }
   })
 
   it('builds share paths and juz/page chapter jumps', () => {

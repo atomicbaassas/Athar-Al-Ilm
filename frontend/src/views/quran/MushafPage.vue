@@ -45,7 +45,7 @@
                 <p class="font-arabic leading-loose text-heading mushaf-surah-ar" dir="rtl" lang="ar">
                   {{ surahRow(group.chapter)?.arabicname || surahName(group.chapter) }}
                 </p>
-                <p class="text-xs text-body">{{ surahName(group.chapter) }}</p>
+                <p v-if="locale !== 'ar'" class="text-xs text-body">{{ surahName(group.chapter) }}</p>
               </div>
 
               <p
@@ -137,7 +137,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:page'])
 
-const { t } = useI18n({ useScope: 'global' })
+const { t, locale } = useI18n({ useScope: 'global' })
 
 const rawGroups = ref([])
 const loading = ref(true)
@@ -159,7 +159,8 @@ const juz = computed(() => juzForPosition(props.juzRefs, firstChapter.value, fir
 const surahRow = chapter => props.surahs.find(row => Number(row.chapter) === Number(chapter))
 const surahName = chapter => {
   const s = surahRow(chapter)
-  return s ? `${chapter}. ${s.englishname || s.name}` : ''
+  // The English meaning is for the English interface alone.
+  return s ? `${chapter}. ${(locale.value === 'en' && s.englishname) || s.name}` : ''
 }
 
 // Turning a page keeps the sheet's height, so the buttons under it do not jump.
@@ -275,8 +276,10 @@ function onKey(e) {
     return
   }
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-  if (e.target?.closest?.('input, textarea, select, button, [contenteditable], [role="menu"]')) return
-  const delta = e.key === 'ArrowRight' ? 1 : -1
+  // A dialog, such as the open player, keeps its own keys: the page behind it does not turn.
+  if (e.target?.closest?.('input, textarea, select, button, [contenteditable], [role="menu"], [role="dialog"]')) return
+  // Forward is the way the interface reads: left in Arabic.
+  const delta = (e.key === 'ArrowRight') === (document.documentElement.dir !== 'rtl') ? 1 : -1
   const current = Math.min(604, Math.max(1, Number(props.page) || 1))
   const next = current + delta
   if (next < 1 || next > 604) return

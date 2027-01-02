@@ -3,12 +3,24 @@ import {
   chapterForJuz,
   chapterForPage,
   firstPageOfChapter,
+  juzForPosition,
   quranApi,
   QURAN_EDITIONS,
   saveModes,
   splitAyahWords,
 } from '@/api/quran'
 import { resumePosition, savePosition } from '@/api/quranPosition'
+
+/** "2:255", in either kind of digits, as a place that exists. */
+export function parsePlace(text, surahs) {
+  const western = String(text || '').replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => d.charCodeAt(0) & 0xF)
+  const match = western.match(/^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$/)
+  if (!match) return null
+  const [chapter, verse] = [Number(match[1]), Number(match[2])]
+  const surah = surahs.find((s) => s.chapter === chapter)
+  const count = Array.isArray(surah?.verses) ? surah.verses.length : Number(surah?.verses)
+  return verse >= 1 && verse <= count ? { chapter, verse } : null
+}
 
 export function useQuranNavigation(q) {
   const { t, route, modes, experience, translationLang, showTranslation, chapterTiming, tafsirMap, playingVerse } = q
@@ -19,13 +31,9 @@ export function useQuranNavigation(q) {
   const ensureChapterTiming = (...args) => q.ensureChapterTiming(...args)
   const loadTafsir = (...args) => q.loadTafsir(...args)
 
-  const READ_VIEWS = ['cards', 'mushaf']
-
   const readView = ref(((typeof window !== 'undefined') && localStorage.getItem('athar-quran-readview')) === 'mushaf' ? 'mushaf' : 'cards')
 
   const quranArSize = ref((typeof window !== 'undefined') ? Math.min(2, Math.max(0, Number(localStorage.getItem('athar-quran-ar-size')) || 1)) : 1)
-
-  const quranSizeClass = computed(() => ['text-[1.5rem] sm:text-[1.75rem]', 'text-[1.75rem] sm:text-3xl', 'text-3xl sm:text-4xl'][quranArSize.value])
 
   const mushafPage = ref(1)
 
@@ -40,12 +48,14 @@ export function useQuranNavigation(q) {
     try { localStorage.setItem('athar-quran-ar-size', String(quranArSize.value)) } catch { /* ignore */ }
   }
 
-  function setMushafPage(n) {
+  const inMushaf = () => experience.value === 'read' && readView.value === 'mushaf'
+
+  function setMushafPage(n, { push = false } = {}) {
     const clamped = Math.min(604, Math.max(1, Number(n) || 1))
     mushafPage.value = clamped
     const chapter = chapterForPage(pageRefs.value, clamped)
     if (chapter && chapter !== selectedChapter.value) selectedChapter.value = chapter
-    q.router?.replace({
+    q.router?.[push ? 'push' : 'replace']({
       query: { ...q.route.query, page: String(clamped), surah: String(chapter || selectedChapter.value) },
     }).catch(() => {})
   }
@@ -105,7 +115,8 @@ export function useQuranNavigation(q) {
 
   const ayahError = ref('')
 
-  const surahDrawerOpen = ref(false)
+  /** The saved place, as it was before this visit wrote over it. */
+  const resumed = ref(null)
 
   const pendingScrollVerse = ref(null)
 
@@ -150,18 +161,18 @@ export function useQuranNavigation(q) {
 
   function jumpToLocation(chapter, verse, page) {
     if (!chapter) return
-    surahDrawerOpen.value = false
-    if (experience.value === 'read' && readView.value === 'mushaf') {
+    // From the phone's surah list, the reader is a new screen.
+    const push = Boolean(q.onList?.())
+    if (inMushaf()) {
       if (page) {
-        setMushafPage(page)
+        setMushafPage(page, { push })
       } else {
         mushafPage.value = pageForLocation(chapter, verse) || mushafPage.value
-        q.router?.replace({ query: { ...q.route.query, page: String(mushafPage.value), surah: String(chapter) } }).catch(() => {})
+        q.router?.[push ? 'push' : 'replace']({ query: { ...q.route.query, page: String(mushafPage.value), surah: String(chapter) } }).catch(() => {})
       }
       selectedChapter.value = chapter
-    } else if (chapter !== selectedChapter.value) {
-      pendingScrollVerse.value = verse || 1
-      selectChapter(chapter)
+    } else if (push || chapter !== selectedChapter.value) {
+      selectChapter(chapter, { push, verse: verse || 1 })
     } else if (verse) {
       scrollToVerse(verse)
       savePosition(chapter, verse)
@@ -205,11 +216,16 @@ export function useQuranNavigation(q) {
         if (qAyah >= 1) pendingScrollVerse.value = qAyah
       } else {
         const saved = await resumePosition()
+        resumed.value = saved
         // A surah tapped while the account answered wins.
         if (!selectedChapter.value) {
           if (saved) pendingScrollVerse.value = saved.verse
           selectedChapter.value = saved?.chapter || surahs.value[0]?.chapter
         }
+      }
+      // A Mushaf reader opens on the page of the linked or saved place, not on page 1.
+      if (readView.value === 'mushaf' && !route.query.page) {
+        mushafPage.value = pageForLocation(selectedChapter.value, pendingScrollVerse.value || 1)
       }
     } catch {
       infoError.value = t('quran.loadError')
@@ -258,6 +274,8 @@ export function useQuranNavigation(q) {
       ])
       if (!isCurrent()) return
       arabicMap.value = chapterToMap(ar)
+      // The rows must be on the page before one of them is scrolled to.
+      ayahLoading.value = false
 
       if (modes.wordSync && modes.player) {
         ensureChapterTiming()
@@ -272,7 +290,8 @@ export function useQuranNavigation(q) {
         savePosition(chapter, scrollTo)
         if (modes.tafsir) loadTafsir(scrollTo)
       } else {
-        savePosition(chapter, 1)
+        // Behind the phone's surah list nothing has been read yet.
+        if (!q.onList?.()) savePosition(chapter, 1)
         if (modes.tafsir) loadTafsir(1)
       }
     } catch {
@@ -285,14 +304,35 @@ export function useQuranNavigation(q) {
     }
   }
 
-  function selectChapter(n) {
+  /** `push` opens the reader from the phone's surah list; every later change replaces. */
+  function selectChapter(n, { push = false, verse = null } = {}) {
+    const same = n === selectedChapter.value
+    const ayah = verse || (same && playingVerse.value) || 1
+    if (!same && verse) pendingScrollVerse.value = verse
     selectedChapter.value = n
-    if (experience.value === 'read' && readView.value === 'mushaf') mushafPage.value = firstPageOfChapter(pageRefs.value, n)
-    surahDrawerOpen.value = false
+    // Reopening the surah from the list keeps the Mushaf page it was left on.
+    if (inMushaf() && !(push && same && !verse)) {
+      mushafPage.value = verse ? pageForLocation(n, verse) : firstPageOfChapter(pageRefs.value, n)
+    }
     jumpJuz.value = null
     jumpPage.value = null
-    syncShareQuery(1)
+    if (push) syncShareQuery(ayah, { push })
+    else syncShareQuery(ayah)
+    if (push || verse) savePosition(n, ayah)
+    // After the router has moved: the reader may have been hidden until now.
+    if (same && verse) setTimeout(() => scrollToVerse(verse))
   }
+
+  // Back and Forward move between surahs, so the reader follows the address.
+  watch(() => q.route.query.surah, (value) => {
+    if (q.route.path && q.route.path !== '/quran') return
+    const n = Number(value)
+    if (!(n >= 1 && n <= 114) || n === selectedChapter.value || !surahs.value.length) return
+    const verse = Number(q.route.query.ayah) || null
+    pendingScrollVerse.value = verse
+    selectedChapter.value = n
+    if (inMushaf()) mushafPage.value = Number(q.route.query.page) || pageForLocation(n, verse || 1)
+  })
 
   /** What shows with the Arabic, as one choice. */
   const withArabic = computed({
@@ -316,10 +356,8 @@ export function useQuranNavigation(q) {
   watch([translationLang, () => modes.translation], () => loadTranslation())
 
   return {
-    READ_VIEWS,
     readView,
     quranArSize,
-    quranSizeClass,
     mushafPage,
     setReadView,
     stepQuranSize,
@@ -338,12 +376,15 @@ export function useQuranNavigation(q) {
     ayahError,
     translationError,
     withArabic,
-    surahDrawerOpen,
+    resumed,
+    pageForLocation,
+    juzAt: (chapter, verse) => juzForPosition(juzRefs.value, chapter, verse),
     verseCount,
     activeSurah,
     ayahs,
     filteredSurahs,
     goSurah,
+    jumpToLocation,
     goJuz,
     goPage,
     loadInfo,
